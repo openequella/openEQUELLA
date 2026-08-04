@@ -158,7 +158,7 @@
 				return true;
 			}
 
-			container.find('.criteria-remove').live('click', function()
+			container.on('click', '.criteria-remove', function()
 			{
 				var li = $(this).parent();
 				var ul = li.parent();
