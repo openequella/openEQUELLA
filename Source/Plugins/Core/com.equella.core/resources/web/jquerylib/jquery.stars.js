@@ -282,7 +282,7 @@
           self.$stars
             .eq(index)
             .prevAll("." + o.starClass)
-            .andSelf()
+            .addBack()
             .removeClass(remClass)
             .addClass(addClass);
           self.$stars
