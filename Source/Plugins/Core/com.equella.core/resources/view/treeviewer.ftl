@@ -43,26 +43,31 @@
 
 
   $(function() {
-  var root = initTreeNav(${m.definition}, '${s.next}', '${s.prev}', '${s.first}', '${s.last}');
+    var root = initTreeNav(${m.definition}, '${s.next}', '${s.prev}', '${s.first}', '${s.last}');
 
-  // Set up the split/join view button
-  var $toggle = $('.splitview');
-  var $iframe2 = $('#content2 iframe');
-  var split = false;
+    // Set up the split/join view button
+    var $toggle = $('.splitview');
+    var $iframe2 = $('#content2 iframe');
+    var isSplitView = false;
 
-  function updateView(split) {
-    $toggle.text(split ? '<@bundlekey "navbar.joinviews"/>' : '<@bundlekey "navbar.splitview"/>');
-    if (split && root.lastSelectedUrl) $iframe2.attr('src', root.lastSelectedUrl);
-    $iframe2[split ? 'addClass' : 'removeClass']('content-base').parent().toggle(split);
-  }
+    function updateView(split) {
+      $toggle.text(split ? '<@bundlekey "navbar.joinviews"/>' : '<@bundlekey "navbar.splitview"/>');
 
-  $toggle.on('click', function() {
-    split = !split;
-    updateView(split);
-    return false;
-  });
+      if (split && root.lastSelectedUrl) {
+        $iframe2.attr('src', root.lastSelectedUrl);
+      }
 
-  updateView(split);
+      $iframe2[split ? 'addClass' : 'removeClass']('content-base');
+      $iframe2.parent().toggle(split);
+    }
+
+    $toggle.on('click', function() {
+      isSplitView = !isSplitView;
+      updateView(isSplitView);
+      return false;
+    });
+
+    updateView(isSplitView);
   });
 </#assign>
 
