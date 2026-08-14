@@ -126,7 +126,7 @@ function highlightMatching(data, term)
 	{
 		var template = '<strong>%s</strong>';
 
-		data.menu.element.find('a').each(function() {
+		data.menu.element.find('.ui-menu-item-wrapper').each(function() {
 			var me = $(this);
 			var text = data.term;
 			text = text.replace(/[\"\']/gi, "");

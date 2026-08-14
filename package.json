@@ -24,7 +24,7 @@
   },
   "config": {
     "stylesheet_glob": "Source/Plugins/Core/com.equella.core/{js,resources}/**/*.{css,scss}",
-    "typescript_glob": "{react-front-end,Source/Plugins/Core/com.equella.core/test/javascript}/**/*.{js,ts,tsx}"
+    "typescript_glob": "{react-front-end,Source/Plugins/Core/com.equella.core/test/javascript,Source/Plugins/Core/com.equella.core/jquery}/**/*.{js,ts,tsx}"
   },
   "devDependencies": {
     "@babel/eslint-parser": "8.0.1",

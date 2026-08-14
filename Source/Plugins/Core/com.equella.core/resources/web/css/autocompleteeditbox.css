@@ -22,7 +22,7 @@
   background-color: #ffffef;
 }
 
-.ui-autocomplete .ui-menu-item a.ui-state-focus {
+.ui-autocomplete .ui-menu-item .ui-menu-item-wrapper.ui-state-active {
   color: #4b4842;
   background: #ffc !important;
 }
