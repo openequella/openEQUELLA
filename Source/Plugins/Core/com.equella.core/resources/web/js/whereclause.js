@@ -116,7 +116,7 @@
 					wherestart.children().remove();
 					andoption.appendTo(wherestart);
 					oroption.appendTo(wherestart);
-					andoption.attr("selected", "selected")
+					andoption.prop("selected", true)
 					if(!load)
 					{
 						wherestart.trigger('change');

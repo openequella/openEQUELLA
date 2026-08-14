@@ -4,7 +4,7 @@ function makeClickable($ul, callback)
 			function(event)
 			{
 					var $checkbox = $(this).find('.selection');
-					$checkbox.attr('checked', !$checkbox.attr('checked'));
+					$checkbox.prop('checked', !$checkbox.prop('checked'));
 					if (callback)
 					{
 						callback();
@@ -26,20 +26,20 @@ function makeClickable($ul, callback)
 
 function resourceSelected($resources, $summaryId, $packageId)
 {
-	if ( $summaryId.attr('checked') || $packageId.attr('checked') )
+	if ( $summaryId.prop('checked') || $packageId.prop('checked') )
 	{
 		return true;
 	}
 
 	var selected = false; 
-	$resources.each( function(){ if ($(this).attr('checked')){ selected = true; } });
+	$resources.each( function(){ if ($(this).prop('checked')){ selected = true; } });
 	return selected;
 }
 
 function locationSelected($locations)
 {
 	var selected = false; 
-	$locations.each( function(){ if ($(this).attr('checked')){ selected = true; } });
+	$locations.each( function(){ if ($(this).prop('checked')){ selected = true; } });
 	return selected;
 }
 
@@ -123,6 +123,6 @@ function doFilter($tree, $boxId, noAnimate)
 
 function selectAllAttachments($cb)
 {
-	var checked = $cb.attr('checked')
-	$('.attcontainer input[type=checkbox]').attr('checked', (checked ? true : false));
+	var checked = $cb.prop('checked')
+	$('.attcontainer input[type=checkbox]').prop('checked', checked);
 }
