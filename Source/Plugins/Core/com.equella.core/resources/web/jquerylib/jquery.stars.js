@@ -174,10 +174,10 @@
           o.title = o.id2title[i];
 
           if (o.disabled) {
-            self.$value.attr({ disabled: "disabled", value: o.value });
+            self.$value.attr({ disabled: "disabled" }).val(o.value);
           } else {
             self.$value.removeAttr("disabled");
-            self.$value.attr("value", o.value);
+            self.$value.val(o.value);
           }
 
           fillTo(i, false);
