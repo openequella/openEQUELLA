@@ -5,7 +5,6 @@ function setupPortal(params, ajaxCallbacks)
 	$('.dashboard #col1,.dashboard #col2,.dashboard #topwide').sortable(
 			{
 			connectWith: '.dashboard #col1,.dashboard #col2,.dashboard #topwide',
-			//containment: '#content-inner',
 			distance: 1,
 			opacity: 0.7,
 			placeholder: 'portlet_placeholder',
