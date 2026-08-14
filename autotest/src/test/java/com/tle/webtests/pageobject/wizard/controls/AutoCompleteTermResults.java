@@ -1,8 +1,12 @@
 package com.tle.webtests.pageobject.wizard.controls;
 
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$$;
+
+import com.codeborne.selenide.ElementsCollection;
 import com.tle.webtests.pageobject.AbstractPage;
-import java.util.List;
 import org.openqa.selenium.By;
+import org.openqa.selenium.NotFoundException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -17,24 +21,16 @@ public class AutoCompleteTermResults extends AbstractPage<AutoCompleteTermResult
 
   @Override
   protected WebElement findLoadedElement() {
-    List<WebElement> controls =
-        driver.findElements(
-            By.xpath(
-                "//ul[@class='ui-autocomplete ui-menu ui-widget ui-widget-content"
-                    + " ui-corner-all']"));
-
-    rootUl = controls.get(0);
-    for (WebElement element : controls) {
-      if (element.isDisplayed()) {
-        rootUl = element;
-        break;
-      }
+    ElementsCollection openMenus = $$("ul.ui-autocomplete").filter(visible);
+    if (openMenus.isEmpty()) {
+      throw new NotFoundException("Autocomplete result list is not open yet");
     }
+    rootUl = openMenus.first().toWebElement();
     return rootUl;
   }
 
   public AutoCompleteTermControl selectByIndex(int number) {
-    WebElement listElem = waitForElement(rootUl, By.xpath("li[" + number + "]/a/.."));
+    WebElement listElem = waitForElement(rootUl, By.xpath("li[" + number + "]"));
     waiter.until(ExpectedConditions.elementToBeClickable(listElem));
     scrollToElement(listElem);
     forceButtonClickWithJS(listElem);

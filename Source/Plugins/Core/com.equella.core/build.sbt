@@ -20,30 +20,14 @@ langStrings := {
 
 lazy val jql = Seq(
   "jquery.fancybox.js",
-  "jquery.ui.datepicker.js",
-  "jquery.ui.draggable.js",
-  "jquery.ui.droppable.js",
-  "jquery.ui.mouse.js",
-  "jquery.ui.resizable.js",
   "jquery.scrollTo.js",
-  "jquery.ui.slider.js",
-  "jquery.ui.sortable.js",
   "jquery.stars.js",
   "jquery.stylish-select.js",
-  "jquery.ui.tabs.js",
   "jquery.hint.js",
-  "jquery.timer.js",
-  "jquery.ui.accordion.js",
-  "jquery.ui.autocomplete.js",
-  "jquery.ui.core.js",
-  "jquery.ui.effect.js",
-  "jquery.ui.menu.js",
-  "jquery.ui.position.js",
-  "jquery.ui.widget.js"
+  "jquery.timer.js"
 )
-lazy val jqlc   = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
-lazy val jqc    = Seq("jquery-migrate.js", "jquery.js")
-lazy val others = Seq("css/themes/equella/jquery-ui.css")
+lazy val jqlc = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
+lazy val jqc  = Seq("jquery-migrate.js", "jquery.js")
 
 yuiResources := {
   val bd      = (Compile / resourceDirectory).value / "web"
@@ -52,9 +36,7 @@ yuiResources := {
   val jqlcDir = bd / "css/jquerylib"
   jql.map(jqlDir./) ++
     jqc.map(jqcDir./) ++
-    jqlc.map(jqlcDir./) ++
-    others.map(bd./) ++
-    (jqlDir * "jquery.ui.effect-*.js").get
+    jqlc.map(jqlcDir./)
 }
 
 yuiResources ++= Seq("js/bootstrap.js", "css/bootstrap.css").map(p =>
@@ -143,12 +125,29 @@ Compile / resourceGenerators += Def.task {
   ).toSeq
 }.taskValue
 
+// Pull in the jQuery libraries. Upstream layouts don't match the flat filenames
+// the Sections wrappers hard-code, so jquery/ assembles them from npm.
+Compile / resourceGenerators += Def.task {
+  val jqDir  = baseDirectory.value / "jquery"
+  val webSrc = jqDir / "target/assembled/web"
+  val webOut = (Compile / resourceManaged).value / "web"
+
+  Common.nodeInstall(jqDir)
+  Common.nodeScript("build", jqDir)
+
+  IO.copy(
+    (webSrc ** "*").pair(rebase(webSrc, webOut))
+  ).toSeq
+}.taskValue
+
 clean := {
   clean.value
   val baseSwagger  = baseDirectory.value / "swaggerui"
   val baseGraphiQL = baseDirectory.value / "graphiql"
+  val jqueryDir    = baseDirectory.value / "jquery"
 
   Common.nodeScript("clean", baseSwagger)
   Common.nodeScript("clean", baseGraphiQL)
+  Common.nodeScript("clean", jqueryDir)
   (adminConsoleJar / clean).value
 }

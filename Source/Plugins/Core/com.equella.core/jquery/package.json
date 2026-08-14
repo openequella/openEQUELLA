@@ -1,0 +1,18 @@
+{
+  "name": "openequella-legacy-jquery",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "tsc && node target/build/build.js",
+    "clean": "rm -rf target node_modules"
+  },
+  "dependencies": {
+    "jquery-ui": "1.13.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.2",
+    "terser": "5.31.0",
+    "typescript": "6.0.3"
+  }
+}
