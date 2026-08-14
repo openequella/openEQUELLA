@@ -7,7 +7,7 @@ var hideTimer;
 
 function setupPreviews()
 {
-	$("div.itemresult-wrapper").unbind("hover");
+	$("div.itemresult-wrapper").off("mouseenter mouseleave");
 	$("div.itemresult-wrapper").hover(function()
 	{
 		preview($(this));
@@ -49,7 +49,7 @@ function showPreview($wrapper)
 	if ($onHoverDiv.length > 0)
 	{
 		$image = $("<img/>")
-		$image.error(function()
+		$image.on("error", function()
 		{
 			$(this).parent(previewSelector).remove();
 		});
