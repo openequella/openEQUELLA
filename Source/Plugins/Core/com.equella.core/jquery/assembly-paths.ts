@@ -23,6 +23,8 @@ import path from "node:path";
  *
  * jquery/
  * ├── node_modules/
+ * │   ├── jquery/dist/                prebuilt jQuery core
+ * │   ├── jquery-migrate/dist/        prebuilt jQuery Migrate
  * │   └── jquery-ui/
  * │       ├── ui/                     split ES-module sources (locale packs in ui/i18n)
  * │       └── dist/themes/smoothness/ upstream Smoothness theme
@@ -30,6 +32,7 @@ import path from "node:path";
  *     ├── build/                      TypeScript output from tsc
  *     └── assembled/
  *         └── web/                    copied into the server's web resources by sbt
+ *             ├── jquerycore/         jQuery core and Migrate, copied verbatim
  *             ├── jquerylib/          assembled legacy JavaScript
  *             │   └── i18n/           datepicker locale packs
  *             └── css/themes/equella/ theme CSS and images
@@ -41,15 +44,25 @@ import path from "node:path";
 /** This subproject's root (jquery/), which every path below is derived from. */
 const projectDir = path.resolve(import.meta.dirname, "../..");
 
+/** Joins path segments onto this subproject's root (jquery/). */
+const fromProject = (...parts: string[]): string =>
+  path.join(projectDir, ...parts);
+
+/** Joins path segments onto jquery/node_modules/. */
+const fromNodeModules = (...parts: string[]): string =>
+  fromProject("node_modules", ...parts);
+
 /** Locates the installed jQuery UI package used as the assembly source. */
-const uiPackageDir = path.join(projectDir, "node_modules", "jquery-ui");
+const uiPackageDir = fromNodeModules("jquery-ui");
+
+/** jQuery core's prebuilt distribution (node_modules/jquery/dist). */
+export const coreDistDir: string = fromNodeModules("jquery", "dist");
+
+/** jQuery Migrate's prebuilt distribution (node_modules/jquery-migrate/dist). */
+export const migrateDistDir: string = fromNodeModules("jquery-migrate", "dist");
 
 /** Assembly output root; cleaned at the start of every run. */
-export const assemblyOutputDir: string = path.join(
-  projectDir,
-  "target",
-  "assembled",
-);
+export const assemblyOutputDir: string = fromProject("target", "assembled");
 
 /** jQuery UI's split ES-module source root (node_modules/jquery-ui/ui). */
 export const uiSourceDir: string = path.join(uiPackageDir, "ui");
@@ -64,6 +77,9 @@ export const themeSourceDir: string = path.join(
 
 /** Mirrors the server's web layout so sbt can rebase the whole subtree in one copy. */
 const webOutputDir = path.join(assemblyOutputDir, "web");
+
+/** jQuery core and Migrate output dir (web/jquerycore). */
+export const coreOutputDir: string = path.join(webOutputDir, "jquerycore");
 
 /** Flat legacy JS output dir (web/jquerylib). */
 export const jsOutputDir: string = path.join(webOutputDir, "jquerylib");

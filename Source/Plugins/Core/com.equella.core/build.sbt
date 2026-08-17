@@ -27,16 +27,12 @@ lazy val jql = Seq(
   "jquery.timer.js"
 )
 lazy val jqlc = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
-lazy val jqc  = Seq("jquery-migrate.js", "jquery.js")
 
 yuiResources := {
   val bd      = (Compile / resourceDirectory).value / "web"
   val jqlDir  = bd / "jquerylib"
-  val jqcDir  = bd / "jquerycore"
   val jqlcDir = bd / "css/jquerylib"
-  jql.map(jqlDir./) ++
-    jqc.map(jqcDir./) ++
-    jqlc.map(jqlcDir./)
+  jql.map(jqlDir./) ++ jqlc.map(jqlcDir./)
 }
 
 yuiResources ++= Seq("js/bootstrap.js", "css/bootstrap.css").map(p =>
@@ -125,8 +121,7 @@ Compile / resourceGenerators += Def.task {
   ).toSeq
 }.taskValue
 
-// Pull in the jQuery libraries. Upstream layouts don't match the flat filenames
-// the Sections wrappers hard-code, so jquery/ assembles them from npm.
+// Pull in the jQuery libraries: core, Migrate and jQuery UI.
 Compile / resourceGenerators += Def.task {
   val jqDir  = baseDirectory.value / "jquery"
   val webSrc = jqDir / "target/assembled/web"
