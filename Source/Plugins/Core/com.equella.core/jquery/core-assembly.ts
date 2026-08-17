@@ -23,6 +23,7 @@ import {
   coreOutputDir,
   migrateDistDir,
 } from "./assembly-paths.js";
+import { requireExisting } from "./utils.js";
 
 /** A served file and the package distribution it is copied from. */
 interface CoreFile {
@@ -39,18 +40,16 @@ const CORE_FILES: CoreFile[] = [
 ];
 
 /** Copy one prebuilt file into web/jquerycore. Fails loudly if the package layout changed. */
-const copyDistFile = ({ name, sourceDir }: CoreFile): void => {
-  const src = path.join(sourceDir, name);
-  if (!fs.existsSync(src)) {
-    throw new Error(
-      `Expected prebuilt jQuery file not found: ${name} (looked in ${src})`,
-    );
-  }
+const copyCoreFile = ({ name, sourceDir }: CoreFile): void => {
+  const src = requireExisting(
+    path.join(sourceDir, name),
+    "Expected prebuilt jQuery file not found",
+  );
   fs.copyFileSync(src, path.join(coreOutputDir, name));
 };
 
 /** Publish jQuery core and jQuery Migrate exactly as their packages ship them. */
 export const assembleCore = (): void => {
   fs.mkdirSync(coreOutputDir, { recursive: true });
-  CORE_FILES.forEach(copyDistFile);
+  CORE_FILES.forEach(copyCoreFile);
 };

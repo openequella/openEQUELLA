@@ -19,16 +19,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { themeOutputDir, themeSourceDir } from "./assembly-paths.js";
+import { requireExisting } from "./utils.js";
 
 /** Theme stylesheets copied verbatim from the Smoothness distribution. */
 const THEME_CSS_FILES: string[] = ["jquery-ui.css", "jquery-ui.min.css"];
 
 const IMAGE_URL_PATTERN = /url\(\s*["']?(images\/[^)"']+)["']?\s*\)/g;
-
-const requireExisting = (target: string, label: string): string => {
-  if (!fs.existsSync(target)) throw new Error(`${label}: ${target}`);
-  return target;
-};
 
 const copyCss = (file: string): string => {
   const src = requireExisting(

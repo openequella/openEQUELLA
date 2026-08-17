@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { minify_sync } from "terser";
 import { i18nOutputDir, jsOutputDir, uiSourceDir } from "./assembly-paths.js";
+import { requireExisting } from "./utils.js";
 
 /** A single assembled output and the upstream sources it is built from. */
 interface OutputSpec {
@@ -89,15 +90,14 @@ const SINGLE_SOURCE_EFFECTS = [
 ];
 
 /** Read a source file relative to node_modules/jquery-ui/ui/. Fails loudly if missing. */
-const readUiSource = (fileName: string): string => {
-  const p = path.join(uiSourceDir, fileName);
-  if (!fs.existsSync(p)) {
-    throw new Error(
-      `Expected jQuery UI source file not found: ${fileName} (looked in ${p})`,
-    );
-  }
-  return fs.readFileSync(p, "utf8");
-};
+const readUiSource = (fileName: string): string =>
+  fs.readFileSync(
+    requireExisting(
+      path.join(uiSourceDir, fileName),
+      "Expected jQuery UI source file not found",
+    ),
+    "utf8",
+  );
 
 /** Concatenate several ui/ source files, in order, into one string. */
 const concatSources = (sources: string[]): string =>
