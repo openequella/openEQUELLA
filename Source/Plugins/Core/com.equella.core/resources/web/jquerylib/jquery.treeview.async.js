@@ -33,16 +33,20 @@
 					children:[]
 				}, branch);
 			}
-			if (this.children && this.children.length) {
-				$.each(this.children, createNode, [branch])
-			}
+		if (this.children && this.children.length) {
+			$.each(this.children, function() {
+				createNode.call(this, branch);
+			});
+		}
 		}
 	}
 	
 function load(settings, root, child, container) {
 	$.getJSON(settings.url, {root: root}, function(response) {
 		child.empty();
-		$.each(response, createNode, [child]);
+		$.each(response, function() {
+			createNode.call(this, child);
+		});
         $(container).treeview({add: child});
     });
 }
@@ -56,7 +60,9 @@ $.fn.treeview = function(settings) {
 	
 	if (settings.initial)
 	{
-		$.each(settings.initial, createNode, [this]);
+		$.each(settings.initial, function() {
+			createNode.call(this, container);
+		});
         $(container).treeview({add: this});
 	}
 	else
