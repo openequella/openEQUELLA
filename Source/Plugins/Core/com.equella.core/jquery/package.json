@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "jquery": "1.11.3",
-    "jquery-migrate": "1.2.1",
+    "jquery-migrate": "^1.4.1",
     "jquery-ui": "1.13.3"
   },
   "devDependencies": {
