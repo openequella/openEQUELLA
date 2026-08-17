@@ -18,6 +18,7 @@
 
 import fs from "node:fs";
 import { assemblyOutputDir } from "./assembly-paths.js";
+import { assembleCore } from "./core-assembly.js";
 import { assembleTheme } from "./theme-assembly.js";
 import { assembleUi } from "./ui-assembly.js";
 
@@ -27,16 +28,17 @@ const resetOutputTree = () => {
   fs.mkdirSync(assemblyOutputDir, { recursive: true });
 };
 
-/** Clears and rebuilds the complete legacy jQuery UI output tree. */
-const buildJqueryUiAssets = (): void => {
+/** Clears and rebuilds the complete legacy jQuery output tree. */
+const buildJqueryAssets = (): void => {
   resetOutputTree();
+  assembleCore();
   assembleUi();
   assembleTheme();
-  console.info("Successfully assembled jquery-ui files.");
+  console.info("Successfully assembled jquery and jquery-ui files.");
 };
 
 try {
-  buildJqueryUiAssets();
+  buildJqueryAssets();
 } catch (err) {
   console.error(err);
   process.exit(1);
