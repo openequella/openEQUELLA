@@ -152,7 +152,7 @@ Dual licensed under the MIT and GPL licenses.
                     var disabled = $(this).attr('disabled');
                     //add first letter of each word to array
                     keys.push(option.charAt(0).toLowerCase());
-                    if ($(this).attr('selected')){
+                    if ($(this).prop('selected')){
                         opts.defaultText = option;
                         currentIndex = i;
                     }
@@ -185,7 +185,7 @@ Dual licensed under the MIT and GPL licenses.
                         var disabled = $(this).attr('disabled');
                         //add first letter of each word to array
                         keys.push(option.charAt(0).toLowerCase());
-                        if ($(this).attr('selected')){
+                        if ($(this).prop('selected')){
                             opts.defaultText = option;
                             currentIndex = itemIndex;
                         }
