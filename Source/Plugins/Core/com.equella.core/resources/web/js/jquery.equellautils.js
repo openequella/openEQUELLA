@@ -42,7 +42,7 @@ var JQueryUtils = function() {
 
 		check : function(elem, isChecked) {
 			if (elem) {
-				elem.attr("checked", (isChecked ? "checked" : ""));
+				elem.prop("checked", !!isChecked);
 			} else if (JQueryUtilsDebug) {
 				alert('JQueryUtils.check: Elem is null!');
 			}

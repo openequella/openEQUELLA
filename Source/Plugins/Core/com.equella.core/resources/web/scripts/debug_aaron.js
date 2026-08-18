@@ -95,12 +95,9 @@ var aaron_console = {
 
 			var $showButton = $('<button id="' + sole + 'show" class="' + sole + 'Show" value="' + sole + '">' + sole
 					+ '</button>');
-			$showButton.toggle(function()
+			$showButton.on('click', function()
 			{
-				$c.show();
-			}, function()
-			{
-				$c.hide();
+				$c.toggle();
 			});
 			$body.prepend($showButton);
 		}

@@ -1,7 +1,7 @@
 function modifyUsernameChanged($checkbox, $div, animate)
 {
-	var checked = $checkbox.attr('checked'); 
-	if (checked == 'checked' || checked == true)
+	var checked = $checkbox.prop('checked');
+	if (checked)
 	{
 		if (animate)
 		{

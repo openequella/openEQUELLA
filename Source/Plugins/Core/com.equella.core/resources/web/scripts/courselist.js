@@ -209,7 +209,7 @@ var CourseList = {
           var $t = $(this);
           $(".targetfolder").removeClass("selected");
           //Don't call click(), you get stuck in a nasty event loop
-          $t.find("input[type=radio]").attr("checked", true);
+          $t.find("input[type=radio]").prop("checked", true);
           $t.addClass("selected");
           if (clickFolderCallback) {
             clickFolderCallback(function () {});

@@ -8,7 +8,7 @@ function zipSelectAll(select)
 	    {
 	    	var nodeInfo = zipTree[prop];
 	    	var children = nodeInfo.children;
-	    	$('#' + prop).attr('checked', select);
+	    	$('#' + prop).prop('checked', select);
 	    	for (var i=0; i < children.length; i++)
 	    	{
 		    	// Unnecessary to recurse into folders from this level, zipTree is effectively a flat structure
@@ -28,7 +28,7 @@ function zipSelect(elementId)
 	if (nodeInfo)
 	{
 		var children = nodeInfo.children;
-		var select = $('#' + elementId).attr('checked');
+		var select = $('#' + elementId).prop('checked');
 		for (var i=0; i < children.length; i++)
 		{
 			// to recurse into folders (so a non-root folder selects that folder's sub-tree)
@@ -50,12 +50,12 @@ function _doSelect(elementId, select, recurseIntoFolders)
 
 	if (!isFolder)
 	{
-		$('#' + elementId).attr('checked', select);
+		$('#' + elementId).prop('checked', select);
 	}
 	else if (recurseIntoFolders)
 	{
 		// if we're recursing into folders, select the child folder itself, and step into it
-		$('#' + elementId).attr('checked', select);
+		$('#' + elementId).prop('checked', select);
 		zipSelect(elementId);
 	}
 }

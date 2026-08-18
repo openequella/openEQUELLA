@@ -45,7 +45,7 @@
             var option = $(this).html();
             var key = $(this).val();
 
-            if ($(this).attr("selected")) {
+            if ($(this).prop("selected")) {
               $containerDivText.text($(this).text());
             }
             var $optLink = $('<a href="javascript:void(0);"></a>').html(option);

@@ -116,7 +116,7 @@
 					wherestart.children().remove();
 					andoption.appendTo(wherestart);
 					oroption.appendTo(wherestart);
-					andoption.attr("selected", "selected")
+					andoption.prop("selected", true)
 					if(!load)
 					{
 						wherestart.trigger('change');
@@ -158,7 +158,7 @@
 				return true;
 			}
 
-			container.find('.criteria-remove').live('click', function()
+			container.on('click', '.criteria-remove', function()
 			{
 				var li = $(this).parent();
 				var ul = li.parent();

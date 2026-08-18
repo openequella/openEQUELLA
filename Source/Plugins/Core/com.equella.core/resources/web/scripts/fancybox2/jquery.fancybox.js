@@ -760,7 +760,7 @@
 				});
 			}
 
-			$.event.trigger(event + '.fb');
+      $(document).trigger(event + '.fb');
 		},
 
 		isImage: function (str) {
