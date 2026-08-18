@@ -169,7 +169,6 @@
     <parameter id="class" value="com.tle.web.mail.MailSettingsModule" />
     <parameter id="class" value="com.tle.web.manualdatafixes.ManualDataFixesModule" />
     <parameter id="class" value="com.tle.web.mimetypes.guice.MimeModule" />
-    <parameter id="class" value="com.tle.web.mobile.MobileResourcesModule" />
     <parameter id="class" value="com.tle.web.myresource.MyResourceModule" />
     <parameter id="class" value="com.tle.web.myresources.guice.MyResourcesModule" />
     <parameter id="class" value="com.tle.web.notification.guice.NotificationModule" />
@@ -2086,10 +2085,6 @@
   <extension plugin-id="com.tle.web.viewitem.treeviewer" point-id="downloadLink" id="scormDownloadLink">
     <parameter id="id" value="equella/scorm-package" />
     <parameter id="class" value="com.tle.web.scorm.DownloadScormPackageLink" />
-  </extension>
-  <extension plugin-id="com.tle.web.core" point-id="webServlet" id="mobileServlet">
-    <parameter id="url-pattern" value="/mobile" />
-    <parameter id="bean" value="bean:com.tle.web.mobile.MobileResourcesServlet" />
   </extension>
   <extension plugin-id="com.tle.core.institution.convert" point-id="postreadmigration" id="integrationPrivPostMigration">
     <parameter id="id" value="com.tle.core.institution.migration.v64.IntegrationSessionPrivPostMigration" />
