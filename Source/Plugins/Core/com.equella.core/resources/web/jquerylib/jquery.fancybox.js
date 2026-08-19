@@ -47,7 +47,7 @@
     shadow = 20,
     fx = $.extend($("<div/>")[0], { prop: 0 }),
     titleh = 0,
-    isIE6 = !$.support.opacity && !window.XMLHttpRequest,
+    isIE6 = $.support.opacity === false && !window.XMLHttpRequest,
     /*
      * Private methods
      */
@@ -307,7 +307,7 @@
           : "visible"
       );
 
-      if (!$.support.opacity) {
+      if ($.support.opacity === false) {
         inner.get(0).style.removeAttribute("filter");
         wrap.get(0).style.removeAttribute("filter");
       }
@@ -855,7 +855,7 @@
         (wrap = $('<div id="fancybox-wrap"></div>'))
       );
 
-      if (!$.support.opacity) {
+      if ($.support.opacity === false) {
         wrap.addClass("fancybox-ie");
         loading.addClass("fancybox-ie");
       }
