@@ -7,6 +7,51 @@ import java.util.Properties
 
 import net.nmoncho.sbt.dependencycheck.settings._
 
+(ThisBuild / buildConfig) := Common.buildConfig
+
+// The display name for the build, rather than anything the product reads at runtime. sbt announces
+// it on startup and IntelliJ derives its module names from it, so every module is `<this>.<project>`.
+name := "openEQUELLA"
+
+(ThisBuild / equellaMajor)   := 2026
+(ThisBuild / equellaMinor)   := 2
+(ThisBuild / equellaPatch)   := 0
+(ThisBuild / equellaStream)  := "Alpha"
+(ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
+(ThisBuild / buildTimestamp) := Instant.now().getEpochSecond
+
+version := {
+  val shortCommit = git.gitHeadCommit.value.map { sha =>
+    "g" + sha.take(7)
+  }.get
+
+  EquellaVersion(
+    equellaMajor.value,
+    equellaMinor.value,
+    equellaPatch.value,
+    s"${equellaStream.value}.${equellaBuild.value}",
+    shortCommit
+  ).fullVersion
+}
+
+(ThisBuild / equellaVersion) := EquellaVersion(version.value)
+
+(ThisBuild / versionProperties) := {
+  val eqVersion = equellaVersion.value
+  val props     = new Properties
+  val f         = target.value / "version.properties"
+
+  Map(
+    "version.display" -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
+    "version.commit"  -> eqVersion.sha
+  ) foreach { case (key, value) =>
+    props.put(key, value)
+  }
+
+  IO.write(props, "version", f)
+  f
+}
+
 // NVD API key for OWASP Dependency Check.
 // The check may be slower / rate-limited if not set.
 val nvdApiKey: Option[String] =
@@ -34,7 +79,7 @@ val legacyPaths          = Seq(
 // The end-to-end test suite. Its own subprojects are declared in autotest/build.sbt, hence
 // LocalProject here. platformCommon supplies com.dytech.devlib.PropBagEx and the com.tle.common.*
 // utilities the tests use, so they exercise the same classes the server does. Deliberately not part
-// of the `equella` aggregate below - a root `sbt test` must not launch Selenium.
+// of the `openEQUELLA` aggregate below - a root `sbt test` must not launch Selenium.
 lazy val autotest = (project in file("autotest"))
   .dependsOn(LocalProject("IntegTester"), platformCommon)
 
@@ -71,7 +116,7 @@ lazy val Installer = (project in file("Installer"))
   .settings(legacyPaths)
   .dependsOn(platformCommon, platformSwing, platformEquella, UpgradeManager)
 
-lazy val equella = (project in file("."))
+lazy val openEQUELLA = (project in file("."))
   .enablePlugins(JPFScanPlugin, JarSignerPlugin, GitVersioning)
   .aggregate(
     equellaserver,
@@ -103,49 +148,6 @@ ThisBuild / assemblyMergeStrategy := {
 }
 (ThisBuild / oracleDriverMavenCoordinate) :=
   Seq("com.oracle.database.jdbc" % "ojdbc17" % "23.26.2.0.0")
-
-(ThisBuild / buildConfig) := Common.buildConfig
-
-name := "Equella"
-
-(ThisBuild / equellaMajor)   := 2026
-(ThisBuild / equellaMinor)   := 2
-(ThisBuild / equellaPatch)   := 0
-(ThisBuild / equellaStream)  := "RC3"
-(ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
-(ThisBuild / buildTimestamp) := Instant.now().getEpochSecond
-
-version := {
-  val shortCommit = git.gitHeadCommit.value.map { sha =>
-    "g" + sha.take(7)
-  }.get
-
-  EquellaVersion(
-    equellaMajor.value,
-    equellaMinor.value,
-    equellaPatch.value,
-    s"${equellaStream.value}.${equellaBuild.value}",
-    shortCommit
-  ).fullVersion
-}
-
-(ThisBuild / equellaVersion) := EquellaVersion(version.value)
-
-(ThisBuild / versionProperties) := {
-  val eqVersion = equellaVersion.value
-  val props     = new Properties
-  val f         = target.value / "version.properties"
-
-  Map(
-    "version.display" -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
-    "version.commit"  -> eqVersion.sha
-  ) foreach { case (key, value) =>
-    props.put(key, value)
-  }
-
-  IO.write(props, "version", f)
-  f
-}
 
 updateLicenses := {
   val ourOrg         = organization.value
@@ -278,7 +280,7 @@ def javadocSources(base: File): PathFinder = {
 }
 (Compile / doc / javacOptions) := Seq("--release", "8")
 
-lazy val allEquella = ScopeFilter(inAggregates(equella))
+lazy val allEquella = ScopeFilter(inAggregates(openEQUELLA))
 
 lazy val devrebuild = taskKey[Unit]("clean and build all code - targeting a local dev run")
 
