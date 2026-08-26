@@ -351,9 +351,7 @@ function updateFormAttributes(newContents) {
       for (var i = 0; i < vals.length; i++) {
         var val = vals[i];
         newstate.push(
-          $('<input type="hidden" name="' + key + '" />').attr({
-            value: val
-          })[0]
+          $('<input type="hidden" />').attr("name", key).val(val)[0],
         );
       }
     }
