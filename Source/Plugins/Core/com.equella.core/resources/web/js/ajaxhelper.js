@@ -12,7 +12,7 @@ $(function() {
       if (mimetype.indexOf("json") > -1) {
         var jsonstring = response.responseText;
         try {
-          var ex = jQuery.parseJSON(jsonstring);
+          var ex = JSON.parse(jsonstring);
           alert("An error occurred on the server: " + ex.message);
         } catch (e) {
           alert(e);
