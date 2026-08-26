@@ -248,7 +248,7 @@ var AjaxFX = {
 			var origPage = $("#" + key);
 			if (!origPage.length)
 			{
-				var newNode = $(content.html);
+				var newNode = $($.parseHTML(content.html.trim(), document, true));
 				newNode.hide();
 				if (insertPoint == null)
 				{

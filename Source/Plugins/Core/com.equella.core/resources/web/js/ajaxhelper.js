@@ -481,7 +481,7 @@ function submitBody(formElem, validate, blockFurtherSubmission) {
       g_bSubmitting = false;
       $body.removeClass("waitcursor");
       var newBody = newContents.html["<BODY>"];
-      var $newHtml = $(newBody.html);
+      var $newHtml = $($.parseHTML(newBody.html.trim(), document, true));
       var $oldContents = $("#" + $newHtml.attr("id")).parent();
       // Yes this is a crazy workaround for #4567
       var $detachedIframes = $oldContents.find("iframe").detach();

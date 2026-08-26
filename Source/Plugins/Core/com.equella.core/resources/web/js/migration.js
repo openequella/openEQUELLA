@@ -12,7 +12,7 @@ function setupProgress(ajax, schemaIds) {
 				if (json.rows) {
 					$.each(json.rows, function(i, val) {
 						var id = val.params.id;
-						var newupdate = $(val.html);
+						var newupdate = $($.parseHTML(val.html.trim(), document, true));
 						var ctx = $("#schemaRow_" + id);
 						ctx.replaceWith(newupdate);
 						$.globalEval(val.script);

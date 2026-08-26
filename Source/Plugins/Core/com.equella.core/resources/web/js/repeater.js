@@ -20,7 +20,7 @@
             				updateIncludes(results, function()
             				{
             					var parent = $("#" + id + "_groups");
-            					var $newhtml = $(results.added.html).hide();
+            					var $newhtml = $($.parseHTML(results.added.html.trim(), document, true)).hide();
             					WizardCtrl.setMessage(id, results.message);
             					if (top)
             					{
@@ -77,7 +77,7 @@
 								{
 									$removing.remove();
 									WizardCtrl.setMessage(id, results.message);
-									var newhtml = $(results.added.html);
+									var newhtml = $($.parseHTML(results.added.html.trim(), document, true));
 									parent.html(newhtml);
 									$.globalEval(results.added.script);
 									busy = false;
@@ -115,7 +115,7 @@
 						{
 							moving.slideUp("slow", function()
 							{
-								var newhtml = $(results.added.html);
+								var newhtml = $($.parseHTML(results.added.html.trim(), document, true));
 								parent.html(newhtml);
 								$.globalEval(results.added.script);
 								busy = false;
@@ -153,7 +153,7 @@
 						{
 							moving.slideUp("slow", function()
 							{
-								var newhtml = $(results.added.html);
+								var newhtml = $($.parseHTML(results.added.html.trim(), document, true));
 								parent.html(newhtml);
 								$.globalEval(results.added.script);
 								busy = false;
