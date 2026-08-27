@@ -9,8 +9,12 @@ prepareDevConfig := {
   val pluginRoots     = Seq(srcRoot / "Source/Plugins", srcRoot / "Platform", srcRoot / "Interface")
   val installerConfig =
     (LocalProject("Installer") / baseDirectory).value / "data/server/learningedge-config"
-  val defaultsDir   = baseDirectory.value / "defaults"
-  val fromInstaller = Seq(
+  val defaultsDir = baseDirectory.value / "defaults"
+  // Unlike everything else here, build.conf belongs at the repo root: it is an
+  // input to the build, not part of the generated dev configuration.
+  val buildConfFile    = srcRoot / "build.conf"
+  val buildConfCreated = !buildConfFile.exists()
+  val fromInstaller    = Seq(
     installerConfig / "hikari.properties"
   ).pair(rebase(installerConfig, baseDir))
   val fromDefaults = Seq(
@@ -19,7 +23,12 @@ prepareDevConfig := {
     "hibernate.properties"
   ).map(f => (defaultsDir / s"$f.default", baseDir / f))
 
-  IO.copy(fromInstaller ++ fromDefaults, CopyOptions().withOverwrite(false))
+  val fromDefaultsRoot = Seq((defaultsDir / "build.conf.default", buildConfFile))
+
+  IO.copy(
+    fromInstaller ++ fromDefaults ++ fromDefaultsRoot,
+    CopyOptions().withOverwrite(false)
+  )
 
   val port       = bc.getInt("port")
   val hostname   = bc.getString("hostname")
@@ -58,6 +67,12 @@ prepareDevConfig := {
   log.info(
     s"Please edit database configuration file at '${(baseDir / "hibernate.properties").absolutePath}'"
   )
+  if (buildConfCreated) {
+    log.info(
+      s"Created '${buildConfFile.absolutePath}' - set devconfig.port there before running this " +
+        "task again if this is not your only instance"
+    )
+  }
   jpfWriteDevJars
     .all(ScopeFilter(inAggregates(LocalProject("allPlugins"), includeRoot = false)))
     .value
