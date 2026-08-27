@@ -49,7 +49,6 @@ import com.tle.web.sections.equella.annotation.PlugKey;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.BookmarkAndModify;
 import com.tle.web.sections.events.js.EventGenerator;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
 import com.tle.web.sections.js.JSAssignable;
 import com.tle.web.sections.js.generic.Js;
 import com.tle.web.sections.js.generic.function.PartiallyApply;
@@ -262,7 +261,6 @@ public class ImportTab extends AbstractInstitutionTab<ImportTab.ImportTabModel> 
       context
           .getBody()
           .addReadyStatements(
-              Js.call_s(ProgressRenderer.WEBKIT_PROGRESS_FRAME, JQueryCore.getJQueryCoreUrl()),
               Js.call_s(
                   ProgressRenderer.SHOW_PROGRESS_FUNCTION,
                   urlService.getAdminUrl() + "progress/?id=" + stagingId));

@@ -54,7 +54,6 @@ function unregisterUpload($progElem)
 	}
 }
 
-//override in the webkit hack
 function _getUploads()
 {
 	return allUploads;
@@ -63,68 +62,6 @@ function _getUploads()
 function _uploadsInProgress($progElem)
 {
 	return _getUploads().length !== 0;
-}
-
-// dodgy iframe hack for webkits inability to process ajax after a submit
-function setupWebkitFrame(jquery)
-{
-	if ($.browser.safari)
-	{
-		var crossOrigin = false;
-		try
-		{
-			var $webkitProgressFrame = $('#webkitProgressFrame', window.parent.document);
-		}
-		catch (exception)
-		{
-			if (exception.code == 18)
-			{
-				//same-origin policy error, continue anyway (hax on hax on hax)
-				crossOrigin = true;
-			}
-			else
-			{
-				throw exception;
-			}
-		}
-
-		if (crossOrigin || $webkitProgressFrame.length === 0)
-		{
-			$webkitProgressFrame = $('<iframe id="webkitProgressFrame" name="webkitProgressFrame"></iframe>');
-			var css = {
-				width : '0',
-				height : '0',
-				position : 'absolute',
-				top : -3000,
-				visibility : 'hidden'
-			};
-			$webkitProgressFrame.css(css);
-
-			$('BODY').append($webkitProgressFrame);
-
-			var doc = $webkitProgressFrame[0].contentWindow.document;
-			var base = document.getElementsByTagName("head")[0].baseURI;
-
-			doc.open();
-			doc.write('<html><head><base href="' + base + '"> </head><body></body></html>');
-			doc.close();
-
-			var docBody = doc.body;
-
-			var jqueryInclude = doc.createElement('script');
-			jqueryInclude.src = jquery;
-			jqueryInclude.type = "text/javascript";
-			docBody.appendChild(jqueryInclude);
-
-			var progressFuncs = doc.createElement('script');
-			progressFuncs.text = "function _getUploads(){return window.parent.allUploads;}\n" + updateProgression
-					+ "\n" + unregisterUpload + "\n" + _uploadsInProgress + "\n";
-			//debug('setupWebkitFrame: scripts -> ' + progressFuncs.text);
-			docBody.appendChild(progressFuncs);
-		}
-		return $webkitProgressFrame;
-	}
-	return null;
 }
 
 function updateProgression(progressUrl, $progElem, timer, callback)
@@ -203,19 +140,7 @@ function setupProgression(progressUrl, $progElem, $fileElem, callback)
 	_registerUpload($progElem);
 	function timerFunc(timer)
 	{
-		if ($.browser.safari)
-		{
-			var wkFrame = frames.webkitProgressFrame;
-			if (typeof (wkFrame) == 'undefined')
-			{
-				throw 'Dev error: need to call setupWebkitFrame upon page load!';
-			}
-			wkFrame.updateProgression(progressUrl, $progElem, timer, callback);
-		}
-		else
-		{
-			updateProgression(progressUrl, $progElem, timer, callback);
-		}
+		updateProgression(progressUrl, $progElem, timer, callback);
 	}
 
 	$progElem.css('display', 'block');

@@ -75,15 +75,6 @@ public class FileRenderer extends AbstractInputRenderer implements JSDisableable
       throws IOException {
     super.prepareFirstAttributes(writer, attrs);
 
-    if (renderBar) {
-      // This creates an Iframe which needs the URL to the jquery.js file.
-      writer
-          .getBody()
-          .addReadyStatements(
-              Js.call_s(
-                  ProgressRenderer.WEBKIT_PROGRESS_FRAME, urlHelper.url("jquerycore/jquery.js")));
-    }
-
     if (size > 0) {
       attrs.put("size", Integer.toString(size));
     }
