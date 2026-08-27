@@ -28,8 +28,9 @@ public class JQueryIDTabs implements JavascriptModule {
 
   public static final PreRenderable PRERENDER =
       new JQueryLibraryInclude(
-          "jquery.idTabs.min.js", //$NON-NLS-1$
-          JQueryTabs.PRERENDER);
+          "jquery.idTabs.js", //$NON-NLS-1$
+          JQueryTabs.PRERENDER)
+        .hasMin();
 
   @Override
   public String getDisplayName() {

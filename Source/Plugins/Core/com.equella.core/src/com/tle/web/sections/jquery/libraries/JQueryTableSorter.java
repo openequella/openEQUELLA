@@ -28,7 +28,7 @@ public class JQueryTableSorter implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.tablesorter.min.js", "tablesorter.css");
+      new JQueryLibraryInclude("jquery.tablesorter.js", "tablesorter.css").hasMin();
 
   @Override
   public String getDisplayName() {
