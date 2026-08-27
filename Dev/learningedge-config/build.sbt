@@ -1,20 +1,28 @@
+import com.typesafe.config.ConfigFactory
 import org.apache.commons.configuration.{FileConfiguration, PropertiesConfiguration}
 import Path.rebase
 
 prepareDevConfig := {
-  val bc              = buildConfig.value.getConfig("devconfig")
-  val javaHome        = file(System.getProperty("java.home"))
-  val baseDir         = baseDirectory.value
-  val srcRoot         = baseDir.getParentFile.getParentFile
+  val javaHome = file(System.getProperty("java.home"))
+  val baseDir  = baseDirectory.value
+  val srcRoot  = baseDir.getParentFile.getParentFile
+  // build.conf belongs at the repo root: it is an input to the build, not part
+  // of the generated dev configuration.
+  val buildConfFile    = srcRoot / "build.conf"
+  val buildConfCreated = !buildConfFile.exists()
+  // Parse it here rather than reading the buildConfig setting: that is evaluated
+  // once when the build loads, so an edit made afterwards would not be picked up
+  // until `reload`.
+  val configFile = file(sys.props.get("config.file").getOrElse(buildConfFile.getPath))
+  val bc         = ConfigFactory
+    .load(ConfigFactory.parseFile(configFile))
+    .withFallback(ConfigFactory.parseFile(srcRoot / "project/build-defaults.conf"))
+    .getConfig("devconfig")
   val pluginRoots     = Seq(srcRoot / "Source/Plugins", srcRoot / "Platform", srcRoot / "Interface")
   val installerConfig =
     (LocalProject("Installer") / baseDirectory).value / "data/server/learningedge-config"
-  val defaultsDir = baseDirectory.value / "defaults"
-  // Unlike everything else here, build.conf belongs at the repo root: it is an
-  // input to the build, not part of the generated dev configuration.
-  val buildConfFile    = srcRoot / "build.conf"
-  val buildConfCreated = !buildConfFile.exists()
-  val fromInstaller    = Seq(
+  val defaultsDir   = baseDirectory.value / "defaults"
+  val fromInstaller = Seq(
     installerConfig / "hikari.properties"
   ).pair(rebase(installerConfig, baseDir))
   val fromDefaults = Seq(
