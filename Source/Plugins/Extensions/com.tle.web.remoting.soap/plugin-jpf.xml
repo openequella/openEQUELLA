@@ -9,7 +9,7 @@
 					servlet is mapped to
 					/services/*, you would need "/SoapService50" here in order to
 					match "/services/SoapService50".</doc-text>
-      </doc>A
+      </doc>
     </parameter-def>
     <parameter-def id="serviceInterface" multiplicity="none-or-one">
       <doc>
