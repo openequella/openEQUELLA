@@ -566,39 +566,6 @@
     <parameter id="inBean" value="bean:com.tle.web.entity.services.soap.interceptor.LegacyPythonClientInInterceptor" />
     <parameter id="outBean" value="bean:com.tle.web.entity.services.soap.interceptor.TokenHeaderOutInterceptor" />
   </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="standardSoapInterface51">
-    <parameter id="path" value="/SoapService51" />
-    <parameter id="path" value="/SoapService50" />
-    <parameter id="serviceInterface" value="com.tle.web.entity.services.SoapService50" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.SoapServiceImpl" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="standardSoapInterface41">
-    <parameter id="path" value="/SoapService41" />
-    <parameter id="serviceInterface" value="com.tle.web.entity.services.SoapService41" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.SoapServiceImpl" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapInterfaceV1">
-    <parameter id="path" value="/SoapInterfaceV1" />
-    <parameter id="serviceInterface" value="com.tle.core.remoting.SoapInterfaceV1" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.SoapInterfaceV1Impl" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapInterfaceV2">
-    <parameter id="path" value="/SoapInterfaceV2" />
-    <parameter id="serviceInterface" value="com.tle.core.remoting.SoapInterfaceV2" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.SoapInterfaceV2Impl" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapInterfaceTools">
-    <parameter id="path" value="/tools.service" />
-    <parameter id="serviceNamespace" value="http://soap.remoting.web.tle.com" />
-    <parameter id="serviceInterface" value="com.tle.core.remoting.ToolsService" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.ToolsServiceImpl" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapInterfaceCourse">
-    <parameter id="path" value="/calcourses.service" />
-    <parameter id="serviceNamespace" value="http://soap.remoting.web.tle.com" />
-    <parameter id="serviceInterface" value="com.tle.web.entity.services.SoapCourseService" />
-    <parameter id="bean" value="bean:com.tle.web.entity.services.SoapCourseServiceImpl" />
-  </extension>
   <extension plugin-id="com.tle.web.services" point-id="invoker" id="privilegeInvoker">
     <parameter id="class" value="com.tle.common.security.remoting.RemotePrivilegeTreeService" />
     <parameter id="bean" value="bean:remotePrivilegeTreeService" />
@@ -1757,16 +1724,6 @@
   <extension plugin-id="com.tle.web.itemadmin" point-id="bulkExtension" id="bulkOp_2">
     <parameter id="bean" value="bean:com.tle.web.bulk.executescript.BulkExecuteScriptOperation" />
   </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="usermanagementMethods">
-    <parameter id="path" value="/SoapService50" />
-    <parameter id="serviceInterface" value="com.tle.core.usermanagement.soap.TLEUserManagementSoapInterface" />
-    <parameter id="bean" value="bean:com.tle.core.usermanagement.soap.TLEUserManagementSoapService" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="usermanagement51Methods">
-    <parameter id="path" value="/SoapService51" />
-    <parameter id="serviceInterface" value="com.tle.core.usermanagement.soap.TLEUserManagementSoapInterface51" />
-    <parameter id="bean" value="bean:com.tle.core.usermanagement.soap.TLEUserManagementSoapService" />
-  </extension>
   <extension plugin-id="com.tle.core.metadata" point-id="metadataHandlers" id="defaultHandler">
     <parameter id="bean" value="bean:com.tle.core.metadata.exiftool.handler.ExifTool" />
     <parameter id="order" value="100" />
@@ -2015,11 +1972,6 @@
   <extension plugin-id="com.tle.web.core" point-id="webServlet" id="legacyRSSServlet">
     <parameter id="bean" value="bean:com.tle.web.hierarchy.legacy.LegacyRSSServlet" />
     <parameter id="url-pattern" value="/rss/search/" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="hierarchyMethods">
-    <parameter id="path" value="/SoapService51" />
-    <parameter id="serviceInterface" value="com.tle.web.hierarchy.soap.HierarchySoapInterface" />
-    <parameter id="bean" value="bean:com.tle.web.hierarchy.soap.HierarchySoapService" />
   </extension>
   <extension plugin-id="com.tle.web.itemlist" point-id="itemListExtension" id="addToHierarchyLink">
     <parameter id="bean" value="bean:com.tle.web.hierarchy.itemlist.AddToHierarchyLink" />
@@ -2310,12 +2262,6 @@
   </extension>
   <extension plugin-id="com.tle.web.viewitem.summary" point-id="attachmentViewFilter" id="calAttachmentViewFilter">
     <parameter id="class" value="bean:com.tle.cal.web.CALAttachmentViewFilter" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="activationEndpoint">
-    <parameter id="path" value="/calactivation.service" />
-    <parameter id="serviceInterface" value="com.tle.web.activation.soap.SoapActivationService" />
-    <parameter id="bean" value="bean:com.tle.web.activation.soap.SoapActivationService" />
-    <parameter id="serviceNamespace" value="http://service.web.cal.tle.com" />
   </extension>
   <extension plugin-id="com.tle.web.services" point-id="invoker" id="serviceMapping_2">
     <parameter id="class" value="com.tle.common.remotesqlquerying.RemoteRemoteSqlQueryingService" />
@@ -3811,11 +3757,6 @@
   <extension plugin-id="com.tle.core.security" point-id="privilegeTreeProviders" id="taxonomyPrivilegeTreeProvider">
     <parameter id="provider" value="bean:com.tle.core.taxonomy.TaxonomyPrivilegeTreeProvider" />
   </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapEndpoint">
-    <parameter id="path" value="/taxonomyTerm.service" />
-    <parameter id="serviceInterface" value="com.tle.core.taxonomy.TermSoapService" />
-    <parameter id="bean" value="bean:com.tle.core.taxonomy.TermSoapService" />
-  </extension>
   <extension plugin-id="com.tle.core.migration" point-id="migration" id="termUuidMigration">
     <parameter id="id" value="com.tle.core.taxonomy.institution.migration.TermUuidMigration" />
     <parameter id="depends" value="com.tle.core.taxonomy.schema.MigrateOldTaxonomyToNew" />
@@ -3848,13 +3789,6 @@
     <parameter id="nameKey" value="com.equella.core.workflow.portal.name" />
     <parameter id="descriptionKey" value="com.equella.core.workflow.portal.description" />
     <parameter id="node" value="PORTLET_TASKS" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint-interface" id="taskListMethods">
-    <parameter id="path" value="/SoapService51" />
-    <parameter id="path" value="/SoapService50" />
-    <parameter id="path" value="/SoapService41" />
-    <parameter id="serviceInterface" value="com.tle.web.workflow.soap.TaskListSoapInterface" />
-    <parameter id="bean" value="bean:com.tle.web.workflow.soap.TaskListSoapService" />
   </extension>
   <extension plugin-id="com.tle.web.sections" point-id="sectionTree" id="activations">
     <parameter id="path" value="/access/activations.do" />
@@ -3964,11 +3898,6 @@
   </extension>
   <extension plugin-id="com.tle.web.itemlist" point-id="itemListFactoryExtension" id="scrapbookResultFactory">
     <parameter id="bean" value="bean:com.tle.mycontent.web.search.MyContentEntryFactory" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="soapService">
-    <parameter id="path" value="/ScrapbookSoapService" />
-    <parameter id="serviceInterface" value="com.tle.mycontent.soap.ScrapbookSoapService" />
-    <parameter id="bean" value="bean:com.tle.mycontent.soap.ScrapbookSoapService" />
   </extension>
   <extension plugin-id="com.tle.web.itemadmin" point-id="withinExtension" id="myContentWithin">
     <parameter id="id" value="myContentWithin" />
@@ -4489,21 +4418,6 @@
   <extension plugin-id="com.tle.web.core" point-id="webServlet" id="cxfServlet">
     <parameter id="url-pattern" value="/services/*" />
     <parameter id="bean" value="bean:com.tle.web.remoting.soap.cxf.CXFHandler" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="Soap51Endpoint">
-    <parameter id="path" value="/SoapService51" />
-    <parameter id="serviceName" value="SoapService51" />
-    <parameter id="serviceNamespace" value="http://soap.remoting.web.tle.com" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="Soap50Endpoint">
-    <parameter id="path" value="/SoapService50" />
-    <parameter id="serviceName" value="SoapService50" />
-    <parameter id="serviceNamespace" value="http://soap.remoting.web.tle.com" />
-  </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="endpoint" id="Soap41Endpoint">
-    <parameter id="path" value="/SoapService41" />
-    <parameter id="serviceName" value="SoapService41" />
-    <parameter id="serviceNamespace" value="http://soap.remoting.web.tle.com" />
   </extension>
   <extension plugin-id="com.tle.core.entity" point-id="entityService" id="workflowEntityService">
     <parameter id="serviceClass" value="bean:com.tle.core.workflow.service.WorkflowService" />
