@@ -19,6 +19,7 @@ import { Card, CardContent, Divider, Grid } from "@mui/material";
 import { flow, identity, pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
 import { useContext, useEffect, useState, useReducer } from "react";
+import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
 import GeneralDetailsSection, {
   checkValidations,
@@ -49,7 +50,6 @@ import {
   generateApiDetails,
   generatePlatform,
   oeqDetailsList,
-  defaultApiDetails,
 } from "./OidcSettingsHelper";
 import * as O from "fp-ts/Option";
 import * as R from "fp-ts/Record";
@@ -132,14 +132,13 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
   }, [appErrorHandler, status]);
 
   // Update the corresponding value in idpConfigurations state based on the provided key.
-  const onConfigChange = (key: string, newValue: unknown) =>
-    dispatch({
-      type: "configure",
-      config: {
-        ...config,
-        [key]: newValue,
-      },
-    });
+  const onPlainConfigChange = (key: string, newValue: unknown) =>
+    dispatch({ type: "configure-plain-field", key, value: newValue });
+
+  // The role claim drives whether there is any role configuration at all, so it gets its own action
+  // rather than going through `onPlainConfigChange`.
+  const onRoleClaimChange = (roleClaim: string) =>
+    dispatch({ type: "configure-role-claim", roleClaim });
 
   const onPlatformChange = (newValue: string) =>
     pipe(
@@ -147,37 +146,30 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
       O.fromPredicate(OEQ.Codec.Oidc.IdentityProviderPlatformCodec.is),
       O.fold(
         () => appErrorHandler(`Unsupported platform ${newValue}`),
-        (platform) => {
-          // If user switch back to the initial platform, show the initial API details.
-          const apiDetails: OEQ.Oidc.RestApiDetails =
-            platform === initialConfig.platform
-              ? {
-                  apiUrl: initialConfig.apiUrl,
-                  apiClientId: initialConfig.apiClientId,
-                }
-              : defaultApiDetails;
-          dispatch({
-            type: "configure",
-            config: {
-              ...config,
-              platform,
-              ...apiDetails,
-            },
-          });
-        },
+        (platform) => dispatch({ type: "configure-platform", platform }),
       ),
     );
 
+  const onDefaultRolesChange = (roles: ReadonlySet<string>) =>
+    dispatch({
+      type: "configure-plain-field",
+      key: "defaultRoles",
+      value: roles,
+    });
+
+  const onCustomRolesChange = (customRoles: CustomRolesMappings) =>
+    dispatch({ type: "configure-custom-roles", customRoles });
+
   const generalDetailsRenderOptions = generateGeneralDetails(
     config,
-    onConfigChange,
+    onPlainConfigChange,
     showValidationErrors,
     serverHasConfig,
   );
 
   const apiDetailsRenderOptions = generateApiDetails(
     config,
-    onConfigChange,
+    onPlainConfigChange,
     showValidationErrors,
     // OKTA platform doesn't have client secret field which means there is no secret configuration in the server.
     serverHasConfig && initialConfig.platform !== "OKTA",
@@ -227,10 +219,7 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
       TE.match(
         (e) => {
           appErrorHandler(e);
-          dispatch({
-            type: "configure",
-            config,
-          });
+          dispatch({ type: "save-failed" });
         },
         () => {
           // Reset the initial values since user has saved the settings.
@@ -299,7 +288,7 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
                 primaryText={defaultRoleTitle}
                 secondaryText={defaultRoleDesc}
                 value={config.defaultRoles}
-                onChange={(role) => onConfigChange("defaultRoles", role)}
+                onChange={onDefaultRolesChange}
               />
 
               <SettingsListControl
@@ -310,23 +299,7 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
                   value: config.roleConfig?.roleClaim,
                   disabled: false,
                   required: true,
-                  onChange: (value) => {
-                    const roleConfig = isNonEmptyString(value)
-                      ? {
-                          roleClaim: value,
-                          customRoles:
-                            config.roleConfig?.customRoles ?? new Map(),
-                        }
-                      : undefined;
-
-                    dispatch({
-                      type: "configure",
-                      config: {
-                        ...config,
-                        roleConfig,
-                      },
-                    });
-                  },
+                  onChange: onRoleClaimChange,
                   showValidationErrors,
                 })}
               />
@@ -334,23 +307,12 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
               {pipe(
                 config.roleConfig?.roleClaim,
                 O.fromPredicate(isNonEmptyString),
-                O.map((roleClaim) => (
+                O.map(() => (
                   <CustomRolesMappingControl
                     initialMappings={
                       config.roleConfig?.customRoles ?? new Map()
                     }
-                    onChange={(value) =>
-                      dispatch({
-                        type: "configure",
-                        config: {
-                          ...config,
-                          roleConfig: {
-                            roleClaim,
-                            customRoles: value,
-                          },
-                        },
-                      })
-                    }
+                    onChange={onCustomRolesChange}
                     strings={customRoleDialogStrings}
                   />
                 )),
@@ -365,7 +327,8 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
                   value: config.userIdAttribute,
                   disabled: false,
                   required: false,
-                  onChange: (value) => onConfigChange("userIdAttribute", value),
+                  onChange: (value) =>
+                    onPlainConfigChange("userIdAttribute", value),
                   showValidationErrors,
                 })}
               />

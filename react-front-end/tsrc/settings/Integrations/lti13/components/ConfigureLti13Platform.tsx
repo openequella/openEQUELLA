@@ -226,10 +226,7 @@ const ConfigureLti13Platform = ({
 
   // Update the corresponding value in generalDetailsRenderOptions based on the provided key.
   const onGeneralDetailsChange = (key: string, newValue: unknown) =>
-    setLtiGeneralDetails({
-      ...ltiGeneralDetails,
-      [key]: newValue,
-    });
+    setLtiGeneralDetails((current) => ({ ...current, [key]: newValue }));
 
   /**
    * Build the render options for GeneralDetailsSection.
