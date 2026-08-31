@@ -15,23 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Switch from "@mui/material/Switch";
 import * as O from "fp-ts/Option";
 import { isEqual } from "lodash";
 import { getBaseUrl } from "../../../AppConfig";
 import {
-  FieldRenderOptions,
+  FieldDescriptor,
   passwordMask,
-  passwordTextFiled,
-  plainTextFiled,
 } from "../../../components/GeneralDetailsSection";
-import {
-  FormControl,
-  ListItem,
-  ListItemText,
-  MenuItem,
-  Select,
-} from "@mui/material";
+import { ListItem, ListItemText, MenuItem } from "@mui/material";
 import { absurd, constTrue, pipe } from "fp-ts/function";
 import SettingsList from "../../../components/SettingsList";
 import SettingsListConfiguration from "../../../components/SettingsListConfiguration";
@@ -72,7 +63,6 @@ const {
     apiClientSecretDesc,
   },
 } = languageStrings.settings.integration.oidc.apiDetails;
-const { select: selectLabel } = languageStrings.common.action;
 const { missingValue, invalidUrl } = languageStrings.error;
 const {
   title: oeqDetailsTitle,
@@ -110,36 +100,22 @@ export const defaultConfig: OEQ.Oidc.IdentityProvider = {
   ...defaultApiDetails,
 };
 
-const platformSelector = (
-  value: OEQ.Oidc.IdentityProviderPlatform,
-  onChange: (value: string) => void,
-) => (
-  <FormControl size="small" fullWidth>
-    <Select
-      aria-label={`${selectLabel} ${platformLabel}`}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      variant="outlined"
-    >
-      {pipe(
-        platforms,
-        M.toArray(S.Ord),
-        A.map(([platform, label]) => (
-          <MenuItem key={platform} value={platform}>
-            {label}
-          </MenuItem>
-        )),
-      )}
-    </Select>
-  </FormControl>
+// Built once, since the options never change.
+const platformOptions = pipe(
+  platforms,
+  M.toArray(S.Ord),
+  A.map(([platform, label]) => (
+    <MenuItem key={platform} value={platform}>
+      {label}
+    </MenuItem>
+  )),
 );
 
 /**
- * Build the render options for GeneralDetailsSection.
+ * Build the field descriptors for the general details section. Pure data: the change handler and
+ * the validation display flag are supplied where the section is rendered.
  *
  * @param fields Contains value of each field.
- * @param onChange Function to be called when a field is changed.
- * @param showValidationErrors Whether to show validation errors for each field.
  * @param isConfigured Whether the server already has the general details.
  */
 export const generateGeneralDetails = (
@@ -154,245 +130,182 @@ export const generateGeneralDetails = (
     usernameClaim,
     seamlessSso,
   }: OEQ.Oidc.IdentityProvider,
-  onChange: (key: string, value: unknown) => void,
-  showValidationErrors: boolean,
   isConfigured: boolean,
-): Record<string, FieldRenderOptions> => ({
+): Record<string, FieldDescriptor> => ({
   enabled: {
+    kind: "switch",
     label: enableLabel,
     required: true,
-    component: (
-      <Switch
-        required
-        checked={enabled}
-        onChange={(event) => onChange("enabled", event.target.checked)}
-        aria-label={enableLabel}
-      />
-    ),
+    fieldKey: "enabled",
+    checked: enabled,
   },
   issuer: {
+    kind: "text",
     label: issuerLabel,
     desc: issuerDesc,
     required: true,
     validate: isNonEmptyString,
-    component: plainTextFiled({
-      name: issuerLabel,
-      value: issuer,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("issuer", value),
-      showValidationErrors,
-      validate: isNonEmptyString,
-      errorMessage: missingValue,
-    }),
+    fieldKey: "issuer",
+    value: issuer,
+    disabled: false,
+    errorMessage: missingValue,
   },
   authCodeClientId: {
+    kind: "text",
     label: authCodeClientIdLabel,
     required: true,
     validate: isNonEmptyString,
-    component: plainTextFiled({
-      name: authCodeClientIdLabel,
-      value: authCodeClientId,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("authCodeClientId", value),
-      showValidationErrors,
-      validate: isNonEmptyString,
-      errorMessage: missingValue,
-    }),
+    fieldKey: "authCodeClientId",
+    value: authCodeClientId,
+    disabled: false,
+    errorMessage: missingValue,
   },
   authCodeClientSecret: {
+    kind: "password",
     label: authCodeClientSecretLabel,
     required: true,
     // Validation is not required for updating but required for the initial creation.
     validate: isConfigured ? constTrue : isNonEmptyString,
-    component: passwordTextFiled({
-      name: authCodeClientSecretLabel,
-      value: authCodeClientSecret,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("authCodeClientSecret", value),
-      showValidationErrors,
-      validate: isConfigured ? constTrue : isNonEmptyString,
-      errorMessage: missingValue,
-      placeholder: isConfigured ? passwordMask : undefined,
-    }),
+    fieldKey: "authCodeClientSecret",
+    value: authCodeClientSecret,
+    disabled: false,
+    placeholder: isConfigured ? passwordMask : undefined,
+    errorMessage: missingValue,
   },
   authUrl: {
+    kind: "text",
     label: authUrlLabel,
     desc: authUrlDesc,
     required: true,
     validate: isValidURL,
-    component: plainTextFiled({
-      name: authUrlLabel,
-      value: authUrl,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("authUrl", value),
-      showValidationErrors,
-      validate: isValidURL,
-      errorMessage: invalidUrl,
-    }),
+    fieldKey: "authUrl",
+    value: authUrl,
+    disabled: false,
+    errorMessage: invalidUrl,
   },
   keysetUrl: {
+    kind: "text",
     label: keysetUrlLabel,
     desc: keysetUrlDesc,
     required: true,
     validate: isValidURL,
-    component: plainTextFiled({
-      name: keysetUrlLabel,
-      value: keysetUrl,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("keysetUrl", value),
-      showValidationErrors,
-      validate: isValidURL,
-      errorMessage: invalidUrl,
-    }),
+    fieldKey: "keysetUrl",
+    value: keysetUrl,
+    disabled: false,
+    errorMessage: invalidUrl,
   },
   tokenUrl: {
+    kind: "text",
     label: tokenUrlLabel,
     desc: tokenUrlDesc,
     required: true,
     validate: isValidURL,
-    component: plainTextFiled({
-      name: tokenUrlLabel,
-      value: tokenUrl,
-      disabled: false,
-      required: true,
-      onChange: (value) => onChange("tokenUrl", value),
-      showValidationErrors,
-      validate: isValidURL,
-      errorMessage: invalidUrl,
-    }),
+    fieldKey: "tokenUrl",
+    value: tokenUrl,
+    disabled: false,
+    errorMessage: invalidUrl,
   },
   usernameClaim: {
+    kind: "text",
     label: usernameClaimLabel,
     desc: usernameClaimDesc,
     required: false,
-    component: plainTextFiled({
-      name: usernameClaimLabel,
-      value: usernameClaim,
-      disabled: false,
-      required: false,
-      onChange: (value) => onChange("usernameClaim", value),
-      showValidationErrors,
-    }),
+    fieldKey: "usernameClaim",
+    value: usernameClaim,
+    disabled: false,
   },
   seamlessSso: {
+    kind: "switch",
     label: seamlessSsoLabel,
     desc: seamlessSsoDesc,
     required: false,
-    component: (
-      <Switch
-        checked={seamlessSso}
-        onChange={(event) => onChange("seamlessSso", event.target.checked)}
-        aria-label={seamlessSsoLabel}
-      />
-    ),
+    fieldKey: "seamlessSso",
+    checked: seamlessSso,
   },
 });
 
 const apiDetails = (
-  onChange: (key: string, value: unknown) => void,
-  showValidationErrors: boolean,
   { apiUrl, apiClientId, apiClientSecret }: OEQ.Oidc.IdentityProvider,
   isSecretConfigured: boolean,
-): Record<string, FieldRenderOptions> => {
+): Record<string, FieldDescriptor> => {
   return {
     apiUrl: {
+      kind: "text",
       label: apiUrlLabel,
       desc: apiUrlDesc,
       required: true,
       validate: isValidURL,
-      component: plainTextFiled({
-        name: apiUrlLabel,
-        value: apiUrl,
-        disabled: false,
-        required: true,
-        onChange: (value) => onChange("apiUrl", value),
-        showValidationErrors,
-        validate: isValidURL,
-        errorMessage: invalidUrl,
-      }),
+      fieldKey: "apiUrl",
+      value: apiUrl,
+      disabled: false,
+      errorMessage: invalidUrl,
     },
     apiClientId: {
+      kind: "text",
       label: apiClientIdLabel,
       desc: apiClientIdDesc,
       required: true,
       validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: apiClientIdLabel,
-        value: apiClientId,
-        disabled: false,
-        required: true,
-        onChange: (value) => onChange("apiClientId", value),
-        showValidationErrors,
-        validate: isNonEmptyString,
-        errorMessage: missingValue,
-      }),
+      fieldKey: "apiClientId",
+      value: apiClientId,
+      disabled: false,
+      errorMessage: missingValue,
     },
     apiClientSecret: {
+      kind: "password",
       label: apiClientSecretLabel,
       desc: apiClientSecretDesc,
       required: true,
       // Validation is not required for updating but required for the initial creation.
       validate: isSecretConfigured ? constTrue : isNonEmptyString,
-      component: passwordTextFiled({
-        name: apiClientSecretLabel,
-        value: apiClientSecret,
-        disabled: false,
-        required: true,
-        onChange: (value) => onChange("apiClientSecret", value),
-        showValidationErrors,
-        validate: isSecretConfigured ? constTrue : isNonEmptyString,
-        errorMessage: missingValue,
-        placeholder: isSecretConfigured ? passwordMask : undefined,
-      }),
+      fieldKey: "apiClientSecret",
+      value: apiClientSecret,
+      disabled: false,
+      placeholder: isSecretConfigured ? passwordMask : undefined,
+      errorMessage: missingValue,
     },
   };
 };
 
 /**
- * Generate the render options for the platform selector.
+ * The `fieldKey` of the platform selector. The page routes this field's changes to a dedicated
+ * action - switching platform swaps the API detail values over as well - so it needs to recognise
+ * the key that `generatePlatform` hands out.
+ */
+export const platformFieldKey = "platform";
+
+/**
+ * Generate the descriptor for the platform selector.
  *
  * @param platform Current selected platform.
- * @param platformOnChange Function to be called when the platform is changed.
  */
 export const generatePlatform = (
   platform: OEQ.Oidc.IdentityProviderPlatform,
-  platformOnChange: (newValue: string) => void,
-): Record<string, FieldRenderOptions> => ({
-  platform: {
+): Record<string, FieldDescriptor> => ({
+  [platformFieldKey]: {
+    kind: "select",
     label: platformLabel,
     required: true,
     validate: isNonEmptyString,
-    component: platformSelector(platform, platformOnChange),
+    fieldKey: platformFieldKey,
+    value: platform,
+    options: platformOptions,
   },
 });
 
 /**
- * Generate the render options for the API configuration of the selected identity providers.
+ * Generate the field descriptors for the API configuration of the selected identity providers.
  *
  * @param idpDetails Contains the value of the platform specific details.
- * @param apiDetailsOnChange Function to be called when a platform specific field is changed.
- * @param showValidationErrors Whether to show validation errors for each field.
  * @param isSecretConfigured Whether the server already has the API secrete.
  */
 export const generateApiDetails = (
   idpDetails: OEQ.Oidc.IdentityProvider,
-  apiDetailsOnChange: (key: string, value: unknown) => void,
-  showValidationErrors: boolean,
   isSecretConfigured: boolean,
-): Record<string, FieldRenderOptions> => {
+): Record<string, FieldDescriptor> => {
   const platform = idpDetails.platform;
 
-  const apiCommonFields = apiDetails(
-    apiDetailsOnChange,
-    showValidationErrors,
-    idpDetails,
-    isSecretConfigured,
-  );
+  const apiCommonFields = apiDetails(idpDetails, isSecretConfigured);
   const { apiUrl, apiClientId, apiClientSecret } = apiCommonFields;
 
   switch (platform) {

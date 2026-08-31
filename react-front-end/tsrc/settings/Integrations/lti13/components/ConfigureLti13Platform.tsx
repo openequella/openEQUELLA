@@ -22,7 +22,7 @@ import { pipe } from "fp-ts/function";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useContext, useState } from "react";
+import { memo, useCallback, useContext, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { CustomRolesMappings } from "../../../../components/CustomRoleHelper";
 import SettingPageTemplate from "../../../../components/SettingPageTemplate";
@@ -41,8 +41,7 @@ import AccessControlSection, {
 } from "./AccessControlSection";
 import GeneralDetailsSection, {
   checkValidations,
-  FieldRenderOptions,
-  plainTextFiled,
+  FieldDescriptor,
 } from "../../../../components/GeneralDetailsSection";
 import { validateUsernameClaim } from "./LtiUsernameClaimParser";
 import RoleMappingsSection from "./RoleMappingsSection";
@@ -160,6 +159,14 @@ export interface ConfigureLti13PlatformProps
   KeyRotationSection?: React.ReactNode;
 }
 
+/**
+ * Typing in a general details field re-renders this whole page on every keystroke. Memoising these
+ * two sections lets React skip them each time, which is safe because none of their props change
+ * while a field is being edited.
+ */
+const MemoAccessControlSection = memo(AccessControlSection);
+const MemoRoleMappingsSection = memo(RoleMappingsSection);
+
 // An empty string should be allowed as users may put some values in and delete them later.
 const validateClaim = (claim: unknown) =>
   S.isString(claim) && (S.isEmpty(claim) || validateUsernameClaim(claim));
@@ -225,124 +232,92 @@ const ConfigureLti13Platform = ({
     useState<CustomRolesMappings>(value.customRoles);
 
   // Update the corresponding value in generalDetailsRenderOptions based on the provided key.
-  const onGeneralDetailsChange = (key: string, newValue: unknown) =>
-    setLtiGeneralDetails((current) => ({ ...current, [key]: newValue }));
+  // Every field is memoised on a shallow comparison of its props, so this has to keep the same
+  // identity across renders; the functional update is what lets it, since there is nothing left
+  // for it to close over - `current` is supplied by React at the point the update is applied.
+  const onGeneralDetailsChange = useCallback(
+    (key: string, newValue: string | boolean) =>
+      setLtiGeneralDetails((current) => ({ ...current, [key]: newValue })),
+    [],
+  );
 
   /**
-   * Build the render options for GeneralDetailsSection.
+   * Describe the general details fields as data; the change handler and validation display flag
+   * are supplied on the section below.
    */
-  const ltiGeneralDetailsRenderOptions: Record<string, FieldRenderOptions> = {
+  const ltiGeneralDetailsRenderOptions: Record<string, FieldDescriptor> = {
     platformId: {
+      kind: "text",
       label: platformId,
       required: true,
       validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: platformId,
-        value: ltiGeneralDetails.platformId,
-        // Disable platform ID field if there is a pre-defined value(ID can't be changed in edit page).
-        disabled: !S.isEmpty(value?.generalDetails["platformId"] ?? ""),
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("platformId", value),
-        showValidationErrors,
-        validate: isNonEmptyString,
-      }),
+      fieldKey: "platformId",
+      value: ltiGeneralDetails.platformId,
+      disabled: !S.isEmpty(value?.generalDetails["platformId"] ?? ""),
     },
     name: {
+      kind: "text",
       label: name,
       required: true,
       validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: name,
-        value: ltiGeneralDetails.name,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("name", value),
-        showValidationErrors,
-        validate: isNonEmptyString,
-      }),
+      fieldKey: "name",
+      value: ltiGeneralDetails.name,
+      disabled: false,
     },
     clientId: {
+      kind: "text",
       label: clientId,
       required: true,
       validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: clientId,
-        value: ltiGeneralDetails.clientId,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("clientId", value),
-        showValidationErrors,
-        validate: isNonEmptyString,
-      }),
+      fieldKey: "clientId",
+      value: ltiGeneralDetails.clientId,
+      disabled: false,
     },
     authUrl: {
+      kind: "text",
       label: platformAuthenticationRequestURL,
       desc: needUrl,
       required: true,
       validate: validateUrl,
-      component: plainTextFiled({
-        name: platformAuthenticationRequestURL,
-        value: ltiGeneralDetails.authUrl,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("authUrl", value),
-        showValidationErrors,
-        validate: validateUrl,
-      }),
+      fieldKey: "authUrl",
+      value: ltiGeneralDetails.authUrl,
+      disabled: false,
     },
     keysetUrl: {
+      kind: "text",
       label: platformKeysetURL,
       desc: needUrl,
       required: true,
       validate: validateUrl,
-      component: plainTextFiled({
-        name: platformKeysetURL,
-        value: ltiGeneralDetails.keysetUrl,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("keysetUrl", value),
-        showValidationErrors,
-        validate: validateUrl,
-      }),
+      fieldKey: "keysetUrl",
+      value: ltiGeneralDetails.keysetUrl,
+      disabled: false,
     },
     usernameClaim: {
+      kind: "text",
       label: usernameClaim,
       desc: usernameClaimDesc,
       required: false,
       validate: validateClaim,
-      component: plainTextFiled({
-        name: usernameClaim,
-        value: ltiGeneralDetails.usernameClaim,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernameClaim", value),
-        showValidationErrors,
-        validate: validateClaim,
-      }),
+      fieldKey: "usernameClaim",
+      value: ltiGeneralDetails.usernameClaim,
+      disabled: false,
     },
     usernamePrefix: {
+      kind: "text",
       label: usernamePrefix,
       required: false,
-      component: plainTextFiled({
-        name: usernamePrefix,
-        value: ltiGeneralDetails.usernamePrefix,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernamePrefix", value),
-        showValidationErrors,
-      }),
+      fieldKey: "usernamePrefix",
+      value: ltiGeneralDetails.usernamePrefix,
+      disabled: false,
     },
     usernameSuffix: {
+      kind: "text",
       label: usernameSuffix,
       required: false,
-      component: plainTextFiled({
-        name: usernameSuffix,
-        value: ltiGeneralDetails.usernameSuffix,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernameSuffix", value),
-        showValidationErrors,
-      }),
+      fieldKey: "usernameSuffix",
+      value: ltiGeneralDetails.usernameSuffix,
+      disabled: false,
     },
   };
 
@@ -449,13 +424,15 @@ const ConfigureLti13Platform = ({
             <GeneralDetailsSection
               title={title}
               fields={ltiGeneralDetailsRenderOptions}
+              onChange={onGeneralDetailsChange}
+              showValidationErrors={showValidationErrors}
             />
           </Grid>
 
           <Divider variant="middle" />
 
           <Grid sx={{ mt: 2 }}>
-            <AccessControlSection
+            <MemoAccessControlSection
               aclExpression={aclExpression}
               setAclExpression={setAclExpression}
               unknownUserHandling={selectedUnknownUserHandling}
@@ -471,7 +448,7 @@ const ConfigureLti13Platform = ({
           <Divider variant="middle" />
 
           <Grid sx={{ mt: 2 }}>
-            <RoleMappingsSection
+            <MemoRoleMappingsSection
               instructorRoles={selectedInstructorRoles}
               setInstructorRoles={setSelectedInstructorRoles}
               customRolesMapping={selectedCustomRolesMapping}

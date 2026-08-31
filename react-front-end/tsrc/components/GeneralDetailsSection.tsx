@@ -15,37 +15,120 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ListItem, ListItemText, TextField, Typography } from "@mui/material";
+import {
+  FormControl,
+  ListItem,
+  ListItemText,
+  Select,
+  Switch,
+  TextField,
+  Typography,
+} from "@mui/material";
 import * as A from "fp-ts/Array";
-import { pipe } from "fp-ts/function";
+import { absurd, pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as R from "fp-ts/Record";
 import * as React from "react";
+import { memo } from "react";
 import SettingsList from "./SettingsList";
 import SettingsListControl from "./SettingsListControl";
 import { languageStrings } from "../util/langstrings";
 import { OrdAsIs } from "../util/Ord";
 
+const { select: selectLabel } = languageStrings.common.action;
+
 // unicode: U+2022 bullet
 export const passwordMask = "••••••••••";
 
 /**
- * The base field render options for the general details section.
+ * What every field of a general details section says about itself, regardless of the kind of
+ * control it is edited with.
  */
-export interface FieldRenderOptions {
-  /** The label show in the left hand side for the input. */
+interface FieldBasics {
+  /** The label shown on the left hand side of the row, and used as the control's aria-label. */
   label: string;
-  /** The secondary text showed under the label. */
+  /** The secondary text shown under the label. */
   desc?: string;
   /** `true` if the field must have a non-empty value. */
   required: boolean;
   /** Function to check whether the value meets certain requirements. */
   validate?: (value: unknown) => boolean;
-  /** Component to be rendered for the field. */
-  component: React.JSX.Element;
+  /** Identifies the field within the form, and is handed back to `onChange`. */
+  fieldKey: string;
 }
 
-export interface GeneralDetailsSectionProps {
+/**
+ * A field of a general details section, described as data rather than as a pre-built element for a better re-render performance.
+ */
+export type FieldDescriptor = FieldBasics &
+  (
+    | {
+        /** A single-line input, shown masked when `password`. */
+        kind: "text" | "password";
+        /** The current value of the field. */
+        value: string | undefined;
+        /** `true` if the field cannot be edited. */
+        disabled: boolean;
+        /** The error message to show under the field when `validate` fails. */
+        errorMessage?: string;
+        /** The placeholder to show while the field is empty. */
+        placeholder?: string;
+      }
+    | {
+        kind: "switch";
+        /** Whether the switch is on. */
+        checked: boolean;
+      }
+    | {
+        kind: "select";
+        /** The currently selected option. */
+        value: string;
+        /**
+         * The options to choose from, as `MenuItem`s.
+         *
+         * Build these once - at module level, or in a `useMemo` when they depend on props. Fields
+         * are skipped based on a shallow comparison of their descriptor, and an array rebuilt on
+         * every render is a new object every time even when its contents are identical, so this
+         * field would silently be re-rendered on every keystroke anywhere in the form.
+         */
+        options: React.JSX.Element[];
+      }
+  );
+
+/**
+ * What the section supplies to every one of its fields.
+ */
+interface FieldWiring {
+  /**
+   * Called when the user edits any field: `fieldKey` says which one, `value` is what they entered.
+   * A typical handler updates that one entry of the form state:
+   *
+   * ```ts
+   * const onChange = useCallback(
+   *   (key: string, value: string | boolean) =>
+   *     setForm((current) => ({ ...current, [key]: value })),
+   *   [],
+   * );
+   * ```
+   *
+   * It MUST be the same function object on every render, as in the example - each field is
+   * memoised, and a handler rebuilt per render makes every comparison fail, so no field is ever
+   * skipped and the memoisation silently does nothing. In practice that means `useCallback` with
+   * an empty dependency array, which in turn means the handler cannot read the current form state
+   * directly: update through a functional `setState` (above) or a reducer dispatch, both of which
+   * are given the current state by React instead of capturing it.
+   */
+  onChange: (fieldKey: string, value: string | boolean) => void;
+  /**
+   * Whether the form has entered its show-errors mode - typically flipped to `true` when the user
+   * first tries to submit, so that a freshly opened form is not covered in errors for fields they
+   * have not touched yet. Which fields then actually show an error is decided per field, by its
+   * `validate` against its current value.
+   */
+  showValidationErrors: boolean;
+}
+
+export interface GeneralDetailsSectionProps extends FieldWiring {
   /**
    * The title of the general details section.
    */
@@ -55,19 +138,33 @@ export interface GeneralDetailsSectionProps {
    */
   desc?: string;
   /**
-   * A record that contains the render options for each general detail field.
+   * A record that contains the descriptor for each general detail field.
    */
-  fields: Record<string, FieldRenderOptions>;
+  fields: Record<string, FieldDescriptor>;
 }
+
+/**
+ * Everything one field row needs: what the field says about itself (its descriptor) plus what the
+ * form supplies to every field (the shared change handler and the show-errors flag). Within a
+ * `GeneralDetailsSection` the wiring half is filled in automatically; supply it yourself when
+ * using `GeneralDetailField` on its own.
+ */
+type GeneralDetailFieldProps = FieldDescriptor & FieldWiring;
+
+/** The props of one specific kind of field, plus the wiring the section supplies. */
+type ControlProps<K extends FieldDescriptor["kind"]> = Extract<
+  GeneralDetailFieldProps,
+  { kind: K }
+>;
 
 /**
  * Check each field in the record to see if they are valid through the validate function.
  *
- * @param renderOptions The default render options for each field which contains the validation function.
+ * @param renderOptions The descriptor for each field, which contains the validation function.
  * @param values Current value for each field.
  */
 export const checkValidations = (
-  renderOptions: Record<string, FieldRenderOptions>,
+  renderOptions: Record<string, { validate?: (value: unknown) => boolean }>,
   values: Record<string, unknown>,
 ): boolean =>
   pipe(
@@ -79,97 +176,120 @@ export const checkValidations = (
     }),
   );
 
-interface TextFiledCommonProps {
-  /**
-   * The name of the text field.
-   */
-  name: string;
-  /**
-   * The value of the text field.
-   */
-  value: string | undefined;
-  /**
-   * The disabled flag for the text field.
-   */
-  disabled: boolean;
-  /**
-   * The required flag for the text field.
-   */
-  required: boolean;
-  /**
-   * The function to handle the change event.
-   */
-  onChange: (value: string) => void;
-  /**
-   * The flag to indicate whether to show validation errors.
-   */
-  showValidationErrors: boolean;
-  /**
-   * The function to validate the value of the text field.
-   */
-  validate?: (value: unknown) => boolean;
-  /**
-   * The error message to show under the text field.
-   */
-  errorMessage?: string;
-  /**
-   * The placeholder for the text field.
-   */
-  placeholder?: string;
-}
-
-interface TextFiledProps extends TextFiledCommonProps {
-  /**
-   * Type of the TextField which must be one of the valid HTML5 input types.
-   */
-  type: string;
-}
-
 /**
- * Render a text field component for the general details section.
+ * Render a text field, shown masked when the field's kind is `password`.
  */
-export const textFiledComponent = ({
-  name,
+const textFieldControl = ({
+  kind,
+  label,
   value,
   disabled,
   required,
+  fieldKey,
   onChange,
   showValidationErrors,
   validate,
   errorMessage,
   placeholder,
-  type,
-}: TextFiledProps) => {
+}: ControlProps<"text" | "password">) => {
   const showError = validate && showValidationErrors ? !validate(value) : false;
+
   return (
     <TextField
       fullWidth
       error={showError}
-      aria-label={name}
+      aria-label={label}
       required={required}
       placeholder={placeholder}
       // Set a default empty string value to prevent uncontrolled input warning.
       value={value ?? ""}
       size="small"
       disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(event) => onChange(fieldKey, event.target.value)}
       helperText={showError ? errorMessage : undefined}
-      type={type}
+      type={kind}
     />
   );
 };
 
 /**
- * Render a password type of text field.
+ * Render a switch field.
  */
-export const passwordTextFiled = (props: TextFiledCommonProps) =>
-  textFiledComponent({ ...props, type: "password" });
+const switchControl = ({
+  label,
+  checked,
+  required,
+  fieldKey,
+  onChange,
+}: ControlProps<"switch">) => (
+  <Switch
+    required={required}
+    checked={checked}
+    onChange={(event) => onChange(fieldKey, event.target.checked)}
+    aria-label={label}
+  />
+);
 
 /**
- * Render a password type of text field.
+ * Render a drop down field.
  */
-export const plainTextFiled = (props: TextFiledCommonProps) =>
-  textFiledComponent({ ...props, type: "text" });
+const selectControl = ({
+  label,
+  value,
+  options,
+  fieldKey,
+  onChange,
+}: ControlProps<"select">) => (
+  <FormControl size="small" fullWidth>
+    <Select
+      aria-label={`${selectLabel} ${label}`}
+      value={value}
+      onChange={(event) => onChange(fieldKey, event.target.value)}
+      variant="outlined"
+    >
+      {options}
+    </Select>
+  </FormControl>
+);
+
+/**
+ * The control a descriptor asks for.
+ */
+const fieldControl = (props: GeneralDetailFieldProps): React.JSX.Element => {
+  switch (props.kind) {
+    case "text":
+    case "password":
+      return textFieldControl(props);
+    case "switch":
+      return switchControl(props);
+    case "select":
+      return selectControl(props);
+    default:
+      return absurd(props);
+  }
+};
+
+/**
+ * One row of a general details section: the label and description on the left, the control the
+ * descriptor asks for on the right. Also usable on its own for a field that sits outside a
+ * `GeneralDetailsSection`.
+ *
+ * Memoised so that editing one field of a form does not re-render every other field on it. All of
+ * a descriptor's properties are plain values, so the default shallow comparison is enough - which
+ * is the point of describing fields as data.
+ */
+export const GeneralDetailField = memo((props: GeneralDetailFieldProps) => (
+  <SettingsListControl
+    primaryText={
+      <>
+        {props.label}
+        {props.required ? " *" : ""}
+      </>
+    }
+    secondaryText={props.desc}
+    control={fieldControl(props)}
+  />
+));
 
 /**
  * This component is used to display and edit different types of input details in a form view.
@@ -178,6 +298,8 @@ const GeneralDetailsSection = ({
   title,
   desc,
   fields,
+  onChange,
+  showValidationErrors,
 }: GeneralDetailsSectionProps) => (
   <SettingsList subHeading={title}>
     {desc && (
@@ -187,22 +309,14 @@ const GeneralDetailsSection = ({
     )}
     {pipe(
       fields,
-      R.collect(OrdAsIs)((key, renderOption) => {
-        const { label, desc, required, component } = renderOption;
-        return (
-          <SettingsListControl
-            primaryText={
-              <>
-                {label}
-                {required ? " *" : ""}
-              </>
-            }
-            secondaryText={desc}
-            key={key}
-            control={component}
-          />
-        );
-      }),
+      R.collect(OrdAsIs)((key, field) => (
+        <GeneralDetailField
+          key={key}
+          {...field}
+          onChange={onChange}
+          showValidationErrors={showValidationErrors}
+        />
+      )),
     )}
     <Typography variant="caption" color="textSecondary">
       {languageStrings.common.required}

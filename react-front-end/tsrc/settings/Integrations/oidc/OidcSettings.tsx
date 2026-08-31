@@ -18,16 +18,22 @@
 import { Card, CardContent, Divider, Grid } from "@mui/material";
 import { flow, identity, pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
-import { useContext, useEffect, useState, useReducer } from "react";
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useReducer,
+} from "react";
 import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
 import GeneralDetailsSection, {
   checkValidations,
-  plainTextFiled,
+  GeneralDetailField,
 } from "../../../components/GeneralDetailsSection";
 import SettingPageTemplate from "../../../components/SettingPageTemplate";
 import SettingsList from "../../../components/SettingsList";
-import SettingsListControl from "../../../components/SettingsListControl";
 import SpinnerOverlay from "../../../components/SpinnerOverlay";
 import { AppContext } from "../../../mainui/App";
 import { routes } from "../../../mainui/routes";
@@ -50,9 +56,11 @@ import {
   generateApiDetails,
   generatePlatform,
   oeqDetailsList,
+  platformFieldKey,
 } from "./OidcSettingsHelper";
 import * as O from "fp-ts/Option";
 import * as R from "fp-ts/Record";
+import * as S from "fp-ts/string";
 import { initialState, reducer } from "./OidcSettingsReducer";
 
 const {
@@ -72,6 +80,15 @@ const {
 } = languageStrings.settings.integration.oidc;
 const { edit: editLabel } = languageStrings.common.action;
 const { checkForm } = languageStrings.common.result;
+
+/**
+ * Typing in any field re-renders this whole page on every keystroke. Memoising these two controls
+ * lets React skip them each time, which is safe because none of their props change while a field
+ * is being edited. Wrapped here rather than in the components themselves because they are shared
+ * controls - whether memoising pays off depends on the page they sit in.
+ */
+const MemoSelectRoleControl = memo(SelectRoleControl);
+const MemoCustomRolesMappingControl = memo(CustomRolesMappingControl);
 
 export type OidcSettingsProps = TemplateUpdateProps;
 
@@ -131,46 +148,67 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
     )();
   }, [appErrorHandler, status]);
 
+  // Every control on this page is memoised on a shallow comparison of its props, so each of these
+  // handlers has to keep the same identity across renders. Dispatching an action that carries only
+  // what changed is what lets them: there is nothing for them to close over.
+
   // Update the corresponding value in idpConfigurations state based on the provided key.
-  const onPlainConfigChange = (key: string, newValue: unknown) =>
-    dispatch({ type: "configure-plain-field", key, value: newValue });
+  const onPlainConfigChange = useCallback(
+    (key: string, newValue: unknown) =>
+      dispatch({ type: "configure-plain-field", key, value: newValue }),
+    [],
+  );
 
-  // The role claim drives whether there is any role configuration at all, so it gets its own action
-  // rather than going through `onPlainConfigChange`.
-  const onRoleClaimChange = (roleClaim: string) =>
-    dispatch({ type: "configure-role-claim", roleClaim });
+  // The role claim decides whether there is any role configuration at all, so it gets its own
+  // action rather than going through `onPlainConfigChange`. The field key is unused, and the value
+  // of a text field is always a string - the guard is for the types.
+  const onRoleClaimChange = useCallback(
+    (_key: string, roleClaim: string | boolean) =>
+      S.isString(roleClaim) &&
+      dispatch({ type: "configure-role-claim", roleClaim }),
+    [],
+  );
 
-  const onPlatformChange = (newValue: string) =>
-    pipe(
-      newValue,
-      O.fromPredicate(OEQ.Codec.Oidc.IdentityProviderPlatformCodec.is),
-      O.fold(
-        () => appErrorHandler(`Unsupported platform ${newValue}`),
-        (platform) => dispatch({ type: "configure-platform", platform }),
-      ),
-    );
+  // The API details section also contains the platform selector, whose changes need their own
+  // action - switching platform swaps the API detail values over as well.
+  const onApiDetailsChange = useCallback(
+    (key: string, value: string | boolean) =>
+      key === platformFieldKey
+        ? pipe(
+            value,
+            O.fromPredicate(OEQ.Codec.Oidc.IdentityProviderPlatformCodec.is),
+            O.fold(
+              () => appErrorHandler(`Unsupported platform ${value}`),
+              (platform) => dispatch({ type: "configure-platform", platform }),
+            ),
+          )
+        : dispatch({ type: "configure-plain-field", key, value }),
+    [appErrorHandler],
+  );
 
-  const onDefaultRolesChange = (roles: ReadonlySet<string>) =>
-    dispatch({
-      type: "configure-plain-field",
-      key: "defaultRoles",
-      value: roles,
-    });
+  const onDefaultRolesChange = useCallback(
+    (roles: ReadonlySet<string>) =>
+      dispatch({
+        type: "configure-plain-field",
+        key: "defaultRoles",
+        value: roles,
+      }),
+    [],
+  );
 
-  const onCustomRolesChange = (customRoles: CustomRolesMappings) =>
-    dispatch({ type: "configure-custom-roles", customRoles });
+  const onCustomRolesChange = useCallback(
+    (customRoles: CustomRolesMappings) =>
+      dispatch({ type: "configure-custom-roles", customRoles }),
+    [],
+  );
 
   const generalDetailsRenderOptions = generateGeneralDetails(
     config,
-    onPlainConfigChange,
-    showValidationErrors,
     serverHasConfig,
   );
 
   const apiDetailsRenderOptions = generateApiDetails(
     config,
-    onPlainConfigChange,
-    showValidationErrors,
     // OKTA platform doesn't have client secret field which means there is no secret configuration in the server.
     serverHasConfig && initialConfig.platform !== "OKTA",
   );
@@ -261,6 +299,8 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
             <GeneralDetailsSection
               title={generalDetailsTitle}
               fields={generalDetailsRenderOptions}
+              onChange={onPlainConfigChange}
+              showValidationErrors={showValidationErrors}
             />
           </Grid>
 
@@ -272,9 +312,11 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
               title={apiDetailsTitle}
               desc={apiDetailsDesc}
               fields={{
-                ...generatePlatform(config.platform, onPlatformChange),
+                ...generatePlatform(config.platform),
                 ...apiDetailsRenderOptions,
               }}
+              onChange={onApiDetailsChange}
+              showValidationErrors={showValidationErrors}
             />
           </Grid>
 
@@ -283,7 +325,7 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
           {/* Role mappings section. */}
           <Grid sx={{ mt: 2 }}>
             <SettingsList subHeading={mappingsTitle}>
-              <SelectRoleControl
+              <MemoSelectRoleControl
                 ariaLabel={`${editLabel} ${defaultRoleTitle}`}
                 primaryText={defaultRoleTitle}
                 secondaryText={defaultRoleDesc}
@@ -291,24 +333,23 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
                 onChange={onDefaultRolesChange}
               />
 
-              <SettingsListControl
-                primaryText={roleClaimTitle}
-                secondaryText={roleClaimDesc}
-                control={plainTextFiled({
-                  name: roleClaimTitle,
-                  value: config.roleConfig?.roleClaim,
-                  disabled: false,
-                  required: true,
-                  onChange: onRoleClaimChange,
-                  showValidationErrors,
-                })}
+              <GeneralDetailField
+                kind="text"
+                label={roleClaimTitle}
+                desc={roleClaimDesc}
+                required
+                fieldKey="roleClaim"
+                value={config.roleConfig?.roleClaim}
+                disabled={false}
+                onChange={onRoleClaimChange}
+                showValidationErrors={showValidationErrors}
               />
 
               {pipe(
                 config.roleConfig?.roleClaim,
                 O.fromPredicate(isNonEmptyString),
                 O.map(() => (
-                  <CustomRolesMappingControl
+                  <MemoCustomRolesMappingControl
                     initialMappings={
                       config.roleConfig?.customRoles ?? new Map()
                     }
@@ -319,18 +360,16 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
                 O.toUndefined,
               )}
 
-              <SettingsListControl
-                primaryText={userIdAttributeLabel}
-                secondaryText={userIdAttributeDesc}
-                control={plainTextFiled({
-                  name: userIdAttributeLabel,
-                  value: config.userIdAttribute,
-                  disabled: false,
-                  required: false,
-                  onChange: (value) =>
-                    onPlainConfigChange("userIdAttribute", value),
-                  showValidationErrors,
-                })}
+              <GeneralDetailField
+                kind="text"
+                label={userIdAttributeLabel}
+                desc={userIdAttributeDesc}
+                required={false}
+                fieldKey="userIdAttribute"
+                value={config.userIdAttribute}
+                disabled={false}
+                onChange={onPlainConfigChange}
+                showValidationErrors={showValidationErrors}
               />
             </SettingsList>
           </Grid>

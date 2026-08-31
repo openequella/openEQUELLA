@@ -15,74 +15,75 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { MenuItem } from "@mui/material";
 import * as S from "fp-ts/string";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import GeneralDetailsSection, {
-  FieldRenderOptions,
+  FieldDescriptor,
   GeneralDetailsSectionProps,
-  plainTextFiled,
 } from "../../tsrc/components/GeneralDetailsSection";
-import Switch from "@mui/material/Switch";
 
-const defaultDetails: Record<string, FieldRenderOptions> = {
+// Built once at module level, as the `select` kind asks for.
+const countryOptions = ["England", "Scotland", "Wales"].map((country) => (
+  <MenuItem key={country} value={country}>
+    {country}
+  </MenuItem>
+));
+
+const defaultDetails: Record<string, FieldDescriptor> = {
   firstname: {
+    kind: "text",
     label: "firstname",
-    required: true,
     desc: "This is a required input",
-    component: plainTextFiled({
-      name: "firstname",
-      value: "James",
-      disabled: false,
-      required: true,
-      onChange: () => {},
-      showValidationErrors: false,
-    }),
+    required: true,
+    fieldKey: "firstname",
+    value: "James",
+    disabled: false,
   },
   lastname: {
+    kind: "text",
     label: "lastname",
     required: false,
-    component: plainTextFiled({
-      name: "lastname",
-      value: "Bond",
-      disabled: false,
-      required: false,
-      onChange: () => {},
-      showValidationErrors: false,
-    }),
+    fieldKey: "lastname",
+    value: "Bond",
+    disabled: false,
   },
   email: {
+    kind: "text",
     label: "Email",
-    required: false,
     desc: "This is an input with validation: length > 5",
-    validate: (value) => S.isString(value) && value.length > 5,
-    component: plainTextFiled({
-      name: "email",
-      value: "input",
-      disabled: false,
-      required: false,
-      onChange: () => {},
-      showValidationErrors: true,
-      validate: (value) => S.isString(value) && value.length > 5,
-    }),
+    required: false,
+    validate: (value: unknown) => S.isString(value) && value.length > 5,
+    fieldKey: "email",
+    value: "input",
+    disabled: false,
+    errorMessage: "Must be longer than 5 characters",
   },
   description: {
+    kind: "text",
     label: "Description",
-    required: false,
     desc: "This is a disabled input",
-    component: plainTextFiled({
-      name: "Description",
-      value: "Some descriptions",
-      disabled: true,
-      required: false,
-      onChange: () => {},
-      showValidationErrors: false,
-    }),
+    required: false,
+    fieldKey: "description",
+    value: "Some descriptions",
+    disabled: true,
   },
   gender: {
+    kind: "switch",
     label: "Gender",
-    required: true,
     desc: "This is a Switch",
-    component: <Switch required checked onChange={(_) => {}} />,
+    required: true,
+    fieldKey: "gender",
+    checked: true,
+  },
+  country: {
+    kind: "select",
+    label: "Country",
+    desc: "This is a Select",
+    required: false,
+    fieldKey: "country",
+    value: "England",
+    options: countryOptions,
   },
 };
 
@@ -101,4 +102,17 @@ Standard.args = {
   title: "General Details",
   desc: "This is description",
   fields: defaultDetails,
+  showValidationErrors: false,
+};
+
+/**
+ * The same form once the user has tried to submit: every field whose `validate` fails - here the
+ * too-short Email - shows its error.
+ */
+export const ShowingValidationErrors: StoryFn<GeneralDetailsSectionProps> = (
+  args,
+) => <GeneralDetailsSection {...args} />;
+ShowingValidationErrors.args = {
+  ...Standard.args,
+  showValidationErrors: true,
 };
