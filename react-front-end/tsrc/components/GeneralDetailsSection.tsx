@@ -58,7 +58,15 @@ interface FieldBasics {
 }
 
 /**
- * A field of a general details section, described as data rather than as a pre-built element for a better re-render performance.
+ * A field of a general details section, described as data rather than as a pre-built element.
+ *
+ * The section renders each descriptor as a memoised row, so typing in one field leaves every
+ * other field untouched. That only works because a descriptor is plain, flat values, which
+ * `React.memo`'s shallow comparison can check one by one: a pre-built element would be a new
+ * object on every render of the form - even when nothing about the field changed - and no row
+ * could ever be skipped. The same reasoning is why the values must stay at the top level (a
+ * nested "props" object would be a new object each render too) and why reference-typed members
+ * such as `validate` and `options` must be module-level constants or memoised.
  */
 export type FieldDescriptor = FieldBasics &
   (
@@ -111,12 +119,18 @@ interface FieldWiring {
    * );
    * ```
    *
-   * It MUST be the same function object on every render, as in the example - each field is
-   * memoised, and a handler rebuilt per render makes every comparison fail, so no field is ever
-   * skipped and the memoisation silently does nothing. In practice that means `useCallback` with
-   * an empty dependency array, which in turn means the handler cannot read the current form state
-   * directly: update through a functional `setState` (above) or a reducer dispatch, both of which
-   * are given the current state by React instead of capturing it.
+   * The example is the recommended shape: one `useCallback` with an empty dependency array,
+   * updating state through the functional form of `setState` (a reducer `dispatch` works just as
+   * well).
+   *
+   * Passing a plain function instead - `onChange={(key, v) => setForm({ ...form, [key]: v })}` -
+   * still works, but silently loses the performance the fields are built for: it is a new
+   * function object on every render, so the `React.memo` around each field sees a changed prop
+   * every time, and all fields re-render on every keystroke instead of only the edited one.
+   *
+   * The functional `setState` in the example is what keeps the dependency array empty: the
+   * handler never touches `form` itself - React passes the latest state in - so there is nothing
+   * for `useCallback` to depend on.
    */
   onChange: (fieldKey: string, value: string | boolean) => void;
   /**
