@@ -27,7 +27,7 @@ function updatePageList(result) {
   var newPages = result.listUpdates["wizard-pagelist-page"];
   var newPageMap = {};
   $.each(newPages, function() {
-    var pageElement = $($.parseHTML(this.html.trim(), document, true))[0];
+    const pageElement = parseFragment(this.html)[0];
     newPageMap[pageElement.id] = this;
   });
   var result = AjaxFX.diffChildList(newPageMap, listTag);

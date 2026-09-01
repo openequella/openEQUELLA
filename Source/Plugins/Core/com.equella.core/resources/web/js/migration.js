@@ -12,9 +12,8 @@ function setupProgress(ajax, schemaIds) {
 				if (json.rows) {
 					$.each(json.rows, function(i, val) {
 						var id = val.params.id;
-						var newupdate = $($.parseHTML(val.html.trim(), document, true));
 						var ctx = $("#schemaRow_" + id);
-						ctx.replaceWith(newupdate);
+						ctx.replaceWith(parseFragment(val.html));
 						$.globalEval(val.script);
 					});
 				}
@@ -46,11 +45,11 @@ function waitFor(ajax) {
 	$.timer(2500, function(timer) {
 		timer.stop();
 		ajax([function(json) {
-				if (json.value) 
+				if (json.value)
 				{
 					window.location.reload(true);
-				} 
-				else 
+				}
+				else
 				{
 					if(tries == 0)
 					{
@@ -60,10 +59,10 @@ function waitFor(ajax) {
 					}
 					else
 					{
-						timer.reset(1000);						
+						timer.reset(1000);
 					}
 				}
-			}, 
+			},
 			function(jqXHR, textStatus, errorThrown) {
 				if(tries < 30)
 				{
@@ -77,12 +76,12 @@ function waitFor(ajax) {
 					{
 						// Server appears to have reloaded
 						setTimeout(function(){
-							window.location.reload(true);							
+							window.location.reload(true);
 						}, 5000);
 					}
 				}
 				else
-				{	
+				{
 					// Hopefully never see this
 					alert("Could not contact EQUELLA webserver. Please manually restart EQUELLA");
 				}

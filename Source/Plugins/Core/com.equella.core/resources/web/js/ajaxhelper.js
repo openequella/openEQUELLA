@@ -2,6 +2,13 @@ var g_bSubmitting;
 var g_updates = 0;
 var focusOnClose;
 
+// jQuery 1.9+ only treats a string as HTML if it starts with '<'; server-rendered fragments may
+// carry leading whitespace, so trim first. keepScripts defaults to true and can be overridden
+// to false where executing embedded <script> tags isn't wanted.
+function parseFragment(markup, keepScripts = true) {
+  return $($.parseHTML(markup.trim(), document, keepScripts));
+}
+
 $(function() {
   // FIXME: these are english strings...
   $(document).ajaxError(function(event, response, settings, exception) {
@@ -479,7 +486,7 @@ function submitBody(formElem, validate, blockFurtherSubmission) {
       g_bSubmitting = false;
       $body.removeClass("waitcursor");
       var newBody = newContents.html["<BODY>"];
-      var $newHtml = $($.parseHTML(newBody.html.trim(), document, true));
+      const $newHtml = parseFragment(newBody.html);
       var $oldContents = $("#" + $newHtml.attr("id")).parent();
       // Yes this is a crazy workaround for #4567
       var $detachedIframes = $oldContents.find("iframe").detach();
