@@ -64,13 +64,11 @@ const CORE_MODULES = [
 const SINGLE_SOURCE_WIDGETS = [
   "menu",
   "autocomplete",
-  "accordion",
   "datepicker",
   "draggable",
   "droppable",
   "sortable",
   "resizable",
-  "slider",
 ];
 
 /** Effects the runtime can request (the 13 JQueryUIEffects constants), each from a single source file. */
