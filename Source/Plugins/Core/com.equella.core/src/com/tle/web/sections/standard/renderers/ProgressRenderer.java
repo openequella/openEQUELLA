@@ -29,7 +29,6 @@ import com.tle.web.sections.render.PreRenderable;
 /*
  * @author aholland
  */
-@SuppressWarnings("nls")
 public final class ProgressRenderer implements PreRenderable {
   public static final ProgressRenderer PRE_RENDERER = new ProgressRenderer();
 

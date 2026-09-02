@@ -65,7 +65,6 @@ import javax.inject.Inject;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-@SuppressWarnings("nls")
 public class ImportTab extends AbstractInstitutionTab<ImportTab.ImportTabModel> {
   private static final Log LOGGER = LogFactory.getLog(ImportTab.class);
   private static final String ARCHIVE_FILE = "archive";

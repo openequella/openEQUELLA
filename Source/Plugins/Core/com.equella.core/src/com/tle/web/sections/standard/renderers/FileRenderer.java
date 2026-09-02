@@ -38,7 +38,6 @@ import com.tle.web.sections.standard.model.HtmlFileUploadState;
 import java.io.IOException;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class FileRenderer extends AbstractInputRenderer implements JSDisableable {
   private static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(FileRenderer.class);
