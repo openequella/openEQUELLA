@@ -24,7 +24,9 @@ lazy val jql = Seq(
   "jquery.stars.js",
   "jquery.stylish-select.js",
   "jquery.hint.js",
-  "jquery.timer.js"
+  "jquery.timer.js",
+  "jquery.tablesorter.js",
+  "jquery.idTabs.js"
 )
 lazy val jqlc = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
 

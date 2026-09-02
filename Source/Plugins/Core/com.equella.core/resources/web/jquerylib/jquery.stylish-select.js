@@ -21,7 +21,7 @@ Dual licensed under the MIT and GPL licenses.
 //			}
 //		}
 //	}
-	
+
 	//Cross-browser implementation of indexOf from MDN: https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Array/indexOf
 	  if (!Array.prototype.indexOf){
 	      Array.prototype.indexOf = function(searchElement /*, fromIndex */){
@@ -121,14 +121,7 @@ Dual licensed under the MIT and GPL licenses.
 
 
 		var width;
-		if ($.browser.webkit)
-		{
-			width = $input.outerWidth();
-		}
-		else
-		{
-			width = $input.css('width');
-		}
+    width = $input.outerWidth();
 		if (width === 'auto' || width === '0px')
 		{
 			width = $input.width() + divfudge;
@@ -204,12 +197,12 @@ Dual licensed under the MIT and GPL licenses.
 
             // Set the newUl width now so that multi-line elements have the correct height.
             $newUl.css('width', width + ulfudge);
-            
+
             //get heights of new elements for use later
             var newUlHeight = $newUl.height() + 1,
             containerHeight = $containerDiv.height(),
             newLiLength = $newLi.length;
-            
+
             //check if a value is selected
             if (currentIndex != -1){
                 navigateList(currentIndex, true);
@@ -288,7 +281,7 @@ Dual licensed under the MIT and GPL licenses.
 
                 //show/hide this menu
 				$newUl.toggle();
-				
+
 				//http://jira.pearsoncmg.com/jira/browse/EQ-1459
 				if($newUl.is(':visible'))
 				{
@@ -298,16 +291,16 @@ Dual licensed under the MIT and GPL licenses.
 				{
 					$containerDiv.removeClass('showUp');
 				}
-				
+
                 positionFix();
                 //scroll list to selected item
-                try 
+                try
                 {
                     $newLi.eq(currentIndex).focus();
-                } 
-                catch(ex) 
+                }
+                catch(ex)
                 {
-                	
+
                 }
             });
 

@@ -240,14 +240,14 @@ var Attachments = (function () {
       });
 
       function sortCallback(event, ui) {
-        if ($.browser.mozilla && ui.helper !== undefined) {
+        if (ui.helper !== undefined) {
           ui.helper
             .css("position", "absolute")
             .css("margin-top", $(window).scrollTop());
         }
       }
       function beforeStopCallback(event, ui) {
-        if ($.browser.mozilla && ui.helper !== undefined) {
+        if (ui.helper !== undefined) {
           ui.helper.css("margin-top", "");
         }
       }

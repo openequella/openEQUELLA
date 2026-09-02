@@ -43,7 +43,7 @@ function startCallback(event, ui)
 
 function sortCallback(event, ui)
 {
-	if ($.browser.mozilla && ui.helper !== undefined)
+	if (ui.helper !== undefined)
 	{
 		ui.helper.css('position','absolute').css('margin-top', $(window).scrollTop());
 	}
@@ -52,7 +52,7 @@ function sortCallback(event, ui)
 
 function beforeStopCallback(event, ui)
 {
-	if ($.browser.mozilla && ui.helper !== undefined)
+	if (ui.helper !== undefined)
 	{
 		ui.helper.css('margin-top', '');
 	}

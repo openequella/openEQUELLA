@@ -27,18 +27,16 @@ public class JQueryIDTabs implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude(
-          "jquery.idTabs.min.js", //$NON-NLS-1$
-          JQueryTabs.PRERENDER);
+      new JQueryLibraryInclude("jquery.idTabs.js", JQueryTabs.PRERENDER).hasMin();
 
   @Override
   public String getDisplayName() {
-    return CurrentLocale.get("com.tle.web.sections.jquery.modules.idtabs.name"); // $NON-NLS-1$
+    return CurrentLocale.get("com.tle.web.sections.jquery.modules.idtabs.name");
   }
 
   @Override
   public String getId() {
-    return "idtabs"; //$NON-NLS-1$
+    return "idtabs";
   }
 
   @Override

@@ -10,13 +10,13 @@ $.fn.hint = function (blurClass) {
 
     return this.each(function () {
         // get jQuery instance of 'this'
-        var $$ = $(this); 
+        var $$ = $(this);
 
         // get it once since it won't change
-        var title = $$.attr('title'); 
+        var title = $$.attr('title');
 
         // only apply logic if the element has the attribute
-        if (title) { 
+        if (title) {
 
             // Note this is a one liner
 
@@ -43,14 +43,6 @@ $.fn.hint = function (blurClass) {
 
             // now change all inputs to title
             .blur();
-
-            // counteracts the effect of Firefox's autocomplete stripping the blur effect
-            if ($.browser.mozilla && !$$.attr('autocomplete')) {
-                setTimeout(function () {
-                    if ($$.val() == title) $$.val('');
-                    $$.blur();
-                }, 10);
-            }
         }
     });
 };

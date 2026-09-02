@@ -278,13 +278,12 @@ function resizeContent(hideBar) {
 
 function resizeCols(resize, hideBar) {
 	var h = resize ? getWinHeight() : getDocHeight();
-	var msie = $.browser.msie ? 1 : 0;
 	var barSize = hideBar ? 0 : $('.navbar').height();
 
-	$('#pv-content-left').height(h - barSize - msie);
-	$('#pv-content-right').height(h - barSize - msie);
-	$('#pv-content-right-inner').height(h - barSize - msie - 3);
-	$('#content1 iframe').height(h - barSize - msie);
+	$('#pv-content-left').height(h - barSize);
+	$('#pv-content-right').height(h - barSize);
+	$('#pv-content-right-inner').height(h - barSize - 3);
+	$('#content1 iframe').height(h - barSize);
 
 	var $navButtons = $('#pv-content-left .btn-group');
 	// 10 is 5 padding top and bottom
@@ -295,11 +294,10 @@ function resizeCols(resize, hideBar) {
 
 function positionDivider(resize, hideBar) {
 	var h = resize ? getWinHeight() : getDocHeight();
-	var msie = $.browser.msie ? 1 : 0;
 	var barSize = hideBar ? 0 : 33;
 
-	$('#pv-divider').css('height', h - barSize - 2 - msie);
-	$('#pv-divider-inner').css('height', h - barSize - 4 - msie);
+	$('#pv-divider').css('height', h - barSize - 2);
+	$('#pv-divider-inner').css('height', h - barSize - 4);
 }
 
 function initTreeNav(treedef, nextId, prevId, firstId, lastId)

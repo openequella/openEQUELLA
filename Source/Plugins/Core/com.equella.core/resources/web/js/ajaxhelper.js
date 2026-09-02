@@ -256,15 +256,6 @@ function updateIncludes(newContents, onFinish) {
       document.getElementsByTagName("head")[0].appendChild(css);
 
       newCss.push(css);
-      if ($.browser.msie && document.styleSheets.length > 30) {
-        alert(
-          "Trying to load more than 31 stylesheets into IE, some styles will be broken"
-        );
-        console.log(
-          "Trying to load more than 31 stylesheets into IE, some styles will be broken"
-        );
-        break;
-      }
     }
   }
   var execEnd = false;
@@ -394,24 +385,6 @@ function _dialogCallback(elemId, newContents, openCall, stopSpinner) {
   updateIncludes(newContents, function() {
     var newBody = newContents.html["<BODY>"];
     var $oldContents = _getDialogDiv(elemId);
-
-    // Hacky IE9 fix
-    // http://msdn.microsoft.com/en-us/library/gg622929%28v=VS.85%29.aspx?ppud=4.
-    var browser = $.browser;
-    if (browser.msie && browser.version.slice(0, 1) == "9") {
-      var $newHtml = $(newBody.html);
-      var $iframe = $newHtml.find("iframe");
-      if ($iframe.length > 0) {
-        var src = $iframe.attr("src");
-        $iframe.attr("src", "javascript:void(0);");
-        $oldContents.html($newHtml);
-        execute(newBody.script);
-        openCall();
-        $iframe.attr("src", src);
-        stopSpinner();
-        return;
-      }
-    }
 
     $oldContents.html(newBody.html);
     execute(newBody.script);
