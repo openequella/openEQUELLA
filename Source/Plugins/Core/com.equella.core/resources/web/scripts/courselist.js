@@ -249,9 +249,8 @@ var CourseList = {
     if (!$tree.length) {
       return;
     }
-    var folderId = result.folderId;
-    var newTree = result.updates["courselistajax"];
-    var $newTree = $(newTree.html);
+
+    const $newTree = parseFragment(result.updates["courselistajax"].html);
     // Update the whole folder tree rather than a single node.
     $tree.html($newTree.find(".foldertree"));
     $(document).trigger("equella_courselistupdate");

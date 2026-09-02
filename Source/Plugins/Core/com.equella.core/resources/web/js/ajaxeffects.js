@@ -248,7 +248,7 @@ var AjaxFX = {
 			var origPage = $("#" + key);
 			if (!origPage.length)
 			{
-				var newNode = $(content.html);
+				const newNode = parseFragment(content.html);
 				newNode.hide();
 				if (insertPoint == null)
 				{

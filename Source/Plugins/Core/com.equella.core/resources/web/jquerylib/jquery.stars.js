@@ -263,16 +263,6 @@
       });
 
       /*
-       * Clean up to avoid memory leaks in certain versions of IE 6
-       */
-      $(window).unload(function() {
-        self.$cancel.off(".stars");
-        self.$stars.off(".stars");
-        self.$form.off(".stars");
-        self.$selec = self.$rboxs = self.$stars = self.$value = self.$cancel = self.$form = null;
-      });
-
-      /*
        * Star selection helpers
        */
       function fillTo(index, hover) {
