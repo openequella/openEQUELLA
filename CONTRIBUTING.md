@@ -390,10 +390,14 @@ collide.
 | GraphQL schema target | `graphql-client/scala/local.properties` → `oeq.institution.url` | Not generated - copy `local.properties.sample` |
 | GraphQL test target | `graphql-client/scala/src/test/resources/test.properties` → `oeq.test.port` | Not generated - copy `test.properties.sample` |
 
-**Every one of these defaults to port 8080.** Anything left unset therefore points at whichever
-instance happens to own that port, and a second instance with a setting missing will quietly read
-from - or report the status of - the first. Set all of them, including the ones you do not expect
-to need yet.
+**Everything that carries a port defaults to 8080** - the dev server itself, the GraphQL schema
+target and the GraphQL test target. Leave any of those unset and it addresses whichever instance
+owns 8080, so a second instance will quietly read from - or report the status of - the first.
+
+The database is the same trap in a different shape: `hibernate.properties` always starts out
+pointing at the one name, so two instances share a schema until you change it. Only the filestore
+and search index look after themselves, their paths being taken from the checkout. Set the rest
+explicitly, including the ones you do not expect to need yet.
 
 ### Setting up a second instance
 
