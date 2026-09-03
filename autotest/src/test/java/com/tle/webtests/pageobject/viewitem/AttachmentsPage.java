@@ -1,5 +1,10 @@
 package com.tle.webtests.pageobject.viewitem;
 
+import static com.codeborne.selenide.Selectors.byRole;
+import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Selenide.webdriver;
+import static com.codeborne.selenide.WebDriverConditions.urlStartingWith;
+
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
 import com.tle.webtests.pageobject.ExpectWaiter;
@@ -17,7 +22,6 @@ import org.openqa.selenium.WrapsElement;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.pagefactory.ByChained;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class AttachmentsPage extends AbstractPage<AttachmentsPage> {
   @FindBy(id = "sc_attachments_browse")
@@ -82,12 +86,11 @@ public class AttachmentsPage extends AbstractPage<AttachmentsPage> {
 
   /**
    * @param description The text of the link attachment to click on
-   * @param elementToFind The element to find on the external page
+   * @param expectedUrlPrefix The expected URL prefix of the external page
    */
-  public void viewLinkAttachment(String description, By elementToFind) {
-    attachmentRow(description).findElement(By.tagName("a")).click();
-    ExpectWaiter.waiter(
-        ExpectedConditions.visibilityOf(elementToFind.findElement(context.getDriver())), this);
+  public void viewLinkAttachment(String description, String expectedUrlPrefix) {
+    $(attachmentsList).$(byRole("link", description)).click();
+    webdriver().shouldHave(urlStartingWith(expectedUrlPrefix));
   }
 
   public int attachmentCount() {
