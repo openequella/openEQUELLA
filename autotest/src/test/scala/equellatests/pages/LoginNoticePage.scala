@@ -1,5 +1,9 @@
 package equellatests.pages
 
+import com.codeborne.selenide.Condition.enabled
+
+import com.codeborne.selenide.Selenide.$
+import com.codeborne.selenide.Selectors.{byAttribute, byText}
 import com.tle.webtests.framework.PageContext
 import com.tle.webtests.pageobject.ExpectedConditions2
 import equellatests.browserpage.NewTitledPage
@@ -41,7 +45,13 @@ case class LoginNoticePage(ctx: PageContext)
   private def switchToTinyMCEIFrame(): Unit = {
     waiter.until(ExpectedConditions.presenceOfElementLocated(preNoticeIFrameClassName))
     driver.switchTo().frame(preNoticeIFrame)
-    waiter.until(ExpectedConditions.presenceOfElementLocated(By.id("tinymce")))
+    // The body exists before TinyMCE has finished initialising; wait until the editor has marked
+    // it editable so that keys typed into it actually insert text.
+    waiter.until(
+      ExpectedConditions.presenceOfElementLocated(
+        By.cssSelector("body#tinymce[contenteditable='true']")
+      )
+    )
   }
 
   private def switchFromTinyMCEIFrame(): Unit = {
@@ -53,6 +63,10 @@ case class LoginNoticePage(ctx: PageContext)
 
   private def clearAndPopulatePreNoticeField(notice: String): Unit = {
     switchToTinyMCEIFrame()
+    // Required: sendKeys' implicit focus does not take keyboard focus into the editor iframe for
+    // this contenteditable body, so without a real click first the keys are processed by the
+    // top-level document - observed as the chord below selecting the entire page.
+    preNoticeField.click()
     preNoticeField.sendKeys(Keys.chord(Keys.CONTROL, "a", Keys.BACK_SPACE))
 
     preNoticeField.sendKeys(notice)
@@ -80,7 +94,19 @@ case class LoginNoticePage(ctx: PageContext)
     waitFor(ExpectedConditions.textToBePresentInElementValue(preNoticeAddImageField, imgURL))
     waitFor(ExpectedConditions.elementToBeClickable(preNoticeAddImageOK))
     preNoticeAddImageOK.click()
-    save()
+  }
+
+  def setPreLoginNoticeWithLinkURL(linkURL: String, linkText: String): Unit = {
+    $(byAttribute("aria-label", "Insert/edit link")).click()
+
+    val dialog = $(".tox-dialog")
+    dialog.$("input[type='url']").sendKeys(linkURL)
+
+    val text = dialog.$("input[type='text']")
+    text.clear()
+    text.sendKeys(linkText)
+
+    dialog.$(byText("Save")).click()
   }
 
   def clearPreLoginNotice(): Unit = {
@@ -135,5 +161,11 @@ case class LoginNoticePage(ctx: PageContext)
       !saveButtonActive
     })
     waitForSnackBar(SUCCESS_MSG)
+  }
+
+  /** For content the server is expected to reject (422) rather than persist. */
+  def saveExpectingRejection(errorMessage: String): Unit = {
+    $(By.id("_saveButton")).shouldBe(enabled).click()
+    waitForSnackBar(errorMessage)
   }
 }
