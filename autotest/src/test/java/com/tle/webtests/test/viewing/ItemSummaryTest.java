@@ -1,15 +1,16 @@
 package com.tle.webtests.test.viewing;
 
+import static com.codeborne.selenide.Selenide.open;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
+import com.codeborne.selenide.WebDriverRunner;
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.IntegrationTesterPage;
 import com.tle.webtests.pageobject.searching.ItemListPage;
 import com.tle.webtests.pageobject.searching.SearchPage;
 import com.tle.webtests.pageobject.selection.SelectionSession;
-import com.tle.webtests.pageobject.viewitem.AttachmentsPage;
 import com.tle.webtests.pageobject.viewitem.ItemDetailsPage;
 import com.tle.webtests.pageobject.viewitem.PackageViewer;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
@@ -20,11 +21,12 @@ import com.tle.webtests.pageobject.wizard.controls.universal.FileUniversalContro
 import com.tle.webtests.test.AbstractIntegrationTest;
 import com.tle.webtests.test.files.Attachments;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
 import org.testng.annotations.Test;
 
 @TestInstitution("contribute")
 public class ItemSummaryTest extends AbstractIntegrationTest {
+
+  private static final String LINK_ATTACHMENT_URL = "https://archive.org/";
 
   private static String COLLECTION = "Basic Items";
   private static String COLLECTION2 = "Metadata Mapping";
@@ -132,51 +134,47 @@ public class ItemSummaryTest extends AbstractIntegrationTest {
 
   @Test
   public void testAttachmentViewCount() {
-    final String linkAttachment = "https://archive.org/";
-
-    final By title = By.xpath("//title[contains(text(),'Internet Archive')]");
     logon(AUTOTEST_LOGON, AUTOTEST_PASSWD);
 
     final WizardPageTab wizard = new ContributePage(context).load().openWizard(COLLECTION3);
     final String fullName = context.getFullName("attachment view count");
     wizard.editbox(1, fullName);
-    wizard.addUrl(3, linkAttachment);
+    wizard.addUrl(3, LINK_ATTACHMENT_URL);
     SummaryPage summary = wizard.save().publish();
-    checkViews(summary, 1, linkAttachment, 0);
+    final String summaryUrl = WebDriverRunner.driver().url();
+    assertViewCounts(summary, 1, 0);
 
-    // view the attachment and go back
-    summary.attachments().viewLinkAttachment(linkAttachment, title);
-    final WebDriver.Navigation navigate = context.getDriver().navigate();
-    navigate.back();
-    // navigate.refresh();
+    summary = viewLinkAttachmentAndReturnToSummary(summary, summaryUrl);
+    assertViewCounts(summary, 2, 1);
 
-    // assert view count +1 (only!) on item, and +1 on attachment
-    summary = new SummaryPage(context).get();
-    checkViews(summary, 2, linkAttachment, 1);
-
-    // view the attachment again and go back
-    summary.attachments().viewLinkAttachment(linkAttachment, title);
-    navigate.back();
-    // navigate.refresh();
-
-    // assert view count +1 (only!) on item, and +1 on attachment
-    summary = new SummaryPage(context).get();
-    checkViews(summary, 3, linkAttachment, 2);
+    summary = viewLinkAttachmentAndReturnToSummary(summary, summaryUrl);
+    assertViewCounts(summary, 3, 2);
   }
 
-  private void checkViews(
-      SummaryPage summary,
-      int expectedItemViews,
-      String attachmentDescription,
-      int expectedAttachmentViews) {
+  /**
+   * Views the link attachment, then returns to the summary page by URL.
+   *
+   * <p>Deliberately not {@code navigate().back()}: Chrome can serve a Back navigation from the
+   * back/forward cache, restoring the page without contacting the server. The summary would then
+   * never be re-rendered and the item view count would not advance.
+   */
+  private SummaryPage viewLinkAttachmentAndReturnToSummary(SummaryPage summary, String summaryUrl) {
+    summary.attachments().viewLinkAttachment(LINK_ATTACHMENT_URL, LINK_ATTACHMENT_URL);
+    open(summaryUrl);
+    return new SummaryPage(context).get();
+  }
+
+  private void assertViewCounts(
+      SummaryPage summary, int expectedItemViews, int expectedAttachmentViews) {
     final ItemDetailsPage details = summary.itemDetails();
     assertEquals(details.getViewCount(), expectedItemViews, "Incorrect view count");
 
-    if (attachmentDescription != null) {
-      // assert view count on attachment
-      final AttachmentsPage attachments = summary.attachments();
-      final String attachmentDetails = attachments.attachmentDetails(attachmentDescription);
-      assertTrue(attachmentDetails.contains("Views: " + expectedAttachmentViews));
-    }
+    final String attachmentDetails = summary.attachments().attachmentDetails(LINK_ATTACHMENT_URL);
+    final String expectedAttachmentDetails = "Views: " + expectedAttachmentViews;
+    assertTrue(
+        attachmentDetails.contains(expectedAttachmentDetails),
+        String.format(
+            "Expected attachment details to contain '%s', but was: %s",
+            expectedAttachmentDetails, attachmentDetails));
   }
 }
