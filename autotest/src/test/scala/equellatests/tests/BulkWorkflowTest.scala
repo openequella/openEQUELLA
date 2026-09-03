@@ -6,7 +6,6 @@ import equellatests.browserpage.BrowserPage
 import equellatests.domain.{Fairness, ItemId, RandomWords, Uniqueify}
 import equellatests.instgen.workflow._
 import equellatests.pages.moderate.ManageTasksPage
-import equellatests.pages.search._
 import equellatests.pages.wizard.ContributePage
 import equellatests.restapi._
 import equellatests.restapi.RStatus.RStatus
