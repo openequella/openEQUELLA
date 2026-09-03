@@ -3,7 +3,7 @@ package equellatests.tests
 import com.tle.webtests.framework.PageContext
 import equellatests.domain.RandomWord
 import equellatests.instgen.fiveo.autoTestLogon
-import equellatests.pages.{LoginNoticePage, LoginPage}
+import equellatests.pages.{LoginNoticeEditorPage, LoginPage}
 import equellatests.{PropertyBasedBrowserTest, ShotTest}
 import org.openqa.selenium.By
 import org.scalacheck.Prop
@@ -23,7 +23,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("pre login notice creation") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPreLoginNotice(notice)
         page.load()
@@ -36,7 +36,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("post login notice creation") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPostLoginNotice(notice)
         page.load()
@@ -49,7 +49,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("pre login notice clear") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPreLoginNotice(notice)
         page.clearPreLoginNotice()
@@ -62,7 +62,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("post login notice clear") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPostLoginNotice(notice)
         page.load()
@@ -76,7 +76,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("prove existence on login page after creation") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPreLoginNotice(notice)
         page.load()
@@ -89,7 +89,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
   test("prove non-existence on login page after clear") {
     check(forAll { w1: RandomWord =>
       withLogon(autoTestLogon) { context =>
-        val page   = LoginNoticePage(context).load()
+        val page   = LoginNoticeEditorPage(context).load()
         val notice = s"${w1.word}"
         page.setPreLoginNotice(notice)
         page.load()
@@ -103,7 +103,7 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
 
   test("pre-login notice preserves trusted local images on login screen") {
     check(withLogon(autoTestLogon) { context =>
-      val page          = LoginNoticePage(context).load()
+      val page          = LoginNoticeEditorPage(context).load()
       val localImageURL = context.getBaseUrl + "api/theme/newLogo.png"
       page.setPreLoginNoticeWithImageURL(localImageURL)
       page.save()
@@ -133,9 +133,9 @@ class LoginNoticeMenuTest extends PropertyBasedBrowserTest with ShotTest {
 
   private def saveInvalidContentAndAssert(
       context: PageContext,
-      insertDisallowedContent: LoginNoticePage => Unit
+      insertDisallowedContent: LoginNoticeEditorPage => Unit
   ): Prop = {
-    val page            = LoginNoticePage(context).load()
+    val page            = LoginNoticeEditorPage(context).load()
     val originalContent = page.getPreNoticeFieldContents
 
     insertDisallowedContent(page)
