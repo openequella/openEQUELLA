@@ -1,7 +1,8 @@
-# Local build configuration.
+# Local build configuration - your own settings, not tracked by git.
 #
-# This file is not tracked by git.  The build uses the defaults in
-# project/build-defaults.conf unless a setting has been uncommented below.
+# Not to be confused with project/build-defaults.conf, which holds the values
+# the build falls back to and is tracked.  Anything left commented out below
+# takes its value from there.
 #
 # The devconfig block controls the dev server that `sbt prepareDevConfig`
 # generates configuration for.  Re-run `sbt prepareDevConfig` after changing

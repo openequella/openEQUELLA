@@ -8,8 +8,8 @@ prepareDevConfig := {
   val srcRoot  = baseDir.getParentFile.getParentFile
   // build.conf belongs at the repo root: it is an input to the build, not part
   // of the generated dev configuration.
-  val buildConfFile    = srcRoot / "build.conf"
-  val buildConfCreated = !buildConfFile.exists()
+  val buildConfFile       = srcRoot / "build.conf"
+  val buildConfWasMissing = !buildConfFile.exists()
   // Parse it here rather than reading the buildConfig setting: that is evaluated
   // once when the build loads, so an edit made afterwards would not be picked up
   // until `reload`.
@@ -75,7 +75,7 @@ prepareDevConfig := {
   log.info(
     s"Please edit database configuration file at '${(baseDir / "hibernate.properties").absolutePath}'"
   )
-  if (buildConfCreated) {
+  if (buildConfWasMissing) {
     log.info(
       s"Created '${buildConfFile.absolutePath}' - set devconfig.port there before running this " +
         "task again if this is not your only instance"
