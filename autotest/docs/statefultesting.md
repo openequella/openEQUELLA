@@ -53,7 +53,7 @@ Run them with:
 
 ```bash
 ./sbt "project autotest" ScalaTest/test
-./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.SanityTest"
+./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.BulkItemTest"
 ```
 
 They are discovered by test framework rather than by package, so a new ScalaTest suite is picked up
