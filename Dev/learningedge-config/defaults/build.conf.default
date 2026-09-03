@@ -1,0 +1,31 @@
+# Local build configuration - your own settings, not tracked by git.
+#
+# Not to be confused with project/build-defaults.conf, which holds the values
+# the build falls back to and is tracked.  Anything left commented out below
+# takes its value from there.
+#
+# The devconfig block controls the dev server that `sbt prepareDevConfig`
+# generates configuration for.  Re-run `sbt prepareDevConfig` after changing
+# anything here.  Other blocks - notably `signer`, for jar signing - are
+# described in CONTRIBUTING.md.
+
+devconfig {
+  # HTTP port for the dev server.  Give each checkout its own port if you run
+  # more than one instance at a time: everything in the build, the test suites
+  # and the GraphQL client defaults to 8080, so an unset port means one
+  # instance quietly talks to another.
+  #port = 8080
+
+  # Hostname used to build the admin URL.
+  #hostname = localhost
+
+  # Full admin URL.  Derived as http://<hostname>:<port>/ when left unset;
+  # set it explicitly only if you need something other than that.
+  #adminurl = "http://localhost:8080/"
+
+  # Directory containing the ImageMagick executables.
+  #imagemagick = "/opt/imagemagick"
+
+  # Audit level for item viewing: NONE, NORMAL or SMART.
+  #audit.level = NONE
+}
