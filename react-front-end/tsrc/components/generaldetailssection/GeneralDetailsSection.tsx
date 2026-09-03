@@ -17,7 +17,8 @@
  */
 import { ListItem, ListItemText, Typography } from "@mui/material";
 import { absurd, pipe } from "fp-ts/function";
-import * as R from "fp-ts/Record";
+import * as RA from "fp-ts/ReadonlyArray";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as React from "react";
 import { memo } from "react";
 import {
@@ -31,7 +32,6 @@ import { GeneralDetailsTextField } from "./GeneralDetailsTextField";
 import SettingsList from "../SettingsList";
 import SettingsListControl from "../SettingsListControl";
 import { languageStrings } from "../../util/langstrings";
-import { OrdAsIs } from "../../util/Ord";
 
 export interface GeneralDetailsSectionProps extends FieldWiring {
   /**
@@ -43,9 +43,10 @@ export interface GeneralDetailsSectionProps extends FieldWiring {
    */
   desc?: string;
   /**
-   * A record that contains the descriptor for each general detail field.
+   * The descriptor for each general detail field, rendered in the order given. Each `fieldKey`
+   * has to be unique within the section - React warns about the duplicate keys if one is not.
    */
-  fields: Record<string, FieldDescriptor>;
+  fields: RNEA.ReadonlyNonEmptyArray<FieldDescriptor>;
 }
 
 /**
@@ -105,9 +106,9 @@ export const GeneralDetailsSection = ({
     )}
     {pipe(
       fields,
-      R.collect(OrdAsIs)((key, field) => (
+      RA.map((field) => (
         <GeneralDetailField
-          key={key}
+          key={field.fieldKey}
           {...field}
           onChange={onChange}
           showValidationErrors={showValidationErrors}

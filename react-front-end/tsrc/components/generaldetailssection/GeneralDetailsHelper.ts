@@ -15,9 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
+import * as RA from "fp-ts/ReadonlyArray";
 import * as R from "fp-ts/Record";
 import * as React from "react";
 
@@ -141,20 +141,19 @@ export type ControlProps<K extends FieldDescriptor["kind"]> = Extract<
 >;
 
 /**
- * Check each field in the record to see if they are valid through the validate function.
+ * Check each field to see if it is valid through the validate function.
  *
- * @param renderOptions The descriptor for each field, which contains the validation function.
- * @param values Current value for each field.
+ * @param fields The descriptor for each field, which contains the validation function.
+ * @param values Current value for each field, looked up by the field's `fieldKey`.
  */
 export const checkValidations = (
-  renderOptions: Record<string, { validate?: (value: unknown) => boolean }>,
+  fields: ReadonlyArray<FieldBasics>,
   values: Record<string, unknown>,
 ): boolean =>
   pipe(
-    renderOptions,
-    R.toEntries,
-    A.every(([key, data]) => {
-      const fieldValue = pipe(values, R.lookup(key), O.toUndefined);
-      return data.validate?.(fieldValue) ?? true;
+    fields,
+    RA.every(({ fieldKey, validate }) => {
+      const fieldValue = pipe(values, R.lookup(fieldKey), O.toUndefined);
+      return validate?.(fieldValue) ?? true;
     }),
   );

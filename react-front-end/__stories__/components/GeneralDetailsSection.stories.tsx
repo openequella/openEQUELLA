@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 import { MenuItem } from "@mui/material";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as S from "fp-ts/string";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import {
@@ -31,8 +32,8 @@ const countryOptions = ["England", "Scotland", "Wales"].map((country) => (
   </MenuItem>
 ));
 
-const defaultDetails: Record<string, FieldDescriptor> = {
-  firstname: {
+const defaultDetails: RNEA.ReadonlyNonEmptyArray<FieldDescriptor> = [
+  {
     kind: "text",
     label: "firstname",
     desc: "This is a required input",
@@ -40,14 +41,14 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     fieldKey: "firstname",
     value: "James",
   },
-  lastname: {
+  {
     kind: "text",
     label: "lastname",
     required: false,
     fieldKey: "lastname",
     value: "Bond",
   },
-  email: {
+  {
     kind: "text",
     label: "Email",
     desc: "This is an input with validation: length > 5",
@@ -57,7 +58,7 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     value: "input",
     errorMessage: "Must be longer than 5 characters",
   },
-  description: {
+  {
     kind: "text",
     label: "Description",
     desc: "This is a disabled input",
@@ -66,7 +67,7 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     value: "Some descriptions",
     disabled: true,
   },
-  gender: {
+  {
     kind: "switch",
     label: "Gender",
     desc: "This is a Switch",
@@ -74,7 +75,7 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     fieldKey: "gender",
     checked: true,
   },
-  country: {
+  {
     kind: "select",
     label: "Country",
     desc: "This is a Select",
@@ -83,7 +84,7 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     value: "England",
     options: countryOptions,
   },
-};
+];
 
 export default {
   title: "component/GeneralDetailsSection",

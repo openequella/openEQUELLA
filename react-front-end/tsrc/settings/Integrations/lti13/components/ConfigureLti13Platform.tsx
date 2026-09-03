@@ -19,6 +19,7 @@ import { Card, CardContent, Divider, Grid } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import * as E from "fp-ts/Either";
 import { pipe } from "fp-ts/function";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
@@ -246,74 +247,75 @@ const ConfigureLti13Platform = ({
    * Describe the general details fields as data; the change handler and validation display flag
    * are supplied on the section below.
    */
-  const ltiGeneralDetailsRenderOptions: Record<string, FieldDescriptor> = {
-    platformId: {
-      kind: "text",
-      label: platformId,
-      required: true,
-      validate: isNonEmptyString,
-      fieldKey: "platformId",
-      value: ltiGeneralDetails.platformId,
-      disabled: !S.isEmpty(value?.generalDetails["platformId"] ?? ""),
-    },
-    name: {
-      kind: "text",
-      label: name,
-      required: true,
-      validate: isNonEmptyString,
-      fieldKey: "name",
-      value: ltiGeneralDetails.name,
-    },
-    clientId: {
-      kind: "text",
-      label: clientId,
-      required: true,
-      validate: isNonEmptyString,
-      fieldKey: "clientId",
-      value: ltiGeneralDetails.clientId,
-    },
-    authUrl: {
-      kind: "text",
-      label: platformAuthenticationRequestURL,
-      desc: needUrl,
-      required: true,
-      validate: validateUrl,
-      fieldKey: "authUrl",
-      value: ltiGeneralDetails.authUrl,
-    },
-    keysetUrl: {
-      kind: "text",
-      label: platformKeysetURL,
-      desc: needUrl,
-      required: true,
-      validate: validateUrl,
-      fieldKey: "keysetUrl",
-      value: ltiGeneralDetails.keysetUrl,
-    },
-    usernameClaim: {
-      kind: "text",
-      label: usernameClaim,
-      desc: usernameClaimDesc,
-      required: false,
-      validate: validateClaim,
-      fieldKey: "usernameClaim",
-      value: ltiGeneralDetails.usernameClaim,
-    },
-    usernamePrefix: {
-      kind: "text",
-      label: usernamePrefix,
-      required: false,
-      fieldKey: "usernamePrefix",
-      value: ltiGeneralDetails.usernamePrefix,
-    },
-    usernameSuffix: {
-      kind: "text",
-      label: usernameSuffix,
-      required: false,
-      fieldKey: "usernameSuffix",
-      value: ltiGeneralDetails.usernameSuffix,
-    },
-  };
+  const ltiGeneralDetailsRenderOptions: RNEA.ReadonlyNonEmptyArray<FieldDescriptor> =
+    [
+      {
+        kind: "text",
+        label: platformId,
+        required: true,
+        validate: isNonEmptyString,
+        fieldKey: "platformId",
+        value: ltiGeneralDetails.platformId,
+        disabled: !S.isEmpty(value?.generalDetails["platformId"] ?? ""),
+      },
+      {
+        kind: "text",
+        label: name,
+        required: true,
+        validate: isNonEmptyString,
+        fieldKey: "name",
+        value: ltiGeneralDetails.name,
+      },
+      {
+        kind: "text",
+        label: clientId,
+        required: true,
+        validate: isNonEmptyString,
+        fieldKey: "clientId",
+        value: ltiGeneralDetails.clientId,
+      },
+      {
+        kind: "text",
+        label: platformAuthenticationRequestURL,
+        desc: needUrl,
+        required: true,
+        validate: validateUrl,
+        fieldKey: "authUrl",
+        value: ltiGeneralDetails.authUrl,
+      },
+      {
+        kind: "text",
+        label: platformKeysetURL,
+        desc: needUrl,
+        required: true,
+        validate: validateUrl,
+        fieldKey: "keysetUrl",
+        value: ltiGeneralDetails.keysetUrl,
+      },
+      {
+        kind: "text",
+        label: usernameClaim,
+        desc: usernameClaimDesc,
+        required: false,
+        validate: validateClaim,
+        fieldKey: "usernameClaim",
+        value: ltiGeneralDetails.usernameClaim,
+      },
+      {
+        kind: "text",
+        label: usernamePrefix,
+        required: false,
+        fieldKey: "usernamePrefix",
+        value: ltiGeneralDetails.usernamePrefix,
+      },
+      {
+        kind: "text",
+        label: usernameSuffix,
+        required: false,
+        fieldKey: "usernameSuffix",
+        value: ltiGeneralDetails.usernameSuffix,
+      },
+    ];
 
   React.useEffect(() => {
     updateTemplate((tp) => ({

@@ -33,6 +33,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import * as M from "fp-ts/Map";
 import * as S from "fp-ts/string";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as R from "fp-ts/Record";
 
 const {
@@ -131,15 +132,15 @@ export const generateGeneralDetails = (
     seamlessSso,
   }: OEQ.Oidc.IdentityProvider,
   isConfigured: boolean,
-): Record<string, FieldDescriptor> => ({
-  enabled: {
+): RNEA.ReadonlyNonEmptyArray<FieldDescriptor> => [
+  {
     kind: "switch",
     label: enableLabel,
     required: true,
     fieldKey: "enabled",
     checked: enabled,
   },
-  issuer: {
+  {
     kind: "text",
     label: issuerLabel,
     desc: issuerDesc,
@@ -149,7 +150,7 @@ export const generateGeneralDetails = (
     value: issuer,
     errorMessage: missingValue,
   },
-  authCodeClientId: {
+  {
     kind: "text",
     label: authCodeClientIdLabel,
     required: true,
@@ -158,7 +159,7 @@ export const generateGeneralDetails = (
     value: authCodeClientId,
     errorMessage: missingValue,
   },
-  authCodeClientSecret: {
+  {
     kind: "password",
     label: authCodeClientSecretLabel,
     required: true,
@@ -169,7 +170,7 @@ export const generateGeneralDetails = (
     placeholder: isConfigured ? passwordMask : undefined,
     errorMessage: missingValue,
   },
-  authUrl: {
+  {
     kind: "text",
     label: authUrlLabel,
     desc: authUrlDesc,
@@ -179,7 +180,7 @@ export const generateGeneralDetails = (
     value: authUrl,
     errorMessage: invalidUrl,
   },
-  keysetUrl: {
+  {
     kind: "text",
     label: keysetUrlLabel,
     desc: keysetUrlDesc,
@@ -189,7 +190,7 @@ export const generateGeneralDetails = (
     value: keysetUrl,
     errorMessage: invalidUrl,
   },
-  tokenUrl: {
+  {
     kind: "text",
     label: tokenUrlLabel,
     desc: tokenUrlDesc,
@@ -199,7 +200,7 @@ export const generateGeneralDetails = (
     value: tokenUrl,
     errorMessage: invalidUrl,
   },
-  usernameClaim: {
+  {
     kind: "text",
     label: usernameClaimLabel,
     desc: usernameClaimDesc,
@@ -207,7 +208,7 @@ export const generateGeneralDetails = (
     fieldKey: "usernameClaim",
     value: usernameClaim,
   },
-  seamlessSso: {
+  {
     kind: "switch",
     label: seamlessSsoLabel,
     desc: seamlessSsoDesc,
@@ -215,12 +216,17 @@ export const generateGeneralDetails = (
     fieldKey: "seamlessSso",
     checked: seamlessSso,
   },
-});
+];
 
+/**
+ * The API fields shared across platforms, keyed by name so that `generateApiDetails` can pick out
+ * the ones its platform asks for. Not the shape a section renders - that is an array, in the order
+ * the fields should appear.
+ */
 const apiDetails = (
   { apiUrl, apiClientId, apiClientSecret }: OEQ.Oidc.IdentityProvider,
   isSecretConfigured: boolean,
-): Record<string, FieldDescriptor> => {
+): Record<"apiUrl" | "apiClientId" | "apiClientSecret", FieldDescriptor> => {
   return {
     apiUrl: {
       kind: "text",
@@ -271,8 +277,8 @@ export const platformFieldKey = "platform";
  */
 export const generatePlatform = (
   platform: OEQ.Oidc.IdentityProviderPlatform,
-): Record<string, FieldDescriptor> => ({
-  [platformFieldKey]: {
+): RNEA.ReadonlyNonEmptyArray<FieldDescriptor> => [
+  {
     kind: "select",
     label: platformLabel,
     required: true,
@@ -281,7 +287,7 @@ export const generatePlatform = (
     value: platform,
     options: platformOptions,
   },
-});
+];
 
 /**
  * Generate the field descriptors for the API configuration of the selected identity providers.
@@ -292,19 +298,21 @@ export const generatePlatform = (
 export const generateApiDetails = (
   idpDetails: OEQ.Oidc.IdentityProvider,
   isSecretConfigured: boolean,
-): Record<string, FieldDescriptor> => {
+): RNEA.ReadonlyNonEmptyArray<FieldDescriptor> => {
   const platform = idpDetails.platform;
 
-  const apiCommonFields = apiDetails(idpDetails, isSecretConfigured);
-  const { apiUrl, apiClientId, apiClientSecret } = apiCommonFields;
+  const { apiUrl, apiClientId, apiClientSecret } = apiDetails(
+    idpDetails,
+    isSecretConfigured,
+  );
 
   switch (platform) {
     case "AUTH0":
-      return apiCommonFields;
+      return [apiUrl, apiClientId, apiClientSecret];
     case "ENTRA_ID":
-      return { apiClientId, apiClientSecret };
+      return [apiClientId, apiClientSecret];
     case "OKTA":
-      return { apiUrl, apiClientId };
+      return [apiUrl, apiClientId];
     default:
       return absurd(platform);
   }

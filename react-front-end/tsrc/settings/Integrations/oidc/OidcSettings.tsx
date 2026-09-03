@@ -60,6 +60,7 @@ import {
   platformFieldKey,
 } from "./OidcSettingsHelper";
 import * as O from "fp-ts/Option";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as R from "fp-ts/Record";
 import * as S from "fp-ts/string";
 import { initialState, reducer } from "./OidcSettingsReducer";
@@ -156,8 +157,8 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
 
   // Update the corresponding value in idpConfigurations state based on the provided key.
   const onPlainConfigChange = useCallback(
-    (key: string, newValue: unknown) =>
-      dispatch({ type: "configure-plain-field", key, value: newValue }),
+    (key: string, value: unknown) =>
+      dispatch({ type: "configure-plain-field", key, value }),
     [],
   );
 
@@ -321,10 +322,10 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
             <GeneralDetailsSection
               title={apiDetailsTitle}
               desc={apiDetailsDesc}
-              fields={{
-                ...generatePlatform(config.platform),
-                ...apiDetailsRenderOptions,
-              }}
+              fields={pipe(
+                generatePlatform(config.platform),
+                RNEA.concat(apiDetailsRenderOptions),
+              )}
               onChange={onApiDetailsChange}
               showValidationErrors={showValidationErrors}
             />
