@@ -262,7 +262,6 @@ const ConfigureLti13Platform = ({
       validate: isNonEmptyString,
       fieldKey: "name",
       value: ltiGeneralDetails.name,
-      disabled: false,
     },
     clientId: {
       kind: "text",
@@ -271,7 +270,6 @@ const ConfigureLti13Platform = ({
       validate: isNonEmptyString,
       fieldKey: "clientId",
       value: ltiGeneralDetails.clientId,
-      disabled: false,
     },
     authUrl: {
       kind: "text",
@@ -281,7 +279,6 @@ const ConfigureLti13Platform = ({
       validate: validateUrl,
       fieldKey: "authUrl",
       value: ltiGeneralDetails.authUrl,
-      disabled: false,
     },
     keysetUrl: {
       kind: "text",
@@ -291,7 +288,6 @@ const ConfigureLti13Platform = ({
       validate: validateUrl,
       fieldKey: "keysetUrl",
       value: ltiGeneralDetails.keysetUrl,
-      disabled: false,
     },
     usernameClaim: {
       kind: "text",
@@ -301,7 +297,6 @@ const ConfigureLti13Platform = ({
       validate: validateClaim,
       fieldKey: "usernameClaim",
       value: ltiGeneralDetails.usernameClaim,
-      disabled: false,
     },
     usernamePrefix: {
       kind: "text",
@@ -309,7 +304,6 @@ const ConfigureLti13Platform = ({
       required: false,
       fieldKey: "usernamePrefix",
       value: ltiGeneralDetails.usernamePrefix,
-      disabled: false,
     },
     usernameSuffix: {
       kind: "text",
@@ -317,7 +311,6 @@ const ConfigureLti13Platform = ({
       required: false,
       fieldKey: "usernameSuffix",
       value: ltiGeneralDetails.usernameSuffix,
-      disabled: false,
     },
   };
 

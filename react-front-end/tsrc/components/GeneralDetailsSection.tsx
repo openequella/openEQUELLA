@@ -51,6 +51,8 @@ interface FieldBasics {
   desc?: string;
   /** `true` if the field must have a non-empty value. */
   required: boolean;
+  /** `true` if the field cannot be edited. */
+  disabled?: boolean;
   /** Function to check whether the value meets certain requirements. */
   validate?: (value: unknown) => boolean;
   /** Identifies the field within the form, and is handed back to `onChange`. */
@@ -75,8 +77,6 @@ export type FieldDescriptor = FieldBasics &
         kind: "text" | "password";
         /** The current value of the field. */
         value: string | undefined;
-        /** `true` if the field cannot be edited. */
-        disabled: boolean;
         /** The error message to show under the field when `validate` fails. */
         errorMessage?: string;
         /** The placeholder to show while the field is empty. */
@@ -233,12 +233,14 @@ const switchControl = ({
   label,
   checked,
   required,
+  disabled,
   fieldKey,
   onChange,
 }: ControlProps<"switch">) => (
   <Switch
     required={required}
     checked={checked}
+    disabled={disabled}
     onChange={(event) => onChange(fieldKey, event.target.checked)}
     aria-label={label}
   />
@@ -251,10 +253,11 @@ const selectControl = ({
   label,
   value,
   options,
+  disabled,
   fieldKey,
   onChange,
 }: ControlProps<"select">) => (
-  <FormControl size="small" fullWidth>
+  <FormControl size="small" fullWidth disabled={disabled}>
     <Select
       aria-label={`${selectLabel} ${label}`}
       value={value}

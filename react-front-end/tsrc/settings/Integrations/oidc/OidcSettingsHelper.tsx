@@ -147,7 +147,6 @@ export const generateGeneralDetails = (
     validate: isNonEmptyString,
     fieldKey: "issuer",
     value: issuer,
-    disabled: false,
     errorMessage: missingValue,
   },
   authCodeClientId: {
@@ -157,7 +156,6 @@ export const generateGeneralDetails = (
     validate: isNonEmptyString,
     fieldKey: "authCodeClientId",
     value: authCodeClientId,
-    disabled: false,
     errorMessage: missingValue,
   },
   authCodeClientSecret: {
@@ -168,7 +166,6 @@ export const generateGeneralDetails = (
     validate: isConfigured ? constTrue : isNonEmptyString,
     fieldKey: "authCodeClientSecret",
     value: authCodeClientSecret,
-    disabled: false,
     placeholder: isConfigured ? passwordMask : undefined,
     errorMessage: missingValue,
   },
@@ -180,7 +177,6 @@ export const generateGeneralDetails = (
     validate: isValidURL,
     fieldKey: "authUrl",
     value: authUrl,
-    disabled: false,
     errorMessage: invalidUrl,
   },
   keysetUrl: {
@@ -191,7 +187,6 @@ export const generateGeneralDetails = (
     validate: isValidURL,
     fieldKey: "keysetUrl",
     value: keysetUrl,
-    disabled: false,
     errorMessage: invalidUrl,
   },
   tokenUrl: {
@@ -202,7 +197,6 @@ export const generateGeneralDetails = (
     validate: isValidURL,
     fieldKey: "tokenUrl",
     value: tokenUrl,
-    disabled: false,
     errorMessage: invalidUrl,
   },
   usernameClaim: {
@@ -212,7 +206,6 @@ export const generateGeneralDetails = (
     required: false,
     fieldKey: "usernameClaim",
     value: usernameClaim,
-    disabled: false,
   },
   seamlessSso: {
     kind: "switch",
@@ -237,7 +230,6 @@ const apiDetails = (
       validate: isValidURL,
       fieldKey: "apiUrl",
       value: apiUrl,
-      disabled: false,
       errorMessage: invalidUrl,
     },
     apiClientId: {
@@ -248,7 +240,6 @@ const apiDetails = (
       validate: isNonEmptyString,
       fieldKey: "apiClientId",
       value: apiClientId,
-      disabled: false,
       errorMessage: missingValue,
     },
     apiClientSecret: {
@@ -260,7 +251,6 @@ const apiDetails = (
       validate: isSecretConfigured ? constTrue : isNonEmptyString,
       fieldKey: "apiClientSecret",
       value: apiClientSecret,
-      disabled: false,
       placeholder: isSecretConfigured ? passwordMask : undefined,
       errorMessage: missingValue,
     },

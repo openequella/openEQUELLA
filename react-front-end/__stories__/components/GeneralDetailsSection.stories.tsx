@@ -38,7 +38,6 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     required: true,
     fieldKey: "firstname",
     value: "James",
-    disabled: false,
   },
   lastname: {
     kind: "text",
@@ -46,7 +45,6 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     required: false,
     fieldKey: "lastname",
     value: "Bond",
-    disabled: false,
   },
   email: {
     kind: "text",
@@ -56,7 +54,6 @@ const defaultDetails: Record<string, FieldDescriptor> = {
     validate: (value: unknown) => S.isString(value) && value.length > 5,
     fieldKey: "email",
     value: "input",
-    disabled: false,
     errorMessage: "Must be longer than 5 characters",
   },
   description: {
