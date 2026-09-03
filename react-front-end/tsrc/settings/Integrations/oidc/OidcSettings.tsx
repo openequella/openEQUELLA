@@ -30,7 +30,7 @@ import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
 import GeneralDetailsSection, {
   GeneralDetailField,
-} from "../../../components/GeneralDetailsSection";
+} from "../../../components/generaldetailssection/GeneralDetailsSection";
 import { checkValidations } from "../../../components/generaldetailssection/GeneralDetailsHelper";
 import SettingPageTemplate from "../../../components/SettingPageTemplate";
 import SettingsList from "../../../components/SettingsList";

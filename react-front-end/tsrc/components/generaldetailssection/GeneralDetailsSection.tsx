@@ -24,14 +24,14 @@ import {
   FieldDescriptor,
   FieldWiring,
   GeneralDetailFieldProps,
-} from "./generaldetailssection/GeneralDetailsHelper";
-import { GeneralDetailsSelect } from "./generaldetailssection/GeneralDetailsSelect";
-import { GeneralDetailsSwitch } from "./generaldetailssection/GeneralDetailsSwitch";
-import { GeneralDetailsTextField } from "./generaldetailssection/GeneralDetailsTextField";
-import SettingsList from "./SettingsList";
-import SettingsListControl from "./SettingsListControl";
-import { languageStrings } from "../util/langstrings";
-import { OrdAsIs } from "../util/Ord";
+} from "./GeneralDetailsHelper";
+import { GeneralDetailsSelect } from "./GeneralDetailsSelect";
+import { GeneralDetailsSwitch } from "./GeneralDetailsSwitch";
+import { GeneralDetailsTextField } from "./GeneralDetailsTextField";
+import SettingsList from "../SettingsList";
+import SettingsListControl from "../SettingsListControl";
+import { languageStrings } from "../../util/langstrings";
+import { OrdAsIs } from "../../util/Ord";
 
 export interface GeneralDetailsSectionProps extends FieldWiring {
   /**
