@@ -171,21 +171,27 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
     [],
   );
 
-  // The API details section also contains the platform selector, whose changes need their own
-  // action - switching platform swaps the API detail values over as well.
+  // Switching platform swaps the API detail values over as well, so it gets its own action rather
+  // than going through `onPlainConfigChange`.
+  const onPlatformChange = useCallback(
+    (value: string | boolean) =>
+      pipe(
+        value,
+        O.fromPredicate(OEQ.Codec.Oidc.IdentityProviderPlatformCodec.is),
+        O.fold(
+          () => appErrorHandler(`Unsupported platform ${value}`),
+          (platform) => dispatch({ type: "configure-platform", platform }),
+        ),
+      ),
+    [appErrorHandler],
+  );
+
   const onApiDetailsChange = useCallback(
     (key: string, value: string | boolean) =>
       key === platformFieldKey
-        ? pipe(
-            value,
-            O.fromPredicate(OEQ.Codec.Oidc.IdentityProviderPlatformCodec.is),
-            O.fold(
-              () => appErrorHandler(`Unsupported platform ${value}`),
-              (platform) => dispatch({ type: "configure-platform", platform }),
-            ),
-          )
-        : dispatch({ type: "configure-plain-field", key, value }),
-    [appErrorHandler],
+        ? onPlatformChange(value)
+        : onPlainConfigChange(key, value),
+    [onPlainConfigChange, onPlatformChange],
   );
 
   const onDefaultRolesChange = useCallback(
