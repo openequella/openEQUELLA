@@ -18,7 +18,8 @@
 import { MenuItem } from "@mui/material";
 import * as S from "fp-ts/string";
 import type { Meta, StoryFn } from "@storybook/react-vite";
-import GeneralDetailsSection, {
+import {
+  GeneralDetailsSection,
   GeneralDetailsSectionProps,
 } from "../../tsrc/components/generaldetailssection/GeneralDetailsSection";
 import { FieldDescriptor } from "../../tsrc/components/generaldetailssection/GeneralDetailsHelper";

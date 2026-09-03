@@ -90,7 +90,7 @@ export const GeneralDetailField = memo((props: GeneralDetailFieldProps) => (
 /**
  * This component is used to display and edit different types of input details in a form view.
  */
-const GeneralDetailsSection = ({
+export const GeneralDetailsSection = ({
   title,
   desc,
   fields,
@@ -119,5 +119,3 @@ const GeneralDetailsSection = ({
     </Typography>
   </SettingsList>
 );
-
-export default GeneralDetailsSection;

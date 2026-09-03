@@ -28,8 +28,9 @@ import {
 } from "react";
 import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
-import GeneralDetailsSection, {
+import {
   GeneralDetailField,
+  GeneralDetailsSection,
 } from "../../../components/generaldetailssection/GeneralDetailsSection";
 import { checkValidations } from "../../../components/generaldetailssection/GeneralDetailsHelper";
 import SettingPageTemplate from "../../../components/SettingPageTemplate";

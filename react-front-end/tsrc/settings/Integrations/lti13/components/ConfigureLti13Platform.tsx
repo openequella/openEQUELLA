@@ -39,7 +39,7 @@ import { isNonEmptyString, isValidURL } from "../../../../util/validation";
 import AccessControlSection, {
   UnknownUserHandlingData,
 } from "./AccessControlSection";
-import GeneralDetailsSection from "../../../../components/generaldetailssection/GeneralDetailsSection";
+import { GeneralDetailsSection } from "../../../../components/generaldetailssection/GeneralDetailsSection";
 import {
   checkValidations,
   FieldDescriptor,
