@@ -161,9 +161,9 @@ export interface ConfigureLti13PlatformProps
 }
 
 /**
- * Typing in a general details field re-renders this whole page on every keystroke. Memoising these
- * two sections lets React skip them each time, which is safe because none of their props change
- * while a field is being edited.
+ * Typing in any field re-renders this whole page on every keystroke. Memoising these two controls
+ * lets React skip them each time, which is safe because none of their props change while a field
+ * is being edited.
  */
 const MemoAccessControlSection = memo(AccessControlSection);
 const MemoRoleMappingsSection = memo(RoleMappingsSection);

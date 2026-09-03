@@ -85,8 +85,7 @@ const { checkForm } = languageStrings.common.result;
 /**
  * Typing in any field re-renders this whole page on every keystroke. Memoising these two controls
  * lets React skip them each time, which is safe because none of their props change while a field
- * is being edited. Wrapped here rather than in the components themselves because they are shared
- * controls - whether memoising pays off depends on the page they sit in.
+ * is being edited.
  */
 const MemoSelectRoleControl = memo(SelectRoleControl);
 const MemoCustomRolesMappingControl = memo(CustomRolesMappingControl);
@@ -149,9 +148,11 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
     )();
   }, [appErrorHandler, status]);
 
-  // Every control on this page is memoised on a shallow comparison of its props, so each of these
-  // handlers has to keep the same identity across renders. Dispatching an action that carries only
-  // what changed is what lets them: there is nothing for them to close over.
+  // ==== ON CHANGE HANDLERS  ====
+  // Every control on this page is memoised on a shallow comparison of its props,
+  // so each of the handlers below has to keep the same identity across renders. Dispatching an
+  // action that carries only what changed is what lets them: there is nothing for them to close
+  // over.
 
   // Update the corresponding value in idpConfigurations state based on the provided key.
   const onPlainConfigChange = useCallback(
@@ -202,6 +203,8 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
       dispatch({ type: "configure-custom-roles", customRoles }),
     [],
   );
+
+  // ==== END OF ON CHANGE HANDLERS  ====
 
   const generalDetailsRenderOptions = generateGeneralDetails(
     config,
