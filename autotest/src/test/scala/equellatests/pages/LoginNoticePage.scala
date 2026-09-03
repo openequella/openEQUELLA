@@ -45,7 +45,13 @@ case class LoginNoticePage(ctx: PageContext)
   private def switchToTinyMCEIFrame(): Unit = {
     waiter.until(ExpectedConditions.presenceOfElementLocated(preNoticeIFrameClassName))
     driver.switchTo().frame(preNoticeIFrame)
-    waiter.until(ExpectedConditions.presenceOfElementLocated(By.id("tinymce")))
+    // The body exists before TinyMCE has finished initialising; wait until the editor has marked
+    // it editable so that keys typed into it actually insert text.
+    waiter.until(
+      ExpectedConditions.presenceOfElementLocated(
+        By.cssSelector("body#tinymce[contenteditable='true']")
+      )
+    )
   }
 
   private def switchFromTinyMCEIFrame(): Unit = {
@@ -57,6 +63,10 @@ case class LoginNoticePage(ctx: PageContext)
 
   private def clearAndPopulatePreNoticeField(notice: String): Unit = {
     switchToTinyMCEIFrame()
+    // Required: sendKeys' implicit focus does not take keyboard focus into the editor iframe for
+    // this contenteditable body, so without a real click first the keys are processed by the
+    // top-level document - observed as the chord below selecting the entire page.
+    preNoticeField.click()
     preNoticeField.sendKeys(Keys.chord(Keys.CONTROL, "a", Keys.BACK_SPACE))
 
     preNoticeField.sendKeys(notice)
