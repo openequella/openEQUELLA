@@ -39,10 +39,11 @@ import { isNonEmptyString, isValidURL } from "../../../../util/validation";
 import AccessControlSection, {
   UnknownUserHandlingData,
 } from "./AccessControlSection";
-import GeneralDetailsSection, {
+import GeneralDetailsSection from "../../../../components/GeneralDetailsSection";
+import {
   checkValidations,
   FieldDescriptor,
-} from "../../../../components/GeneralDetailsSection";
+} from "../../../../components/generaldetailssection/GeneralDetailsHelper";
 import { validateUsernameClaim } from "./LtiUsernameClaimParser";
 import RoleMappingsSection from "./RoleMappingsSection";
 import { UsableByControlProps } from "./UsableByControl";

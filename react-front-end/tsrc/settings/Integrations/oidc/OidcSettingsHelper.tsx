@@ -21,7 +21,7 @@ import { getBaseUrl } from "../../../AppConfig";
 import {
   FieldDescriptor,
   passwordMask,
-} from "../../../components/GeneralDetailsSection";
+} from "../../../components/generaldetailssection/GeneralDetailsHelper";
 import { ListItem, ListItemText, MenuItem } from "@mui/material";
 import { absurd, constTrue, pipe } from "fp-ts/function";
 import SettingsList from "../../../components/SettingsList";

@@ -29,9 +29,9 @@ import {
 import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
 import GeneralDetailsSection, {
-  checkValidations,
   GeneralDetailField,
 } from "../../../components/GeneralDetailsSection";
+import { checkValidations } from "../../../components/generaldetailssection/GeneralDetailsHelper";
 import SettingPageTemplate from "../../../components/SettingPageTemplate";
 import SettingsList from "../../../components/SettingsList";
 import SpinnerOverlay from "../../../components/SpinnerOverlay";

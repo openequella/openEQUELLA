@@ -19,9 +19,9 @@ import { MenuItem } from "@mui/material";
 import * as S from "fp-ts/string";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 import GeneralDetailsSection, {
-  FieldDescriptor,
   GeneralDetailsSectionProps,
 } from "../../tsrc/components/GeneralDetailsSection";
+import { FieldDescriptor } from "../../tsrc/components/generaldetailssection/GeneralDetailsHelper";
 
 // Built once at module level, as the `select` kind asks for.
 const countryOptions = ["England", "Scotland", "Wales"].map((country) => (
