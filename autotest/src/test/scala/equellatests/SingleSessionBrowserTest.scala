@@ -9,7 +9,7 @@ import org.scalatest.Suite
 /** For suites whose tests are each a self-contained browser session: opens a driver, logs on, runs
   * the body against the resulting context, then quits.
   */
-trait ShotTest { self: Suite =>
+trait SingleSessionBrowserTest { self: Suite =>
 
   def withLogon[A](logon: TestLogon)(f: PageContext => A): A = {
     val testConfig = new TestConfig(GlobalConfig.baseFolderForInst(logon.inst), false)

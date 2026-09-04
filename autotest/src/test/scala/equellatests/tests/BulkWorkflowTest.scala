@@ -18,7 +18,10 @@ import org.scalacheck.{Arbitrary, Gen, Prop}
 import scala.collection.mutable
 
 @NewUIOnly
-class BulkWorkflowTest extends PropertyBasedBrowserTest with StatefulTest with LogonTestCase {
+class BulkWorkflowTest
+    extends PropertyBasedBrowserTest
+    with StatefulBrowserTest
+    with LogonTestCase {
 
   case class BrowserWithNameMapping(name2id: mutable.Map[String, ItemId] = mutable.Map.empty)(
       var page: BrowserPage

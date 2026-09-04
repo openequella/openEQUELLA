@@ -1,7 +1,7 @@
 package equellatests.tests
 
 import com.tle.webtests.framework.PageContext
-import equellatests.ShotTest
+import equellatests.SingleSessionBrowserTest
 import equellatests.instgen.fiveo.autoTestLogon
 import equellatests.pages.{LoginNoticeEditorPage, LoginPage}
 import org.openqa.selenium.By
@@ -16,7 +16,7 @@ import java.util.UUID
   * autotest/build.sbt.
   */
 @NewUIOnly
-class LoginNoticeMenuTest extends AnyFunSuite with ShotTest {
+class LoginNoticeMenuTest extends AnyFunSuite with SingleSessionBrowserTest {
 
   private val DISALLOWED_CONTENT_MESSAGE =
     "This notice contains content that is not allowed and could not be saved. Please refer to documentation for more information."
