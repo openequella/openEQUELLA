@@ -70,6 +70,28 @@ class UserDirectoryConfigApiTest
     }
   }
 
+  describe("listSettingsClasses") {
+    it("retrieves the settings class of every configurable user management plugin") {
+      val settingsClasses = UserDirectoryConfigApi.listSettingsClasses.value
+
+      settingsClasses should have size 12
+      settingsClasses should contain(sharedSecretSettingsClass)
+    }
+
+    it("returns settings classes which getPluginConfigByClass can resolve") {
+      val settingsClasses = UserDirectoryConfigApi.listSettingsClasses.value
+
+      val unresolvable =
+        settingsClasses.filter(UserDirectoryConfigApi.getPluginConfigByClass(_).isLeft)
+
+      unresolvable shouldBe empty
+    }
+
+    it("denies access when not authenticated") {
+      assertAccessDeniedError(UserDirectoryConfigApi.listSettingsClasses(_))
+    }
+  }
+
   describe("getPluginConfigByClass") {
     it("retrieves the JSON configuration for a known settings class") {
       val response = UserDirectoryConfigApi.getPluginConfigByClass(sharedSecretSettingsClass)

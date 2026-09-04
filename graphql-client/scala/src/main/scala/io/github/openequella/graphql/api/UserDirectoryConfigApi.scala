@@ -55,6 +55,22 @@ object UserDirectoryConfigApi
     query(q)
   }
 
+  /** Retrieves the settings classes of the configurable user management plugins, for use with
+    * [[getPluginConfigByClass]] and [[setPluginConfig]]. They are ordered as the Admin Console
+    * presents them.
+    *
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either the fully qualified settings class names, or a list of ApiError if failed to load.
+    */
+  def listSettingsClasses(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], List[String]] = {
+    val q = UserDirectoryConfigQueries.settingsClasses
+    flatQuery(q)
+  }
+
   /** Retrieves the plugin configuration for a specific user management settings class. The
     * configuration is returned as a JSON string.
     *
