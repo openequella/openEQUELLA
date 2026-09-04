@@ -15,14 +15,14 @@
     "buffer": "6.0.3",
     "jss": "10.10.0",
     "md5": "2.3.0",
-    "query-string": "9.4.1",
+    "query-string": "9.5.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@types/md5": "2.3.6",
     "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4",
+    "@types/react-dom": "19.2.5",
     "mkdirp": "3.0.1",
     "parcel": "2.16.4",
     "typescript": "6.0.3"

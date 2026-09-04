@@ -487,7 +487,8 @@ When working with integration features, be aware of:
 - **Setup Guide:** `CONTRIBUTING.md` - Detailed development environment setup
 - **Project Overview:** `README.md` - High-level project information
 - **Release Process:** `RELEASING.md` - Release procedures
-- **Build Configuration:** `build.conf` - CI build customisation
+- **Build Configuration:** `build.conf` - per-developer dev server settings (port, ImageMagick)
+  and CI build customisation
 
 ## Key Conventions to Match
 
