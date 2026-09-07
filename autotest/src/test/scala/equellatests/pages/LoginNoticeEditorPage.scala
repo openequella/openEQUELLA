@@ -14,11 +14,6 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   private val SUCCESS_MSG  = "Saved successfully."
   private val IMAGE_NOTICE = "Image Test:"
 
-  // Selenide's own default is 4s - shorter than anything else this suite waits on, and shorter
-  // than a save that has to outlast two PUTs - so the waits below name the framework's configured
-  // timeout instead.
-  private val standardTimeout = ctx.getTestConfig.getStandardTimeout
-
   private val AriaLabel = "aria-label"
 
   private val saveButtonBy: By      = By.id("_saveButton")
@@ -31,8 +26,8 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   private val insertImageButtonBy: By = byAttribute(AriaLabel, "Insert/edit image")
   private val insertLinkButtonBy: By  = byAttribute(AriaLabel, "Insert/edit link")
   private val dialogSaveButtonBy: By  = byText("Save")
-  private val dialogUrlFieldSelector  = "input[type='url']"
-  private val dialogTextFieldSelector = "input[type='text']"
+  private val dialogUrlFieldBy: By    = By.cssSelector("input[type='url']")
+  private val dialogTextFieldBy: By   = By.cssSelector("input[type='text']")
 
   private def preNoticeField: WebElement = findElementById("tinymce")
 
@@ -73,12 +68,12 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   }
 
   private def openTinyMCEDialog(toolbarButtonBy: By): Unit = {
-    $(toolbarButtonBy).shouldBe(clickable, standardTimeout).click()
+    $(toolbarButtonBy).shouldBe(clickable).click()
     $(tinyMCEDialogBy).shouldBe(visible)
   }
 
-  private def setTinyMCEDialogField(cssSelector: String, content: String): Unit = {
-    val field = $(tinyMCEDialogBy).$(cssSelector).shouldBe(visible)
+  private def setTinyMCEDialogField(fieldBy: By, content: String): Unit = {
+    val field = $(tinyMCEDialogBy).$(fieldBy).shouldBe(visible)
     // Select-all then type over the selection, as a user would, rather than Selenide's setValue:
     // that clears via injected JavaScript, and which of its two paths runs depends on
     // `fastSetValue`. TinyMCE seeds the link dialog's text field from the current selection, so
@@ -97,16 +92,16 @@ case class LoginNoticeEditorPage(ctx: PageContext)
     * by the backdrop instead.
     */
   private def waitForTinyMCEDialogToClose(): Unit =
-    $(tinyMCEDialogBy).shouldBe(hidden, standardTimeout)
+    $(tinyMCEDialogBy).shouldBe(hidden)
 
   /** Keyed on our own OK button rather than on MUI's dialog classes, which are the library's to
     * rename. While the dialog is still on screen its backdrop covers Save.
     */
   private def waitForClearDialogToClose(): Unit =
-    $(clearOkButtonBy).shouldBe(hidden, standardTimeout)
+    $(clearOkButtonBy).shouldBe(hidden)
 
   private def waitForSnackBar(content: String): Unit =
-    $(snackBarBy).shouldHave(textCaseSensitive(content), standardTimeout)
+    $(snackBarBy).shouldHave(textCaseSensitive(content))
 
   /** Clicks Save, once, after it has become usable.
     *
@@ -119,7 +114,7 @@ case class LoginNoticeEditorPage(ctx: PageContext)
     */
   private def clickSave(): Unit =
     $(saveButtonBy)
-      .shouldBe(clickable, standardTimeout)
+      .shouldBe(clickable)
       // Save sits in the right-hand column near the top of the page, and a click only scrolls it
       // just far enough to be in view - which leaves it under the sticky app bar, where the Tasks
       // icon receives the click instead. Centring it in the viewport clears the bar. Note this is
@@ -138,14 +133,14 @@ case class LoginNoticeEditorPage(ctx: PageContext)
     clearAndPopulatePreNoticeField(IMAGE_NOTICE)
     switchFromTinyMCEIFrame()
     openTinyMCEDialog(insertImageButtonBy)
-    setTinyMCEDialogField(dialogUrlFieldSelector, imgURL)
+    setTinyMCEDialogField(dialogUrlFieldBy, imgURL)
     confirmTinyMCEDialog()
   }
 
   def setPreLoginNoticeWithLinkURL(linkURL: String, linkText: String): Unit = {
     openTinyMCEDialog(insertLinkButtonBy)
-    setTinyMCEDialogField(dialogUrlFieldSelector, linkURL)
-    setTinyMCEDialogField(dialogTextFieldSelector, linkText)
+    setTinyMCEDialogField(dialogUrlFieldBy, linkURL)
+    setTinyMCEDialogField(dialogTextFieldBy, linkText)
     confirmTinyMCEDialog()
   }
 
@@ -170,8 +165,8 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   def clearPostLoginNotice(): Unit = {
     // Clear stays disabled until the existing notice has come back from the server, and the
     // confirmation dialog only enters the DOM once Clear has been clicked.
-    $(postClearButtonBy).shouldBe(clickable, standardTimeout).click()
-    $(clearOkButtonBy).shouldBe(clickable, standardTimeout).click()
+    $(postClearButtonBy).shouldBe(clickable).click()
+    $(clearOkButtonBy).shouldBe(clickable).click()
     waitForClearDialogToClose()
     save()
   }
