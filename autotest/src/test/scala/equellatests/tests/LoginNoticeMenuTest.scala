@@ -28,74 +28,62 @@ class LoginNoticeMenuTest extends AnyFunSuite with SingleSessionBrowserTest {
     */
   private def freshNotice(): String = s"Login notice ${UUID.randomUUID()}"
 
-  test("pre login notice creation") {
-    withLogon(autoTestLogon) { context =>
-      val page   = LoginNoticeEditorPage(context).load()
-      val notice = freshNotice()
-      page.setPreLoginNotice(notice)
-      page.load()
-      assert(page.getPreNoticeFieldContents == notice)
-    }
+  browserTest("pre login notice creation")(autoTestLogon) { context =>
+    val page   = LoginNoticeEditorPage(context).load()
+    val notice = freshNotice()
+    page.setPreLoginNotice(notice)
+    page.load()
+    assert(page.getPreNoticeFieldContents == notice)
   }
 
-  test("post login notice creation") {
-    withLogon(autoTestLogon) { context =>
-      val page   = LoginNoticeEditorPage(context).load()
-      val notice = freshNotice()
-      page.setPostLoginNotice(notice)
-      page.load()
-      assert(page.getPostNoticeFieldContents == notice)
-    }
+  browserTest("post login notice creation")(autoTestLogon) { context =>
+    val page   = LoginNoticeEditorPage(context).load()
+    val notice = freshNotice()
+    page.setPostLoginNotice(notice)
+    page.load()
+    assert(page.getPostNoticeFieldContents == notice)
   }
 
-  test("pre login notice clear") {
-    withLogon(autoTestLogon) { context =>
-      val page = LoginNoticeEditorPage(context).load()
-      page.setPreLoginNotice(freshNotice())
-      page.clearPreLoginNotice()
-      page.load()
-      assert(page.getPreNoticeFieldContents == "")
-    }
+  browserTest("pre login notice clear")(autoTestLogon) { context =>
+    val page = LoginNoticeEditorPage(context).load()
+    page.setPreLoginNotice(freshNotice())
+    page.clearPreLoginNotice()
+    page.load()
+    assert(page.getPreNoticeFieldContents == "")
   }
 
-  test("post login notice clear") {
-    withLogon(autoTestLogon) { context =>
-      val page = LoginNoticeEditorPage(context).load()
-      page.setPostLoginNotice(freshNotice())
-      page.load()
-      page.clearPostLoginNotice()
-      page.load()
-      assert(page.getPostNoticeFieldContents == "")
-    }
+  browserTest("post login notice clear")(autoTestLogon) { context =>
+    val page = LoginNoticeEditorPage(context).load()
+    page.setPostLoginNotice(freshNotice())
+    page.load()
+    page.clearPostLoginNotice()
+    page.load()
+    assert(page.getPostNoticeFieldContents == "")
   }
 
-  test("prove existence on login page after creation") {
-    withLogon(autoTestLogon) { context =>
-      val page   = LoginNoticeEditorPage(context).load()
-      val notice = freshNotice()
-      page.setPreLoginNotice(notice)
-      page.load()
+  browserTest("prove existence on login page after creation")(autoTestLogon) { context =>
+    val page   = LoginNoticeEditorPage(context).load()
+    val notice = freshNotice()
+    page.setPreLoginNotice(notice)
+    page.load()
 
-      val loginPage = LoginPage(context).load()
-      assert(loginPage.findElementO(loginNoticeOnLoginScreen).get.getText == notice)
-    }
+    val loginPage = LoginPage(context).load()
+    assert(loginPage.findElementO(loginNoticeOnLoginScreen).get.getText == notice)
   }
 
-  test("prove non-existence on login page after clear") {
-    withLogon(autoTestLogon) { context =>
-      val page = LoginNoticeEditorPage(context).load()
-      page.setPreLoginNotice(freshNotice())
-      page.load()
-      page.clearPreLoginNotice()
-      page.load()
+  browserTest("prove non-existence on login page after clear")(autoTestLogon) { context =>
+    val page = LoginNoticeEditorPage(context).load()
+    page.setPreLoginNotice(freshNotice())
+    page.load()
+    page.clearPreLoginNotice()
+    page.load()
 
-      val loginPage = LoginPage(context).load()
-      assert(loginPage.findElementO(loginNoticeOnLoginScreen).isEmpty)
-    }
+    val loginPage = LoginPage(context).load()
+    assert(loginPage.findElementO(loginNoticeOnLoginScreen).isEmpty)
   }
 
-  test("pre-login notice preserves trusted local images on login screen") {
-    withLogon(autoTestLogon) { context =>
+  browserTest("pre-login notice preserves trusted local images on login screen")(autoTestLogon) {
+    context =>
       val page          = LoginNoticeEditorPage(context).load()
       val localImageURL = context.getBaseUrl + "api/theme/newLogo.png"
       page.setPreLoginNoticeWithImageURL(localImageURL)
@@ -103,25 +91,24 @@ class LoginNoticeMenuTest extends AnyFunSuite with SingleSessionBrowserTest {
 
       val loginPage = LoginPage(context).load()
       assert(loginPage.loginNoticeHasImageWithSrc(localImageURL))
-    }
   }
 
-  test("pre login notice content sanitisation rejects an untrusted image, saving nothing") {
-    withLogon(autoTestLogon) { context =>
-      saveInvalidContentAndAssert(
-        context,
-        _.setPreLoginNoticeWithImageURL("https://example.com/badImage.png")
-      )
-    }
+  browserTest("pre login notice content sanitisation rejects an untrusted image, saving nothing")(
+    autoTestLogon
+  ) { context =>
+    saveInvalidContentAndAssert(
+      context,
+      _.setPreLoginNoticeWithImageURL("https://example.com/badImage.png")
+    )
   }
 
-  test("pre login notice content sanitisation rejects a javascript: link, saving nothing") {
-    withLogon(autoTestLogon) { context =>
-      saveInvalidContentAndAssert(
-        context,
-        _.setPreLoginNoticeWithLinkURL("javascript:alert('TEST')", "bad link")
-      )
-    }
+  browserTest(
+    "pre login notice content sanitisation rejects a javascript: link, saving nothing"
+  )(autoTestLogon) { context =>
+    saveInvalidContentAndAssert(
+      context,
+      _.setPreLoginNoticeWithLinkURL("javascript:alert('TEST')", "bad link")
+    )
   }
 
   private def saveInvalidContentAndAssert(
