@@ -4,16 +4,14 @@ import com.tle.webtests.framework.{PageContext, TestConfig}
 import com.tle.webtests.pageobject.LoginPage
 import equellatests.TestChecker.withBrowserDriver
 import equellatests.domain.TestLogon
-import org.scalacheck.Prop
+import org.scalatest.Suite
 
-/** For property-based suites whose properties are each a self-contained browser session: opens a
-  * driver, logs on, evaluates the property, then quits.
-  *
-  * Mix into a [[PropertyBasedBrowserTest]] and hand the resulting `Prop` to `check`.
+/** For suites whose tests are each a self-contained browser session: opens a driver, logs on, runs
+  * the body against the resulting context, then quits.
   */
-trait ShotTest { self: PropertyBasedBrowserTest =>
+trait SingleSessionBrowserTest { self: Suite =>
 
-  def withLogon(logon: TestLogon)(f: PageContext => Prop): Prop = {
+  def withLogon[A](logon: TestLogon)(f: PageContext => A): A = {
     val testConfig = new TestConfig(GlobalConfig.baseFolderForInst(logon.inst), false)
     withBrowserDriver(suiteName, testConfig) { driver =>
       val context = new PageContext(driver, testConfig, testConfig.getInstitutionUrl)

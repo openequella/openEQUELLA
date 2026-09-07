@@ -98,7 +98,7 @@ trait SimpleTestCase extends LogonTestCase {
   * Mix into a [[PropertyBasedBrowserTest]] and register each scenario with [[statefulTest]]. Use
   * [[statefulProp]] directly only when the resulting `Prop` needs combining before being checked.
   */
-trait StatefulTest { self: PropertyBasedBrowserTest =>
+trait StatefulBrowserTest { self: PropertyBasedBrowserTest =>
   type Command
   type Browser <: SeleniumBrowser
   type State

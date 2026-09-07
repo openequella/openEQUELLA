@@ -147,7 +147,7 @@ than by package, so a new ScalaTest suite is picked up wherever it lives.
 `testOnly` has to name the configuration too:
 
 ```bash
-./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.SanityTest"
+./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.BulkItemTest"
 ```
 
 Note that `testOnly` does **not** work for the TestNG side: sbt-testng-plugin ignores the filter and

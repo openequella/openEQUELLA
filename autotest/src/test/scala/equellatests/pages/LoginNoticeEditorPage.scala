@@ -11,7 +11,7 @@ import org.openqa.selenium.interactions.Actions
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.{By, Keys, WebElement}
 
-case class LoginNoticePage(ctx: PageContext)
+case class LoginNoticeEditorPage(ctx: PageContext)
     extends NewTitledPage("Login notice editor", "page/loginconfiguration") {
   private val SUCCESS_MSG = "Saved successfully."
 
