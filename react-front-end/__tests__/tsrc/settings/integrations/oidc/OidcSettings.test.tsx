@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 import "@testing-library/jest-dom";
+import { waitFor } from "@testing-library/react";
 import { pipe } from "fp-ts/function";
 import { languageStrings } from "../../../../../tsrc/util/langstrings";
 import { mockRoleAndGroupApis } from "../../../components/securityentitydialog/SelectEntityDialogTestHelper";
@@ -242,6 +243,21 @@ describe("Save button", () => {
     await clickSaveButton(container);
 
     expect(getLoadingCircle(container)).toBeInTheDocument();
+  });
+
+  it("Re-enable save button if saving fails", async () => {
+    jest
+      .spyOn(OidcModule, "updateOidcSettings")
+      .mockRejectedValue(new Error("Server said no"));
+    const { container } = await renderOidcSettings();
+
+    await fillAllRequiredFields(container);
+    await clickSaveButton(container);
+
+    await waitFor(() =>
+      expect(getLoadingCircle(container)).not.toBeInTheDocument(),
+    );
+    expect(getSaveButton(container)).toBeEnabled();
   });
 });
 

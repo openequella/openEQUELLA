@@ -16,8 +16,14 @@
  * limitations under the License.
  */
 import { absurd } from "fp-ts/function";
-import { hasConfigurationChanged, defaultConfig } from "./OidcSettingsHelper";
+import {
+  hasConfigurationChanged,
+  defaultApiDetails,
+  defaultConfig,
+} from "./OidcSettingsHelper";
 import * as OEQ from "@openequella/rest-api-client";
+import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
+import { isNonEmptyString } from "../../../util/validation";
 
 export type Action =
   | {
@@ -26,11 +32,36 @@ export type Action =
       serverHasConfig: boolean;
     }
   | {
-      type: "configure";
-      config: OEQ.Oidc.IdentityProvider;
+      /**
+       * Set one top-level field of the configuration, with no derivation - as opposed to
+       * `configure-platform` and `configure-role`, which have to consult the current
+       * configuration to work out what the new one should be.
+       *
+       * Carrying just the edited field, rather than a whole configuration, is what lets the page
+       * hand out change handlers that capture nothing but `dispatch`.
+       */
+      type: "configure-plain-field";
+      key: string;
+      value: unknown;
+    }
+  | {
+      type: "configure-platform";
+      platform: OEQ.Oidc.IdentityProviderPlatform;
+    }
+  | {
+      type: "configure-role-claim";
+      roleClaim: string;
+    }
+  | {
+      type: "configure-custom-roles";
+      customRoles: CustomRolesMappings;
     }
   | {
       type: "submit";
+    }
+  | {
+      /** The save request failed, so return the page to the state it was in before submitting. */
+      type: "save-failed";
     }
   | {
       type: "reset";
@@ -79,19 +110,39 @@ export const initialState: State = {
 };
 
 /**
- * It handles 4 actions:
+ * Apply an edited configuration: store it, put the page back into "configuring", and re-derive
+ * whether it now differs from what the server holds.
+ *
+ * Every action that edits the configuration goes through here, so the dirty flag can never drift
+ * out of step with the values it describes.
+ */
+const updateConfig = (
+  state: State,
+  config: OEQ.Oidc.IdentityProvider,
+): State => ({
+  ...state,
+  status: "configuring",
+  isConfigChanged: hasConfigurationChanged(state.initialConfig, config),
+  config,
+});
+
+/**
+ * It handles the following actions:
  *
  * 1. init-complete:
  * this is when it gets the initial configuration from the server, and overrides the default values.
  * Also, it will change the page status to "configuring".
  *
- * 2. configure:
- * this is when the user changes the configuration, and it updates the related OIDC configurations accordingly.
+ * 2. configure-plain-field, configure-platform, configure-role-claim, configure-custom-roles:
+ * these are the ways the user changes the configuration.
  *
  * 3. submit:
  * this is when the user submits the configuration, and it sets the status to "saving".
  *
- * 4. reset:
+ * 4. save-failed:
+ * this is when the save request failed, and it returns the page from "saving" to "configuring".
+ *
+ * 5. reset:
  * this is when the user successfully save the configuration, it will reset the initialConfig value
  * and it sets the status to "configuring".
  */
@@ -107,22 +158,62 @@ export const reducer = (state: State, action: Action): State => {
         // If the initialConfig is not provided, keep use the previous(default) values.
         config: action.initialConfig ?? state.config,
       };
-    case "configure":
-      return {
-        ...state,
-        status: "configuring",
-        isConfigChanged: hasConfigurationChanged(
-          state.initialConfig,
-          action.config,
-        ),
-        config: action.config,
-      };
+    case "configure-plain-field":
+      return updateConfig(state, {
+        ...state.config,
+        [action.key]: action.value,
+      });
+    case "configure-platform": {
+      // If user switch back to the initial platform, show the initial API details.
+      const apiDetails: OEQ.Oidc.RestApiDetails =
+        action.platform === state.initialConfig.platform
+          ? {
+              apiUrl: state.initialConfig.apiUrl,
+              apiClientId: state.initialConfig.apiClientId,
+            }
+          : defaultApiDetails;
+
+      return updateConfig(state, {
+        ...state.config,
+        platform: action.platform,
+        ...apiDetails,
+      });
+    }
+    case "configure-role-claim": {
+      const roleClaim = action.roleClaim;
+
+      return updateConfig(state, {
+        ...state.config,
+        // An empty role claim means there is no role configuration at all - the custom role
+        // mappings are keyed off the claim, so they cannot stand on their own. A claim that is
+        // merely edited keeps whatever mappings have already been made.
+        roleConfig: isNonEmptyString(roleClaim)
+          ? {
+              roleClaim: roleClaim,
+              customRoles: state.config.roleConfig?.customRoles ?? new Map(),
+            }
+          : undefined,
+      });
+    }
+    case "configure-custom-roles": {
+      const roleClaim = state.config.roleConfig?.roleClaim;
+
+      // custom roles make sense only once a role claim has been entered.
+      return roleClaim === undefined
+        ? state
+        : updateConfig(state, {
+            ...state.config,
+            roleConfig: { roleClaim, customRoles: action.customRoles },
+          });
+    }
     case "submit":
       return {
         ...state,
         status: "saving",
         isConfigChanged: true,
       };
+    case "save-failed":
+      return { ...state, status: "configuring" };
     case "reset":
       return {
         ...state,
