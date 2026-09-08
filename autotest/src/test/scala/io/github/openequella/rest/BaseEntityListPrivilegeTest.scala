@@ -150,12 +150,13 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
     *   the number of entities returned
     */
   private def listEntitiesWithPrivileges(entity: String, privileges: String*): Int = {
-    val endpoint = s"${getTestConfig.getInstitutionUrl}api/$entity"
+    val MAX_PAGE_SIZE = 100 // Large enough to avoid pagination in tests
+    val endpoint      = s"${getTestConfig.getInstitutionUrl}api/$entity"
 
     val request = new GetMethod(endpoint)
     request.setQueryString(
       (privileges.map(new NameValuePair("privilege", _))
-        :+ new NameValuePair("length", "1000")).toArray
+        :+ new NameValuePair("length", MAX_PAGE_SIZE.toString)).toArray
     )
     assertEquals(makeClientRequest(request), HttpStatus.SC_OK, endpoint)
 
