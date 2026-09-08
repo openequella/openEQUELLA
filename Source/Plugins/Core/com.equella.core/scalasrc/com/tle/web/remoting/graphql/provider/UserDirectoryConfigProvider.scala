@@ -21,6 +21,8 @@ package com.tle.web.remoting.graphql.provider
 import com.tle.beans.ump.{UserManagementSettings, UserManagementSettingsSerialization}
 import com.tle.common.security.SecurityConstants
 import com.tle.core.guice.Bind
+import com.tle.core.plugins.PluginTracker.ExtensionParamComparator
+import com.tle.core.plugins.{PluginService, PluginTracker}
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.core.services.user.UserService
 import com.tle.web.remoting.graphql.ErrorCode
@@ -36,9 +38,28 @@ import scala.jdk.CollectionConverters._
 @Bind
 @Singleton
 class UserDirectoryConfigProvider @Inject() (
-    userService: UserService
+    userService: UserService,
+    pluginService: PluginService
 ) {
   private val LOGGER = LoggerFactory.getLogger(classOf[UserDirectoryConfigProvider])
+
+  // The user management plugins, in the order the Admin Console displays them. Mirrors the tracker
+  // in com.tle.admin.usermanagement.tool.UserManagementTool - only the settingsClass parameter is
+  // read here, so none of the (Swing) config UI classes are loaded.
+  private val configUITracker = new PluginTracker[AnyRef](
+    pluginService,
+    "com.tle.admin.usermanagement.tool",
+    "configUI",
+    null,
+    new ExtensionParamComparator("displayorder")
+  )
+
+  // The settings class declared by each configurable plugin, in display order. settingsClass is a
+  // mandatory parameter of the extension point, so it is always present.
+  private def declaredSettingsClasses: List[String] =
+    configUITracker.getExtensions.asScala
+      .map(_.getParameter("settingsClass").valueAsString)
+      .toList
 
   // Dynamically resolves a settings class by name and narrows its type to a subclass of
   // UserManagementSettings, allowing Jackson to deserialize JSON into the correct concrete type.
@@ -98,6 +119,22 @@ class UserDirectoryConfigProvider @Inject() (
     LOGGER.debug("Retrieving shared secret IDs")
 
     userService.getTokenSecretIds.asScala.toList
+  }
+
+  /** Retrieves the settings classes of the configurable user management plugins, for use with
+    * [[pluginConfig]] and [[setPluginConfig]]. They are ordered as the Admin Console presents them.
+    *
+    * @return
+    *   Either the list of fully qualified settings class names, or a ProviderError if the plugins
+    *   could not be listed
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_USER_MANAGEMENT)
+  def settingsClasses: Either[ProviderError, List[String]] = {
+    LOGGER.debug("Retrieving user management settings classes")
+
+    ProviderError.Try("Failed to retrieve user management settings classes: ")(
+      declaredSettingsClasses
+    )
   }
 
   /** Retrieves the plugin configuration for a [[UserManagementSettings]] class. The configuration

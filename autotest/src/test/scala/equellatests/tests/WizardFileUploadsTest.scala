@@ -22,7 +22,10 @@ import org.scalacheck.Prop._
 import org.scalacheck.{Gen, Prop}
 
 @NewUIOnly
-class WizardFileUploadsTest extends PropertyBasedBrowserTest with StatefulTest with SimpleTestCase {
+class WizardFileUploadsTest
+    extends PropertyBasedBrowserTest
+    with StatefulBrowserTest
+    with SimpleTestCase {
   type State   = FileUploadState
   type Command = FileUploadCommand
 

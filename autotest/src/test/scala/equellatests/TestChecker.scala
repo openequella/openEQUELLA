@@ -65,6 +65,13 @@ object TestChecker {
   /** Quits the current thread's browser driver and releases Selenide's registration of it. */
   def closeBrowserDriver(): Unit = Selenide.closeWebDriver()
 
+  /** Names a failure screenshot after the test that produced it. Anything outside `[A-Za-z0-9._-]`
+    * is collapsed to `_`, because ScalaTest test names are free-form prose while
+    * [[ScreenshotTaker]] uses this verbatim as a filename — `:` alone is illegal on Windows.
+    */
+  def screenshotName(suiteName: String, testName: String): String =
+    s"${suiteName}_$testName".replaceAll("[^A-Za-z0-9._-]+", "_")
+
   private def newBoundDriver(testConfig: TestConfig): WebDriver = {
     val driver = new StandardDriverFactory(testConfig).getDriver(getClass)
     WebDriverRunner.setWebDriver(driver)
