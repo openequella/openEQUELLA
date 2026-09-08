@@ -138,6 +138,11 @@ ScalaTest / testOptions += Tests.Argument(
   (target.value / "scalatest-junitreports").absolutePath
 )
 
+// Specifying -u above leaves ScalaTest with no standard-out reporter, so without an explicit -o
+// the logs carry only the run summary - not which test failed, or why. D adds durations, F full
+// stack traces.
+ScalaTest / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oDF")
+
 // The TestNG suites have long been run strictly sequentially (see `threadCount: 1` in
 // suites/all.yaml), and every config that is actually used sets `tests.parallel = false`.
 // Honouring the same key for both keeps the ScalaTest suites in step, which is what isolates the ones

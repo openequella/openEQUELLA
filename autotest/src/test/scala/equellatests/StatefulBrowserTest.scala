@@ -8,6 +8,7 @@ import equellatests.domain._
 import equellatests.pages.LoginPage
 import org.scalacheck.Prop._
 import org.scalacheck.{Gen, Prop}
+import org.scalactic.source.Position
 
 import scala.util.Try
 
@@ -130,7 +131,7 @@ trait StatefulBrowserTest { self: PropertyBasedBrowserTest =>
                 ScreenshotTaker.takeScreenshot(
                   b.page.driver,
                   tc.getScreenshotFolder,
-                  (suiteName + " " + shortName).replace(' ', '_'),
+                  TestChecker.screenshotName(suiteName, shortName),
                   tc.isChromeDriverSet
                 )
               )
@@ -149,9 +150,15 @@ trait StatefulBrowserTest { self: PropertyBasedBrowserTest =>
 
   /** Registers a ScalaTest test that generates a command sequence and replays it against a browser.
     * `shortName` names both the test and any failure screenshot.
+    *
+    * `pos` is forwarded rather than left to be filled in here, so that the test's registered
+    * location - what IntelliJ jumps to, and what any reporter reading `Location` shows - is the
+    * suite's own call to this method rather than this line. It does not affect stack traces.
     */
-  def statefulTest(shortName: String)(testCaseGen: Gen[Seq[Command]]): Unit =
-    test(shortName)(check(statefulProp(shortName)(testCaseGen)))
+  def statefulTest(shortName: String)(testCaseGen: Gen[Seq[Command]])(implicit
+      pos: Position
+  ): Unit =
+    test(shortName)(check(statefulProp(shortName)(testCaseGen)))(pos)
 
   def applyCommands(s: State, commands: List[Command]): State = {
     commands.foldLeft(s)((s, c) => runCommand(c, s))

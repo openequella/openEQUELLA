@@ -23,7 +23,10 @@ trait BrowserPage {
   def findElement(by: By): WebElement          = driver.findElement(by)
   def findElementById(id: String): WebElement  = findElement(By.id(id))
   def findElementO(by: By): Option[WebElement] = Try(driver.findElement(by)).toOption
-  val waiter = new WebDriverWait(driver, Duration.ofSeconds(10), Duration.ofMillis(50))
+  // The same standard timeout every AbstractPage waiter uses, rather than a number of this tree's
+  // own: nothing made these pages worth waiting on for less time than the rest of the suite.
+  val waiter =
+    new WebDriverWait(driver, ctx.getTestConfig.getStandardTimeout, Duration.ofMillis(50))
   def waitFor[A](c: ExpectedCondition[A]): A = waiter.until(c)
 
   def updatedBy(by: By): ExpectedCondition[_] =

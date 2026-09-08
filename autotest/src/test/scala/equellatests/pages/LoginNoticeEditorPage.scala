@@ -1,46 +1,40 @@
 package equellatests.pages
 
-import com.codeborne.selenide.Condition.enabled
-
+import com.codeborne.selenide.Condition.{clickable, hidden, textCaseSensitive, value, visible}
 import com.codeborne.selenide.Selenide.$
 import com.codeborne.selenide.Selectors.{byAttribute, byText}
+import com.codeborne.selenide.ScrollIntoViewOptions
 import com.tle.webtests.framework.PageContext
-import com.tle.webtests.pageobject.ExpectedConditions2
 import equellatests.browserpage.NewTitledPage
-import org.openqa.selenium.interactions.Actions
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.{By, Keys, WebElement}
 
 case class LoginNoticeEditorPage(ctx: PageContext)
     extends NewTitledPage("Login notice editor", "page/loginconfiguration") {
-  private val SUCCESS_MSG = "Saved successfully."
+  private val SUCCESS_MSG  = "Saved successfully."
+  private val IMAGE_NOTICE = "Image Test:"
 
-  private def saveButton: WebElement = findElementById("_saveButton")
+  private val AriaLabel = "aria-label"
+
+  private val saveButtonBy: By      = By.id("_saveButton")
+  private val snackBarBy: By        = By.id("client-snackbar")
+  private val postClearButtonBy: By = By.id("postClearButton")
+  private val clearOkButtonBy: By   = By.id("okToClear")
+
+  // TinyMCE's own dialog chrome, shared by the image and link dialogs - only ever one at a time.
+  private val tinyMCEDialogBy: By     = By.className("tox-dialog")
+  private val insertImageButtonBy: By = byAttribute(AriaLabel, "Insert/edit image")
+  private val insertLinkButtonBy: By  = byAttribute(AriaLabel, "Insert/edit link")
+  private val dialogSaveButtonBy: By  = byText("Save")
+  private val dialogUrlFieldBy: By    = By.cssSelector("input[type='url']")
+  private val dialogTextFieldBy: By   = By.cssSelector("input[type='text']")
 
   private def preNoticeField: WebElement = findElementById("tinymce")
 
   private val preNoticeIFrameClassName: By = By.className("tox-edit-area__iframe")
   private def preNoticeIFrame: WebElement  = findElement(preNoticeIFrameClassName)
 
-  private def preNoticeAddImageButton: WebElement =
-    findElement(By.cssSelector("button[aria-label='Insert/edit image']"))
-
-  private def preNoticeAddImagePopup: WebElement = findElement(By.className("tox-dialog"))
-
-  private def preNoticeAddImageForm: WebElement =
-    findElement(By.xpath("//*[contains(@class,'tox-form__group')]"))
-
-  private def preNoticeAddImageField: WebElement =
-    preNoticeAddImageForm.findElement(By.xpath("//input[contains(@type,'url')]"))
-
-  private def preNoticeAddImageOK: WebElement =
-    preNoticeAddImagePopup.findElement(By.xpath("//button[text()='Save' and @class='tox-button']"))
-
-  private def postNoticeClearButton: WebElement = findElementById("postClearButton")
-
   private def postNoticeField: WebElement = findElementById("postNoticeField")
-
-  private def clearOkButton: WebElement = findElementById("okToClear")
 
   private def switchToTinyMCEIFrame(): Unit = {
     waiter.until(ExpectedConditions.presenceOfElementLocated(preNoticeIFrameClassName))
@@ -73,9 +67,61 @@ case class LoginNoticeEditorPage(ctx: PageContext)
     waitFor(ExpectedConditions.textToBePresentInElement(preNoticeField, notice))
   }
 
-  private def waitForSnackBar(content: String): Unit = {
-    waitFor(ExpectedConditions.textToBePresentInElementLocated(By.id("client-snackbar"), content))
+  private def openTinyMCEDialog(toolbarButtonBy: By): Unit = {
+    $(toolbarButtonBy).shouldBe(clickable).click()
+    $(tinyMCEDialogBy).shouldBe(visible)
   }
+
+  private def setTinyMCEDialogField(fieldBy: By, content: String): Unit = {
+    val field = $(tinyMCEDialogBy).$(fieldBy).shouldBe(visible)
+    // Select-all then type over the selection, as a user would, rather than Selenide's setValue:
+    // that clears via injected JavaScript, and which of its two paths runs depends on
+    // `fastSetValue`. TinyMCE seeds the link dialog's text field from the current selection, so
+    // something has to replace what is already there - sendKeys alone would append to it.
+    field.sendKeys(Keys.chord(Keys.CONTROL, "a", Keys.BACK_SPACE))
+    field.sendKeys(content)
+    field.shouldHave(value(content))
+  }
+
+  private def confirmTinyMCEDialog(): Unit = {
+    $(tinyMCEDialogBy).$(dialogSaveButtonBy).shouldBe(clickable).click()
+    waitForTinyMCEDialogToClose()
+  }
+
+  /** The dialog fades out over the Save button, so until it is gone a click aimed at Save is taken
+    * by the backdrop instead.
+    */
+  private def waitForTinyMCEDialogToClose(): Unit =
+    $(tinyMCEDialogBy).shouldBe(hidden)
+
+  /** Keyed on our own OK button rather than on MUI's dialog classes, which are the library's to
+    * rename. While the dialog is still on screen its backdrop covers Save.
+    */
+  private def waitForClearDialogToClose(): Unit =
+    $(clearOkButtonBy).shouldBe(hidden)
+
+  private def waitForSnackBar(content: String): Unit =
+    $(snackBarBy).shouldHave(textCaseSensitive(content))
+
+  /** Clicks Save, once, after it has become usable.
+    *
+    * Save is disabled until there is something to save: `LoginNoticeConfigPage` binds
+    * `saveButtonDisabled` to `!preventNav`, and `preventNav` only flips once TinyMCE's batched
+    * change event has reached React. The editor iframe therefore shows typed text a little before
+    * Save will accept a click, so clicking as soon as the text is visible can click a disabled
+    * button - which does nothing, and looks exactly like a click that worked right up until the
+    * wait for a snackbar nothing triggered times out.
+    */
+  private def clickSave(): Unit =
+    $(saveButtonBy)
+      .shouldBe(clickable)
+      // Save sits in the right-hand column near the top of the page, and a click only scrolls it
+      // just far enough to be in view - which leaves it under the sticky app bar, where the Tasks
+      // icon receives the click instead. Centring it in the viewport clears the bar. Note this is
+      // still a native click rather than an Actions one, so a genuine interception is raised and
+      // names the element in the way rather than being silently swallowed.
+      .scrollIntoView(ScrollIntoViewOptions.instant().block(ScrollIntoViewOptions.Block.center))
+      .click()
 
   def setPreLoginNotice(notice: String): Unit = {
     clearAndPopulatePreNoticeField(notice)
@@ -84,29 +130,18 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   }
 
   def setPreLoginNoticeWithImageURL(imgURL: String): Unit = {
-    clearAndPopulatePreNoticeField("Image Test:")
+    clearAndPopulatePreNoticeField(IMAGE_NOTICE)
     switchFromTinyMCEIFrame()
-    preNoticeAddImageButton.click()
-    waitFor(ExpectedConditions.visibilityOf(preNoticeAddImagePopup))
-    waitFor(ExpectedConditions.visibilityOf(preNoticeAddImageField))
-    preNoticeAddImageField.click()
-    preNoticeAddImageField.sendKeys(imgURL)
-    waitFor(ExpectedConditions.textToBePresentInElementValue(preNoticeAddImageField, imgURL))
-    waitFor(ExpectedConditions.elementToBeClickable(preNoticeAddImageOK))
-    preNoticeAddImageOK.click()
+    openTinyMCEDialog(insertImageButtonBy)
+    setTinyMCEDialogField(dialogUrlFieldBy, imgURL)
+    confirmTinyMCEDialog()
   }
 
   def setPreLoginNoticeWithLinkURL(linkURL: String, linkText: String): Unit = {
-    $(byAttribute("aria-label", "Insert/edit link")).click()
-
-    val dialog = $(".tox-dialog")
-    dialog.$("input[type='url']").sendKeys(linkURL)
-
-    val text = dialog.$("input[type='text']")
-    text.clear()
-    text.sendKeys(linkText)
-
-    dialog.$(byText("Save")).click()
+    openTinyMCEDialog(insertLinkButtonBy)
+    setTinyMCEDialogField(dialogUrlFieldBy, linkURL)
+    setTinyMCEDialogField(dialogTextFieldBy, linkText)
+    confirmTinyMCEDialog()
   }
 
   def clearPreLoginNotice(): Unit = {
@@ -128,9 +163,11 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   }
 
   def clearPostLoginNotice(): Unit = {
-    postNoticeClearButton.click()
-    waitFor(ExpectedConditions2.presenceOfElement(clearOkButton))
-    clearOkButton.click()
+    // Clear stays disabled until the existing notice has come back from the server, and the
+    // confirmation dialog only enters the DOM once Clear has been clicked.
+    $(postClearButtonBy).shouldBe(clickable).click()
+    $(clearOkButtonBy).shouldBe(clickable).click()
+    waitForClearDialogToClose()
     save()
   }
 
@@ -144,28 +181,15 @@ case class LoginNoticeEditorPage(ctx: PageContext)
   }
 
   def save(): Unit = {
-    def saveButtonActive: Boolean = saveButton.getAttribute("disabled") == null
-    def clickSaveButton(): Unit   =
-      new Actions(driver)
-        .moveToElement(saveButton)
-        .click()
-        .perform()
-
-    // A retry for clicking the save button, as sometimes delays due to showing and then
-    // hiding a dialog can trip things up
-    waiter.until(_ => {
-      if (saveButtonActive) clickSaveButton()
-
-      // Once the click has been genuinely received, then the button will no longer be active
-      // and we can move on to checking for the expectant snackbar.
-      !saveButtonActive
-    })
+    clickSave()
+    // Not cosmetic: the success snackbar is only opened after both the pre- and post-notice PUTs
+    // have come back, so it is the point at which the save is known to have reached the server.
     waitForSnackBar(SUCCESS_MSG)
   }
 
   /** For content the server is expected to reject (422) rather than persist. */
   def saveExpectingRejection(errorMessage: String): Unit = {
-    $(By.id("_saveButton")).shouldBe(enabled).click()
+    clickSave()
     waitForSnackBar(errorMessage)
   }
 }

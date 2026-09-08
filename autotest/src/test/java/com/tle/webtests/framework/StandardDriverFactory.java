@@ -1,5 +1,6 @@
 package com.tle.webtests.framework;
 
+import com.codeborne.selenide.Configuration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.tle.webtests.pageobject.DownloadFilePage;
@@ -62,6 +63,12 @@ public class StandardDriverFactory {
   private static ChromeDriverService _chromeService;
 
   public StandardDriverFactory(TestConfig config) {
+    // Selenide keeps its own timeout, defaulting to 4s - shorter than the standard timeout every
+    // waiter in this suite uses, and short enough to turn a slow page into a flaky test. It is
+    // global rather than per-driver, so it is set here: both the TestNG and the ScalaTest side
+    // reach Selenide by building their driver through this factory, and neither should have to
+    // remember to pass a timeout at each call.
+    Configuration.timeout = config.getStandardTimeout().toMillis();
     this.chrome = config.isChromeDriverSet();
     this.chromeBinary = config.getChromeBinary();
     this.firefoxBinary = config.getFirefoxBinary();
