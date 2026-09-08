@@ -1,5 +1,6 @@
 package com.tle.webtests.framework;
 
+import com.codeborne.selenide.Configuration;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.tle.webtests.pageobject.DownloadFilePage;
@@ -16,6 +17,7 @@ import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.logging.log4j.jul.Log4jBridgeHandler;
 import org.openqa.selenium.Proxy;
 import org.openqa.selenium.UnexpectedAlertBehaviour;
 import org.openqa.selenium.WebDriver;
@@ -39,6 +41,17 @@ import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
 public class StandardDriverFactory {
+
+  static {
+    // Selenium logs through java.util.logging, which log4j2.yaml does not govern, so its output
+    // arrives unformatted and unfiltered. Bridge it into log4j2 so every line lands in the one
+    // place in the one format. Removing the root handlers stops each record printing twice, and
+    // propagating levels lets a suppressed record be dropped before its LogRecord is built.
+    // Selenium logs nothing before a driver exists and every driver is built here, so installing
+    // on class initialisation catches all of it.
+    Log4jBridgeHandler.install(true, null, true);
+  }
+
   Logger logger = LoggerFactory.getLogger(StandardDriverFactory.class);
   private final String firefoxBinary;
   private final String chromeBinary;
@@ -50,6 +63,12 @@ public class StandardDriverFactory {
   private static ChromeDriverService _chromeService;
 
   public StandardDriverFactory(TestConfig config) {
+    // Selenide keeps its own timeout, defaulting to 4s - shorter than the standard timeout every
+    // waiter in this suite uses, and short enough to turn a slow page into a flaky test. It is
+    // global rather than per-driver, so it is set here: both the TestNG and the ScalaTest side
+    // reach Selenide by building their driver through this factory, and neither should have to
+    // remember to pass a timeout at each call.
+    Configuration.timeout = config.getStandardTimeout().toMillis();
     this.chrome = config.isChromeDriverSet();
     this.chromeBinary = config.getChromeBinary();
     this.firefoxBinary = config.getFirefoxBinary();

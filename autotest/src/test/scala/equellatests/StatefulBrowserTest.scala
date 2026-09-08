@@ -8,6 +8,7 @@ import equellatests.domain._
 import equellatests.pages.LoginPage
 import org.scalacheck.Prop._
 import org.scalacheck.{Gen, Prop}
+import org.scalactic.source.Position
 
 import scala.util.Try
 
@@ -72,17 +73,17 @@ trait LogonTestCase {
 
   def createInital: BrowserPage => Browser
 
+  // The browser outlives this method, so it takes the open/close pair rather than
+  // TestChecker.withBrowserDriver's loan pattern. destroyBrowser is the matching half.
   def createBrowser: Browser = {
     val testConfig = new TestConfig(GlobalConfig.baseFolderForInst(logon.inst), false)
-    TestChecker.withBrowserDriver("opening", testConfig) { driver =>
+    TestChecker.openBrowserDriver("opening", testConfig) { driver =>
       val context = new PageContext(driver, testConfig, testConfig.getInstitutionUrl)
-      createInital(new LoginPage(context).load().login(logon.username, logon.password))
+      createInital(LoginPage(context).load().login(logon.username, logon.password))
     }
   }
 
-  def destroyBrowser(sut: Browser): Unit = {
-    sut.page.driver.quit()
-  }
+  def destroyBrowser(): Unit = TestChecker.closeBrowserDriver()
 
 }
 
@@ -98,7 +99,7 @@ trait SimpleTestCase extends LogonTestCase {
   * Mix into a [[PropertyBasedBrowserTest]] and register each scenario with [[statefulTest]]. Use
   * [[statefulProp]] directly only when the resulting `Prop` needs combining before being checked.
   */
-trait StatefulTest { self: PropertyBasedBrowserTest =>
+trait StatefulBrowserTest { self: PropertyBasedBrowserTest =>
   type Command
   type Browser <: SeleniumBrowser
   type State
@@ -107,7 +108,10 @@ trait StatefulTest { self: PropertyBasedBrowserTest =>
 
   def createBrowser: Browser
 
-  def destroyBrowser(b: Browser): Unit
+  /** Closes the browser [[createBrowser]] opened. Takes no argument because Selenide tracks the
+    * driver per thread, so this must run on the thread that created it.
+    */
+  def destroyBrowser(): Unit
 
   def runCommand(c: Command, s: State): State
 
@@ -127,7 +131,7 @@ trait StatefulTest { self: PropertyBasedBrowserTest =>
                 ScreenshotTaker.takeScreenshot(
                   b.page.driver,
                   tc.getScreenshotFolder,
-                  (suiteName + " " + shortName).replace(' ', '_'),
+                  TestChecker.screenshotName(suiteName, shortName),
                   tc.isChromeDriverSet
                 )
               )
@@ -137,7 +141,7 @@ trait StatefulTest { self: PropertyBasedBrowserTest =>
       }
 
     nextCommand(initialState, allCommands.toList).map { r =>
-      destroyBrowser(b); r
+      destroyBrowser(); r
     }
   }
 
@@ -146,9 +150,15 @@ trait StatefulTest { self: PropertyBasedBrowserTest =>
 
   /** Registers a ScalaTest test that generates a command sequence and replays it against a browser.
     * `shortName` names both the test and any failure screenshot.
+    *
+    * `pos` is forwarded rather than left to be filled in here, so that the test's registered
+    * location - what IntelliJ jumps to, and what any reporter reading `Location` shows - is the
+    * suite's own call to this method rather than this line. It does not affect stack traces.
     */
-  def statefulTest(shortName: String)(testCaseGen: Gen[Seq[Command]]): Unit =
-    test(shortName)(check(statefulProp(shortName)(testCaseGen)))
+  def statefulTest(shortName: String)(testCaseGen: Gen[Seq[Command]])(implicit
+      pos: Position
+  ): Unit =
+    test(shortName)(check(statefulProp(shortName)(testCaseGen)))(pos)
 
   def applyCommands(s: State, commands: List[Command]): State = {
     commands.foldLeft(s)((s, c) => runCommand(c, s))

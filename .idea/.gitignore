@@ -35,6 +35,7 @@ prettier.xml
 /libraries/
 /sonarlint/
 /scala_compiler.xml
+/scala_settings.xml
 /hydra.xml
 /inspectionProfiles/Project_Default.xml
 

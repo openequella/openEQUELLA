@@ -15,23 +15,24 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 (Runtime / unmanagedClasspath) += (LocalProject("learningedge_config") / baseDirectory).value
 
-val RestEasyVersion   = "3.15.6.Final"
-val SwaggerVersion    = "1.6.16"
-val TomcatVersion     = "9.0.120"
-val axis2Version      = "2.0.1"
-val circeVersion      = "0.14.5"
-val curatorVersion    = "5.9.0"
-val cxfVersion        = "3.6.12"
-val fs2Version        = "3.13.0"
-val guiceVersion      = "6.0.0"
-val jsassVersion      = "5.11.1"
-val jsoupVersion      = "1.23.1"
-val prometheusVersion = "0.16.0"
-val sttpVersion       = "3.11.0"
-val tikaVersion       = "3.3.2"
-val luceneVersion     = "10.5.0"
-val nettyVersion      = "4.2.17.Final"
-val rampartVersion    = "1.8.0"
+val RestEasyVersion           = "3.15.6.Final"
+val SwaggerVersion            = "1.6.16"
+val TomcatVersion             = "9.0.121"
+val axis2Version              = "2.0.1"
+val circeVersion              = "0.14.5"
+val curatorVersion            = "5.9.0"
+val cxfVersion                = "3.6.12"
+val fs2Version                = "3.13.0"
+val guiceVersion              = "6.0.0"
+val jsassVersion              = "5.11.1"
+val jsoupVersion              = "1.23.1"
+val owaspHtmlSanitizerVersion = "20260313.1"
+val prometheusVersion         = "0.16.0"
+val sttpVersion               = "3.11.0"
+val tikaVersion               = "3.3.2"
+val luceneVersion             = "10.5.1"
+val nettyVersion              = "4.2.17.Final"
+val rampartVersion            = "1.8.0"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core",
@@ -55,7 +56,7 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for GraphQL
 libraryDependencies ++= Seq(
-  "com.github.ghostdogpr" %% "caliban" % "3.0.0"
+  "com.github.ghostdogpr" %% "caliban" % "3.1.5"
 )
 
 // Jackson dependencies
@@ -85,9 +86,9 @@ libraryDependencies ++= Seq(
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
   "com.google.api-client"         % "google-api-client"           % "2.9.0",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260709-2.0.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260817-2.0.0",
   "com.google.code.gson"          % "gson"                        % "2.14.0",
-  "com.google.guava"              % "guava"                       % "33.6.0-jre",
+  "com.google.guava"              % "guava"                       % "33.7.1-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
@@ -214,7 +215,7 @@ libraryDependencies ++= Seq(
   "org.apache.tomcat"               % "tomcat-util"                    % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-util-scan"               % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-ssi"                     % TomcatVersion,
-  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.85",
+  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.85.2",
   "org.ccil.cowan.tagsoup"          % "tagsoup"                        % "1.2.1",
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
   "org.dspace"                      % "cql-java"                       % "1.0",
@@ -227,6 +228,7 @@ libraryDependencies ++= Seq(
   "org.jboss.spec.javax.ws.rs"      % "jboss-jaxrs-api_2.1_spec"       % "2.0.2.Final",
   "javax.json.bind"                 % "javax.json.bind-api"            % "1.0",
   "org.jsoup"                       % "jsoup"                          % jsoupVersion,
+  "com.googlecode.owasp-java-html-sanitizer" % "owasp-java-html-sanitizer" % owaspHtmlSanitizerVersion,
   xstreamDep,
   postgresDep,
   "org.scannotation" % "scannotation"   % "1.0.3",
@@ -252,7 +254,7 @@ libraryDependencies ++= Seq(
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.4.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.184",
+  "io.github.classgraph"          % "classgraph"               % "4.8.194",
   "com.fasterxml"                 % "classmate"                % "1.7.3",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",

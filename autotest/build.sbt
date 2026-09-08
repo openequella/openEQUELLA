@@ -48,9 +48,9 @@ libraryDependencies ++= Seq(
 libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.20.0",
-  "org.apache.commons"        % "commons-collections4" % "4.5.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.46.0",
-  "com.codeborne"             % "selenide"             % "7.17.0",
+  "org.apache.commons"        % "commons-collections4" % "4.6.0",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.48.0",
+  "com.codeborne"             % "selenide"             % "7.18.1",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
@@ -60,6 +60,7 @@ libraryDependencies ++= Seq(
   "com.typesafe"              % "config"               % "1.4.9",
   "org.apache.logging.log4j"  % "log4j"                % log4jVersion,
   "org.apache.logging.log4j"  % "log4j-core"           % log4jVersion,
+  "org.apache.logging.log4j"  % "log4j-jul"            % log4jVersion,
   "org.apache.logging.log4j"  % "log4j-slf4j2-impl"    % log4jVersion,
   "org.http4s" %% "http4s-blaze-client" % "0.23.18", // The latest version of blzae client is still 0.23.17 by 13/05/2025.
   "org.http4s"    %% "http4s-circe"      % http4sVersion,
@@ -136,6 +137,11 @@ ScalaTest / testOptions += Tests.Argument(
   "-u",
   (target.value / "scalatest-junitreports").absolutePath
 )
+
+// Specifying -u above leaves ScalaTest with no standard-out reporter, so without an explicit -o
+// the logs carry only the run summary - not which test failed, or why. D adds durations, F full
+// stack traces.
+ScalaTest / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oDF")
 
 // The TestNG suites have long been run strictly sequentially (see `threadCount: 1` in
 // suites/all.yaml), and every config that is actually used sets `tests.parallel = false`.
