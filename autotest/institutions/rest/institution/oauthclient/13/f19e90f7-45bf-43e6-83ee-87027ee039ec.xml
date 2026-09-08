@@ -1,0 +1,36 @@
+<com.tle.core.oauth.beans.OAuthClient>
+  <id>10052</id>
+  <uuid>f19e90f7-45bf-43e6-83ee-87027ee039ec</uuid>
+  <owner>TLE_ADMINISTRATOR</owner>
+  <dateModified class="sql-timestamp">2026-09-08 16:07:22.25</dateModified>
+  <dateCreated class="sql-timestamp">2026-09-08 16:07:22.25</dateCreated>
+  <name>
+    <id>20233</id>
+    <strings>
+      <entry>
+        <string>aa</string>
+        <com.tle.beans.entity.LanguageString>
+          <id>10231</id>
+          <locale>aa</locale>
+          <priority>0</priority>
+          <text>OAuth Test Data</text>
+          <bundle reference="../../../.."/>
+        </com.tle.beans.entity.LanguageString>
+      </entry>
+    </strings>
+  </name>
+  <attributes>
+    <com.tle.beans.entity.BaseEntity_-Attribute>
+      <key>oauth.flow</key>
+      <value>acg</value>
+    </com.tle.beans.entity.BaseEntity_-Attribute>
+  </attributes>
+  <systemType>false</systemType>
+  <disabled>false</disabled>
+  <clientId>d4cb7086-4ee7-400e-9298-48a7873b2454</clientId>
+  <clientSecret>UfK/k5aQdW/6COeTfsv914KPnS1bwfw2mh1GkPhQNw1Lp74ReFFvVNxhXPtiO+a+</clientSecret>
+  <redirectUrl>https://test.com</redirectUrl>
+  <permissions/>
+  <requiresApproval>false</requiresApproval>
+  <tokenValidity>0</tokenValidity>
+</com.tle.core.oauth.beans.OAuthClient>
