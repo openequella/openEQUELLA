@@ -468,7 +468,7 @@ public class TaxonomyResourceImpl
   }
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_TAXONOMIES};
   }
 

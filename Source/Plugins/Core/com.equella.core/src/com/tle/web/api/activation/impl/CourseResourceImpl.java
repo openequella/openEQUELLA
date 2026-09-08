@@ -126,7 +126,7 @@ public class CourseResourceImpl
   }
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_COURSE_INFO};
   }
 

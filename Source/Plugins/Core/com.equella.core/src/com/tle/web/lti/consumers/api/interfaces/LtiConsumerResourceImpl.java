@@ -38,7 +38,7 @@ public class LtiConsumerResourceImpl
   @Inject private LtiConsumerBeanSerializer ltiConsumerSerializer;
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_LTI_CONSUMERS};
   }
 

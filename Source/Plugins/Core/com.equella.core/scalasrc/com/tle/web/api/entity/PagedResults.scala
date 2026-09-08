@@ -64,12 +64,24 @@ object PagedResults {
   ): PagingBean[BEB] = {
     val (firstOffset, lengthFromToken) = decodeOffsetStart(resumption)
     // If resumption token provides a length then use it, or otherwise use the one from params.
-    val _length   = lengthFromToken.getOrElse(length)
-    val privilege =
-      if (_privilege.isEmpty) Set("LIST_" + res.getPrivilegeType) else _privilege.asScala.toSet
+    val _length = lengthFromToken.getOrElse(length)
+
+    // Only privileges belonging to this entity type may be used as a filter. Without this, a
+    // caller could pass any privilege they hold on TARGET_EVERYTHING (e.g. DASHBOARD_PAGE, usually
+    // granted to every logged in user by default) and have it satisfy the per entity ACL check for
+    // every entity, replacing the LIST_<TYPE> gate entirely and exposing the whole institution.
+    val requestedPrivileges = _privilege.asScala.toSet
+    val acceptedPrivileges  =
+      requestedPrivileges intersect res.getEntityFilterPrivileges.asScala.toSet
+    // Only an absent parameter falls back to the LIST_<TYPE> default. If every supplied privilege
+    // was dropped there is nothing left to match on, so the result is empty - asking to filter by
+    // something this entity type does not recognise must not quietly widen the result set to
+    // everything the caller can list.
+    val effectivePrivileges =
+      if (requestedPrivileges.isEmpty) Set("LIST_" + res.getPrivilegeType) else acceptedPrivileges
     val forFull = Set("VIEW_" + res.getPrivilegeType, "EDIT_" + res.getPrivilegeType)
 
-    val allReqPriv = if (full) forFull ++ privilege else privilege
+    val allReqPriv = if (full) forFull ++ effectivePrivileges else effectivePrivileges
 
     def getBaseEntities(offset: Int, max: Int): List[BE] =
       res.getEntityService
@@ -80,7 +92,7 @@ object PagedResults {
     def filterByPermission(entities: List[BE]): List[BE] = {
       entities.filter(entity =>
         !LegacyGuice.aclManager
-          .filterNonGrantedPrivileges(entity, privilege.asJavaCollection)
+          .filterNonGrantedPrivileges(entity, effectivePrivileges.asJavaCollection)
           .isEmpty
       )
     }
@@ -141,8 +153,15 @@ object PagedResults {
       b
     }
 
-    val (nextOffset, results) = collectMore(_length, firstOffset)
-    val pb                    = new PagingBean[BEB]
+    // With nothing to filter by, nothing can match. That happens when every value supplied to
+    // ?privilege= was dropped above - say ?privilege=NOT_A_PRIVILEGE, or a real privilege that
+    // belongs to another entity type such as DASHBOARD_PAGE - leaving effectivePrivileges empty, so
+    // the listing is empty too. Short circuit rather than paging to the end of the entities only to
+    // discard every one of them.
+    val (nextOffset, results) =
+      if (effectivePrivileges.isEmpty) (firstOffset, List.empty[PagedEntity[BE]])
+      else collectMore(_length, firstOffset)
+    val pb = new PagingBean[BEB]
     pb.setStart(firstOffset)
     pb.setLength(results.length)
     pb.setAvailable(getAvailable)

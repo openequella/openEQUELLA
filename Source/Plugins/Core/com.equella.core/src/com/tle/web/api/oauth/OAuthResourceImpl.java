@@ -61,7 +61,7 @@ public class OAuthResourceImpl
   }
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_OAUTH_CLIENTS};
   }
 

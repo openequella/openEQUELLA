@@ -57,7 +57,7 @@ public class CollectionResourceImpl
   }
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_COLLECTIONS, Node.GLOBAL_ITEM_STATUS};
   }
 

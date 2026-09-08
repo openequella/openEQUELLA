@@ -67,7 +67,7 @@ public class WorkflowResourceImpl
   @Inject private BundleCache bundleCache;
 
   @Override
-  protected Node[] getAllNodes() {
+  protected Node[] getGlobalPrivilegeNodes() {
     return new Node[] {Node.ALL_WORKFLOWS};
   }
 

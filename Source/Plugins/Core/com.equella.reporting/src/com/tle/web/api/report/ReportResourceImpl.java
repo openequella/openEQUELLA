@@ -144,7 +144,7 @@ public class ReportResourceImpl
   }
 
   @Override
-  protected PrivilegeTree.Node[] getAllNodes() {
+  protected PrivilegeTree.Node[] getGlobalPrivilegeNodes() {
     return new PrivilegeTree.Node[] {PrivilegeTree.Node.ALL_REPORTS};
   }
 
