@@ -224,9 +224,16 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
     serverHasConfig && initialConfig.platform !== "OKTA",
   );
 
-  useEffect(() => {
-    if (status !== "saving") return;
-
+  /**
+   * Validates the form and, if it passes, saves it to the server.
+   *
+   * Saving is an event, so it lives here rather than in an effect keyed on the saving status. An
+   * effect would have to declare the render options it validates against as dependencies, and
+   * those are rebuilt every render - so any re-render mid-request ran it again and saved twice
+   * (OEQ-3048).
+   */
+  const handleSave = async (): Promise<void> => {
+    dispatch({ type: "submit" });
     setShowValidationErrors(true);
 
     const validateEachField = (): TE.TaskEither<string, void> =>
@@ -261,7 +268,7 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
     ): TE.TaskEither<string, void> =>
       TE.tryCatch(() => updateOidcSettings(oidcValue), String);
 
-    pipe(
+    await pipe(
       validateEachField(),
       TE.chain(validateStructure),
       TE.chain(submit),
@@ -279,17 +286,11 @@ const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
         },
       ),
     )();
-  }, [
-    apiDetailsRenderOptions,
-    appErrorHandler,
-    config,
-    generalDetailsRenderOptions,
-    status,
-  ]);
+  };
 
   return (
     <SettingPageTemplate
-      onSave={() => dispatch({ type: "submit" })}
+      onSave={handleSave}
       preventNavigation={isConfigChanged}
       saveButtonDisabled={
         status === "saving" ||
