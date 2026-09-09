@@ -153,15 +153,8 @@ object PagedResults {
       b
     }
 
-    // With nothing to filter by, nothing can match. That happens when every value supplied to
-    // ?privilege= was dropped above - say ?privilege=NOT_A_PRIVILEGE, or a real privilege that
-    // belongs to another entity type such as DASHBOARD_PAGE - leaving effectivePrivileges empty, so
-    // the listing is empty too. Short circuit rather than paging to the end of the entities only to
-    // discard every one of them.
-    val (nextOffset, results) =
-      if (effectivePrivileges.isEmpty) (firstOffset, List.empty[PagedEntity[BE]])
-      else collectMore(_length, firstOffset)
-    val pb = new PagingBean[BEB]
+    val (nextOffset, results) = collectMore(_length, firstOffset)
+    val pb                    = new PagingBean[BEB]
     pb.setStart(firstOffset)
     pb.setLength(results.length)
     pb.setAvailable(getAvailable)
