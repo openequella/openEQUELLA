@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@graphiql/toolkit": "0.12.1",
-    "graphiql": "5.2.4",
+    "graphiql": "5.4.0",
     "graphql": "17.0.2",
     "react": "19.2.8",
     "react-dom": "19.2.8"
