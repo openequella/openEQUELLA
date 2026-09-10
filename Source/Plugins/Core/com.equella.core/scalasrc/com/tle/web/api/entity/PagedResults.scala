@@ -66,19 +66,46 @@ object PagedResults {
     // If resumption token provides a length then use it, or otherwise use the one from params.
     val _length = lengthFromToken.getOrElse(length)
 
-    // Only privileges belonging to this entity type may be used as a filter. Without this, a
-    // caller could pass any privilege they hold on TARGET_EVERYTHING (e.g. DASHBOARD_PAGE, usually
-    // granted to every logged in user by default) and have it satisfy the per entity ACL check for
-    // every entity, replacing the LIST_<TYPE> gate entirely and exposing the whole institution.
-    val requestedPrivileges = _privilege.asScala.toSet
-    val acceptedPrivileges  =
-      requestedPrivileges intersect res.getEntityFilterPrivileges.asScala.toSet
-    // Only an absent parameter falls back to the LIST_<TYPE> default. If every supplied privilege
-    // was dropped there is nothing left to match on, so the result is empty - asking to filter by
-    // something this entity type does not recognise must not quietly widen the result set to
-    // everything the caller can list.
-    val effectivePrivileges =
-      if (requestedPrivileges.isEmpty) Set("LIST_" + res.getPrivilegeType) else acceptedPrivileges
+    /** Resolves the privileges an entity ACL check should match against.
+      *
+      * When no privileges are requested, the entity type's `LIST_<TYPE>` privilege is used as the
+      * default gate. When privileges are requested, only those the entity type recognises as filter
+      * privileges are honoured; anything else is discarded.
+      *
+      * Discarding unrecognised privileges is a security requirement, not a convenience. Were any
+      * held privilege accepted, a caller could pass one they hold on `TARGET_EVERYTHING` - for
+      * example `DASHBOARD_PAGE`, typically granted to every logged in user - and have it satisfy
+      * the per entity ACL check for every entity, bypassing the `LIST_<TYPE>` gate and exposing the
+      * whole institution.
+      *
+      * For the same reason, an empty result is returned when every requested privilege is
+      * discarded. Only an absent parameter falls back to the default; filtering by something the
+      * entity type does not recognise must not silently widen the result set to everything the
+      * caller can list.
+      *
+      * @param requestedPrivileges
+      *   privileges supplied by the caller, empty if the parameter was absent
+      * @param privilegeType
+      *   the entity type's privilege discriminator, used to build the default gate
+      * @param entityFilterPrivileges
+      *   privileges the entity type accepts as filters
+      * @return
+      *   the privileges to match on, possibly empty
+      */
+    def resolveEffectivePrivileges(
+        requestedPrivileges: Set[String],
+        privilegeType: String,
+        entityFilterPrivileges: Set[String]
+    ): Set[String] =
+      if (requestedPrivileges.isEmpty) Set(s"LIST_$privilegeType")
+      else requestedPrivileges intersect entityFilterPrivileges
+
+    val effectivePrivileges = resolveEffectivePrivileges(
+      requestedPrivileges = _privilege.asScala.toSet,
+      privilegeType = res.getPrivilegeType,
+      entityFilterPrivileges = res.getEntityFilterPrivileges.asScala.toSet
+    )
+
     val forFull = Set("VIEW_" + res.getPrivilegeType, "EDIT_" + res.getPrivilegeType)
 
     val allReqPriv = if (full) forFull ++ effectivePrivileges else effectivePrivileges
