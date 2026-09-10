@@ -82,12 +82,12 @@ public abstract class AbstractBaseEntityResource<
    * <p>Examples of what implementations return:
    *
    * <ul>
-   *   <li>collection - {@code {Node.ALL_COLLECTIONS, Node.GLOBAL_ITEM_STATUS}}
-   *   <li>workflow - {@code {Node.ALL_WORKFLOWS}}
-   *   <li>report - {@code {Node.ALL_REPORTS}}
+   *   <li>collection - {@code List.of(Node.ALL_COLLECTIONS, Node.GLOBAL_ITEM_STATUS)}
+   *   <li>workflow - {@code List.of(Node.ALL_WORKFLOWS)}
+   *   <li>report - {@code List.of(Node.ALL_REPORTS)}
    * </ul>
    *
-   * <p>Element {@code 0} should be this entity type's own node, which is what {@link
+   * <p>The first element should be this entity type's own node, which is what {@link
    * #getEntityGlobalPrivilegeNode()} returns. Any further elements are additional bands the
    * endpoint reports on - collection is the only one with a second, {@code GLOBAL_ITEM_STATUS},
    * holding the item ACLs that apply across every collection rather than within one.
@@ -98,7 +98,7 @@ public abstract class AbstractBaseEntityResource<
    *
    * @return this entity type's global nodes, its own first
    */
-  protected abstract Node[] getGlobalPrivilegeNodes();
+  protected abstract List<Node> getGlobalPrivilegeNodes();
 
   /**
    * The node an individual entity's own ACLs hang off, so rules set here apply to one specific
@@ -147,15 +147,15 @@ public abstract class AbstractBaseEntityResource<
    * <p>ACLs targeted at this node are stored against {@code TARGET_EVERYTHING} at the node's own
    * priority band, which is how a single rule covers every entity of the type.
    *
-   * <p>By convention {@link #getGlobalPrivilegeNodes()} returns it first, so this is simply element
-   * {@code 0}. Indexing into the array at each call site reads as an accident of ordering, hence
+   * <p>By convention {@link #getGlobalPrivilegeNodes()} returns it first, so this is simply that
+   * list's first element. Reaching for it at each call site reads as an accident of ordering, hence
    * this method: the intent is "the global node for this entity type", not "whichever node happens
    * to be first".
    *
    * @return the {@code ALL_*} node for this entity type
    */
   protected final Node getEntityGlobalPrivilegeNode() {
-    return getGlobalPrivilegeNodes()[0];
+    return getGlobalPrivilegeNodes().getFirst();
   }
 
   protected abstract SB createAllSecurityBean();
@@ -232,7 +232,8 @@ public abstract class AbstractBaseEntityResource<
     }
 
     ListMultimap<String, AccessEntry> entries =
-        aclManager.getExistingEntriesForVirtualNodes(getGlobalPrivilegeNodes());
+        aclManager.getExistingEntriesForVirtualNodes(
+            getGlobalPrivilegeNodes().toArray(Node[]::new));
     SB securityBean = createAllSecurityBean();
 
     List<AccessEntry> list =
