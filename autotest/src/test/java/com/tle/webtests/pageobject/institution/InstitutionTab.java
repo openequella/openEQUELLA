@@ -32,7 +32,7 @@ public abstract class InstitutionTab<T extends InstitutionTab<T>> extends Abstra
     // could fire before the link was ready, silently no-op, and then time out waiting for the
     // destination page to load.
     By tabLink = By.xpath("//a[text()=" + quoteXPath(tab.getTabName()) + "]");
-    $(tabLink).shouldBe(Condition.visible, context.getTestConfig().getStandardTimeout()).click();
+    $(tabLink).shouldBe(Condition.visible).click();
     return (TA) tab.get();
   }
 

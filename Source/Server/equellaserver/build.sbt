@@ -25,7 +25,7 @@ val cxfVersion                = "3.6.12"
 val fs2Version                = "3.13.0"
 val guiceVersion              = "6.0.0"
 val jsassVersion              = "5.11.1"
-val jsoupVersion              = "1.23.1"
+val jsoupVersion              = "1.23.2"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
@@ -86,7 +86,7 @@ libraryDependencies ++= Seq(
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
   "com.google.api-client"         % "google-api-client"           % "2.9.0",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260817-2.0.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260820-2.0.0",
   "com.google.code.gson"          % "gson"                        % "2.14.0",
   "com.google.guava"              % "guava"                       % "33.7.1-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
@@ -220,7 +220,7 @@ libraryDependencies ++= Seq(
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
   "org.dspace"                      % "cql-java"                       % "1.0",
   "org.omegat"                      % "jmyspell-core"                  % "1.0.0-beta-2",
-  "org.freemarker"                  % "freemarker"                     % "2.3.34",
+  "org.freemarker"                  % "freemarker"                     % "2.3.35",
   "com.github.equella.legacy"       % "hurl"                           % "1.1",
   "org.jboss.resteasy"              % "resteasy-jaxrs"                 % RestEasyVersion,
   "org.jboss.spec.javax.annotation" % "jboss-annotations-api_1.3_spec" % "2.0.1.Final",
@@ -250,7 +250,7 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.12.2",
+  "org.scala-sbt"                %% "io"                       % "1.13.1",
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.4.0",

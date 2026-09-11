@@ -18,121 +18,179 @@
 
 package io.github.openequella.pages.oidc
 
-import com.codeborne.selenide.Condition.checked
-import com.codeborne.selenide.Selenide.$
-import com.codeborne.selenide.Selectors.by
-
+import com.codeborne.selenide.Condition.{
+  checked,
+  clickable,
+  exactText,
+  exactValue,
+  hidden,
+  matchText,
+  not,
+  visible
+}
+import com.codeborne.selenide.ScrollIntoViewOptions
+import com.codeborne.selenide.ScrollIntoViewOptions.Block
+import com.codeborne.selenide.Selenide.{$, open}
+import com.codeborne.selenide.Selectors.byTagAndText
+import com.codeborne.selenide.SelenideElement
 import com.tle.webtests.framework.PageContext
 import com.tle.webtests.pageobject.AbstractPage
+import io.github.openequella.Locators.byAriaLabel
 import io.github.openequella.pages.components.{SelectCustomRolesDialog, SelectRolesDialog}
-import org.openqa.selenium.interactions.Actions
-import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.{By, WebElement}
 
+/** The New UI OIDC configuration page.
+  *
+  * Every locator here is an accessible name or role, which is also how the page is read by anyone
+  * using a screen reader - so a locator breaking is a signal worth having, in a way that a broken
+  * MUI class name is not.
+  */
 class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPage](context) {
-  // Title of the page.
-  loadedBy = By.xpath("//h2[text()='General Details']");
-  // The spinner when the settings are loading.
-  val spinnerBy: By = By.xpath("//circle[contains(@class, 'MuiCircularProgress-circle')]");
-  // The message when the settings are saved successfully.
-  val savedMessageBy: By = By.xpath("//span[contains(., 'Saved successfully.')]");
-  // The OIDC enabled switch button.
-  val oidcEnabledBy: By = By.xpath(
-    "//span[contains(.,'Enable *')]/ancestor::li//input/parent::span"
-  );
-  val idpSelectBy: By = By.xpath("//div[@aria-label='Select Identity Provider']");
+  private val generalDetailsHeading = "General Details"
+  private val savedMessage          = "Saved successfully."
+  private val enableLabel           = "Enable"
+  private val seamlessSsoLabel      = "Enable Seamless SSO"
+  private val selectIdpLabel        = "Select Identity Provider"
+  private val saveLabel             = "Save"
+  private val defaultRolesSetting   = "Default roles"
+  private val customRolesSetting    = "Custom roles"
+
+  loadedBy = byTagAndText("h2", generalDetailsHeading)
+
+  private val spinnerBy: By    = By.cssSelector("[role='progressbar']")
+  private val checkboxBy: By   = By.cssSelector("input[type='checkbox']")
+  private val roleDialogBy: By = By.cssSelector("[role='dialog']")
+  private val optionMenuBy: By = By.cssSelector("ul[role='listbox']")
+  private val idpSelectBy: By  = byAriaLabel(selectIdpLabel)
+  private val snackBarBy: By   = By.id("client-snackbar")
 
   override def findLoadedElement: WebElement = {
-    waiter.until(ExpectedConditions.invisibilityOfElementLocated(spinnerBy))
-    waiter.until(ExpectedConditions.presenceOfElementLocated(loadedBy))
+    waitForSettingsToLoad()
+    $(loadedBy).toWebElement
   }
 
-  override def loadUrl(): Unit =
-    driver.get(context.getBaseUrl + "page/oidc")
+  override def loadUrl(): Unit = open(context.getBaseUrl + "page/oidc")
 
-  /** Get the xpath of the setting by the label.
+  /** Blocks until the form is showing the configuration the server holds, rather than the empty
+    * defaults it starts out with.
+    *
+    * The order of these two waits is the whole point of them. The page deliberately renders the
+    * form straight away and covers it with the loading overlay (OEQ-2356), so the heading appearing
+    * says nothing about the settings having arrived. Waiting for the heading first puts us past
+    * React's first commit, which is the commit that renders the overlay - so only from there does
+    * the overlay being gone mean the fetch has resolved. Asking about the overlay first is
+    * trivially true, because at that point nothing has rendered at all (OEQ-3048).
     */
-  private def getSettingXpath(label: String): String =
-    s"//span[contains(.,'$label')]/ancestor::li"
-
-  /** Check if the OIDC is enabled.
-    */
-  def isOidcEnabled: Boolean = {
-    val enableButton = driver.findElement(
-      oidcEnabledBy
-    )
-    enableButton.getAttribute("class").contains("Mui-checked")
+  private def waitForSettingsToLoad(): Unit = {
+    $(loadedBy).shouldBe(visible)
+    $(spinnerBy).shouldBe(hidden)
   }
+
+  /** Clicks an element that the sticky app bar would otherwise intercept.
+    *
+    * A click scrolls its target only just into view, which can leave it under the bar. Centring it
+    * clears the bar. The click stays a native one, so a genuine interception is still raised and
+    * names the element in the way.
+    */
+  private def clickClearOfAppBar(element: SelenideElement): Unit =
+    element
+      .shouldBe(clickable)
+      .scrollIntoView(ScrollIntoViewOptions.instant().block(Block.center))
+      .click()
+
+  private def switchWrapper(label: String) = $(byAriaLabel(label))
+
+  /** MUI puts the accessible name on a switch's wrapper; the checkbox inside it holds the state. */
+  private def switchInput(label: String) = switchWrapper(label).$(checkboxBy)
+
+  /** Flips a switch, if it is not already where the caller wants it, and waits for the re-render.
+    *
+    * The click goes to the wrapper rather than the checkbox: the checkbox is a transparent overlay,
+    * and the wrapper is both what a user hits and what carries MUI's click handling.
+    */
+  private def setSwitch(label: String, on: Boolean): Unit =
+    if (switchInput(label).isSelected != on) {
+      switchWrapper(label).click()
+      switchInput(label).shouldHave(if (on) checked else not(checked))
+    }
+
+  /** Whether OIDC is enabled.
+    *
+    * `isSelected` waits for the switch, where `is(checked)` would answer immediately and report a
+    * page that has not finished rendering as switched off - the failure this page object exists to
+    * rule out.
+    */
+  def isOidcEnabled: Boolean = switchInput(enableLabel).isSelected
 
   /** Click the switch button to enable or disable OIDC. */
-  def enableOidc(enable: Boolean): Unit = {
-    if (enable != isOidcEnabled) {
-      val enableButton = driver.findElement(
-        oidcEnabledBy
-      )
-      enableButton.click()
-    }
-  }
+  def enableOidc(enable: Boolean): Unit = setSwitch(enableLabel, enable)
 
-  private def ssoToggle = $(by("aria-label", "Enable Seamless SSO"))
+  def enableSeamlessSso(): Unit = setSwitch(seamlessSsoLabel, on = true)
 
-  private def ssoInput = ssoToggle.$("input[type='checkbox']")
+  def disableSeamlessSso(): Unit = setSwitch(seamlessSsoLabel, on = false)
 
-  def enableSeamlessSso(): Unit =
-    if (!ssoInput.is(checked)) ssoToggle.click()
-
-  def disableSeamlessSso(): Unit =
-    if (ssoInput.is(checked)) ssoToggle.click()
-
-  // Get the text field element by the label.
-  private def getTextField(label: String): WebElement =
-    driver.findElement(
-      By.xpath(
-        s"${getSettingXpath(label)}//input"
-      )
-    )
+  private def textInput(label: String) = $(byAriaLabel(label)).$("input")
 
   /** Input text filed type of OIDC setting.
     *
+    * Typing in any field re-renders the form, so the value is read back: a keystroke lost to
+    * reconciliation fails here, at the field that lost it, rather than several assertions later.
+    *
     * @param label
-    *   the label of the setting.
+    *   the accessible name of the setting.
     * @param value
     *   the value of the setting.
     */
   def inputTextField(label: String, value: String): Unit = {
-    val textInput = waiter.until(
-      ExpectedConditions.elementToBeClickable(
-        getTextField(label)
-      )
-    )
-    clearText(textInput)
-    textInput.sendKeys(value)
+    val input = textInput(label).shouldBe(clickable)
+    clearText(input)
+    input.sendKeys(value)
+    input.shouldHave(exactValue(value))
   }
 
   /** Get the value of the text field.
     *
     * @param label
-    *   the label of the text field.
+    *   the accessible name of the text field.
     */
-  def getTextFieldValue(label: String): String = getTextField(label).getAttribute("value")
+  def getTextFieldValue(label: String): String = textInput(label).getValue
 
   /** Select the identity provider.
+    *
+    * Waits out the option menu, whose backdrop takes any click aimed at the fields beneath it, and
+    * then for the new platform to be showing - choosing one swaps the API detail fields over.
     */
-  def selectIdP(idp: String): Unit = selectOption(idpSelectBy, idp)
+  def selectIdP(idp: String): Unit = {
+    selectOption(idpSelectBy, idp)
+    $(optionMenuBy).shouldBe(hidden)
+    $(idpSelectBy).shouldHave(exactText(idp))
+  }
 
   /** Get the value of the identity provider.
     */
-  def getIdpValue: String = driver.findElement(idpSelectBy).getText
+  def getIdpValue: String = $(idpSelectBy).getText
 
-  private def openRoleDialog(label: String): Unit = {
-    val editIcon = driver.findElement(By.xpath(s"//button[@aria-label='$label']"))
-    new Actions(driver).moveToElement(editIcon).perform()
-    editIcon.click()
+  private def editButtonLabel(setting: String) = s"Edit $setting"
+
+  private def openRoleDialog(setting: String): Unit = {
+    clickClearOfAppBar($(byAriaLabel(editButtonLabel(setting))))
+    $(roleDialogBy).shouldBe(visible)
   }
 
-  def openDefaultRoleDialog(): Unit = openRoleDialog("Edit Default roles")
+  def openDefaultRoleDialog(): Unit = openRoleDialog(defaultRolesSetting)
 
-  def openCustomRoleDialog(): Unit = openRoleDialog("Edit Custom roles")
+  def openCustomRoleDialog(): Unit = openRoleDialog(customRolesSetting)
+
+  /** Confirms a role dialog and waits for it to go away.
+    *
+    * `SelectRolesDialog.ok` returns as soon as it has clicked OK. Until the dialog has gone its
+    * backdrop covers both the edit buttons and Save, and the selection reaches the page as the
+    * dialog closes - so a count read before then can still be the one from before it was opened.
+    */
+  private def confirmRoleDialog(dialog: SelectRolesDialog): Unit = {
+    dialog.ok()
+    $(roleDialogBy).shouldBe(hidden)
+  }
 
   /** Open the select roles dialog and select the roles.
     *
@@ -145,25 +203,28 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
     val roleDialog = new SelectRolesDialog(context)
     roleDialog.searchRoles(None)
     roles.foreach(roleDialog.selectRole)
-    roleDialog.ok()
+    confirmRoleDialog(roleDialog)
   }
 
-  private def getBadgeNumber(settingsLabel: String): Int = {
-    val badge = waiter.until(
-      ExpectedConditions.presenceOfElementLocated(
-        By.xpath(s"${getSettingXpath(settingsLabel)}//span[contains(@class, 'MuiBadge-badge')]")
-      )
-    )
-    badge.getText.toInt
-  }
+  /** The count shown beside a role setting.
+    *
+    * Waits for a number so that an empty or not-yet-rendered badge fails rather than being taken
+    * for a count. A count of zero cannot be read this way, as MUI hides a zero badge.
+    */
+  private def roleCount(setting: String): Int =
+    $(byAriaLabel(s"$setting selected"))
+      .shouldHave(matchText("\\d+"))
+      .getText
+      .trim
+      .toInt
 
   /** Get the number of selected default roles.
     */
-  def getDefaultRolesNumber: Int = getBadgeNumber("Default roles")
+  def getDefaultRolesNumber: Int = roleCount(defaultRolesSetting)
 
-  /** Get the number of selected default roles.
+  /** Get the number of selected custom roles.
     */
-  def getCustomRolesNumber: Int = getBadgeNumber("Custom roles")
+  def getCustomRolesNumber: Int = roleCount(customRolesSetting)
 
   /** Open the select custom roles dialog and select the roles.
     *
@@ -181,7 +242,7 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
       oeqRoles.foreach(oeqRole => customRoleDialog.selectRole(oeqRole))
     }
 
-    customRoleDialog.ok()
+    confirmRoleDialog(customRoleDialog)
   }
 
   def deleteCustomRoles(roles: Map[String, List[String]]): Unit = {
@@ -192,18 +253,23 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
       oeqRoles.foreach(oeqRole => customRoleDialog.deleteRole(customRole, oeqRole))
     })
 
-    customRoleDialog.ok()
+    confirmRoleDialog(customRoleDialog)
   }
 
   /** Click the save button to save the OIDC settings.
+    *
+    * Any previous message is waited out first, since one stays up for several seconds and would
+    * satisfy the wait below without this save having been confirmed. Save is also disabled until
+    * there is something to save, and clicking a disabled button does nothing whatsoever - which
+    * looks exactly like a click that worked, until the wait times out.
+    *
+    * Waiting for the message is not cosmetic: it only appears once the request has come back and
+    * the page has taken the saved values as its new baseline. Before that the page still considers
+    * itself dirty, and its navigation guard would turn the next load into a browser dialog.
     */
   def save(): Unit = {
-    val saveButton = waiter.until(
-      ExpectedConditions.elementToBeClickable(By.xpath("//button[@aria-label='Save']"))
-    )
-    // Move to save button area before clicking to avoid intercepted error.
-    new Actions(driver).moveToElement(saveButton).perform()
-    saveButton.click()
-    waiter.until(ExpectedConditions.visibilityOfElementLocated(savedMessageBy))
+    $(snackBarBy).shouldBe(hidden)
+    clickClearOfAppBar($(byAriaLabel(saveLabel)))
+    $(snackBarBy).shouldHave(exactText(savedMessage))
   }
 }

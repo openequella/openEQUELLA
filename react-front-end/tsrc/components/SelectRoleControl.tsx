@@ -22,6 +22,7 @@ import { pipe } from "fp-ts/function";
 import * as RS from "fp-ts/ReadonlySet";
 import * as TE from "fp-ts/TaskEither";
 import { useContext, useEffect, useState } from "react";
+import { sprintf } from "sprintf-js";
 import { AppContext } from "../mainui/App";
 import { findRolesByIds, roleIds } from "../modules/RoleModule";
 import { getRolesTask } from "./securityentitydialog/SecurityEntityHelper";
@@ -36,6 +37,7 @@ import { languageStrings } from "../util/langstrings";
 const { selectRole: selectRoleLabel } =
   languageStrings.settings.integration.lti13PlatformsSettings.createPage
     .roleMappings;
+const { selectedCount } = languageStrings.common;
 
 export interface SelectRoleControlProps extends Pick<
   SelectRoleDialogProps,
@@ -114,7 +116,13 @@ const SelectRoleControl = ({
         primaryText={primaryText}
         secondaryText={secondaryText}
         control={
-          <Badge badgeContent={value.size} color="secondary">
+          <Badge
+            badgeContent={value.size}
+            color="secondary"
+            slotProps={{
+              badge: { "aria-label": sprintf(selectedCount, primaryText) },
+            }}
+          >
             <TooltipIconButton
               color="primary"
               title={ariaLabel}

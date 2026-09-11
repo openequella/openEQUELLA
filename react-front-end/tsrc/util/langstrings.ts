@@ -250,6 +250,8 @@ export const languageStrings = {
     groups: "Groups",
     roles: "Roles",
     thumbnail: "Thumbnail",
+    // Names a count shown beside a setting, e.g. "Default roles selected".
+    selectedCount: "%s selected",
   },
   courseedit: {
     title: "Editing course - %s",

@@ -27,16 +27,16 @@ import com.tle.webtests.pageobject.LoginPage
 
 /** New UI tests for OIDC settings page. */
 @TestInstitution("fiveo") class OidcSettingsPageTest extends AbstractSessionTest {
-  val issuerLabel                            = "Issuer *"
-  val clientIdLabel                          = "Client ID *"
-  val clientSecretLabel                      = "Client secret *"
-  val loginUrlLabel                          = "Identity Provider Login URL *"
-  val keyUrlLabel                            = "Public Key Endpoint URL *"
-  val tokenUrlLabel                          = "Token URL *"
+  val issuerLabel                            = "Issuer"
+  val clientIdLabel                          = "Client ID"
+  val clientSecretLabel                      = "Client secret"
+  val loginUrlLabel                          = "Identity Provider Login URL"
+  val keyUrlLabel                            = "Public Key Endpoint URL"
+  val tokenUrlLabel                          = "Token URL"
   val usernameClaimLabel                     = "Username claim"
-  val apiEndpointLabel                       = "API endpoint *"
-  val apiClientIdLabel                       = "API Client ID *"
-  val apiClientSecretLabel                   = "API Client Secret *"
+  val apiEndpointLabel                       = "API endpoint"
+  val apiClientIdLabel                       = "API Client ID"
+  val apiClientSecretLabel                   = "API Client Secret"
   val roleClaimLabel                         = "Role claim"
   val userIdAttributeLabel                   = "User ID attribute"
   val defaultRoles: List[String]             = List("Admin", "Student")
@@ -123,12 +123,12 @@ import com.tle.webtests.pageobject.LoginPage
   )
   def updateGeneralDetails(): Unit = {
     val newCommonDetails: Map[String, String] = Map(
-      "Issuer *"                      -> "https://new.example.com",
-      "Client ID *"                   -> "new123456",
-      "Identity Provider Login URL *" -> "https://new.example.com/login",
-      "Public Key Endpoint URL *"     -> "https://new.example.com/key",
-      "Token URL *"                   -> "https://new.example.com/token",
-      "Username claim"                -> "new email"
+      issuerLabel        -> "https://new.example.com",
+      clientIdLabel      -> "new123456",
+      loginUrlLabel      -> "https://new.example.com/login",
+      keyUrlLabel        -> "https://new.example.com/key",
+      tokenUrlLabel      -> "https://new.example.com/token",
+      usernameClaimLabel -> "new email"
     )
 
     logon()
