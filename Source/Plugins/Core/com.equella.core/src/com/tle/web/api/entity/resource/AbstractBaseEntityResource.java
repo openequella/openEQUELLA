@@ -51,11 +51,12 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
@@ -75,54 +76,25 @@ public abstract class AbstractBaseEntityResource<
     implements BaseEntityResource<B, SB> {
 
   /**
-   * The nodes whose ACLs this resource's {@code /acl} endpoint manages. All of them are institution
-   * wide bands - rules set against them apply to every entity at once - as opposed to the per
-   * entity node an individual entity's own ACLs hang off.
+   * The institution-wide ACL nodes for this entity type. Rules defined against these nodes apply to
+   * every entity of this type. Each node must be virtual, as enforced at runtime by {@link
+   * TLEAclManager#getExistingEntriesForVirtualNodes}. For example, collections return {@code
+   * List.of(Node.ALL_COLLECTIONS, Node.GLOBAL_ITEM_STATUS)}.
    *
-   * <p>Examples of what implementations return:
+   * <p>The first element represents this entity type's own global privilege node; see {@link
+   * #getEntityGlobalPrivilegeNode()}.
    *
-   * <ul>
-   *   <li>collection - {@code List.of(Node.ALL_COLLECTIONS, Node.GLOBAL_ITEM_STATUS)}
-   *   <li>workflow - {@code List.of(Node.ALL_WORKFLOWS)}
-   *   <li>report - {@code List.of(Node.ALL_REPORTS)}
-   * </ul>
-   *
-   * <p>The first element should be this entity type's own node, which is what {@link
-   * #getEntityGlobalPrivilegeNode()} returns. Any further elements are additional bands the
-   * endpoint reports on - collection is the only one with a second, {@code GLOBAL_ITEM_STATUS},
-   * holding the item ACLs that apply across every collection rather than within one.
-   *
-   * <p>Every element must be a virtual node. {@link
-   * TLEAclManager#getExistingEntriesForVirtualNodes} rejects anything else at runtime, so a per
-   * entity node here fails the {@code /acl} endpoint outright.
-   *
-   * @return this entity type's global nodes, its own first
+   * @return the global privilege nodes for this entity type
    */
   protected abstract List<Node> getGlobalPrivilegeNodes();
 
   /**
-   * The node an individual entity's own ACLs hang off, so rules set here apply to one specific
-   * entity. It is the non-virtual half of the pair with {@link #getEntityGlobalPrivilegeNode()}.
+   * The non-virtual ACL node for an individual entity. Rules defined against this node apply to a
+   * specific entity rather than every entity of this type. For example, collections use {@code
+   * Node.COLLECTION}.
    *
-   * <p>Examples of what implementations return, and the privileges the security tree registers on
-   * each:
-   *
-   * <ul>
-   *   <li>collection - {@code Node.COLLECTION}, holding {@code EDIT_COLLECTION}, {@code
-   *       DELETE_COLLECTION}, {@code SEARCH_COLLECTION}, {@code CREATE_ITEM}, {@code
-   *       EXPORT_SEARCH_RESULT}
-   *   <li>workflow - {@code Node.WORKFLOW}, holding {@code EDIT_WORKFLOW}, {@code DELETE_WORKFLOW},
-   *       {@code MANAGE_WORKFLOW}
-   *   <li>report - {@code Node.REPORT}, holding {@code EDIT_REPORT}, {@code DELETE_REPORT}, {@code
-   *       EXECUTE_REPORT}, {@code VIEW_REPORT}
-   * </ul>
-   *
-   * <p>ACLs targeted at this node are stored against the individual entity ({@code B:<id>}) at
-   * {@code PRIORITY_OBJECT_INSTANCE}. {@code AbstractBaseEntitySerializer#getNonVirtualNode()} is
-   * the same node, hardcoded per serializer.
-   *
-   * @return the per entity node for this entity type, or null if it opts out of entity level
-   *     security
+   * @return the per-entity ACL node for this entity type, or {@code null} if entity-level security
+   *     is not used
    */
   @Nullable
   protected final Node getEntityPrivilegeNode() {
@@ -130,27 +102,8 @@ public abstract class AbstractBaseEntityResource<
   }
 
   /**
-   * The node representing this entity type as a whole, so rules set here apply to every entity of
-   * the type at once. It is the virtual half of the pair with {@link #getEntityPrivilegeNode()}.
-   *
-   * <p>Examples of what implementations return, and the privileges the security tree registers on
-   * each:
-   *
-   * <ul>
-   *   <li>collection - {@code Node.ALL_COLLECTIONS}, holding {@code LIST_COLLECTION}, {@code
-   *       VIEW_COLLECTION}, {@code CREATE_COLLECTION}
-   *   <li>workflow - {@code Node.ALL_WORKFLOWS}, holding those same three plus {@code
-   *       APPROVE_BULK_TASKS} and {@code REJECT_BULK_TASKS}
-   *   <li>report - {@code Node.ALL_REPORTS}, holding those same three plus {@code DESIGN_REPORT}
-   * </ul>
-   *
-   * <p>ACLs targeted at this node are stored against {@code TARGET_EVERYTHING} at the node's own
-   * priority band, which is how a single rule covers every entity of the type.
-   *
-   * <p>By convention {@link #getGlobalPrivilegeNodes()} returns it first, so this is simply that
-   * list's first element. Reaching for it at each call site reads as an accident of ordering, hence
-   * this method: the intent is "the global node for this entity type", not "whichever node happens
-   * to be first".
+   * The virtual node representing this entity type as a whole, so rules set here apply to every
+   * entity of the type at once. For example, Collection returns {@code Node.ALL_COLLECTIONS}.
    *
    * @return the {@code ALL_*} node for this entity type
    */
@@ -171,53 +124,24 @@ public abstract class AbstractBaseEntityResource<
   }
 
   /**
-   * The privileges this entity type accepts in the {@code ?privilege=} query parameter of its list
-   * endpoint - {@code GET /api/collection/}, {@code GET /api/workflow/} and so on. That parameter
-   * narrows the listing to the entities the caller holds one of the given privileges on.
+   * The privileges that apply to this entity type, taken from both its global and per-entity nodes
+   * because neither necessarily defines the complete set. For example, for collections the global
+   * node does not define {@code SEARCH_COLLECTION}, while the per-entity node does not define
+   * {@code VIEW_COLLECTION}.
    *
-   * <p>Examples of what implementations return:
+   * <p>This deliberately uses {@link PrivilegeTree#getPrivilegesForNode} rather than {@link
+   * PrivilegeTree#getAllPrivilegesForNode}, so privileges from child nodes are excluded. For
+   * example, {@code Node.ITEM} is a child of {@code Node.COLLECTION}, and item privileges govern a
+   * collection's contents rather than the collection itself.
    *
-   * <ul>
-   *   <li>collection - {@code CREATE_}/{@code LIST_}/{@code VIEW_}/{@code EDIT_}/{@code
-   *       DELETE_COLLECTION}, plus {@code SEARCH_COLLECTION}, {@code CREATE_ITEM} and {@code
-   *       EXPORT_SEARCH_RESULT}
-   *   <li>workflow - the same five {@code _WORKFLOW} ones, plus {@code MANAGE_WORKFLOW}, {@code
-   *       APPROVE_BULK_TASKS} and {@code REJECT_BULK_TASKS}
-   * </ul>
-   *
-   * <p>{@link PagedResults} intersects whatever the caller supplied with this set, so that an
-   * unrelated privilege they happen to hold on TARGET_EVERYTHING - DASHBOARD_PAGE is granted to
-   * every logged in user by default - cannot stand in for LIST_&lt;TYPE&gt; and expose the whole
-   * institution. If that leaves nothing, there is nothing to match on and the listing comes back
-   * empty; only an absent parameter falls back to the LIST_&lt;TYPE&gt; default.
-   *
-   * @return the privileges accepted in the list endpoint's {@code privilege} query parameter
+   * @return the privileges registered directly on this entity type's global and per-entity nodes
    */
   public Set<String> getEntityFilterPrivileges() {
-    // Both entity and global entity nodes, because an entity type's privileges are split across
-    // them and PrivilegeTree.getPrivilegesForNode returns only what is registered directly on the
-    // node it is given. Taking collection as the example: the global node alone would drop
-    // SEARCH_COLLECTION and empty the New UI collection picker, while the per entity node alone
-    // would drop VIEW_COLLECTION.
-    final Set<String> privileges =
-        new HashSet<>(PrivilegeTree.getPrivilegesForNode(getEntityGlobalPrivilegeNode()));
-
-    // That it does not recurse matters just as much. Node.ITEM sits under Node.COLLECTION, and item
-    // ACLs are stored against a collection too - VIEW_ITEM appears as target B:<id> exactly as
-    // EDIT_COLLECTION does. Only the priority band tells them apart: registered directly on the
-    // node means "this rule is about the collection", inherited from a child node means "this rule
-    // is about the items inside the collection". ACL evaluation ignores the band, so asking whether
-    // the caller holds VIEW_ITEM on a collection wrongly answers yes. Recursing would therefore
-    // admit VIEW_ITEM, granted institution wide by default, and hand back every collection.
-    //
-    // CREATE_ITEM is the deliberate exception: it is checked against a collection rather than an
-    // item - there is no item yet when creating one - so it belongs on Node.COLLECTION, and is what
-    // the contribution wizard filters by.
-    Optional.ofNullable(getEntityPrivilegeNode())
+    return Stream.of(getEntityGlobalPrivilegeNode(), getEntityPrivilegeNode())
+        .filter(Objects::nonNull)
         .map(PrivilegeTree::getPrivilegesForNode)
-        .ifPresent(privileges::addAll);
-
-    return privileges;
+        .flatMap(Set::stream)
+        .collect(Collectors.toSet());
   }
 
   @Inject protected TLEAclManager aclManager;
