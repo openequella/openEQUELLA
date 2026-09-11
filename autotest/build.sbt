@@ -192,7 +192,10 @@ installOptions := {
     dbhost = db.getString("host"),
     dbuser = db.getString("user"),
     dbpassword = db.getString("password"),
-    auditLevel = ic.getString("auditLevel")
+    auditLevel = ic.getString("auditLevel"),
+    memoryMin = ic.getString("memory.min"),
+    memoryMax = ic.getString("memory.max"),
+    extraJavaOpts = ic.getString("javaopts.extra")
   )
 }
 
