@@ -1,5 +1,7 @@
 package com.tle.webtests.pageobject.wizard;
 
+import static com.tle.webtests.framework.Interactions.scrollToCentreAndClickX;
+
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
 import com.tle.webtests.pageobject.PageObject;
@@ -7,9 +9,6 @@ import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.viewitem.PreviewItemDialog;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public abstract class AbstractWizardTab<T extends AbstractWizardTab<T>> extends AbstractPage<T> {
 
@@ -46,10 +45,8 @@ public abstract class AbstractWizardTab<T extends AbstractWizardTab<T>> extends 
     } else {
       xpath = "//div[@id='wizard-actions']/a[normalize-space(text())=" + quoteXPath(command) + "]";
     }
-    ((JavascriptExecutor) driver).executeScript("window.scrollTo(0, -document.body.scrollHeight)");
-    WebElement elem = driver.findElement(By.xpath(xpath));
-    waiter.until(ExpectedConditions.elementToBeClickable(elem));
-    elem.click();
+
+    scrollToCentreAndClickX(xpath);
   }
 
   public <T extends PageObject> T cancel(WaitingPageObject<T> targetPage) {

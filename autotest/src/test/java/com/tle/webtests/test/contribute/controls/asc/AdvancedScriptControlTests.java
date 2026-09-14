@@ -1,5 +1,6 @@
 package com.tle.webtests.test.contribute.controls.asc;
 
+import static com.codeborne.selenide.Selenide.$;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertEqualsNoOrder;
 import static org.testng.Assert.assertFalse;
@@ -41,7 +42,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 import testng.annotation.RetryTest;
@@ -1120,10 +1120,7 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
 
   /** Takes the id of the select element and the value of the option you want to select. */
   private void ascSelectDropdown(String id, String optText) {
-    WebDriverWait wait = new WebDriverWait(context.getDriver(), Duration.ofSeconds(30));
-    wait.until(ExpectedConditions.presenceOfElementLocated(By.id(id)));
-    Select dropdown = new Select(context.getDriver().findElement(By.id(id)));
-    dropdown.selectByVisibleText(optText);
+    $(By.id(id)).selectOption(optText);
   }
 
   private void clickAscCheckbox(String id, boolean enable) {
