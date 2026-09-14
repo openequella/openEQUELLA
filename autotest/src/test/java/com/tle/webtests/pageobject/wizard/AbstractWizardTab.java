@@ -1,6 +1,6 @@
 package com.tle.webtests.pageobject.wizard;
 
-import static com.tle.webtests.framework.Interactions.scrollToCentreAndClickX;
+import static com.tle.webtests.framework.Interactions.scrollToCentreAndClickByXPath;
 
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
@@ -46,7 +46,7 @@ public abstract class AbstractWizardTab<T extends AbstractWizardTab<T>> extends 
       xpath = "//div[@id='wizard-actions']/a[normalize-space(text())=" + quoteXPath(command) + "]";
     }
 
-    scrollToCentreAndClickX(xpath);
+    scrollToCentreAndClickByXPath(xpath);
   }
 
   public <T extends PageObject> T cancel(WaitingPageObject<T> targetPage) {

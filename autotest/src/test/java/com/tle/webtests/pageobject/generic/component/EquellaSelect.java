@@ -2,7 +2,7 @@ package com.tle.webtests.pageobject.generic.component;
 
 import static com.codeborne.selenide.Selenide.$;
 import static com.tle.webtests.framework.Interactions.scrollToCentreAndClick;
-import static com.tle.webtests.framework.Interactions.scrollToCentreAndClickX;
+import static com.tle.webtests.framework.Interactions.scrollToCentreAndClickByXPath;
 
 import com.codeborne.selenide.ElementsCollection;
 import com.tle.common.Utils;
@@ -33,25 +33,24 @@ public class EquellaSelect extends AbstractPage<EquellaSelect> {
     get();
   }
 
+  private String dropDivXPath() {
+    return "id("
+        + quoteXPath(selectId)
+        + ")/following-sibling::div[contains(@class,"
+        + " 'newListSelected')]";
+  }
+
   private By dropDivBy() {
-    return By.xpath(
-        "id("
-            + quoteXPath(selectId)
-            + ")/following-sibling::div[contains(@class,"
-            + " 'newListSelected')]");
+    return By.xpath(dropDivXPath());
   }
 
   private By textDivBy() {
-    return By.xpath(
-        "id("
-            + quoteXPath(selectId)
-            + ")/following-sibling::div[contains(@class,"
-            + " 'newListSelected')]/div[@class='selectedTxt']");
+    return By.xpath(dropDivXPath() + "/div[@class='selectedTxt']");
   }
 
   public void selectByVisibleText(String name) {
     scrollToCentreAndClick(textDivBy());
-    scrollToCentreAndClickX(
+    scrollToCentreAndClickByXPath(
         "id("
             + quoteXPath(selectId)
             + ")/following-sibling::div[1]//a[text()="
