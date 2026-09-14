@@ -26,12 +26,10 @@ import com.tle.annotation.Nullable;
 import com.tle.common.Utils;
 import com.tle.core.util.ims.beans.IMSManifest;
 import io.github.xstream.mxparser.MXParser;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -42,8 +40,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xmlpull.v1.XmlPullParser;
@@ -497,64 +493,6 @@ public final class IMSUtilities {
       } catch (IOException e) {
         throw new RuntimeException("Failed to resolve canonical manifest location", e);
       }
-    }
-  }
-
-  /**
-   * Implements the manifest resolver for a zipped up IMS package.
-   *
-   * @author Nicholas Read
-   */
-  public static class ZipManifestResolver implements ManifestResolver {
-    private final ZipFile zip;
-    private String base;
-    private String file;
-
-    public ZipManifestResolver(ZipFile zip) {
-      this(zip, "imsmanifest.xml");
-    }
-
-    private ZipManifestResolver(ZipFile zip, String file) {
-      this.zip = zip;
-
-      int i = file.lastIndexOf('/');
-      if (i < 0) {
-        i = file.lastIndexOf('\\');
-      }
-
-      if (i < 0) {
-        this.base = "";
-        this.file = file;
-      } else {
-        this.base = file.substring(0, i + 1);
-        this.file = file.substring(i + 1);
-      }
-    }
-
-    /*
-     * (non-Javadoc)
-     * @see com.dytech.IMS.IMSUtilities.ManifestResolver#getStream()
-     */
-    @Override
-    public Reader getStream() throws IOException {
-      ZipEntry entry = zip.getEntry(base + file);
-      if (entry != null) {
-        System.out.println("Returning " + entry.getName());
-        return new BufferedReader(new InputStreamReader(zip.getInputStream(entry)));
-      } else {
-        return null;
-      }
-    }
-
-    /*
-     * (non-Javadoc)
-     * @see
-     * com.dytech.IMS.IMSUtilities.ManifestResolver#getResolverForPath(java
-     * .lang.String)
-     */
-    @Override
-    public ManifestResolver getResolverForPath(String path) {
-      return new ZipManifestResolver(zip, base + path);
     }
   }
 }
