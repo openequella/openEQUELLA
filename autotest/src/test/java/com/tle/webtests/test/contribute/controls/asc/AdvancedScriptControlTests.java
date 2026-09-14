@@ -1,5 +1,6 @@
 package com.tle.webtests.test.contribute.controls.asc;
 
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertEqualsNoOrder;
@@ -9,6 +10,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.AbstractPage;
 import com.tle.webtests.pageobject.ErrorPage;
@@ -1092,14 +1094,11 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
    * to retrieve any output values.
    */
   private String getAscMessage() {
-    By ascMessageXpath = By.xpath("//div[@id='ascMessage']/span");
-    WebDriverWait wait = getWaiter();
-    wait.until(ExpectedConditions.visibilityOfElementLocated(ascMessageXpath));
-    return wait.until(d -> d.findElement(ascMessageXpath).getText());
+    return $("#ascMessage > span").shouldBe(visible).getText();
   }
 
-  private WebElement getAscMessage1() {
-    return context.getDriver().findElement(By.xpath("//div[@id='ascMessage1']/span"));
+  private SelenideElement getAscMessage1() {
+    return $("#ascMessage1 > span");
   }
 
   /**
