@@ -47,7 +47,7 @@ public class SelectionSessionSettingsPage extends AbstractPage<SelectionSessionS
    */
   public int countAvailableCollections() {
     EquellaSelect collectionList = new EquellaSelect(context, collectionDropDown);
-    int numLinks = collectionList.getSelectableHyperinks().size();
+    int numLinks = collectionList.getSelectableHyperlinks().size();
     collectionList.clickOn();
     return numLinks;
   }

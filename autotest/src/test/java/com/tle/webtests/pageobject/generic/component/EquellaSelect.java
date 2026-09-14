@@ -103,7 +103,7 @@ public class EquellaSelect extends AbstractPage<EquellaSelect> {
     return value;
   }
 
-  public List<WebElement> getSelectableHyperinks() {
+  public List<WebElement> getSelectableHyperlinks() {
     // first click opens the list
     $(textDivBy()).click();
     String theXpath = "id(" + quoteXPath(selectId) + ")/..//a";
