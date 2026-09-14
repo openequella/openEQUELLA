@@ -33,6 +33,7 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -429,20 +430,23 @@ public final class IMSUtilities {
       this.canonicalPackageRoot = canonicalPackageRoot;
     }
 
+    // Resolves a file to its canonical form.
+    private static File canonicalise(File file) {
+      try {
+        return file.getCanonicalFile();
+      } catch (IOException e) {
+        throw new UncheckedIOException("Failed to canonicalise " + file.getAbsolutePath(), e);
+      }
+    }
+
     /**
      * Returns the canonical directory containing the given manifest.
      *
      * <p>Canonicalising first makes the path absolute, so any manifest - even one named without a
      * directory - has a parent directory to use as the root.
-     *
-     * @throws RuntimeException wrapping IOException if the canonical root cannot be resolved
      */
     private static Path getCanonicalPackageRoot(File manifest) {
-      try {
-        return manifest.getCanonicalFile().getParentFile().toPath();
-      } catch (IOException e) {
-        throw new RuntimeException("Failed to resolve canonical package root", e);
-      }
+      return canonicalise(manifest).getParentFile().toPath();
     }
 
     /*
@@ -462,7 +466,6 @@ public final class IMSUtilities {
      *
      * @param path the manifest path to resolve
      * @return a resolver for the referenced manifest, or {@code null} if it does not exist
-     * @throws SecurityException if the resolved path is outside the package root
      */
     @Override
     @Nullable
@@ -485,14 +488,9 @@ public final class IMSUtilities {
      *
      * @param file the file resolved from the manifest path
      * @return {@code true} if the file is within the package root; otherwise {@code false}
-     * @throws RuntimeException if the canonical path cannot be resolved
      */
     private boolean isFileWithinPackageRoot(File file) {
-      try {
-        return file.getCanonicalFile().toPath().startsWith(canonicalPackageRoot);
-      } catch (IOException e) {
-        throw new RuntimeException("Failed to resolve canonical manifest location", e);
-      }
+      return canonicalise(file).toPath().startsWith(canonicalPackageRoot);
     }
   }
 }
