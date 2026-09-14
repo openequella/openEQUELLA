@@ -22,6 +22,7 @@ import com.dytech.common.io.UnicodeReader;
 import com.dytech.devlib.PropBagEx;
 import com.google.common.io.CharStreams;
 import com.google.common.io.Closeables;
+import com.tle.annotation.Nullable;
 import com.tle.common.Utils;
 import com.tle.core.util.ims.beans.IMSManifest;
 import io.github.xstream.mxparser.MXParser;
@@ -35,6 +36,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -42,6 +44,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
@@ -52,6 +56,8 @@ import org.xmlpull.v1.XmlPullParserException;
  */
 @SuppressWarnings("nls")
 public final class IMSUtilities {
+  private static final Logger LOGGER = LoggerFactory.getLogger(IMSUtilities.class);
+
   public static final String KEY_EXPAND_IMS_PACKAGE = "EXPAND_IMS_PACKAGE";
   public static final String IMS_MANIFEST = "imsmanifest.xml";
   public static final String IMS_MANIFEST_COMBINED = "imsmanifest-combined.xml";
@@ -396,15 +402,51 @@ public final class IMSUtilities {
   }
 
   /**
-   * Implements the manifest resolver for files.
+   * Resolves manifests stored on disk.
    *
-   * @author Nicholas Read
+   * <p>Used by the manifest combiner to open manifests and resolve sub-manifest paths from {@code
+   * <adlcp:location>} elements relative to the manifest that references them.
+   *
+   * <p>Manifest paths are attacker controlled, so every resolved path must remain within the
+   * package root. The package root is the directory containing the top-level manifest and is
+   * preserved across nested resolvers, allowing subdirectories while preventing path traversal
+   * outside the package.
    */
   public static class FileManifestResolver implements ManifestResolver {
+    // The manifest file read by this resolver.
     private final File baseFile;
 
+    // The canonical package root that all resolved paths must remain within.
+    private final Path canonicalPackageRoot;
+
+    /**
+     * Creates a resolver for the top level manifest of a package. The directory containing the
+     * manifest becomes the boundary that this resolver, and every resolver derived from it, must
+     * stay within.
+     */
     public FileManifestResolver(File baseFile) {
+      this(baseFile, getCanonicalPackageRoot(baseFile));
+    }
+
+    private FileManifestResolver(File baseFile, Path canonicalPackageRoot) {
       this.baseFile = baseFile;
+      this.canonicalPackageRoot = canonicalPackageRoot;
+    }
+
+    /**
+     * Returns the canonical directory containing the given manifest.
+     *
+     * <p>Canonicalising first makes the path absolute, so any manifest - even one named without a
+     * directory - has a parent directory to use as the root.
+     *
+     * @throws RuntimeException wrapping IOException if the canonical root cannot be resolved
+     */
+    private static Path getCanonicalPackageRoot(File manifest) {
+      try {
+        return manifest.getCanonicalFile().getParentFile().toPath();
+      } catch (IOException e) {
+        throw new RuntimeException("Failed to resolve canonical package root", e);
+      }
     }
 
     /*
@@ -416,19 +458,44 @@ public final class IMSUtilities {
       return new UnicodeReader(new FileInputStream(baseFile), "UTF-8");
     }
 
-    /*
-     * (non-Javadoc)
-     * @see
-     * com.dytech.IMS.IMSUtilities.ManifestResolver#getResolverForPath(java
-     * .lang.String)
+    /**
+     * Resolves a manifest path relative to the current manifest.
+     *
+     * <p>The resolved path must remain within the package root. If the file exists, a resolver for
+     * that manifest is returned; otherwise {@code null} is returned.
+     *
+     * @param path the manifest path to resolve
+     * @return a resolver for the referenced manifest, or {@code null} if it does not exist
+     * @throws SecurityException if the resolved path is outside the package root
      */
     @Override
+    @Nullable
     public ManifestResolver getResolverForPath(String path) {
       File f = new File(baseFile.getParentFile(), path);
+      if (!isFileWithinPackageRoot(f)) {
+        LOGGER.warn("Ignoring manifest path that resolves outside the package root: {}", path);
+        return null;
+      }
+
       if (f.exists()) {
-        return new FileManifestResolver(f);
+        return new FileManifestResolver(f, canonicalPackageRoot);
       } else {
         return null;
+      }
+    }
+
+    /**
+     * Checks whether the resolved file remains within the package root.
+     *
+     * @param file the file resolved from the manifest path
+     * @return {@code true} if the file is within the package root; otherwise {@code false}
+     * @throws RuntimeException if the canonical path cannot be resolved
+     */
+    private boolean isFileWithinPackageRoot(File file) {
+      try {
+        return file.getCanonicalFile().toPath().startsWith(canonicalPackageRoot);
+      } catch (IOException e) {
+        throw new RuntimeException("Failed to resolve canonical manifest location", e);
       }
     }
   }
