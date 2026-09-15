@@ -3,7 +3,7 @@ package equellatests.pages
 import com.codeborne.selenide.Condition.{clickable, hidden, textCaseSensitive, value, visible}
 import com.codeborne.selenide.Selenide.$
 import com.codeborne.selenide.Selectors.{byAttribute, byText}
-import com.codeborne.selenide.ScrollIntoViewOptions
+import com.tle.webtests.framework.Interactions.scrollToCentreAndClick
 import com.tle.webtests.framework.PageContext
 import equellatests.browserpage.NewTitledPage
 import org.openqa.selenium.support.ui.ExpectedConditions
@@ -113,15 +113,7 @@ case class LoginNoticeEditorPage(ctx: PageContext)
     * wait for a snackbar nothing triggered times out.
     */
   private def clickSave(): Unit =
-    $(saveButtonBy)
-      .shouldBe(clickable)
-      // Save sits in the right-hand column near the top of the page, and a click only scrolls it
-      // just far enough to be in view - which leaves it under the sticky app bar, where the Tasks
-      // icon receives the click instead. Centring it in the viewport clears the bar. Note this is
-      // still a native click rather than an Actions one, so a genuine interception is raised and
-      // names the element in the way rather than being silently swallowed.
-      .scrollIntoView(ScrollIntoViewOptions.instant().block(ScrollIntoViewOptions.Block.center))
-      .click()
+    scrollToCentreAndClick(saveButtonBy)
 
   def setPreLoginNotice(notice: String): Unit = {
     clearAndPopulatePreNoticeField(notice)

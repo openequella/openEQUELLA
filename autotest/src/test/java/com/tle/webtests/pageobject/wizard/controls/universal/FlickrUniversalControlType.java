@@ -172,7 +172,7 @@ public class FlickrUniversalControlType
   public List<String> getInstitutionNames() {
     List<String> institutionNames = new ArrayList<String>();
     EquellaSelect institutionSelector = getInstitutionSelector();
-    List<WebElement> selectableLinks = institutionSelector.getSelectableHyperinks();
+    List<WebElement> selectableLinks = institutionSelector.getSelectableHyperlinks();
     for (WebElement selectableLink : selectableLinks) {
       String s = selectableLink.getText();
       institutionNames.add(s);
