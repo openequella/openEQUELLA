@@ -4,10 +4,28 @@ openEQUELLA exposes a GraphQL API alongside its [REST endpoints](restendpoint.md
 [Caliban](https://ghostdogpr.github.io/caliban/) 3.1.5, code-first, and lives entirely in
 `Source/Plugins/Core/com.equella.core/scalasrc/com/tle/web/remoting/graphql/`.
 
-**The New UI does not use GraphQL.** There is no generated TypeScript client -
-`graphql-client/typescript/` is an empty placeholder - and nothing in `react-front-end/` or
-`oeq-ts-rest-api/` references it. The consumer is the **Swing Admin Console**, through the Scala
-client in `graphql-client/scala/`. If you are adding an API for the New UI, you want REST.
+## Status and direction
+
+**This area is under active development**, so expect it to move, and expect gaps. Two things about
+where it is heading shape how you should read the rest of this guide.
+
+**The immediate goal is to replace the HTTP Invoker comms layer used by the Admin Console.** That
+layer is Spring's HTTP Invoker - `ClientProxyFactory` on the client and `RemoteInterceptor` (an
+`HttpInvokerServiceExporter`) on the server, wired through the `com.tle.web.services:invoker`
+extension point, of which there are 25 registrations in the core descriptor. It is Java
+serialisation over HTTP: it couples both ends to the same classes, it is invisible to anything that
+isn't a JVM, and it is not something to build on. The schema's current shape - collections, metadata
+schemas, users, groups, user directory configuration - is the Admin Console's surface, and it is
+growing in that direction because that is what is being migrated.
+
+**Longer term, GraphQL is intended to be available to New UI work too.** That is not where it is
+today: there is no generated TypeScript client, `graphql-client/typescript/` is an empty
+placeholder, and nothing in `react-front-end/` or `oeq-ts-rest-api/` references it. So **if you are
+adding an API for the New UI right now, use [REST](restendpoint.md)** - but design with the
+expectation that GraphQL becomes an option, and raise it if a new API looks like a natural fit.
+
+The only current consumer is therefore the **Swing Admin Console**, through the Scala client in
+`graphql-client/scala/`.
 
 ## The endpoint
 

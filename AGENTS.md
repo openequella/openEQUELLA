@@ -94,7 +94,8 @@ transitional and on its way out.
 **Working on GraphQL:**
 
 - Server code in `com.equella.core/scalasrc/com/tle/web/remoting/graphql/`
-- Its consumer is the Swing Admin Console, not the New UI
+- Under active development. Its only consumer today is the Swing Admin Console, where it is
+  replacing the HTTP Invoker comms layer; availability for New UI work is a longer-term goal
 - See [Dev/docs/graphql.md](Dev/docs/graphql.md), including the checklist for regenerating the
   client after a schema change
 
