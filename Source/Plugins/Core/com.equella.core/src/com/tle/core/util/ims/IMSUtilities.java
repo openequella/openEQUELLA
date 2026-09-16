@@ -404,10 +404,10 @@ public final class IMSUtilities {
    * <p>Used by the manifest combiner to open manifests and resolve sub-manifest paths from {@code
    * <adlcp:location>} elements relative to the manifest that references them.
    *
-   * <p>Manifest paths are attacker controlled, so every resolved path must remain within the
-   * package root. The package root is the directory containing the top-level manifest and is
-   * preserved across nested resolvers, allowing subdirectories while preventing path traversal
-   * outside the package.
+   * <p>Manifest paths come from the uploaded package rather than from openEQUELLA, so every
+   * resolved path must be validated to remain within the package root. The package root is the
+   * directory containing the top-level manifest and is preserved across nested resolvers, allowing
+   * subdirectories while preventing path traversal outside the package.
    */
   public static class FileManifestResolver implements ManifestResolver {
     // The manifest file read by this resolver.

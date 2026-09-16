@@ -23,12 +23,10 @@ import java.net.URISyntaxException;
 import org.junit.jupiter.api.Test;
 import org.xmlpull.v1.XmlPullParserException;
 
-/** */
 public class IMSTest {
-  /**
-   * Marker held by {@code /test-secret-xml/secret.xml}, the document the traversal fixtures try to
-   * reach.
-   */
+
+  // Marker held by {@code /test-secret-xml/secret.xml}, the document the traversal fixtures try to
+  // reach.
   private static final String TRAVERSAL_PROOF_MARKER = "OEQ-SCORM-PATH-TRAVERSAL-PROOF-b3d1f7";
 
   private IMSManifest manifest;
@@ -81,7 +79,6 @@ public class IMSTest {
     assertEquals("Another Alien life form", title);
   }
 
-  /** Jira TLE-2307 */
   @Test
   public void testCombineManifest() throws IOException, XmlPullParserException {
     try (Writer imsOutput = new StringWriter()) {
@@ -105,17 +102,15 @@ public class IMSTest {
     }
   }
 
-  /** Test for Stephen.Brain@tafe.tas.edu.au */
+  // Test for Stephen.Brain@tafe.tas.edu.au.
   @Test
   public void testCombineManifest3() throws Exception {
     testCombine("combine1");
   }
 
-  /**
-   * A manifest must not include a document outside its package root. An invalid reference is
-   * ignored without aborting the combine, so external content is excluded while valid manifest
-   * content is still preserved.
-   */
+  // A manifest must not include a document outside its package root. An invalid reference is
+  // ignored without aborting the combine, so external content is excluded while valid manifest
+  // content is still preserved.
   @Test
   public void testCombineIgnoresReferenceOutsidePackage() throws Exception {
     try (StringWriter output = new StringWriter()) {
@@ -129,10 +124,8 @@ public class IMSTest {
     }
   }
 
-  /**
-   * A document included from within the package must not be able to reference content outside the
-   * package root.
-   */
+  // A document included from within the package must not be able to reference content outside the
+  // package root.
   @Test
   public void testCombineIgnoresNestedReferenceOutsidePackage() throws Exception {
     try (StringWriter output = new StringWriter()) {
@@ -143,11 +136,9 @@ public class IMSTest {
     }
   }
 
-  /**
-   * References from included documents may leave their own directory as long as they remain within
-   * the package root. This verifies that the package root, rather than each document's directory,
-   * is used as the containment boundary.
-   */
+  // References from included documents may leave their own directory as long as they remain within
+  // the package root. This verifies that the package root, rather than each document's directory,
+  // is used as the containment boundary.
   @Test
   public void testCombineAllowsNestedReferenceWithinPackageRoot() throws Exception {
     try (StringWriter output = new StringWriter()) {
