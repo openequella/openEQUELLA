@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -470,17 +471,26 @@ public final class IMSUtilities {
     @Override
     @Nullable
     public ManifestResolver getResolverForPath(String path) {
+      return resolveWithinRoot(path)
+          .filter(File::exists)
+          .map(f -> new FileManifestResolver(f, canonicalPackageRoot))
+          .orElse(null);
+    }
+
+    /**
+     * Resolves a manifest path relative to the current manifest, rejecting any path that would
+     * escape the package root.
+     *
+     * @param path the manifest path to resolve
+     * @return the resolved file, or empty if it would fall outside the package root
+     */
+    private Optional<File> resolveWithinRoot(String path) {
       File f = new File(baseFile.getParentFile(), path);
       if (!isFileWithinPackageRoot(f)) {
         LOGGER.warn("Ignoring manifest path that resolves outside the package root: {}", path);
-        return null;
+        return Optional.empty();
       }
-
-      if (f.exists()) {
-        return new FileManifestResolver(f, canonicalPackageRoot);
-      } else {
-        return null;
-      }
+      return Optional.of(f);
     }
 
     /**
