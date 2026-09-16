@@ -563,19 +563,6 @@ the Scala plugin as well as support for Typescript and Gradle (you have Java by 
 
 Plugins can be configured in File -> settings -> Plugins.
 
-### Eclipse - Scala IDE 4.6
-
-You must use the [sbteclipse](https://github.com/typesafehub/sbteclipse) plug-in to write projects
-out Eclipse projects and you must configure it with the following settings:
-
-```sbtshell
-import com.typesafe.sbteclipse.plugin.EclipsePlugin._
-
-EclipseKeys.withBundledScalaContainers := false
-EclipseKeys.createSrc := EclipseCreateSrc.Default + EclipseCreateSrc.ManagedClasses
-EclipseKeys.eclipseOutput := Some("target/scala-2.11/classes/")
-```
-
 ## Code Formatters
 
 All code should be formatted using the following tools. Assuming you've followed the above steps to
