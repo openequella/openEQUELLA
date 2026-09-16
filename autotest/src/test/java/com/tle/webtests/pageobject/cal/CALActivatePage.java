@@ -39,7 +39,7 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
     citation = new EquellaSelect(context, citationElem).get();
   }
 
-  public CALViolationPage activateViolation() {
+  public CALViolationPage activateExpectingViolation() {
     activateButton.click();
     return new CALViolationPage(context).get();
   }
@@ -64,7 +64,7 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
     return get();
   }
 
-  public CALOverridePage activateWithOverride() {
+  public CALOverridePage activateExpectingOverride() {
     activateButton.click();
     return new CALOverridePage(context, (CALSummaryPage) from).get();
   }
