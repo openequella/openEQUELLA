@@ -50,7 +50,7 @@ public class CALBookActivationTest extends AbstractActivationsTest {
     activatePage = summary.activate(1, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDatesHidden(getInvalidRange());
-    activatePage.activateFailure();
+    activatePage.activateExpectingError();
     assertTrue(activatePage.isDateError());
   }
 

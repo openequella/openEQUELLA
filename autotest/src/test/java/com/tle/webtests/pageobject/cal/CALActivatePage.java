@@ -12,6 +12,9 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
 public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CALActivatePage<T>> {
+  private static final By DATE_ERROR = By.cssSelector("#errorajax .mandatory");
+  private static final String INVALID_RANGE = "'From' date must come before 'until'.";
+
   @FindBy(id = "cala_activateButton")
   private WebElement activateButton;
 
@@ -59,9 +62,17 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
     untilDate.setDateHidden(range[1].getTime());
   }
 
-  public CALActivatePage<T> activateFailure() {
+  /**
+   * Clicks activate and waits for this page to come back, which is what happens when the request
+   * fails validation. Whether it actually did is the caller's to assert.
+   *
+   * <p>The activate button exists on the page being left as well as the one arriving, so waiting
+   * for the old one to go stale is the only reliable signal that the reload has happened.
+   */
+  public CALActivatePage<T> activateExpectingError() {
+    WaitingPageObject<CALActivatePage<T>> reloaded = updateWaiter();
     activateButton.click();
-    return get();
+    return reloaded.get();
   }
 
   public CALOverridePage activateExpectingOverride() {
@@ -71,10 +82,7 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
 
   public boolean isDateError() {
     try {
-      return driver
-          .findElement(By.className("mandatory"))
-          .getText()
-          .contains("'From' date must come before 'until'.");
+      return driver.findElement(DATE_ERROR).getText().contains(INVALID_RANGE);
     } catch (NotFoundException nfe) {
       return false;
     }
