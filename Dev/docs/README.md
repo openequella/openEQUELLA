@@ -53,6 +53,7 @@ The [module map](architecture.md#6-module-map) covers the rest of the tree.
 - [Important classes](important.md) - where to start reading for each major subsystem
 - [Guice integration](guice.md) - dependency injection, `@Bind`, extension trackers, injection style
 - [REST endpoint creation](restendpoint.md) - adding a JAX-RS resource and its typed client
+- [GraphQL](graphql.md) - the Caliban schema, the Scala client, and regenerating it
 - [Using security](security.md) - institutions, the current user, and privilege checks
 - [React based web pages](reactjs.md) - the `react-front-end` module and its build
 - [The Main UI](mainui.md) - the SPA shell, the template contract, and adding a page

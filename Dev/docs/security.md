@@ -80,6 +80,6 @@ For worked examples in current code, see:
 - `scalasrc/com/tle/web/api/entity/PagedResults.scala` - filtering a result set by privilege.
 - `scalasrc/com/tle/web/remoting/graphql/provider/CollectionProvider.scala` - the
   `@SecureEntity` / `@RequiresPrivilege` annotations, which are the legacy AOP mechanism still in
-  use for the GraphQL providers.
+  use for the [GraphQL providers](graphql.md#authorisation).
 
 (All paths relative to `Source/Plugins/Core/com.equella.core/`.)

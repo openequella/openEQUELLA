@@ -336,7 +336,8 @@ is the contract to keep coherent when changing an endpoint.
 
 ### Surface 3 — GraphQL
 
-A Caliban 3.1.5 endpoint (`com.equella.core/scalasrc/com/tle/web/remoting/graphql/`), registered as
+A Caliban 3.1.5 endpoint (`com.equella.core/scalasrc/com/tle/web/remoting/graphql/`, and see the
+[GraphQL guide](graphql.md)), registered as
 a `webServlet` on `/graphql`, `/graphql/schema` and `/graphql/ui/*`. Schema types and instances sit
 under `.../graphql/schema/`, with view converters in
 `com.equella.admin/scalasrc/com/tle/admin/graphql/conversion/`.

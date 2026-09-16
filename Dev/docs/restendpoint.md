@@ -1,7 +1,8 @@
 # REST API endpoints
 
 The new architecture emphasizes communicating to the backend server via REST endpoints using JSON
-representations.
+representations. There is also a [GraphQL API](graphql.md), but its consumer is the Swing Admin
+Console - the New UI talks to the server over REST, so that is what a new endpoint for it should be.
 
 RestEasy 3.15.6.Final configured using [JAX-RS](https://docs.oracle.com/javaee/6/tutorial/doc/giepu.html) annotations and Jackson for JSON de/serialization.
 On top of that Swagger annotations are used for documentation.
