@@ -136,8 +136,9 @@ public final class ExpectedConditions2 {
     }
   }
 
+  /** Reports the element when it is visible, and null when it is not - or has gone stale. */
   private static WebElement elementIfVisible(WebElement element) {
-    return element.isDisplayed() ? element : null;
+    return nullIfStale(() -> element.isDisplayed() ? element : null);
   }
 
   public static ExpectedCondition<WebElement> presenceOfElement(final WebElement element) {
