@@ -65,7 +65,7 @@ public final class IMSUtilities {
   }
 
   /** Combines a split-up IMS manifest into a single entity. */
-  public static void combine(ManifestResolver resolver, Writer output)
+  public static void combine(FileManifestResolver resolver, Writer output)
       throws IOException, XmlPullParserException {
     @SuppressWarnings("unused")
     Combiner c = new Combiner(resolver, output);
@@ -234,9 +234,9 @@ public final class IMSUtilities {
         new CollectionHashMap<Integer, String>();
     private XmlPullParser parser;
     private final Writer output;
-    private final ManifestResolver resolver;
+    private final FileManifestResolver resolver;
 
-    public Combiner(ManifestResolver resolver, Writer output)
+    public Combiner(FileManifestResolver resolver, Writer output)
         throws IOException, XmlPullParserException {
       this.output = output;
       this.resolver = resolver;
@@ -374,7 +374,7 @@ public final class IMSUtilities {
         event = parser.next();
       }
 
-      ManifestResolver newResolver = resolver.getResolverForPath(parser.getText());
+      FileManifestResolver newResolver = resolver.getResolverForPath(parser.getText());
       if (newResolver != null) {
         @SuppressWarnings("unused")
         Combiner c = new Combiner(newResolver, output);
@@ -384,19 +384,6 @@ public final class IMSUtilities {
         event = parser.next();
       }
     }
-  }
-
-  /**
-   * An interface for resolving relative paths in manifests.
-   *
-   * @author Nicholas Read
-   */
-  public interface ManifestResolver {
-    /** Returns the stream for the current manifest. */
-    Reader getStream() throws IOException;
-
-    /** Gets a new manifest resolver based on a path relative to the current one. */
-    ManifestResolver getResolverForPath(String path);
   }
 
   /**
@@ -410,7 +397,7 @@ public final class IMSUtilities {
    * directory containing the top-level manifest and is preserved across nested resolvers, allowing
    * subdirectories while preventing path traversal outside the package.
    */
-  public static class FileManifestResolver implements ManifestResolver {
+  public static class FileManifestResolver {
     // The manifest file read by this resolver.
     private final File baseFile;
 
@@ -450,11 +437,7 @@ public final class IMSUtilities {
       return canonicalise(manifest).getParentFile().toPath();
     }
 
-    /*
-     * (non-Javadoc)
-     * @see com.dytech.IMS.IMSUtilities.ManifestResolver#getStream()
-     */
-    @Override
+    /** Returns the stream for the current manifest. */
     public Reader getStream() throws IOException {
       return new UnicodeReader(new FileInputStream(baseFile), "UTF-8");
     }
@@ -468,9 +451,8 @@ public final class IMSUtilities {
      * @param path the manifest path to resolve
      * @return a resolver for the referenced manifest, or {@code null} if it does not exist
      */
-    @Override
     @Nullable
-    public ManifestResolver getResolverForPath(String path) {
+    public FileManifestResolver getResolverForPath(String path) {
       return resolveWithinRoot(path)
           .filter(File::exists)
           .map(f -> new FileManifestResolver(f, canonicalPackageRoot))

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dytech.devlib.PropBagEx;
-import com.tle.core.util.ims.IMSUtilities.ManifestResolver;
+import com.tle.core.util.ims.IMSUtilities.FileManifestResolver;
 import com.tle.core.util.ims.beans.IMSItem;
 import com.tle.core.util.ims.beans.IMSManifest;
 import com.tle.core.util.ims.beans.IMSOrganisation;
@@ -181,10 +181,9 @@ public class IMSTest {
     assertEquals(15, xml.nodeCount("wrapper/file"));
   }
 
-  private ManifestResolver createResolver(String relPath) {
+  private FileManifestResolver createResolver(String relPath) {
     try {
-      return new IMSUtilities.FileManifestResolver(
-          new File(this.getClass().getResource(relPath).toURI()));
+      return new FileManifestResolver(new File(this.getClass().getResource(relPath).toURI()));
     } catch (URISyntaxException e) {
       throw new RuntimeException(e.getMessage(), e);
     }
