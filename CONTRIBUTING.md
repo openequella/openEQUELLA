@@ -18,18 +18,18 @@ us on one of the following platforms:
 
 ## Documentation Resources
 
-For a comprehensive overview of the openEQUELLA architecture, technology stack, and coding
-conventions, refer to [AGENTS.md](AGENTS.md). This
-document provides detailed guidance on:
+The developer guides live in [`Dev/docs`](Dev/docs/README.md). Start with the
+[architecture overview](Dev/docs/architecture.md) for how the system fits together - runtime
+topology, the JPF plugin model, the request surfaces and multi-tenancy - then the task-specific
+guides for [REST endpoints](Dev/docs/restendpoint.md), [GraphQL](Dev/docs/graphql.md),
+[security](Dev/docs/security.md), [Guice](Dev/docs/guice.md) and the
+[New UI](Dev/docs/mainui.md).
 
-- Technology stack and architecture (Scala, Java, TypeScript/React)
-- Code quality standards and formatting requirements
-- Project structure and navigation
-- Testing standards and best practices
-- Common development tasks
+[AGENTS.md](AGENTS.md) holds the conventions expected of code contributed here - style, testing and
+the rules an AI coding agent is given. It is worth reading whether or not you use one.
 
-This resource is valuable for both AI assistants and human developers getting familiar with the
-codebase.
+This file covers the rest: getting a development environment working, and the contribution
+workflow.
 
 ## Submitting Issues
 
@@ -68,8 +68,16 @@ or:
 
 If you're unsure which to use, default to using `feature/<issue#>-<short_desc>`.
 
-Please ensure you provide [quality commit messages](https://chris.beams.io/posts/git-commit/),
-and in the PR please detail what testing you have undertaken. Also, ideally provide some tests as
+Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/) spec -
+`<type>(<scope>): <description>`, with types `feat`, `fix`, `docs`, `style`, `refactor`, `test` and
+`chore`. This is enforced by commitlint through the pre-commit hooks, so a non-conforming message
+will be rejected before it lands.
+
+Within that shape, please also write
+[quality commit messages](https://chris.beams.io/posts/git-commit/) - imperative mood, a subject that
+fits on one line, and a body explaining *why* rather than restating the diff.
+
+In the PR please detail what testing you have undertaken. Also, ideally provide some tests as
 part of your PR and/or details of any manual tests you performed.
 
 ### Git Workflow and Layout
@@ -372,6 +380,19 @@ To create the various distribution packages (installer / upgrader):
 ```bash
 ./sbt installerZip
 ```
+
+### Full clean rebuild
+
+After switching branches, or any change large enough that stale artefacts are a plausible
+explanation for what you are seeing:
+
+```bash
+./sbt devrebuild
+```
+
+This rebuilds the New UI from scratch as well, and triggers a build of the REST client and its io-ts
+codecs. It takes a while, so it is the thing to reach for when an incremental build has gone wrong,
+not a routine step.
 
 ## Running more than one dev instance
 
