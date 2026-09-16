@@ -43,7 +43,6 @@ public class IMSTest {
   @Test
   public void testManifest() {
     loadManifest("imsmanifest.xml");
-    // assertEquals("Alien life form", manifest.getTitle());
 
     assertEquals(1, manifest.getOrganisations().size());
 
@@ -102,7 +101,6 @@ public class IMSTest {
     }
   }
 
-  // Test for Stephen.Brain@tafe.tas.edu.au.
   @Test
   public void testCombineManifest3() throws Exception {
     testCombine("combine1");
