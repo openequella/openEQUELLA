@@ -116,17 +116,17 @@ public final class ExpectedConditions2 {
   }
 
   /**
-   * Runs a check against an element, giving back null when the element goes stale while it runs.
+   * Runs a check against an element, giving back null when the element is not there to be checked.
    * Intended for wait conditions, where null leaves the waiter polling.
    *
-   * <p>Staleness means a StaleElementReferenceException, or the plain WebDriverException Chrome
-   * sometimes reports instead - see {@link #isChromeStaleNodeException}. Any other exception
-   * propagates.
+   * <p>That covers a StaleElementReferenceException, the plain WebDriverException Chrome sometimes
+   * reports instead - see {@link #isChromeStaleNodeException} - and a NoSuchElementException from
+   * looking the element up. Any other exception propagates.
    */
-  private static <T> T nullIfStale(Supplier<T> check) {
+  private static <T> T nullIfElementMissing(Supplier<T> check) {
     try {
       return check.get();
-    } catch (StaleElementReferenceException e) {
+    } catch (NoSuchElementException | StaleElementReferenceException e) {
       return null;
     } catch (WebDriverException e) {
       if (!isChromeStaleNodeException(e)) {
@@ -138,22 +138,18 @@ public final class ExpectedConditions2 {
 
   /** Reports the element when it is visible, and null when it is not - or has gone stale. */
   private static WebElement elementIfVisible(WebElement element) {
-    return nullIfStale(() -> element.isDisplayed() ? element : null);
+    return nullIfElementMissing(() -> element.isDisplayed() ? element : null);
   }
 
   public static ExpectedCondition<WebElement> presenceOfElement(final WebElement element) {
     return new ExpectedCondition<>() {
       @Override
       public WebElement apply(WebDriver driver) {
-        try {
-          return nullIfStale(
-              () -> {
-                element.isDisplayed();
-                return element;
-              });
-        } catch (NoSuchElementException e) {
-          return null;
-        }
+        return nullIfElementMissing(
+            () -> {
+              element.isDisplayed();
+              return element;
+            });
       }
 
       @Override
@@ -378,7 +374,7 @@ public final class ExpectedConditions2 {
       @Override
       public Boolean apply(WebDriver from) {
         final SearchContext context = searchContext == null ? from : searchContext;
-        return nullIfStale(
+        return nullIfElementMissing(
             () -> {
               lastValue = context.findElement(locator).getText();
               return lastValue.equals(text);
@@ -401,7 +397,7 @@ public final class ExpectedConditions2 {
 
       @Override
       public Boolean apply(WebDriver from) {
-        return nullIfStale(
+        return nullIfElementMissing(
             () -> {
               lastValue = element.getText();
               return lastValue.contains(text);
@@ -517,7 +513,7 @@ public final class ExpectedConditions2 {
     return new ExpectedCondition<>() {
       @Override
       public Boolean apply(WebDriver driver) {
-        return nullIfStale(
+        return nullIfElementMissing(
             () -> {
               String inputText =
                   Optional.ofNullable(driver.findElement(locator).getDomProperty("value"))
