@@ -12,6 +12,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
 public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CALActivatePage<T>> {
+  // Scoped to the error div: the mandatory class is also on every required field's asterisk.
   private static final By DATE_ERROR = By.cssSelector("#errorajax .mandatory");
   private static final String INVALID_RANGE = "'From' date must come before 'until'.";
 
@@ -64,12 +65,12 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
 
   /**
    * Clicks activate and waits for this page to come back, which is what happens when the request
-   * fails validation. Whether it actually did is the caller's to assert.
+   * fails validation. Whether it did is the caller's to assert.
    *
    * <p>The activate button exists on the page being left as well as the one arriving, so waiting
    * for the old one to go stale is the only reliable signal that the reload has happened.
    */
-  public CALActivatePage<T> activateExpectingError() {
+  public CALActivatePage<T> activateAndWaitForReload() {
     WaitingPageObject<CALActivatePage<T>> reloaded = updateWaiter();
     activateButton.click();
     return reloaded.get();
