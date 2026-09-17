@@ -47,6 +47,10 @@ such as:
 Some user actions require confirmation and/or acknowledgement. The [material design guidelines](https://m2.material.io/design/communication/confirmation-acknowledgement.html)
 provides great docs for deciding which UI component is appropriate for each situation.
 
+These link to **Material Design 2**, not the newer M3, because M2 is what MUI implements - the
+version of `@mui/material` in `react-front-end` points at the M2 spec throughout. Anything M3
+introduces is not available to us. Worth revisiting if MUI moves to M3.
+
 One of the prescribed components is the [SnackBar](https://m2.material.io/design/components/snackbars.html),
 which can display a small notification message which will automatically disappear after a set amount of time.
 There is a small wrapper component in openEQUELLA called [MessageInfo](../../react-front-end/tsrc/components/MessageInfo.tsx)

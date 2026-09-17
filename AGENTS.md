@@ -151,9 +151,9 @@ npm run check    # the same tools in verify mode, plus markdown link checking
 Pre-commit hooks (husky + lint-staged, installed by `npm ci`) format staged files automatically, but
 they only see what is staged - run the above over the whole change.
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and are enforced
-by commitlint: `<type>(<scope>): <description>`, types `feat`, `fix`, `docs`, `style`, `refactor`,
-`test`, `chore`. Write the body to explain _why_.
+Commit messages are `<type>(<scope>): <description>`, enforced by commitlint, with a body that
+explains _why_. For the full guidelines see
+[CONTRIBUTING.md](CONTRIBUTING.md#contributing-code--pull-requests).
 
 ## Key Conventions to Match
 

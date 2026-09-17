@@ -93,6 +93,16 @@ call.
 `CLIENT_ABORT`, `INTERNAL_ERROR`, `IN_USE`, `IO_ERROR`, `LOCKED`, `NOT_FOUND` - which reaches the
 client as `extensions.cause`. Without this, Caliban would report a bare "Effect failure".
 
+Two conventions for what a field should do when it finds nothing:
+
+- **A field returning a collection returns an empty collection**, not an error. An empty result set
+  is a successful result. This already holds everywhere - every list field in the schema is
+  non-nullable (`[X!]!`).
+- **A lookup for a single entity returns `NOT_FOUND`** when it does not exist. Write new fields this
+  way, but be aware the existing code is not yet consistent: `UserDirectorySchema` and
+  `BaseEntityProvider` do this, while `CollectionQueries.byId` is nullable and `JavaScriptProvider`
+  uses `noneIfNotFound`, both of which return `null` instead. Standardising this is OEQ-3021.
+
 ### Pagination
 
 Relay cursor connections, via `caliban.relay`. Caliban's built-in support only covers an in-memory
