@@ -1,7 +1,5 @@
 package io.github.openequella.rest
 
-import org.apache.commons.httpclient.methods.GetMethod
-import org.apache.commons.httpclient.{HttpStatus, NameValuePair}
 import org.testng.Assert.{assertEquals, assertTrue}
 import org.testng.annotations.{DataProvider, Test}
 
@@ -17,7 +15,7 @@ import org.testng.annotations.{DataProvider, Test}
   * of every type. Supplied privileges are now intersected with the set the privilege tree defines
   * for the entity type, which is what these check.
   */
-class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
+class BaseEntityListPrivilegeTest extends AbstractBaseEntityTest {
 
   /** An entity type with a list endpoint backed by `AbstractBaseEntityResource`.
     *
@@ -58,7 +56,7 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
   )
   def everyEndpointHasEntitiesToLeak(endpoint: ListEndpoint): Unit =
     assertTrue(
-      listEntities(endpoint.path) > 0,
+      countEntities(endpoint.path) > 0,
       s"$endpoint has nothing to list, so its bypass assertions prove nothing"
     )
 
@@ -69,7 +67,7 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
   def endpointAcceptsNoOutOfScopePrivilege(endpoint: ListEndpoint): Unit =
     PrivilegesGrantedOnEverything.foreach { privilege =>
       assertEquals(
-        listEntitiesWithPrivileges(endpoint.path, privilege),
+        countEntities(endpoint.path, privilege),
         0,
         s"$endpoint leaked entities for $privilege"
       )
@@ -81,7 +79,7 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
   )
   def sprayingOutOfScopePrivilegesIsIgnored(endpoint: ListEndpoint): Unit =
     assertEquals(
-      listEntitiesWithPrivileges(endpoint.path, PrivilegesGrantedOnEverything: _*),
+      countEntities(endpoint.path, PrivilegesGrantedOnEverything: _*),
       0,
       s"$endpoint leaked entities for a spray of ${PrivilegesGrantedOnEverything.mkString(", ")}"
     )
@@ -95,7 +93,7 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
     try
       PrivilegesGrantedOnEverything.foreach { privilege =>
         assertEquals(
-          listEntitiesWithPrivileges(endpoint.path, privilege),
+          countEntities(endpoint.path, privilege),
           0,
           s"$endpoint leaked entities to the low privilege user for $privilege"
         )
@@ -111,7 +109,7 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
   )
   def unrecognisedPrivilegeMatchesNothing(endpoint: ListEndpoint): Unit =
     assertEquals(
-      listEntitiesWithPrivileges(endpoint.path, "NOT_A_PRIVILEGE"),
+      countEntities(endpoint.path, "NOT_A_PRIVILEGE"),
       0,
       s"$endpoint leaked entities for a privilege that does not exist"
     )
@@ -122,44 +120,25 @@ class BaseEntityListPrivilegeTest extends AbstractRestApiTest {
   )
   def inScopePrivilegeStillFilters(endpoint: ListEndpoint): Unit =
     assertTrue(
-      listEntitiesWithPrivileges(endpoint.path, endpoint.editPrivilege) > 0,
+      countEntities(endpoint.path, endpoint.editPrivilege) > 0,
       s"$endpoint returned nothing for its own ${endpoint.editPrivilege}"
     )
 
   @Test(description = "A mix of in and out of scope privileges keeps only the in scope ones")
   def mixedPrivilegesKeepOnlyTheInScopeOnes(): Unit = {
-    val searchable = listEntitiesWithPrivileges("collection", "SEARCH_COLLECTION")
+    val searchable = countEntities("collection", "SEARCH_COLLECTION")
     assertTrue(searchable > 0)
     // Adding an out of scope privilege must neither widen the result set nor empty it.
     assertEquals(
-      listEntitiesWithPrivileges("collection", "SEARCH_COLLECTION", "DASHBOARD_PAGE"),
+      countEntities("collection", "SEARCH_COLLECTION", "DASHBOARD_PAGE"),
       searchable
     )
   }
 
-  /** List an entity type with no `privilege` parameter, so the `LIST_<TYPE>` default applies. */
-  private def listEntities(entity: String): Int = listEntitiesWithPrivileges(entity)
-
-  /** List an entity type filtered by the given privileges.
-    *
-    * Asks for one page far larger than anything the REST institution holds, so there are no
-    * resumption tokens to follow. What these tests are about is which privileges the filter
-    * accepts; paging is covered by `BaseEntityAPITest`.
-    *
-    * @return
-    *   the number of entities returned
+  /** The number of entities a list endpoint returns for the given `privilege` filter, or for the
+    * `LIST_<TYPE>` default when none is given. What these tests are about is which privileges that
+    * filter accepts, so the count is all they need.
     */
-  private def listEntitiesWithPrivileges(entity: String, privileges: String*): Int = {
-    val MAX_PAGE_SIZE = 100 // Large enough to avoid pagination in tests
-    val endpoint      = s"${getTestConfig.getInstitutionUrl}api/$entity"
-
-    val request = new GetMethod(endpoint)
-    request.setQueryString(
-      (privileges.map(new NameValuePair("privilege", _))
-        :+ new NameValuePair("length", MAX_PAGE_SIZE.toString)).toArray
-    )
-    assertEquals(makeClientRequest(request), HttpStatus.SC_OK, endpoint)
-
-    mapper.readTree(request.getResponseBodyAsStream).get("results").size()
-  }
+  private def countEntities(entity: String, privileges: String*): Int =
+    listEntities(entity, privileges = privileges.toSet).size
 }

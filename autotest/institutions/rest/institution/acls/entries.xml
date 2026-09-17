@@ -1871,4 +1871,30 @@
     <aclOrder>0</aclOrder>
     <aclPriority>-1846</aclPriority>
   </com.tle.beans.security.AccessEntry>
+  <com.tle.beans.security.AccessEntry>
+    <id>30337</id>
+    <expression>
+      <id>2921</id>
+      <dynamic>false</dynamic>
+    </expression>
+    <targetObject>*</targetObject>
+    <privilege>VIEW_OAUTH_CLIENT</privilege>
+    <aggregateOrdering>0154 0000 G</aggregateOrdering>
+    <grantRevoke>G</grantRevoke>
+    <aclOrder>0</aclOrder>
+    <aclPriority>-1846</aclPriority>
+  </com.tle.beans.security.AccessEntry>
+  <com.tle.beans.security.AccessEntry>
+    <id>30339</id>
+    <expression>
+      <id>2921</id>
+      <dynamic>false</dynamic>
+    </expression>
+    <targetObject>*</targetObject>
+    <privilege>VIEW_LTI_CONSUMER</privilege>
+    <aggregateOrdering>0150 0000 G</aggregateOrdering>
+    <grantRevoke>G</grantRevoke>
+    <aclOrder>0</aclOrder>
+    <aclPriority>-1850</aclPriority>
+  </com.tle.beans.security.AccessEntry>
 </list>
