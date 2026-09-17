@@ -21,7 +21,7 @@ package io.github.openequella.rest
 import com.fasterxml.jackson.databind.JsonNode
 import org.apache.commons.httpclient.methods.GetMethod
 import org.apache.commons.httpclient.{HttpStatus, NameValuePair}
-import org.testng.Assert.{assertEquals, assertFalse, assertTrue}
+import org.testng.Assert.assertEquals
 
 import scala.jdk.CollectionConverters._
 

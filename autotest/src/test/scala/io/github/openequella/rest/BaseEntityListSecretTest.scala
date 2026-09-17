@@ -27,63 +27,45 @@ import org.testng.annotations.{DataProvider, Test}
   */
 class BaseEntityListSecretTest extends AbstractBaseEntityTest {
 
-  /** Describes a base entity type whose full serialisation contains a secret.
-    *
-    * @param path
-    *   the entity path under `api/`
-    * @param secretField
-    *   the secret field that must never appear in a listing
-    * @param fullOnlyField
-    *   a field present only in full serialisation, used to verify that `full=true` took effect
+  /** Each row describes a base entity type whose full serialisation contains a secret: the entity
+    * path under `api/`, the secret field that must never appear in a listing, and a field present
+    * only in full serialisation to verify that `full=true` took effect.
     */
-  private case class SecretBearingEntity(
-      path: String,
-      secretField: String,
-      fullOnlyField: String
-  ) {
-    override def toString: String = path
-  }
-
-  private val SecretBearingEntities = Seq(
-    SecretBearingEntity("oauth", "clientSecret", "clientId"),
-    SecretBearingEntity("lti/consumer", "consumerSecret", "modifiedDate")
-  )
-
   @DataProvider(name = "secretBearingEntities")
   def secretBearingEntities(): Array[Array[AnyRef]] =
-    SecretBearingEntities.map(entity => Array[AnyRef](entity)).toArray
+    Array(
+      Array[AnyRef]("oauth", "clientSecret", "clientId"),
+      Array[AnyRef]("lti/consumer", "consumerSecret", "modifiedDate")
+    )
 
   @Test(
     dataProvider = "secretBearingEntities",
     description = "Listings do not return secrets"
   )
-  def listDoesNotExposeSecret(entity: SecretBearingEntity): Unit =
-    listEntitiesForTest(entity).foreach(assertFieldAbsent(_, entity.secretField))
+  def listDoesNotExposeSecret(path: String, secretField: String, fullOnlyField: String): Unit =
+    listEntitiesForTest(path).foreach(assertFieldAbsent(_, secretField))
 
   @Test(
     dataProvider = "secretBearingEntities",
     description = "Full listings return details but not secrets"
   )
-  def fullListDoesNotExposeSecret(entity: SecretBearingEntity): Unit =
-    listEntitiesForTest(entity, full = true).foreach { result =>
+  def fullListDoesNotExposeSecret(path: String, secretField: String, fullOnlyField: String): Unit =
+    listEntitiesForTest(path, full = true).foreach { result =>
       assertTrue(
-        result.hasNonNull(entity.fullOnlyField),
-        s"$entity ${result.path("uuid").asText("<unknown>")} was not fully serialised"
+        result.hasNonNull(fullOnlyField),
+        s"$path ${result.path("uuid").asText("<unknown>")} was not fully serialised"
       )
 
-      assertFieldAbsent(result, entity.secretField)
+      assertFieldAbsent(result, secretField)
     }
 
   /** Lists the given entity type and ensures the test fixture contains at least one result. */
-  private def listEntitiesForTest(
-      entity: SecretBearingEntity,
-      full: Boolean = false
-  ): List[JsonNode] = {
-    val results = listEntities(entity.path, full)
+  private def listEntitiesForTest(path: String, full: Boolean = false): List[JsonNode] = {
+    val results = listEntities(path, full)
 
     assertFalse(
       results.isEmpty,
-      s"Expected at least one $entity in the REST test institution"
+      s"Expected at least one $path in the REST test institution"
     )
 
     results
