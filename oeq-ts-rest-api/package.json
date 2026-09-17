@@ -39,8 +39,8 @@
     "query-string": "9.5.1"
   },
   "devDependencies": {
-    "@babel/core": "7.29.7",
-    "@babel/preset-env": "7.29.7",
+    "@babel/core": "8.0.5",
+    "@babel/preset-env": "8.0.5",
     "@types/jest": "30.0.0",
     "@types/lodash": "4.17.25",
     "@types/node": "24.13.3",
