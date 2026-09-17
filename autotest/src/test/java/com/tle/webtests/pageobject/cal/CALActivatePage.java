@@ -12,6 +12,10 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
 public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CALActivatePage<T>> {
+  // Scoped to the error div: the mandatory class is also on every required field's asterisk.
+  private static final By DATE_ERROR = By.cssSelector("#errorajax .mandatory");
+  private static final String INVALID_RANGE = "'From' date must come before 'until'.";
+
   @FindBy(id = "cala_activateButton")
   private WebElement activateButton;
 
@@ -39,7 +43,7 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
     citation = new EquellaSelect(context, citationElem).get();
   }
 
-  public CALViolationPage activateViolation() {
+  public CALViolationPage activateExpectingViolation() {
     activateButton.click();
     return new CALViolationPage(context).get();
   }
@@ -59,22 +63,27 @@ public class CALActivatePage<T extends AbstractPage<T>> extends AbstractPage<CAL
     untilDate.setDateHidden(range[1].getTime());
   }
 
-  public CALActivatePage<T> activateFailure() {
+  /**
+   * Clicks activate and waits for this page to come back, which is what happens when the request
+   * fails validation. Whether it did is the caller's to assert.
+   *
+   * <p>The activate button exists on the page being left as well as the one arriving, so waiting
+   * for the old one to go stale is the only reliable signal that the reload has happened.
+   */
+  public CALActivatePage<T> activateAndWaitForReload() {
+    WaitingPageObject<CALActivatePage<T>> reloaded = updateWaiter();
     activateButton.click();
-    return get();
+    return reloaded.get();
   }
 
-  public CALOverridePage activateWithOverride() {
+  public CALOverridePage activateExpectingOverride() {
     activateButton.click();
     return new CALOverridePage(context, (CALSummaryPage) from).get();
   }
 
   public boolean isDateError() {
     try {
-      return driver
-          .findElement(By.className("mandatory"))
-          .getText()
-          .contains("'From' date must come before 'until'.");
+      return driver.findElement(DATE_ERROR).getText().contains(INVALID_RANGE);
     } catch (NotFoundException nfe) {
       return false;
     }
