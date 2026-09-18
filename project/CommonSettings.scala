@@ -47,7 +47,7 @@ object CommonSettings extends AutoPlugin {
     lazy val graphqlClient = RootProject(file("graphql-client/scala"))
 
     lazy val postgresDep  = "org.postgresql"          % "postgresql" % "42.7.13"
-    lazy val sqlServerDep = "com.microsoft.sqlserver" % "mssql-jdbc" % "13.4.0.jre11"
+    lazy val sqlServerDep = "com.microsoft.sqlserver" % "mssql-jdbc" % "13.6.0.x86"
 
     lazy val log4jVersion   = "2.26.1"
     lazy val log4j          = "org.apache.logging.log4j" % "log4j"             % log4jVersion
