@@ -70,6 +70,7 @@ import com.tle.core.security.TLEAclManager;
 import com.tle.core.security.impl.RequiresPrivilege;
 import com.tle.core.services.user.UserService;
 import com.tle.core.services.user.UserSessionService;
+import com.tle.core.services.user.throttle.LoginThrottleService;
 import com.tle.core.settings.service.ConfigurationService;
 import com.tle.core.usermanagement.OidcUserDirectory;
 import com.tle.core.usermanagement.standard.dao.UserInfoBackupDao;
@@ -140,6 +141,8 @@ public class UserServiceImpl
 
   @Inject private UserInfoBackupDao userInfoBackupDao;
 
+  @Inject private LoginThrottleService loginThrottleService;
+
   @Inject(optional = true)
   @Named("userService.useXForwardedFor")
   private boolean useXForwardedFor;
@@ -177,11 +180,19 @@ public class UserServiceImpl
   @Override
   public UserState authenticate(
       String username, String password, WebAuthenticationDetails details) {
-    ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
-    if (auth == null) {
-      throw new BadCredentialsException("Username or password incorrect");
+    loginThrottleService.checkNotThrottled(username);
+    try {
+      ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
+      if (auth == null) {
+        throw new BadCredentialsException("Username or password incorrect");
+      }
+      UserState userState = setupUserState(auth, details, true);
+      loginThrottleService.recordSuccess(username);
+      return userState;
+    } catch (AuthenticationException ex) {
+      loginThrottleService.recordFailure(username);
+      throw ex;
     }
-    return setupUserState(auth, details, true);
   }
 
   @Override
