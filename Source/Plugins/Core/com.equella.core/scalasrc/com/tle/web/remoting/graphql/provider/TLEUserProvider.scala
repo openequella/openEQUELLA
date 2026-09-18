@@ -24,13 +24,11 @@ import com.tle.common.security.SecurityConstants
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.core.usermanagement.standard.service.TLEUserService
-import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.types.{User, UserConnection}
 import com.tle.web.remoting.graphql.schema.{Page, paginationOffsetLimit}
 
 import javax.inject.{Inject, Singleton}
 import scala.jdk.CollectionConverters._
-import scala.language.implicitConversions
 import scala.util.Try
 
 /** A Provider for operations involving TLE User entities. Ultimately proxied to the
@@ -43,10 +41,7 @@ import scala.util.Try
 @Singleton
 class TLEUserProvider @Inject() (tleUserService: TLEUserService) {
 
-  /** Retrieval of TLEUser objects often result in `null` values, so this helper `implicit`
-    * conversion is used to convert `null` to `None`.
-    */
-  private implicit def optionalUser(u: TLEUser): Option[User] = Option(u).map(User(_))
+  private def userByIdNotFound(id: String): String = s"User with id of $id not found"
 
   /** List all users in the system, filtered by `query`. If `query` is `None`, all users are
     * returned.
@@ -64,25 +59,30 @@ class TLEUserProvider @Inject() (tleUserService: TLEUserService) {
     UserConnection(searchResult)
   }
 
-  /** Retrieve a user by their username, if the user can't be found `None` is returned.
+  /** Retrieve a user by their username.
     *
     * @param username
     *   the username of the user to retrieve
+    * @return
+    *   the user, or a `NOT_FOUND` error if no user has that username
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_USER_MANAGEMENT)
-  def userByUsername(username: String): Option[User] = {
-    tleUserService.getByUsername(username)
-  }
+  def userByUsername(username: String): Either[ProviderError, User] =
+    errorIfNotFound(s"User with username of $username not found") {
+      tleUserService.getByUsername(username)
+    }
+      .map(User(_))
 
-  /** Retrieve a user by their ID, if the user can't be found `None` is returned.
+  /** Retrieve a user by their ID.
     *
     * @param id
     *   The ID is the DB identifier for the user - typically a UUID, but can be anything.
+    * @return
+    *   the user, or a `NOT_FOUND` error if no user has that ID
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_USER_MANAGEMENT)
-  def userById(id: String): Option[User] = {
-    tleUserService.get(id)
-  }
+  def userById(id: String): Either[ProviderError, User] =
+    getTLEUser(id).map(User(_))
 
   /** Create a new user with the provided details.
     *
@@ -153,8 +153,7 @@ class TLEUserProvider @Inject() (tleUserService: TLEUserService) {
       lastName: Option[String],
       password: Option[String]
   ): Either[ProviderError, User] =
-    Option(tleUserService.get(id))
-      .toRight(ProviderError(s"User with id of $id not found", ErrorCode.NOT_FOUND))
+    getTLEUser(id)
       .flatMap { u =>
         username.foreach(u.setUsername)
         email.foreach(u.setEmailAddress)
@@ -179,24 +178,21 @@ class TLEUserProvider @Inject() (tleUserService: TLEUserService) {
       tleUserService.delete(id)
     }
 
+  private def getTLEUser(id: String): Either[ProviderError, TLEUser] =
+    errorIfNotFound(userByIdNotFound(id)) {
+      tleUserService.get(id)
+    }
+
   /** Helper class to encapsulate the search parameters for user searches.
     */
   private class UserSearch {
-    private var query: Option[String]    = None
-    private var parentId: Option[String] = None
-    private var recursive: Boolean       = false
+    private var query: Option[String] = None
+    private var recursive: Boolean    = false
 
     /** Set the query string to search for.
       */
     def withQuery(query: Option[String]): UserSearch = {
       this.query = query
-      this
-    }
-
-    /** Set the parent ID to search for users within.
-      */
-    def withParentId(parentId: String): UserSearch = {
-      this.parentId = Some(parentId)
       this
     }
 
@@ -221,14 +217,14 @@ class TLEUserProvider @Inject() (tleUserService: TLEUserService) {
       * @return
       *   the search result
       */
-    def search(pagination: Pagination[Base64Cursor]): Page[User] = {
+    private def search(pagination: Pagination[Base64Cursor]): Page[User] = {
       // The arguments to this call should match those below for searchUsers.
-      val userCount = tleUserService.countUsers(query.getOrElse(""), parentId.orNull, recursive)
+      val userCount       = tleUserService.countUsers(query.getOrElse(""), null, recursive)
       val (offset, limit) = paginationOffsetLimit(pagination, userCount)
 
       val users = if (userCount > 0) {
         tleUserService
-          .searchUsers(query.getOrElse(""), parentId.orNull, recursive, limit, offset)
+          .searchUsers(query.getOrElse(""), null, recursive, limit, offset)
           .asScala
           .map(User(_))
           .toList
