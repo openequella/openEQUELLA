@@ -65,10 +65,14 @@ class TLEUserSchema @Inject() (tleUserProvider: TLEUserProvider) extends SchemaP
   case class InternalUserQueryOps(
       @GQLDescription("List all internal users, optionally filtered by a query")
       list: ListUsersArgs => IO[CalibanError, UserConnection],
-      @GQLDescription("Retrieve details of a user based on username")
-      byUsername: UserByUsernameArgs => Option[User],
-      @GQLDescription("Retrieve details of a user based on unique ID")
-      byId: UserByIdArgs => Option[User]
+      @GQLDescription(
+        "Retrieve details of a user based on username. Returns NOT_FOUND if no user has that username."
+      )
+      byUsername: UserByUsernameArgs => ResultWithErrors[User],
+      @GQLDescription(
+        "Retrieve details of a user based on unique ID. Returns NOT_FOUND if no user has that ID."
+      )
+      byId: UserByIdArgs => ResultWithErrors[User]
   )
 
   case class Queries(
