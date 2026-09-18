@@ -24,7 +24,6 @@ import com.tle.core.javascript.JavascriptLibrary;
 import com.tle.core.javascript.JavascriptModule;
 import com.tle.web.sections.jquery.libraries.JQueryBiggerLink;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryDimensions;
 import com.tle.web.sections.jquery.libraries.JQueryDraggable;
 import com.tle.web.sections.jquery.libraries.JQueryDroppable;
 import com.tle.web.sections.jquery.libraries.JQueryFakeSelect;
@@ -55,7 +54,6 @@ public class JQueryLibrary implements JavascriptLibrary {
     List<JavascriptModule> modules = new ArrayList<JavascriptModule>();
     modules.add(new JQueryBiggerLink());
     modules.add(new JQueryCore());
-    modules.add(new JQueryDimensions());
     modules.add(new JQueryDraggable());
     modules.add(new JQueryDroppable());
     modules.add(new JQueryFakeSelect());
