@@ -28,11 +28,10 @@ import com.codeborne.selenide.Condition.{
   not,
   visible
 }
-import com.codeborne.selenide.ScrollIntoViewOptions
-import com.codeborne.selenide.ScrollIntoViewOptions.Block
 import com.codeborne.selenide.Selenide.{$, open}
 import com.codeborne.selenide.Selectors.byTagAndText
 import com.codeborne.selenide.SelenideElement
+import com.tle.webtests.framework.Interactions.scrollToCentreAndClick
 import com.tle.webtests.framework.PageContext
 import com.tle.webtests.pageobject.AbstractPage
 import io.github.openequella.Locators.byAriaLabel
@@ -85,18 +84,6 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
     $(loadedBy).shouldBe(visible)
     $(spinnerBy).shouldBe(hidden)
   }
-
-  /** Clicks an element that the sticky app bar would otherwise intercept.
-    *
-    * A click scrolls its target only just into view, which can leave it under the bar. Centring it
-    * clears the bar. The click stays a native one, so a genuine interception is still raised and
-    * names the element in the way.
-    */
-  private def clickClearOfAppBar(element: SelenideElement): Unit =
-    element
-      .shouldBe(clickable)
-      .scrollIntoView(ScrollIntoViewOptions.instant().block(Block.center))
-      .click()
 
   private def switchWrapper(label: String) = $(byAriaLabel(label))
 
@@ -173,7 +160,7 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
   private def editButtonLabel(setting: String) = s"Edit $setting"
 
   private def openRoleDialog(setting: String): Unit = {
-    clickClearOfAppBar($(byAriaLabel(editButtonLabel(setting))))
+    scrollToCentreAndClick(byAriaLabel(editButtonLabel(setting)))
     $(roleDialogBy).shouldBe(visible)
   }
 
@@ -269,7 +256,7 @@ class OidcSettingsPage(context: PageContext) extends AbstractPage[OidcSettingsPa
     */
   def save(): Unit = {
     $(snackBarBy).shouldBe(hidden)
-    clickClearOfAppBar($(byAriaLabel(saveLabel)))
+    scrollToCentreAndClick(byAriaLabel(saveLabel))
     $(snackBarBy).shouldHave(exactText(savedMessage))
   }
 }

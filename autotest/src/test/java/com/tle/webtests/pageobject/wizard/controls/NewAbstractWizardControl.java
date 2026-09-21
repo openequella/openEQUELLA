@@ -32,6 +32,10 @@ public class NewAbstractWizardControl<T extends PageObject> extends AbstractPage
     return driver.findElement(wizIdBy(postfix));
   }
 
+  protected By wizIdXPath(String xpath) {
+    return wizIdIdXPath("", xpath);
+  }
+
   protected WebElement byWizIdXPath(String xpath) {
     return byWizIdIdXPath("", xpath);
   }

@@ -18,7 +18,7 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getAll, getOptionalEntity}
+import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getAll, getEntityOrNoneOnNotFound}
 import com.tle.beans.user.GroupTreeNode
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.{InternalGroupApi, InternalGroupView}
@@ -68,7 +68,7 @@ class AdminTLEGroupServiceImpl @Inject() (implicit val cfg: ClientConfiguration)
 
   override def getByName(name: String): Optional[BasicGroupDetails] = {
     LOGGER.debug("Retrieving internal group by name: {}", name)
-    getOptionalEntity("Internal group [by name]", name, InternalGroupApi.getByName)
+    getEntityOrNoneOnNotFound("Internal group [by name]", name, InternalGroupApi.getByName)
       .map(toBasicGroupDetails)
       .toJava
   }
@@ -102,7 +102,7 @@ class AdminTLEGroupServiceImpl @Inject() (implicit val cfg: ClientConfiguration)
 
   private def getGroup(id: String): Option[InternalGroupView] = {
     LOGGER.debug("Retrieving internal group by ID: {}", id)
-    getOptionalEntity("Internal group [by UUID]", id, InternalGroupApi.getByUniqueId)
+    getEntityOrNoneOnNotFound("Internal group [by UUID]", id, InternalGroupApi.getByUniqueId)
   }
 
   private def toBasicGroupDetails(view: InternalGroupView): BasicGroupDetails = {

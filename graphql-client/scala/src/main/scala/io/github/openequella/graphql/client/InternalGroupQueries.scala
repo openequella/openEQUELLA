@@ -23,7 +23,7 @@ import caliban.client._
 
 object InternalGroupQueries {
 
-  /** Retrieve a group by its unique ID
+  /** Retrieve a group by its unique ID. Returns NOT_FOUND if no group has that ID.
     */
   def byId[A](uniqueId: String)(innerSelection: SelectionBuilder[InternalGroup, A])(implicit
       encoder0: ArgEncoder[String]
@@ -34,7 +34,7 @@ object InternalGroupQueries {
       arguments = List(Argument("uniqueId", uniqueId, "String!"))
     )
 
-  /** Retrieve a group by its name
+  /** Retrieve a group by its name. Returns NOT_FOUND if no group has that name.
     */
   def byName[A](name: String)(innerSelection: SelectionBuilder[InternalGroup, A])(implicit
       encoder0: ArgEncoder[String]

@@ -705,9 +705,9 @@ type InternalGroupMutations {
 }
 
 type InternalGroupQueries {
-  "Retrieve a group by its unique ID"
+  "Retrieve a group by its unique ID. Returns NOT_FOUND if no group has that ID."
   byId("The unique ID of the group to retrieve" uniqueId: String!): InternalGroup
-  "Retrieve a group by its name"
+  "Retrieve a group by its name. Returns NOT_FOUND if no group has that name."
   byName("The name of the group to retrieve" name: String!): InternalGroup
   "List all groups at a specific level in the hierarchy determined by the parent ID - or none for the root."
   list("The unique ID of the parent group to list groups for - or none for the root" parentId: String, "Pagination - how many items to return from the start of the possible list of items" first: Int, "Pagination - how many items to return from the end of the possible list of items" last: Int, "Pagination - the cursor for a item before which all items should be returned" before: String, "Pagination - the cursor for a item after which all items should be returned" after: String): InternalGroupConnection
@@ -731,9 +731,9 @@ type InternalUserMutations {
 type InternalUserQueries {
   "List all internal users, optionally filtered by a query"
   list("A string to filter users by" query: String, "Pagination - how many items to return from the start of the possible list of items" first: Int, "Pagination - how many items to return from the end of the possible list of items" last: Int, "Pagination - the cursor for a item before which all items should be returned" before: String, "Pagination - the cursor for a item after which all items should be returned" after: String): UserConnection
-  "Retrieve details of a user based on username"
+  "Retrieve details of a user based on username. Returns NOT_FOUND if no user has that username."
   byUsername("Username of the user to retrieve" username: String!): User
-  "Retrieve details of a user based on unique ID"
+  "Retrieve details of a user based on unique ID. Returns NOT_FOUND if no user has that ID."
   byId("Unique ID of the user to retrieve" id: String!): User
 }
 
@@ -1014,7 +1014,7 @@ type UserDirectoryConfigMutations {
 type UserDirectoryConfigQueries {
   "List the shared secret IDs used by user management plugins"
   sharedSecretIds: [String!]!
-  "List the settings classes of the configurable user management plugins, in display order, for use with pluginConfig and setPluginConfig"
+  "List the settings classes of the configurable user management plugins, for use with pluginConfig and setPluginConfig"
   settingsClasses: [String!]
   "Retrieve a UserManagementSettings configuration as a JSON string"
   pluginConfig("The fully qualified settings class name to load" settingsClass: String!): String
@@ -1022,7 +1022,7 @@ type UserDirectoryConfigQueries {
 
 "Queries for the user directory, which aggregates users, groups, and roles from all configured user management plugins."
 type UserDirectoryQueries {
-  "Retrieve a user by their unique ID"
+  "Retrieve a user by their unique ID. Returns NOT_FOUND if the user cannot be resolved."
   userById("The unique ID of the user to retrieve" userId: String!): User
   "Retrieve multiple users by their unique IDs. Returns one entry per resolved ID; IDs not found in any user directory are absent from the result."
   usersByIds("The unique IDs of the users to retrieve" userIds: [String!]!): [UserWithId!]!
