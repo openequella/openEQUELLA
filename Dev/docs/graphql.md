@@ -99,9 +99,9 @@ Two conventions for what a field should do when it finds nothing:
   is a successful result. This already holds everywhere - every list field in the schema is
   non-nullable (`[X!]!`).
 - **A lookup for a single entity returns `NOT_FOUND`** when it does not exist. Write new fields this
-  way, but be aware the existing code is not yet consistent: `UserDirectorySchema` and
-  `BaseEntityProvider` do this, while `CollectionQueries.byId` is nullable and `JavaScriptProvider`
-  uses `noneIfNotFound`, both of which return `null` instead. Standardising this is OEQ-3021.
+  way, using `errorIfNotFound` in the provider and `ResultWithErrors[T]` on the schema field. Most
+  of the schema now does this; the stragglers are `baseEntities.nameById` and `javaScript.modules`,
+  which still return `null`. Standardising the last of them is OEQ-3021.
 
 ### Pagination
 
