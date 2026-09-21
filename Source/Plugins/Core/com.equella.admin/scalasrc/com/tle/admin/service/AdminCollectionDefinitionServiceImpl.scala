@@ -29,6 +29,7 @@ import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{
   executeOrThrow,
   getAllUnpaginated,
+  getEntityOrNotFound,
   getOptionalEntityOrNotFound
 }
 import com.tle.admin.rest.RestConfiguration
@@ -56,14 +57,14 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
   override def entityDescription: String = "collection"
 
   override def get(id: Long): ItemDefinition =
-    getOptionalEntityOrNotFound(
+    getEntityOrNotFound(
       "Collection [by id]",
       id,
       CollectionDefinitionApi.getById
     ) convert toItemDefinition
 
   override def getByUuid(uuid: String): ItemDefinition =
-    getOptionalEntityOrNotFound(
+    getEntityOrNotFound(
       "Collection [by uuid]",
       uuid,
       CollectionDefinitionApi.getByUuid
@@ -87,7 +88,7 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
     getOptionalEntityOrNotFound(
       "Collection schema ID [by collection uuid]",
       value,
-      (uuid: String) => CollectionDefinitionApi.getByUuid(uuid).map(_.flatMap(_.schemaId))
+      (uuid: String) => CollectionDefinitionApi.getByUuid(uuid).map(_.schemaId)
     )
 
   override def exportControl(controlXml: String): Array[Byte] =

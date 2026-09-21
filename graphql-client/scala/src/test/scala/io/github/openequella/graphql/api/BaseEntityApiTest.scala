@@ -24,6 +24,7 @@ import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   assertAccessDeniedError,
   assertNotFoundError,
+  getIfPresent,
   loginToRestInstitution
 }
 import org.scalatest.funspec.AnyFunSpec
@@ -209,20 +210,12 @@ class BaseEntityApiTest
   /** The IDs of the workflows in use by this institution's collections. */
   private def workflowIds: List[Long] =
     collectionIds
-      .flatMap(id => CollectionDefinitionApi.getById(id).toOption.flatten)
+      .flatMap(id => CollectionDefinitionApi.getById(id).toOption)
       .flatMap(_.workflowId)
       .distinct
 
-  /** The security details of the entity, or None if it has vanished - mutation suites run
-    * concurrently, so entities listed a moment ago may already be deleted. Any other error is a
-    * real failure and is reported as such rather than being mistaken for "no match".
-    */
   private def securityIfPresent(id: Long): Option[BaseEntitySecurityView] =
-    BaseEntityApi.getSecurityById(id) match {
-      case Right(security)                                              => Some(security)
-      case Left(errors) if errors.exists(_.isInstanceOf[NotFoundError]) => None
-      case Left(errors) => fail(s"Retrieving the security details of entity $id failed: $errors")
-    }
+    getIfPresent("base entity security", id)(BaseEntityApi.getSecurityById)
 
   /** The first of `ids` whose security details satisfy `predicate`, paired with its ID. Lazy, so it
     * stops calling the server once a match is found.

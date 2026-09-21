@@ -26,6 +26,7 @@ import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.{RequiresPrivilege, SecureEntity}
 import com.tle.core.xml.service.XmlService
+import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.conversion.CollectionDefinitionConverter
 import com.tle.web.remoting.graphql.schema.conversion.EditableEntityConverter.toEntityPack
 import com.tle.web.remoting.graphql.schema.types.{
@@ -62,6 +63,11 @@ class CollectionProvider @Inject() (
     xmlService: XmlService
 ) {
   private val LOGGER = LoggerFactory.getLogger(classOf[CollectionProvider])
+
+  private def collectionNotFound(id: Long): String = s"Collection with id of $id not found"
+
+  private def collectionByUuidNotFound(uuid: String): String =
+    s"Collection with uuid of $uuid not found"
 
   /** List all collections the current user can edit.
     *
@@ -188,12 +194,13 @@ class CollectionProvider @Inject() (
     * @param withSecurity
     *   whether to include security information in the export.
     * @return
-    *   a base64 encoded string representing the exported zip file.
+    *   a base64 encoded string representing the exported zip file, or a `NOT_FOUND` error if no
+    *   collection has that ID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def exportCollection(id: Long, withSecurity: Boolean): Option[String] = {
+  def exportCollection(id: Long, withSecurity: Boolean): Either[ProviderError, String] = {
     LOGGER.debug(s"Exporting collection with id $id")
-    noneIfNotFound {
+    errorIfNotFound(collectionNotFound(id)) {
       itemDefinitionService.exportEntity(id, withSecurity)
     }.map(zipFile => Base64.getEncoder.encodeToString(zipFile))
   }
@@ -224,12 +231,13 @@ class CollectionProvider @Inject() (
     * @param uuid
     *   the UUID of the collection.
     * @return
-    *   the ID of the collection.
+    *   the ID of the collection, or a `NOT_FOUND` error if no collection has that UUID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def collectionIdForUuid(uuid: String): Option[Long] = {
+  def collectionIdForUuid(uuid: String): Either[ProviderError, Long] = {
     LOGGER.debug(s"Getting collection ID for UUID $uuid")
     idForUuid(uuid, itemDefinitionService.identifyByUuid)
+      .toRight(ProviderError(collectionByUuidNotFound(uuid), ErrorCode.NOT_FOUND))
   }
 
   /** Get a collection by ID.
@@ -237,12 +245,12 @@ class CollectionProvider @Inject() (
     * @param id
     *   the ID of the collection.
     * @return
-    *   the collection, if found.
+    *   the collection, or a `NOT_FOUND` error if no collection has that ID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def collectionById(id: Long): Option[CollectionDefinition] = {
+  def collectionById(id: Long): Either[ProviderError, CollectionDefinition] = {
     LOGGER.debug(s"Getting collection by ID: $id")
-    noneIfNotFound {
+    errorIfNotFound(collectionNotFound(id)) {
       itemDefinitionService.get(id)
     }.map(CollectionDefinition(_, xmlService))
   }
@@ -252,12 +260,12 @@ class CollectionProvider @Inject() (
     * @param uuid
     *   the UUID of the collection.
     * @return
-    *   the collection, if found.
+    *   the collection, or a `NOT_FOUND` error if no collection has that UUID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def collectionByUuid(uuid: String): Option[CollectionDefinition] = {
+  def collectionByUuid(uuid: String): Either[ProviderError, CollectionDefinition] = {
     LOGGER.debug(s"Getting collection by UUID: $uuid")
-    noneIfNotFound {
+    errorIfNotFound(collectionByUuidNotFound(uuid)) {
       itemDefinitionService.getByUuid(uuid)
     }.map(CollectionDefinition(_, xmlService))
   }

@@ -214,7 +214,7 @@ object TestHelper {
     * session:
     *
     * {{{
-    * CollectionDefinitionApi.getById(id)(sessionInOtherInstitution()) shouldBe Right(None)
+    * assertNotFoundError(CollectionDefinitionApi.getById(id)(sessionInOtherInstitution()))
     * }}}
     *
     * Entity IDs are globally unique, so a by-ID lookup which is not institution filtered hands this
