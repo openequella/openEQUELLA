@@ -48,7 +48,7 @@
 				// if results list doesn't exist yet, create it
 				if (!container.find('table.shuffle').length > 0)
 				{
-					container.append($('<table class="zebra selections shuffle" />'));
+					container.append($('<table class="zebra selections shuffle"><tbody></tbody></table>'));
 				}
 
 				var table = container.find('table.shuffle');
@@ -68,7 +68,7 @@
 				var c = rows.length % 2 == 0 ? 'even' : 'odd';
 				var textTD = $('<td class="shuffle-text"/>').text(text);
 				var actionsTD = $('<td class="actions"><a class="shuffle-edit" tabIndex="0" href="javascript:void(0)">' + editlabel + '</a> | <a class="shuffle-remove" tabIndex="0" href="javascript:void(0)">' + deletelabel + '</a></td>');
-				table.append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
+				table.children('tbody').append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
 				return true;
 			}
 
@@ -76,8 +76,8 @@
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).parent().parent();
-					var table = row.parent().parent();
+					var row = $(this).closest('tr');
+					var table = row.closest('table.shuffle');
 
 					// Remove
 					removeListItem(table, row);
@@ -86,8 +86,8 @@
 
 			container.delegate('.shuffle-edit', 'click', function()
 			{
-				var row = $(this).parent().parent();
-				var table = row.parent().parent();
+				var row = $(this).closest('tr');
+				var table = row.closest('table.shuffle');
 
 				// Load value into edit box then remove
 				control.val($("td.shuffle-text", row).text())
