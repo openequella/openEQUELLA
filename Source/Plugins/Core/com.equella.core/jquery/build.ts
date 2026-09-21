@@ -17,15 +17,16 @@
  */
 
 import fs from "node:fs";
-import { assemblyOutputDir } from "./assembly-paths.js";
+import { assemblyOutputDir, outputDirs } from "./assembly-paths.js";
 import { assembleCore } from "./core-assembly.js";
 import { assembleTheme } from "./theme-assembly.js";
 import { assembleUi } from "./ui-assembly.js";
+import { prepareOutputDirs } from "./utils.js";
 
-/** Discard any previous run's output and recreate the empty root. */
-const resetOutputTree = () => {
+/** Discard any previous run's output and recreate the empty directory tree. */
+const resetOutputTree = (): void => {
   fs.rmSync(assemblyOutputDir, { recursive: true, force: true });
-  fs.mkdirSync(assemblyOutputDir, { recursive: true });
+  prepareOutputDirs(outputDirs);
 };
 
 /** Clears and rebuilds the complete legacy jQuery output tree. */

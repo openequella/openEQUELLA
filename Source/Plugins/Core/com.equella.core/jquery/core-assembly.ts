@@ -16,40 +16,24 @@
  * limitations under the License.
  */
 
-import fs from "node:fs";
-import path from "node:path";
 import {
   coreDistDir,
   coreOutputDir,
   migrateDistDir,
 } from "./assembly-paths.js";
-import { requireExisting } from "./utils.js";
-
-/** A served file and the package distribution it is copied from. */
-interface CoreFile {
-  /** Filename, identical upstream and in web/jquerycore. */
-  name: string;
-  /** The package's prebuilt dist directory. */
-  sourceDir: string;
-}
+import { AssemblyFile, copyAssemblyFile } from "./utils.js";
 
 /** The prebuilt files copied into web/jquerycore. */
-const CORE_FILES: CoreFile[] = [
-  { name: "jquery.js", sourceDir: coreDistDir },
-  { name: "jquery-migrate.js", sourceDir: migrateDistDir },
+const CORE_FILES: AssemblyFile[] = [
+  { name: "jquery.js", sourceDir: coreDistDir, outputDir: coreOutputDir },
+  {
+    name: "jquery-migrate.js",
+    sourceDir: migrateDistDir,
+    outputDir: coreOutputDir,
+  },
 ];
-
-/** Copy one prebuilt file into web/jquerycore. Fails loudly if the package layout changed. */
-const copyCoreFile = ({ name, sourceDir }: CoreFile): void => {
-  const src = requireExisting(
-    path.join(sourceDir, name),
-    "Expected prebuilt jQuery file not found",
-  );
-  fs.copyFileSync(src, path.join(coreOutputDir, name));
-};
 
 /** Publish jQuery core and jQuery Migrate exactly as their packages ship them. */
 export const assembleCore = (): void => {
-  fs.mkdirSync(coreOutputDir, { recursive: true });
-  CORE_FILES.forEach(copyCoreFile);
+  CORE_FILES.forEach(copyAssemblyFile);
 };

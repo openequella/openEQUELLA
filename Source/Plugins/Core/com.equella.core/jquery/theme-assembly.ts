@@ -19,22 +19,23 @@
 import fs from "node:fs";
 import path from "node:path";
 import { themeOutputDir, themeSourceDir } from "./assembly-paths.js";
-import { requireExisting } from "./utils.js";
+import { copyAssemblyFile, requireExisting } from "./utils.js";
 
 /** Theme stylesheets copied verbatim from the Smoothness distribution. */
-const THEME_CSS_FILES: string[] = ["jquery-ui.css", "jquery-ui.min.css"];
+const THEME_CSS_FILES = [
+  {
+    name: "jquery-ui.css",
+    sourceDir: themeSourceDir,
+    outputDir: themeOutputDir,
+  },
+  {
+    name: "jquery-ui.min.css",
+    sourceDir: themeSourceDir,
+    outputDir: themeOutputDir,
+  },
+];
 
 const IMAGE_URL_PATTERN = /url\(\s*["']?(images\/[^)"']+)["']?\s*\)/g;
-
-const copyCss = (file: string): string => {
-  const src = requireExisting(
-    path.join(themeSourceDir, file),
-    "Expected jQuery UI Smoothness CSS not found",
-  );
-  const dest = path.join(themeOutputDir, file);
-  fs.copyFileSync(src, dest);
-  return dest;
-};
 
 const copyImages = () => {
   const src = requireExisting(
@@ -60,9 +61,10 @@ const verifyImageRefs = (cssPath: string): void => {
  * shipping dangling url() references.
  */
 export const assembleTheme = (): void => {
-  fs.mkdirSync(themeOutputDir, { recursive: true });
   copyImages();
   for (const file of THEME_CSS_FILES) {
-    verifyImageRefs(copyCss(file));
+    const dest = path.join(themeOutputDir, file.name);
+    copyAssemblyFile(file);
+    verifyImageRefs(dest);
   }
 };

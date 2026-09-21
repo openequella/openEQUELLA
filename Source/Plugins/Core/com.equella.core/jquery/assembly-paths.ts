@@ -82,10 +82,10 @@ const webOutputDir = path.join(assemblyOutputDir, "web");
 export const coreOutputDir: string = path.join(webOutputDir, "jquerycore");
 
 /** Flat legacy JS output dir (web/jquerylib). */
-export const jsOutputDir: string = path.join(webOutputDir, "jquerylib");
+export const jquerylibOutputDir: string = path.join(webOutputDir, "jquerylib");
 
 /** Datepicker i18n locale-pack output dir (web/jquerylib/i18n). */
-export const i18nOutputDir: string = path.join(jsOutputDir, "i18n");
+export const i18nOutputDir: string = path.join(jquerylibOutputDir, "i18n");
 
 /** Theme output dir under the legacy Equella runtime path (web/css/themes/equella). */
 export const themeOutputDir: string = path.join(
@@ -94,3 +94,12 @@ export const themeOutputDir: string = path.join(
   "themes",
   "equella",
 );
+
+/** Every directory the assembly writes into; created up front by the build. */
+export const outputDirs: string[] = [
+  assemblyOutputDir,
+  coreOutputDir,
+  jquerylibOutputDir,
+  i18nOutputDir,
+  themeOutputDir,
+];
