@@ -127,9 +127,6 @@ GSIV.prototype = {
 		calcWidth -= 1;
 		calcHeight -= 1;
 
-		/* Remove the height of the controls */
-		calcHeight -= $('.controls').outerHeight();
-		
 		if (calcWidth % 2) {
 			calcWidth--;
 		}
