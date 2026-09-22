@@ -308,7 +308,7 @@ public class MyResourcesPage
 
     WebElement sortElement = getSortList();
     EquellaSelect sortOptions = new EquellaSelect(context, sortElement);
-    List<WebElement> selectableOptions = sortOptions.getSelectableHyperinks();
+    List<WebElement> selectableOptions = sortOptions.getSelectableHyperlinks();
     // We expect these three. Allow the test to succeed if there are more.
     // Noting that "Rating' (found in the sort-options for main search)
     // should not be here

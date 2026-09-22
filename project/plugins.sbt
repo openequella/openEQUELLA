@@ -7,7 +7,7 @@ addSbtPlugin("com.eed3si9n" % "sbt-assembly" % "2.3.1")
 addSbtPlugin("com.github.sbt" % "sbt-git" % "2.1.0")
 // Update JGit so as to support git worktrees. The bundled version in sbt-git is limited to
 // their desire to support Java 8 still. But we're on JDK 21 so we can just force a newer JGit.
-libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.7.1.202607240634-r"
+libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.0.202609011348-r"
 
 addSbtPlugin("de.johoop" % "sbt-testng-plugin" % "3.1.1")
 
@@ -59,6 +59,6 @@ libraryDependencies ++= Seq(
   "commons-configuration"  % "commons-configuration" % "1.10",
   "commons-beanutils"      % "commons-beanutils"     % "1.11.0",
   "commons-codec"          % "commons-codec"         % "1.22.1",
-  "org.slf4j"              % "slf4j-nop"             % "2.0.18",
+  "org.slf4j"              % "slf4j-nop"             % "2.0.19",
   "com.yahoo.platform.yui" % "yuicompressor"         % "2.4.8"
 )

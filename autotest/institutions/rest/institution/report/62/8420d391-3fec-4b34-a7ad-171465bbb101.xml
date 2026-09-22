@@ -1,0 +1,27 @@
+<com.tle.beans.entity.report.Report>
+  <id>10054</id>
+  <uuid>8420d391-3fec-4b34-a7ad-171465bbb101</uuid>
+  <owner>TLE_ADMINISTRATOR</owner>
+  <dateModified class="sql-timestamp">2026-09-08 16:17:33.533</dateModified>
+  <dateCreated class="sql-timestamp">2026-09-08 16:17:33.533</dateCreated>
+  <name>
+    <id>20236</id>
+    <strings>
+      <entry>
+        <string>en</string>
+        <com.tle.beans.entity.LanguageString>
+          <id>10233</id>
+          <locale>en</locale>
+          <priority>1</priority>
+          <text>Test  Report</text>
+          <bundle reference="../../../.."/>
+        </com.tle.beans.entity.LanguageString>
+      </entry>
+    </strings>
+  </name>
+  <attributes/>
+  <systemType>false</systemType>
+  <disabled>false</disabled>
+  <filename>reportFiles/dd_views.rptdesign</filename>
+  <hideReport>false</hideReport>
+</com.tle.beans.entity.report.Report>

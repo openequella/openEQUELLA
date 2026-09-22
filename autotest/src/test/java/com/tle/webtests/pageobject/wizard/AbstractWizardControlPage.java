@@ -2,8 +2,10 @@ package com.tle.webtests.pageobject.wizard;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
 
+import com.codeborne.selenide.SelenideElement;
 import com.tle.common.PathUtils;
 import com.tle.webtests.framework.EBy;
 import com.tle.webtests.framework.PageContext;
@@ -67,9 +69,7 @@ public abstract class AbstractWizardControlPage<T extends AbstractWizardControlP
   }
 
   public void editbox(int ctrlNum, String text) {
-    WebElement field =
-        waiter.until(
-            ExpectedConditions.elementToBeClickable(By.name("c" + getControlNum(ctrlNum))));
+    SelenideElement field = $(By.name("c" + getControlNum(ctrlNum)));
     field.clear();
     field.sendKeys(text);
   }
@@ -342,13 +342,10 @@ public abstract class AbstractWizardControlPage<T extends AbstractWizardControlP
   }
 
   public String getErrorMessage(int ctrlNum) {
-    WebElement errorMessage =
-        driver.findElement(
-            By.xpath(
-                "id("
-                    + quoteXPath(getControlId(ctrlNum))
-                    + ")/div/p[@class='ctrlinvalidmessage']"));
-    waiter.until(ExpectedConditions.visibilityOf(errorMessage));
-    return errorMessage.getText().trim();
+    return $(By.id(getControlId(ctrlNum)))
+        .$("p.ctrlinvalidmessage")
+        .shouldBe(visible)
+        .getText()
+        .trim();
   }
 }

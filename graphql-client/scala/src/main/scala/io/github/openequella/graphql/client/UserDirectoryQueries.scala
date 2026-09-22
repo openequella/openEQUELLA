@@ -23,7 +23,7 @@ import caliban.client._
 
 object UserDirectoryQueries {
 
-  /** Retrieve a user by their unique ID
+  /** Retrieve a user by their unique ID. Returns NOT_FOUND if the user cannot be resolved.
     */
   def userById[A](userId: String)(innerSelection: SelectionBuilder[User, A])(implicit
       encoder0: ArgEncoder[String]

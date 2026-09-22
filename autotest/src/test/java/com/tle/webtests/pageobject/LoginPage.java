@@ -1,18 +1,38 @@
 package com.tle.webtests.pageobject;
 
+import static com.codeborne.selenide.Condition.exactValue;
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$;
+
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.PageContext;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class LoginPage extends AbstractPage<LoginPage> {
-  private final String LOGIN_PATH = "logon.do";
+  private static final String LOGIN_PATH = "logon.do";
 
-  private By oidcLoginButton = By.name("_oidcLoginSection_loginButton");
+  private static final By USERNAME_FIELD = By.id("username");
+  private static final By PASSWORD_FIELD = By.id("password");
+  private static final By LOGON_BUTTON = By.id("_logonButton");
+  private static final By AUTO_LOGIN_LINK = By.className("autologinlink");
+  private static final By OIDC_LOGIN_BUTTON = By.name("_oidcLoginSection_loginButton");
+  private static final By LOGIN_FAILURE = By.name("login_failure");
+  private static final By LOGIN_ERROR_DESCRIPTION = By.name("login_error_description");
 
   public LoginPage(PageContext context) {
-    super(context, By.id("_logonButton"));
+    super(context, LOGON_BUTTON);
+  }
+
+  /**
+   * Waits for the login button to be visible rather than merely present.
+   *
+   * <p>The button's id is in the DOM before the page has settled, so presence alone lets callers
+   * start typing into a form that is about to be replaced (OEQ-3050).
+   */
+  @Override
+  protected WebElement findLoadedElement() {
+    return $(LOGON_BUTTON).shouldBe(visible).toWebElement();
   }
 
   @Override
@@ -60,65 +80,53 @@ public class LoginPage extends AbstractPage<LoginPage> {
   }
 
   public String getLoginFailure() {
-    WebElement errorMessage =
-        waiter.until(ExpectedConditions.presenceOfElementLocated(By.name("login_failure")));
-    return errorMessage.getText();
+    return $(LOGIN_FAILURE).shouldBe(visible).getText();
   }
 
   /**
    * Retrieves the errors displayed on the login page. This static method is typically used in tests
    * that do not require a {@code LoginPage} instance.
-   *
-   * @param waiter A {@link WebDriverWait} used to wait until the error message is present
    */
-  public static String getLoginErrorDetails(WebDriverWait waiter) {
-    WebElement errorMessage =
-        waiter.until(
-            ExpectedConditions.presenceOfElementLocated(By.name("login_error_description")));
-    return errorMessage.getText();
+  public static String getLoginErrorDetails() {
+    return $(LOGIN_ERROR_DESCRIPTION).shouldBe(visible).getText();
   }
 
   /**
-   * Retrieves the login error message using the {@link WebDriverWait} configured for this {@code
-   * LoginPage} instance.
+   * Enters the credentials and submits the form.
+   *
+   * <p>The username is read back before submitting because a render arriving mid-entry clears the
+   * fields; the click then submits blank credentials, the server answers with a fresh login page,
+   * and the caller waits out its timeout for a page that will never arrive (OEQ-3050). Checking the
+   * one field is enough, because the render replaces both together.
    */
-  public String getLoginErrorDetails() {
-    return LoginPage.getLoginErrorDetails(waiter);
+  public void loginWithRedirect(String username, String password) {
+    enterCredential(USERNAME_FIELD, username);
+    enterCredential(PASSWORD_FIELD, password);
+    $(USERNAME_FIELD).shouldHave(exactValue(username));
+
+    $(LOGON_BUTTON).click();
   }
 
-  public void loginWithRedirect(String username, String password) {
-    WebElement user = driver.findElement(By.id("username"));
-    user.clear();
-    user.sendKeys(username);
-
-    WebElement pass = driver.findElement(By.id("password"));
-    pass.clear();
-    pass.sendKeys(password);
-
-    driver.findElement(By.id("_logonButton")).click();
+  private void enterCredential(By field, String credential) {
+    SelenideElement input = $(field);
+    input.clear();
+    input.sendKeys(credential);
   }
 
   public HomePage autoLogin() {
-    driver.findElement(By.className("autologinlink")).click();
+    $(AUTO_LOGIN_LINK).click();
     return new HomePage(context).get();
   }
 
   public boolean hasAutoLogin() {
-    return isPresent(By.className("autologinlink"));
+    return $(AUTO_LOGIN_LINK).is(visible);
   }
 
   public boolean hasOidcLoginButton() {
-    return isPresent(oidcLoginButton);
+    return $(OIDC_LOGIN_BUTTON).is(visible);
   }
 
   public void loginWithOidc() {
-    if (hasOidcLoginButton()) {
-      WebElement button =
-          waiter.until(
-              ExpectedConditions.elementToBeClickable(driver.findElement(oidcLoginButton)));
-      button.click();
-    } else {
-      throw new IllegalStateException("OIDC configuration is not available.");
-    }
+    $(OIDC_LOGIN_BUTTON).click();
   }
 }
