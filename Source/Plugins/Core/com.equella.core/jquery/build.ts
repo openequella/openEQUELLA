@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import { assemblyOutputDir, outputDirs } from "./assembly-paths.js";
 import { assembleCore } from "./core-assembly.js";
+import { assembleJQLibraries } from "./plugin-assembly.js";
 import { assembleTheme } from "./theme-assembly.js";
 import { assembleUi } from "./ui-assembly.js";
 import { prepareOutputDirs } from "./utils.js";
@@ -35,6 +36,7 @@ const buildJqueryAssets = (): void => {
   assembleCore();
   assembleUi();
   assembleTheme();
+  assembleJQLibraries();
   console.info("Successfully assembled jquery and jquery-ui files.");
 };
 
