@@ -74,7 +74,6 @@ It may also include arbitrary fields for any extensions.
       placeholder = params.placeholderText;
     }
     var opts = {
-      containerCssClass: "equella-dropdown",
       dropdownCssClass: "equella-dropdown-list",
       ajax: ajax,
       placeholder: placeholder,

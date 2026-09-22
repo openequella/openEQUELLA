@@ -10,7 +10,8 @@
   "dependencies": {
     "jquery": "2.2.4",
     "jquery-migrate": "1.4.1",
-    "jquery-ui": "1.13.3"
+    "jquery-ui": "1.13.3",
+    "select2": "4.1.0"
   },
   "devDependencies": {
     "@types/node": "24.13.2",

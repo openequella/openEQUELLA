@@ -25,9 +25,10 @@ import path from "node:path";
  * ├── node_modules/
  * │   ├── jquery/dist/                prebuilt jQuery core
  * │   ├── jquery-migrate/dist/        prebuilt jQuery Migrate
- * │   └── jquery-ui/
- * │       ├── ui/                     split ES-module sources (locale packs in ui/i18n)
- * │       └── dist/themes/smoothness/ upstream Smoothness theme
+ * │   ├── jquery-ui/
+ * │   │   ├── ui/                     split ES-module sources (locale packs in ui/i18n)
+ * │   │   └── dist/themes/smoothness/ upstream Smoothness theme
+ * │   ├── select2/dist/               prebuilt Select2 JS and CSS
  * └── target/
  *     ├── build/                      TypeScript output from tsc
  *     └── assembled/
@@ -35,7 +36,9 @@ import path from "node:path";
  *             ├── jquerycore/         jQuery core and Migrate, copied verbatim
  *             ├── jquerylib/          assembled legacy JavaScript
  *             │   └── i18n/           datepicker locale packs
- *             └── css/themes/equella/ theme CSS and images
+ *             ├── js/                 Select2
+ *             └── css/                Select2 stylesheets
+ *                 └── themes/equella/ theme CSS and images
  *
  * `import.meta.dirname` is the emitted script's location (target/build), so the project root
  * is two levels up. Keep the `../..` below in sync with `outDir` in tsconfig.json.
@@ -49,7 +52,7 @@ const fromProject = (...parts: string[]): string =>
   path.join(projectDir, ...parts);
 
 /** Joins path segments onto jquery/node_modules/. */
-const fromNodeModules = (...parts: string[]): string =>
+export const fromNodeModules = (...parts: string[]): string =>
   fromProject("node_modules", ...parts);
 
 /** Locates the installed jQuery UI package used as the assembly source. */
@@ -95,6 +98,12 @@ export const themeOutputDir: string = path.join(
   "equella",
 );
 
+/** Output dir for plugins served from web/js. */
+export const jsOutputDir = path.join(webOutputDir, "js");
+
+/** Output dir for plugin CSS served from web/css. */
+export const cssOutputDir = path.join(webOutputDir, "css");
+
 /** Every directory the assembly writes into; created up front by the build. */
 export const outputDirs: string[] = [
   assemblyOutputDir,
@@ -102,4 +111,6 @@ export const outputDirs: string[] = [
   jquerylibOutputDir,
   i18nOutputDir,
   themeOutputDir,
+  jsOutputDir,
+  cssOutputDir,
 ];

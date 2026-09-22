@@ -16,6 +16,11 @@
  * limitations under the License.
  */
 
+import {
+  cssOutputDir,
+  fromNodeModules,
+  jsOutputDir,
+} from "./assembly-paths.js";
 import { AssemblyFile, copyAssemblyFile } from "./utils.js";
 
 /** One package source directory and the output dir its files are copied to. */
@@ -31,7 +36,18 @@ interface AssemblyGroup {
  * Empty until the first plugin is migrated; each plugin adds its own group alongside the
  * npm dependency it is assembled from.
  */
-const PLUGIN_GROUPS: AssemblyGroup[] = [];
+const PLUGIN_GROUPS: AssemblyGroup[] = [
+  {
+    sourceDir: fromNodeModules("select2/dist/js/"),
+    outputDir: jsOutputDir,
+    names: ["select2.js", "select2.min.js"],
+  },
+  {
+    sourceDir: fromNodeModules("select2/dist/css/"),
+    outputDir: cssOutputDir,
+    names: ["select2.css", "select2.min.css"],
+  },
+];
 
 /** Flattens each group into one AssemblyFile per filename. */
 const PLUGIN_FILES: AssemblyFile[] = PLUGIN_GROUPS.flatMap(
