@@ -30,6 +30,7 @@ import path from "node:path";
  * │   │   └── dist/themes/smoothness/ upstream Smoothness theme
  * │   ├── select2/dist/               prebuilt Select2 JS and CSS
  * │   ├── jquery.scrollto/            prebuilt ScrollTo
+ * │   └── jquery-mousewheel/          prebuilt Mousewheel
  * └── target/
  *     ├── build/                      TypeScript output from tsc
  *     └── assembled/
@@ -38,6 +39,7 @@ import path from "node:path";
  *             ├── jquerylib/          assembled legacy JavaScript including ScrollTo
  *             │   └── i18n/           datepicker locale packs
  *             ├── js/                 Select2
+ *             ├── scripts/            Mousewheel
  *             └── css/                Select2 stylesheets
  *                 └── themes/equella/ theme CSS and images
  *
@@ -105,6 +107,9 @@ export const jsOutputDir = path.join(webOutputDir, "js");
 /** Output dir for plugin CSS served from web/css. */
 export const cssOutputDir = path.join(webOutputDir, "css");
 
+/** Output dir for plugins served from web/scripts. */
+export const scriptsOutputDir = path.join(webOutputDir, "scripts");
+
 /** Every directory the assembly writes into; created up front by the build. */
 export const outputDirs: string[] = [
   assemblyOutputDir,
@@ -114,4 +119,5 @@ export const outputDirs: string[] = [
   themeOutputDir,
   jsOutputDir,
   cssOutputDir,
+  scriptsOutputDir,
 ];

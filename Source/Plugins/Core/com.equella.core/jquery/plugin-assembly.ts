@@ -21,6 +21,7 @@ import {
   fromNodeModules,
   jquerylibOutputDir,
   jsOutputDir,
+  scriptsOutputDir,
 } from "./assembly-paths.js";
 import { AssemblyFile, copyAssemblyFile } from "./utils.js";
 
@@ -52,6 +53,11 @@ const PLUGIN_GROUPS: AssemblyGroup[] = [
     sourceDir: fromNodeModules("jquery.scrollto/"),
     outputDir: jquerylibOutputDir,
     names: ["jquery.scrollTo.js", "jquery.scrollTo.min.js"],
+  },
+  {
+    sourceDir: fromNodeModules("jquery-mousewheel/"),
+    outputDir: scriptsOutputDir,
+    names: ["jquery.mousewheel.js"],
   },
 ];
 
