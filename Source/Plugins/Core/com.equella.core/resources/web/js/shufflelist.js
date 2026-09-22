@@ -72,12 +72,18 @@
 				return true;
 			}
 
+			// Locate the entry row of a clicked row action, and the table holding it.
+			function locateRow(action)
+			{
+				const row = $(action).closest('tr');
+				return { row, table: row.closest('table.shuffle') };
+			}
+
 			container.delegate('.shuffle-remove', 'click', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).closest('tr');
-					var table = row.closest('table.shuffle');
+					const { row, table } = locateRow(this);
 
 					// Remove
 					removeListItem(table, row);
@@ -86,8 +92,7 @@
 
 			container.delegate('.shuffle-edit', 'click', function()
 			{
-				var row = $(this).closest('tr');
-				var table = row.closest('table.shuffle');
+				const { row, table } = locateRow(this);
 
 				// Load value into edit box then remove
 				control.val($("td.shuffle-text", row).text())

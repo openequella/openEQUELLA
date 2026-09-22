@@ -121,13 +121,13 @@
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).closest('tr');
+					const row = $(this).closest('tr');
 					editIndex = row.index();
 
 					// Set controls to be filled
 					edit(controls, multi.list.options[row.index()].value);
-					
-					// Open dialog with controls filled					
+
+					// Open dialog with controls filled
 					opendialog(true);
 				}
 			});
@@ -136,8 +136,8 @@
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).closest('tr');
-					var table = row.closest('table.shuffle');
+					const row = $(this).closest('tr');
+					const table = row.closest('table.shuffle');
 
 					removeListItem(table, row)
 				}
