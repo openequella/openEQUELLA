@@ -19,6 +19,7 @@
 import {
   cssOutputDir,
   fromNodeModules,
+  jquerylibOutputDir,
   jsOutputDir,
 } from "./assembly-paths.js";
 import { AssemblyFile, copyAssemblyFile } from "./utils.js";
@@ -46,6 +47,11 @@ const PLUGIN_GROUPS: AssemblyGroup[] = [
     sourceDir: fromNodeModules("select2/dist/css/"),
     outputDir: cssOutputDir,
     names: ["select2.css", "select2.min.css"],
+  },
+  {
+    sourceDir: fromNodeModules("jquery.scrollto/"),
+    outputDir: jquerylibOutputDir,
+    names: ["jquery.scrollTo.js", "jquery.scrollTo.min.js"],
   },
 ];
 

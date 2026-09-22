@@ -29,12 +29,13 @@ import path from "node:path";
  * │   │   ├── ui/                     split ES-module sources (locale packs in ui/i18n)
  * │   │   └── dist/themes/smoothness/ upstream Smoothness theme
  * │   ├── select2/dist/               prebuilt Select2 JS and CSS
+ * │   ├── jquery.scrollto/            prebuilt ScrollTo
  * └── target/
  *     ├── build/                      TypeScript output from tsc
  *     └── assembled/
  *         └── web/                    copied into the server's web resources by sbt
  *             ├── jquerycore/         jQuery core and Migrate, copied verbatim
- *             ├── jquerylib/          assembled legacy JavaScript
+ *             ├── jquerylib/          assembled legacy JavaScript including ScrollTo
  *             │   └── i18n/           datepicker locale packs
  *             ├── js/                 Select2
  *             └── css/                Select2 stylesheets

@@ -20,7 +20,6 @@ langStrings := {
 
 lazy val jql = Seq(
   "jquery.fancybox.js",
-  "jquery.scrollTo.js",
   "jquery.stars.js",
   "jquery.stylish-select.js",
   "jquery.hint.js",
