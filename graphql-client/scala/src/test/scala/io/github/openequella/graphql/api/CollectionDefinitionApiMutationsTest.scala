@@ -29,6 +29,7 @@ import io.github.openequella.graphql.api.views.{
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   CREDENTIALS_ADMIN,
+  assertNotFoundError,
   assertAccessDeniedError,
   asUnauthenticatedUser,
   checkApiError,
@@ -119,7 +120,7 @@ class CollectionDefinitionApiMutationsTest
         reference.forCollection shouldBe true
 
         And("the collection can be resolved by its UUID")
-        CollectionDefinitionApi.getIdByUuid(reference.uuid).value.value shouldBe reference.id
+        CollectionDefinitionApi.getIdByUuid(reference.uuid).value shouldBe reference.id
 
         And("the collection appears in the collection listing")
         CollectionDefinitionApi.listCollections().value.map(_.id) should contain(reference.id)
@@ -158,7 +159,7 @@ class CollectionDefinitionApiMutationsTest
         wizard = Some(legacyWizard)
       ) { reference =>
         When("reading the collection back")
-        val wizard = CollectionDefinitionApi.getById(reference.id).value.value.wizard.value
+        val wizard = CollectionDefinitionApi.getById(reference.id).value.wizard.value
 
         Then("the pages blob is returned in the same legacy format it was sent in")
         val pages = wizard.pages.value
@@ -177,7 +178,7 @@ class CollectionDefinitionApiMutationsTest
     ) {
       Given("a valid collection export")
       val collectionId = getFirstCollectionId()
-      val exportBytes  = CollectionDefinitionApi.exportCollection(collectionId).value.value
+      val exportBytes  = CollectionDefinitionApi.exportCollection(collectionId).value
 
       When("calling importCollection with the exported bytes")
       val importResult = CollectionDefinitionApi.importCollection(exportBytes)
@@ -276,8 +277,7 @@ class CollectionDefinitionApiMutationsTest
         deleteResult.isRight shouldBe true
 
         And("the collection ID is no longer resolvable")
-        val uuidResult = CollectionDefinitionApi.getIdByUuid(reference.uuid)
-        uuidResult.value shouldBe None
+        assertNotFoundError(CollectionDefinitionApi.getIdByUuid(reference.uuid))
       }
     }
 

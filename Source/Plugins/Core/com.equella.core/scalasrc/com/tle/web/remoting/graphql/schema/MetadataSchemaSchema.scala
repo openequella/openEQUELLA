@@ -79,12 +79,18 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   case class MetadataSchemaQueryOps(
       @GQLDescription("List all metadata schemas")
       list: SchemaListArgs => List[BaseEntityReference],
-      @GQLDescription("Export a metadata schema, returning a base64 encoded zip file")
-      export: SchemaExportArgs => Option[String],
-      @GQLDescription("Get the metadata schema ID for a given UUID")
-      idForUuid: String => Option[Long],
-      @GQLDescription("Get a metadata schema by ID")
-      byId: SchemaByIdArgs => Option[MetadataSchema],
+      @GQLDescription(
+        "Export a metadata schema, returning a base64 encoded zip file. Returns NOT_FOUND if no metadata schema has that ID."
+      )
+      export: SchemaExportArgs => ResultWithErrors[String],
+      @GQLDescription(
+        "Get the metadata schema ID for a given UUID. Returns NOT_FOUND if no metadata schema has that UUID."
+      )
+      idForUuid: String => ResultWithErrors[Long],
+      @GQLDescription(
+        "Get a metadata schema by ID. Returns NOT_FOUND if no metadata schema has that ID."
+      )
+      byId: SchemaByIdArgs => ResultWithErrors[MetadataSchema],
       @GQLDescription("Get the uses of a metadata schema by ID")
       uses: SchemaByIdArgs => List[BaseEntityReference],
       @GQLDescription("Get the types of schema import transformations for a metadata schema by ID")
