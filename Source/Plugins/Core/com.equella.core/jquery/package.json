@@ -8,8 +8,8 @@
     "clean": "rm -rf target node_modules"
   },
   "dependencies": {
-    "jquery": "2.2.4",
-    "jquery-migrate": "1.4.1",
+    "jquery": "3.7.1",
+    "jquery-migrate": "3.6.0",
     "jquery-ui": "1.13.3"
   },
   "devDependencies": {
