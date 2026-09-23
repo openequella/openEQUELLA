@@ -19,8 +19,7 @@ import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import "@testing-library/jest-dom";
 import { render, type RenderResult } from "@testing-library/react";
-import { createMemoryHistory, MemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getEmptyGallerySearchResp,
   getFavouriteResourcesResp,
@@ -89,15 +88,13 @@ const mockFavResourcesSearch = jest
 const { mockFavSearchesSearch } = mockApisForFavouriteSearches();
 
 const renderFavouritesPage = async (
-  history?: MemoryHistory,
+  initialEntry?: string,
 ): Promise<RenderResult> => {
   window.matchMedia = createMatchMedia(1280);
 
-  const memoryHistory = history ?? createMemoryHistory();
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={memoryHistory}>
+      <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
         <AppContext.Provider
           value={{
             appErrorHandler: jest.fn(),
@@ -107,7 +104,7 @@ const renderFavouritesPage = async (
         >
           <FavouritesPage updateTemplate={jest.fn()} />
         </AppContext.Provider>
-      </Router>
+      </MemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search
@@ -269,11 +266,10 @@ describe("<FavouritesPage/>", () => {
   });
 
   it("should save favourites type in the History", async () => {
-    const history = createMemoryHistory();
-    const { container } = await renderFavouritesPage(history);
+    const { container } = await renderFavouritesPage();
 
     await clickButton(container, searchesLabel);
-    expect(history.location.state).toEqual({
+    expect(window.history.state?.usr).toEqual({
       searchPageOptions: {
         ...defaultSearchPageOptions,
         sortOrder: "added_at",
@@ -291,13 +287,9 @@ describe("<FavouritesPage/>", () => {
   ])(
     "should read favourites type from the params",
     async (favouritesType: FavouritesType, selectedButtonLabel: string) => {
-      const history = createMemoryHistory();
-      history.push({
-        pathname: "/favourites",
-        search: `?${FAVOURITES_TYPE_PARAM}=${favouritesType}`,
-      });
-
-      const { container } = await renderFavouritesPage(history);
+      const { container } = await renderFavouritesPage(
+        `/favourites?${FAVOURITES_TYPE_PARAM}=${favouritesType}`,
+      );
       expect(isToggleButtonChecked(container, selectedButtonLabel)).toBe(true);
     },
   );

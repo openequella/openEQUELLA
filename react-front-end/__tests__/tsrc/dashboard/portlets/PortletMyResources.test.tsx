@@ -20,7 +20,7 @@ import { composeStories } from "@storybook/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getMyResourceCategoriesTransformedResp } from "../../../../__mocks__/myResourcesCategories_mock_data";
 import * as stories from "../../../../__stories__/dashboard/portlets/MyResources.stories";
 import { languageStrings } from "../../../../tsrc/util/langstrings";

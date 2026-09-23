@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { MemoryRouter } from "react-router";
 import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
@@ -73,8 +74,15 @@ describe("<LegacyPortlet />", () => {
     position: { column: 0, order: 0 },
   };
 
-  const renderLegacyPortlet = async () => {
-    const result = render(<LegacyPortlet {...props} />);
+  const renderLegacyPortlet = () =>
+    render(
+      <MemoryRouter>
+        <LegacyPortlet {...props} />
+      </MemoryRouter>,
+    );
+
+  const renderLoadedLegacyPortlet = async () => {
+    const result = renderLegacyPortlet();
 
     await waitFor(() =>
       expect(result.getByText(portletContent)).toBeInTheDocument(),
@@ -83,7 +91,7 @@ describe("<LegacyPortlet />", () => {
   };
 
   it("prepares a unique form for the portlet", async () => {
-    const { container } = await renderLegacyPortlet();
+    const { container } = await renderLoadedLegacyPortlet();
     const form = container.querySelector(`#${legacyFormId}-${portletUuid}`);
     expect(form).toBeInTheDocument();
   });
@@ -111,7 +119,7 @@ describe("<LegacyPortlet />", () => {
       css: cssFiles,
     });
 
-    await renderLegacyPortlet();
+    await renderLoadedLegacyPortlet();
 
     expect(mockUpdateExtraFiles).toHaveBeenCalledTimes(1);
     expect(mockUpdateExtraFiles).toHaveBeenCalledWith(jsFiles, cssFiles);
@@ -132,7 +140,7 @@ describe("<LegacyPortlet />", () => {
         .spyOn(LegacyPortletHelper, "getPortletLegacyContent")
         .mockRejectedValueOnce(contentError);
 
-      const { getByText } = render(<LegacyPortlet {...props} />);
+      const { getByText } = renderLegacyPortlet();
       await waitFor(() => {
         expect(getByText(generalErrorMsg)).toBeInTheDocument();
         expect(console.error).toHaveBeenLastCalledWith(
@@ -152,7 +160,7 @@ describe("<LegacyPortlet />", () => {
       });
 
       // Secondly, get the button and mock the event handler to throw an error.
-      const { getByText, findByText } = render(<LegacyPortlet {...props} />);
+      const { getByText, findByText } = renderLegacyPortlet();
       const legacyBtn = await findByText(legacyButtonText);
       const eventError = "No Section event handler registered for this portlet";
       mockSubmitResponse.mockRejectedValueOnce(eventError);
@@ -177,7 +185,7 @@ describe("<LegacyPortlet />", () => {
       });
 
       // Secondly, get the button and click it
-      const { getByText, findByText } = render(<LegacyPortlet {...props} />);
+      const { getByText, findByText } = renderLegacyPortlet();
       const legacyBtn = await findByText(legacyButtonText);
       await userEvent.click(legacyBtn);
 

@@ -15,7 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createMemoryHistory, Location } from "history";
+import { Location } from "react-router";
+import { buildLocation } from "../RouterTestHelper";
 import {
   getAdvancedSearchIdFromLocation,
   getAdvancedSearchIdFromUrl,
@@ -23,14 +24,10 @@ import {
 
 describe("getAdvancedSearchIdFromLocation", function () {
   const uuid = "c9fd1ae8-0dc1-ab6f-e923-1f195a22d537";
-  const history = createMemoryHistory();
 
   it.each([
-    [
-      "new",
-      { ...history.location, pathname: `/fiveo/page/advancedsearch/${uuid}` },
-    ],
-    ["old", { ...history.location, search: `in=P${uuid}` }],
+    ["new", buildLocation(`/fiveo/page/advancedsearch/${uuid}`)],
+    ["old", buildLocation(`/?in=P${uuid}`)],
   ])(
     "supports getting the ID for %s Advanced search URL",
     (_: string, location: Location) => {

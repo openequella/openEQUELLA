@@ -38,6 +38,7 @@ import {
 } from "../../../tsrc/search/SearchPageHelper";
 import type { DateRange } from "../../../tsrc/util/Date";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
+import { buildLocation } from "../RouterTestHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
 describe("newSearchQueryToSearchOptions", () => {
@@ -138,12 +139,7 @@ describe("newSearchQueryToSearchOptions", () => {
 });
 
 describe("convertParamsToSearchOptions", () => {
-  const mockLocation = {
-    pathname: "/search",
-    hash: "",
-    search: "",
-    state: "",
-  };
+  const mockLocation = buildLocation("/search");
   it("should return undefined if no query string parameters are defined", async () => {
     const convertedParamsPromise =
       await generateSearchPageOptionsFromLocation(mockLocation);

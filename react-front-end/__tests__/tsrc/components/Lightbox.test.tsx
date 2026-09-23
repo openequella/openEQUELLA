@@ -27,22 +27,24 @@ import Lightbox, {
   LightboxConfig,
 } from "../../../tsrc/components/Lightbox";
 import { CustomMimeTypes } from "../../../tsrc/modules/MimeTypesModule";
+import { MemoryRouter } from "react-router";
 import { languageStrings } from "../../../tsrc/util/langstrings";
+import { newLocationTracker, TrackLocation } from "../RouterTestHelper";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
-const mockUseHistoryPush = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
-  useHistory: () => ({
-    push: mockUseHistoryPush,
-  }),
-}));
-
 const mockWindowOpen = jest.spyOn(window, "open").mockImplementation(jest.fn());
 
+// The Lightbox offers a link through to an Item Summary page, so it needs a Router around it.
+const locationTracker = newLocationTracker();
+
 const renderLightbox = (config: LightboxConfig) =>
-  render(<Lightbox onClose={jest.fn()} open config={config} />);
+  render(
+    <MemoryRouter>
+      <TrackLocation tracker={locationTracker} />
+      <Lightbox onClose={jest.fn()} open config={config} />
+    </MemoryRouter>,
+  );
 
 describe("isLightboxSupportedMimeType", () => {
   it.each<[string, boolean]>([
@@ -136,15 +138,23 @@ describe("Support for YouTube videos", () => {
 });
 
 describe("supports viewing Item Summary page", () => {
-  it.each([
-    ["normal page", false, mockUseHistoryPush],
-    ["Selection Session", true, mockWindowOpen],
+  it.each<[string, boolean, () => void]>([
+    [
+      "normal page",
+      false,
+      () => expect(locationTracker.location?.pathname).toContain("/items/"),
+    ],
+    [
+      "Selection Session",
+      true,
+      () => expect(mockWindowOpen).toHaveBeenCalledTimes(1),
+    ],
   ])(
     "shows an icon button which is clicked to open the Summary page in %s",
     async (
       _: string,
       inSelectionSession: boolean,
-      onClick: jest.Mock | jest.SpyInstance,
+      expectSummaryPageOpened: () => void,
     ) => {
       if (inSelectionSession) {
         updateMockGetBaseUrl();
@@ -163,7 +173,7 @@ describe("supports viewing Item Summary page", () => {
       );
       expect(viewSummaryPageButton).toBeInTheDocument();
       await userEvent.click(viewSummaryPageButton!);
-      expect(onClick).toHaveBeenCalledTimes(1);
+      expectSummaryPageOpened();
     },
   );
 
