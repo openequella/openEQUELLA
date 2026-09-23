@@ -46,9 +46,14 @@ const isRouterHandledClick = (event: React.MouseEvent): boolean =>
  * Resolve with the element identified by `id` once it is in the document, or with `undefined` if
  * it has not appeared within `ELEMENT_WAIT_TIMEOUT`. The document is watched rather than simply
  * searched, because the content holding the element is usually still loading when a navigation
- * completes.
+ * completes. Aborting `signal` stops the watch, which matters because the navigation that started
+ * it unmounts the link - without that, a much later element of the same id, on a page the user has
+ * since moved to, would be scrolled to and focused.
  */
-const waitForElement = (id: string): Promise<HTMLElement | undefined> => {
+const waitForElement = (
+  id: string,
+  signal: AbortSignal,
+): Promise<HTMLElement | undefined> => {
   const lookup = () => document.getElementById(id) ?? undefined;
 
   const alreadyPresent = lookup();
@@ -77,6 +82,10 @@ const waitForElement = (id: string): Promise<HTMLElement | undefined> => {
       ELEMENT_WAIT_TIMEOUT,
     );
     tearDowns.push(() => window.clearTimeout(giveUpTimer));
+
+    const abandon = () => settle(undefined);
+    signal.addEventListener("abort", abandon);
+    tearDowns.push(() => signal.removeEventListener("abort", abandon));
   });
 };
 
@@ -118,6 +127,10 @@ export interface HashLinkProps {
  */
 export const HashLink = ({ to, children }: HashLinkProps) => {
   const elementId = hashTargetOf(to);
+  const watch = React.useRef<AbortController>(undefined);
+
+  // The click navigates away, unmounting this link while it is still watching for the target.
+  React.useEffect(() => () => watch.current?.abort(), []);
 
   const revealHashTarget = async (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -126,7 +139,10 @@ export const HashLink = ({ to, children }: HashLinkProps) => {
       return;
     }
 
-    const element = await waitForElement(elementId);
+    watch.current?.abort();
+    watch.current = new AbortController();
+
+    const element = await waitForElement(elementId, watch.current.signal);
     if (element) {
       scrollToAndFocus(element);
     }

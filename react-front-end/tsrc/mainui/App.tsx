@@ -59,24 +59,36 @@ interface NewPageProps {
  * A wrapper component which is typically used in the environment where Old UI and New UI pages
  * are mixed.
  */
-const NewPage = ({ children }: NewPageProps) => {
-  // Each entry page wraps a single, fixed page for the lifetime of the mount, so the router is
-  // built once - rebuilding it on any later render would discard the navigation state.
-  const routerRef =
-    React.useRef<ReturnType<typeof createBrowserRouter>>(undefined);
-  if (!routerRef.current) {
-    routerRef.current = createBrowserRouter(
-      [{ path: "*", element: children }],
-      { basename: getRouterBaseName() },
-    );
-  }
+/**
+ * Supplies the page an entry point is showing to the route below, so that the router itself can be
+ * built once and never rebuilt.
+ */
+const NewPageContent = React.createContext<ReactNode>(null);
 
-  return (
-    <ThemeProvider theme={getOeqTheme()}>
-      <RouterProvider router={routerRef.current} />
-    </ThemeProvider>
-  );
-};
+/**
+ * The router for an Old UI entry page, created on first use and reused thereafter.
+ *
+ * It deliberately does not live in a ref or in state. `createBrowserRouter` initialises the router
+ * as it builds it, which subscribes it to `popstate`; React may discard a render without ever
+ * committing it - these pages are lazy, so the first render suspends - and anything built during
+ * that render would be thrown away while still listening. Holding it here means at most one is
+ * ever made, whichever renders are discarded along the way.
+ */
+let entryPageRouter: ReturnType<typeof createBrowserRouter> | undefined;
+
+const getEntryPageRouter = () =>
+  (entryPageRouter ??= createBrowserRouter(
+    [{ path: "*", Component: () => React.useContext(NewPageContent) }],
+    { basename: getRouterBaseName() },
+  ));
+
+const NewPage = ({ children }: NewPageProps) => (
+  <ThemeProvider theme={getOeqTheme()}>
+    <NewPageContent.Provider value={children}>
+      <RouterProvider router={getEntryPageRouter()} />
+    </NewPageContent.Provider>
+  </ThemeProvider>
+);
 
 interface AppProps {
   entryPage: EntryPage;

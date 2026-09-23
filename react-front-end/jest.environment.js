@@ -26,12 +26,12 @@ const JSDOMEnvironment = require("jest-environment-jsdom").default;
  * supply one - because the fetch API classes validate each other's arguments, and a jsdom
  * `AbortSignal` handed to a Node `Request` is rejected as coming from the wrong realm.
  *
- * Every name here is one the suite is known to read. Adding more speculatively would only defer
- * the next failure rather than describe a real need.
+ * Every name here is one the suite is known to need. `fetch` itself is deliberately absent: jsdom
+ * not implementing it is a useful backstop, since a test that reaches an unmocked endpoint then
+ * fails immediately rather than making a real request and hanging.
  */
 const GLOBALS_BORROWED_FROM_NODE = [
   "AbortController",
-  "fetch",
   "FormData",
   "ReadableStream",
   "Request",

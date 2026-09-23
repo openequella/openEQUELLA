@@ -29,22 +29,32 @@ import Lightbox, {
 import { CustomMimeTypes } from "../../../tsrc/modules/MimeTypesModule";
 import { MemoryRouter } from "react-router";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import { newLocationTracker, TrackLocation } from "../RouterTestHelper";
+import {
+  LocationTracker,
+  newLocationTracker,
+  TrackLocation,
+} from "../RouterTestHelper";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
 const mockWindowOpen = jest.spyOn(window, "open").mockImplementation(jest.fn());
 
 // The Lightbox offers a link through to an Item Summary page, so it needs a Router around it.
-const locationTracker = newLocationTracker();
 
-const renderLightbox = (config: LightboxConfig) =>
-  render(
-    <MemoryRouter>
-      <TrackLocation tracker={locationTracker} />
-      <Lightbox onClose={jest.fn()} open config={config} />
-    </MemoryRouter>,
-  );
+// A tracker per render, so an assertion cannot pass on a previous test's navigation.
+const renderLightbox = (config: LightboxConfig) => {
+  const locationTracker = newLocationTracker();
+
+  return {
+    locationTracker,
+    ...render(
+      <MemoryRouter>
+        <TrackLocation tracker={locationTracker} />
+        <Lightbox onClose={jest.fn()} open config={config} />
+      </MemoryRouter>,
+    ),
+  };
+};
 
 describe("isLightboxSupportedMimeType", () => {
   it.each<[string, boolean]>([
@@ -138,11 +148,11 @@ describe("Support for YouTube videos", () => {
 });
 
 describe("supports viewing Item Summary page", () => {
-  it.each<[string, boolean, () => void]>([
+  it.each<[string, boolean, (tracker: LocationTracker) => void]>([
     [
       "normal page",
       false,
-      () => expect(locationTracker.location?.pathname).toContain("/items/"),
+      (tracker) => expect(tracker.location?.pathname).toContain("/items/"),
     ],
     [
       "Selection Session",
@@ -154,14 +164,14 @@ describe("supports viewing Item Summary page", () => {
     async (
       _: string,
       inSelectionSession: boolean,
-      expectSummaryPageOpened: () => void,
+      expectSummaryPageOpened: (tracker: LocationTracker) => void,
     ) => {
       if (inSelectionSession) {
         updateMockGetBaseUrl();
         updateMockGetRenderData(basicRenderData);
       }
 
-      const { queryByLabelText } = renderLightbox({
+      const { queryByLabelText, locationTracker } = renderLightbox({
         ...displayImage.args!.config!,
         item: {
           uuid: "369c92fa-ae59-4845-957d-8fcaa22c15e3",
@@ -173,7 +183,7 @@ describe("supports viewing Item Summary page", () => {
       );
       expect(viewSummaryPageButton).toBeInTheDocument();
       await userEvent.click(viewSummaryPageButton!);
-      expectSummaryPageOpened();
+      expectSummaryPageOpened(locationTracker);
     },
   );
 

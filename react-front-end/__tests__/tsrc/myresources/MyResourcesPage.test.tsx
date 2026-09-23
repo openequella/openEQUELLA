@@ -47,7 +47,6 @@ import {
 import * as UserModuleMock from "../../../__mocks__/UserModule.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import { AppContext } from "../../../tsrc/mainui/App";
-import { newLocationTracker, TrackLocation } from "../RouterTestHelper";
 import type { FavouriteURL } from "../../../tsrc/modules/FavouriteModule";
 import * as ScrapbookModule from "../../../tsrc/modules/ScrapbookModule";
 import {
@@ -110,7 +109,6 @@ mockSearchSettings.mockResolvedValue({
 
 const searchPromise = mockSearch.mockResolvedValue(getSearchResult);
 const user = userEvent.setup();
-const locationTracker = newLocationTracker();
 describe("<MyResourcesPage/>", () => {
   // Provides increased control over the state of the rendered page compared to
   // `renderMyResourcesPage`. A key use if is you want to control the Location to
@@ -133,7 +131,6 @@ describe("<MyResourcesPage/>", () => {
     const page = render(
       <ThemeProvider theme={createTheme()}>
         <MemoryRouter initialEntries={[initialEntry]}>
-          <TrackLocation tracker={locationTracker} />
           <AppContext.Provider
             value={{
               refreshUser: jest.fn(),

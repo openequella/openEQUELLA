@@ -44,15 +44,20 @@ const {
 } = languageStrings;
 
 describe("<GallerySearchResult />", () => {
-  const locationTracker = newLocationTracker();
+  // A tracker per render, so an assertion cannot pass on a previous test's navigation.
+  const renderGallery = (items: GallerySearchResultItem[] = buildItems(5)) => {
+    const locationTracker = newLocationTracker();
 
-  const renderGallery = (items: GallerySearchResultItem[] = buildItems(5)) =>
-    render(
-      <MemoryRouter>
-        <TrackLocation tracker={locationTracker} />
-        <GallerySearchResult items={items} />
-      </MemoryRouter>,
-    ); // 16 entries in total.
+    return {
+      locationTracker,
+      ...render(
+        <MemoryRouter>
+          <TrackLocation tracker={locationTracker} />
+          <GallerySearchResult items={items} />
+        </MemoryRouter>,
+      ), // 16 entries in total.
+    };
+  };
 
   it("displays the lightbox when the image is clicked on", async () => {
     const { getAllByLabelText, queryAllByLabelText } = renderGallery();
@@ -63,7 +68,7 @@ describe("<GallerySearchResult />", () => {
   });
 
   it("navigates to the images item when the information icon is clicked on", async () => {
-    const { getAllByLabelText } = renderGallery();
+    const { getAllByLabelText, locationTracker } = renderGallery();
     await userEvent.click(getAllByLabelText(viewItem)[0]);
 
     expect(locationTracker.location?.pathname).toContain("/items/");
