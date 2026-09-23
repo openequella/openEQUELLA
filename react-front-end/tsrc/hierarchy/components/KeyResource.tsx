@@ -160,7 +160,11 @@ const KeyResource = ({ keyResource, onPinIconClick }: KeyResourceProps) => {
 
   useEffect(() => {
     (async () => {
-      const { onClick } = buildOpenSummaryPageHandler(uuid, version, history);
+      const { onClick } = buildOpenSummaryPageHandler(
+        uuid,
+        version,
+        history.push,
+      );
 
       // If there is nothing requiring DRM permission check then return undefined.
       const dialog = showDrmDialog
@@ -179,7 +183,7 @@ const KeyResource = ({ keyResource, onPinIconClick }: KeyResourceProps) => {
 
   const itemLink = () => {
     const itemTitle = name ?? uuid;
-    const { url } = buildOpenSummaryPageHandler(uuid, version, history);
+    const { url } = buildOpenSummaryPageHandler(uuid, version, history.push);
 
     return (
       <OEQLink

@@ -399,7 +399,7 @@ export default function SearchResult({
     const { url, onClick } = buildOpenSummaryPageHandler(
       uuid,
       version,
-      history,
+      history.push,
     );
 
     return (

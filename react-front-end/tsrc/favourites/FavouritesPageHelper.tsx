@@ -173,12 +173,14 @@ export const sortOrderOptions = (
       ]);
 
 /**
- * Read the value of favourites type from History.
+ * Read the value of favourites type from the custom data of a History state.
+ *
+ * @param state The History state to read from, which is absent on a first visit.
  */
-export const getFavouritesTypeFromHistory = (
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
+export const getFavouritesTypeFromState = (
+  state: SearchPageHistoryState<FavouritesType> | undefined,
 ): O.Option<FavouritesType> =>
-  O.fromNullable(history.location.state?.customData?.["favouritesType"]);
+  O.fromNullable(state?.customData?.["favouritesType"]);
 
 /**
  * Read the value of favourites type from URL search parameters.
@@ -198,18 +200,16 @@ export const getFavouriteTypeFromSearchParams = (
  * Get the initial favourites type from either History custom data or URL search parameters.
  * Defaults to "resources" if neither are present.
  *
- * @param history The history to read from.
+ * @param state The History state to read from, which is absent on a first visit.
+ * @param search The URL search string to fall back to.
  */
 export const getInitialFavouritesType = (
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
+  state: SearchPageHistoryState<FavouritesType> | undefined,
+  search: string,
 ): FavouritesType =>
   pipe(
-    getFavouritesTypeFromHistory(history),
-    O.alt(() =>
-      getFavouriteTypeFromSearchParams(
-        new URLSearchParams(history.location.search),
-      ),
-    ),
+    getFavouritesTypeFromState(state),
+    O.alt(() => getFavouriteTypeFromSearchParams(new URLSearchParams(search))),
     O.getOrElse<FavouritesType>(() => "resources"),
   );
 

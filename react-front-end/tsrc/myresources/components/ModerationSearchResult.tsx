@@ -78,7 +78,7 @@ export const ModerationSearchResult = ({
     name,
   }: OEQ.Search.SearchResultItem): React.JSX.Element =>
     pipe(
-      buildOpenSummaryPageHandler(uuid, version, history),
+      buildOpenSummaryPageHandler(uuid, version, history.push),
       ({ url, onClick }) => (
         <OEQLink
           routeLinkUrlProvider={() => url}

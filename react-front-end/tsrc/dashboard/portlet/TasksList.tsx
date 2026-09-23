@@ -44,7 +44,7 @@ export const TasksList: React.FC<TasksListProps> = ({
 }) => {
   const history = useHistory();
 
-  const onClick = buildTaskOnClickHandler(history, "pptl.execSearch");
+  const onClick = buildTaskOnClickHandler(history.push, "pptl.execSearch");
 
   const parentListItem = (
     <ListItemButton key={group.id} onClick={onClick(group.id)}>

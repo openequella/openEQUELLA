@@ -59,7 +59,7 @@ export const PortletCreationList = ({
           () => getLegacyPortletCreationPageRoute(portletType),
           (e) => sprintf(failedToOpenCreationPage, `${e}`),
         ),
-        TE.match(appErrorHandler, history.push),
+        TE.match(appErrorHandler, (route) => history.push(route)),
       )(),
     [appErrorHandler, history],
   );

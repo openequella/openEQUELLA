@@ -63,7 +63,7 @@ export const OEQItemSummaryPageButton = ({
   color = "default",
 }: OEQItemSummaryPageButtonProps) => {
   const history = useHistory();
-  const { onClick } = buildOpenSummaryPageHandler(uuid, version, history);
+  const { onClick } = buildOpenSummaryPageHandler(uuid, version, history.push);
 
   return (
     <TooltipIconButton

@@ -58,7 +58,7 @@ export const ItemCount = ({
   const history = useHistory();
 
   const onClick = (workflowId: string) =>
-    buildLegacyLinkOnClickHandler(history, () =>
+    buildLegacyLinkOnClickHandler(history.push, () =>
       getLegacyManagePageRoute(workflowId),
     );
 

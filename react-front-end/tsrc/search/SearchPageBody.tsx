@@ -272,7 +272,7 @@ export const SearchPageBody = ({
   );
 
   const navigationWithHistory = (config: SearchPageNavigationConfig) =>
-    navigateTo(config, history);
+    navigateTo(config, history.push);
 
   const handleAdvancedSearchChanged = (
     advancedSearch: OEQ.Common.BaseEntitySummary | null,

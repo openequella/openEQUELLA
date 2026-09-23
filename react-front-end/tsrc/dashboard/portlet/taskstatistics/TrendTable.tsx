@@ -50,7 +50,10 @@ interface TrendTableProps {
 export const TrendTable = ({ trends }: TrendTableProps) => {
   const history = useHistory();
 
-  const taskOnClick = buildTaskOnClickHandler(history, "ptspr.showTaskFilter");
+  const taskOnClick = buildTaskOnClickHandler(
+    history.push,
+    "ptspr.showTaskFilter",
+  );
 
   const renderTrendTableRow = ({
     taskId,

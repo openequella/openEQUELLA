@@ -84,6 +84,13 @@ const RootHierarchyPage = React.lazy(
 const Dashboard = React.lazy(() => import("../dashboard/Dashboard"));
 const FavouritesPage = React.lazy(() => import("../favourites/FavouritesPage"));
 
+/**
+ * Navigates to `to`, pushing it onto the browser history. Satisfied by both the `push` of a
+ * History object and the function returned by React Router's `useNavigate`, so that code needing
+ * only to navigate does not have to depend on either.
+ */
+export type NavigateTo = (to: string) => void;
+
 export interface BaseOEQRouteComponentProps {
   updateTemplate: (edit: TemplateUpdate) => void;
   redirect: (to: LocationDescriptor) => void;

@@ -109,7 +109,7 @@ export const PortletRecentContributions: React.FC<
       buildSearchParams(),
       convertSearchParamsToOptions,
       routes.SearchPage.withOptions,
-      history.push,
+      (route) => history.push(route),
     );
 
   return (

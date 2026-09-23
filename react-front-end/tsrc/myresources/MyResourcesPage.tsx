@@ -208,7 +208,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   }: SearchContextProps):
     ((searchResult: SearchPageSearchResult) => ReactNode) | undefined => {
     const renderScrapbook = buildRenderScrapbookResult(
-      (key: string) => openLegacyFileEditingPage(key, history, options),
+      (key: string) => openLegacyFileEditingPage(key, history.push, options),
       setScrapbookToBeDeleted,
       (item) => {
         const openLightbox = ({ config }: ViewerLightboxConfig) =>
@@ -413,7 +413,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
                     onClick={() =>
                       openLegacyFileCreatingPage(
                         scrapbookType,
-                        history,
+                        history.push,
                         searchContextProps.searchState.options,
                       )
                     }

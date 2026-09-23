@@ -78,7 +78,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
 
   const history = useHistory<SearchPageHistoryState<FavouritesType>>();
   const [favouritesType, setFavouritesType] = useState<FavouritesType>(
-    getInitialFavouritesType(history),
+    getInitialFavouritesType(history.location.state, history.location.search),
   );
 
   const initialSearchConfig = useMemo<InitialSearchConfig>(() => {
