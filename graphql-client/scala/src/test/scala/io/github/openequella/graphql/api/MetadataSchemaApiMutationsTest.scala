@@ -29,6 +29,7 @@ import io.github.openequella.graphql.api.views.{
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   CREDENTIALS_ADMIN,
+  assertNotFoundError,
   assertAccessDeniedError,
   checkApiError,
   loginToRestInstitution,
@@ -182,7 +183,7 @@ class MetadataSchemaApiMutationsTest
         reference.owner should not be empty
 
         And("the schema can be retrieved by its ID")
-        val schema = MetadataSchemaApi.getById(reference.id).value.value
+        val schema = MetadataSchemaApi.getById(reference.id).value
         getSchemaName(schema).value shouldBe "Test Schema"
 
         And("the schema is not locked for editing")
@@ -302,8 +303,7 @@ class MetadataSchemaApiMutationsTest
         deleteResult.isRight shouldBe true
 
         And("the schema no longer exists")
-        val getResult = MetadataSchemaApi.getById(schemaId).value
-        getResult shouldBe None
+        assertNotFoundError(MetadataSchemaApi.getById(schemaId))
       }
     }
 
@@ -355,7 +355,7 @@ class MetadataSchemaApiMutationsTest
 
         try {
           And("the cloned schema can be retrieved by its new ID")
-          val clonedSchema = MetadataSchemaApi.getById(cloneRef.id).value.value
+          val clonedSchema = MetadataSchemaApi.getById(cloneRef.id).value
           val cloneName    = getSchemaName(clonedSchema)
           cloneName.value should startWith("Copy of ")
           cloneName.value should include("Original Schema")
@@ -387,7 +387,7 @@ class MetadataSchemaApiMutationsTest
     ) {
       Given("a valid metadata schema export")
       val schemaId    = getFirstSchemaId()
-      val exportBytes = MetadataSchemaApi.exportSchema(schemaId).value.value
+      val exportBytes = MetadataSchemaApi.exportSchema(schemaId).value
 
       When("calling importSchema with the exported bytes")
       val importResult = MetadataSchemaApi.importSchema(exportBytes)

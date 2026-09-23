@@ -46,14 +46,20 @@ Extend `PropertyBasedBrowserTest` and `check` your properties. It sets `minSucce
 each evaluation drives a real browser: one successful run is the useful unit of work here, not the
 usual hundred.
 
-`StatefulTest` is where the technique above is implemented — a model, a set of commands, and the
-machinery to run them against a browser and compare. `ShotTest` adds screenshots on failure.
+`StatefulBrowserTest` is where the technique above is implemented — a model, a set of commands, and
+the machinery to run them against a browser and compare; it screenshots the browser when a
+command's verification fails.
+
+`SingleSessionBrowserTest` is not part of that machinery. It is a plain helper for suites whose
+tests are each one self-contained browser session — open a driver, log on, run the body, quit — and
+its only user, `LoginNoticeMenuTest`, is an ordinary ScalaTest suite rather than a property-based
+one.
 
 Run them with:
 
 ```bash
 ./sbt "project autotest" ScalaTest/test
-./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.SanityTest"
+./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.BulkItemTest"
 ```
 
 They are discovered by test framework rather than by package, so a new ScalaTest suite is picked up

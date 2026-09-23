@@ -35,7 +35,8 @@ object CollectionQueries {
     arguments = List(Argument("includeSystem", includeSystem, "Boolean"))
   )
 
-  /** Export a collection, returning a base64 encoded zip file
+  /** Export a collection, returning a base64 encoded zip file. Returns NOT_FOUND if no collection
+    * has that ID.
     */
   def `export`(id: Long, withSecurity: Boolean)(implicit
       encoder0: ArgEncoder[Long],
@@ -48,7 +49,7 @@ object CollectionQueries {
         List(Argument("id", id, "Long!"), Argument("withSecurity", withSecurity, "Boolean!"))
     )
 
-  /** Get the collection ID for a given UUID
+  /** Get the collection ID for a given UUID. Returns NOT_FOUND if no collection has that UUID.
     */
   def idForUuid(value: String)(implicit
       encoder0: ArgEncoder[String]
@@ -56,14 +57,14 @@ object CollectionQueries {
     _root_.caliban.client.SelectionBuilder
       .Field("idForUuid", OptionOf(Scalar()), arguments = List(Argument("value", value, "String!")))
 
-  /** Get a collection by ID
+  /** Get a collection by ID. Returns NOT_FOUND if no collection has that ID.
     */
   def byId[A](id: Long)(innerSelection: SelectionBuilder[CollectionDefinition, A])(implicit
       encoder0: ArgEncoder[Long]
   ): SelectionBuilder[CollectionQueries, scala.Option[A]] = _root_.caliban.client.SelectionBuilder
     .Field("byId", OptionOf(Obj(innerSelection)), arguments = List(Argument("id", id, "Long!")))
 
-  /** Get a collection by UUID
+  /** Get a collection by UUID. Returns NOT_FOUND if no collection has that UUID.
     */
   def byUuid[A](uuid: String)(
       innerSelection: SelectionBuilder[CollectionDefinition, A]

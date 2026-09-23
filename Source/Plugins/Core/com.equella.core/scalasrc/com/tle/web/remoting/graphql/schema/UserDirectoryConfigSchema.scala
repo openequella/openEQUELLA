@@ -57,6 +57,10 @@ class UserDirectoryConfigSchema @Inject() (userDirectoryConfigProvider: UserDire
   private case class UserDirectoryConfigQueryOps(
       @GQLDescription("List the shared secret IDs used by user management plugins")
       sharedSecretIds: () => List[String],
+      @GQLDescription(
+        "List the settings classes of the configurable user management plugins, for use with pluginConfig and setPluginConfig"
+      )
+      settingsClasses: () => ResultWithErrors[List[String]],
       @GQLDescription("Retrieve a UserManagementSettings configuration as a JSON string")
       pluginConfig: GetPluginConfigArgs => ResultWithErrors[String]
   )
@@ -80,6 +84,7 @@ class UserDirectoryConfigSchema @Inject() (userDirectoryConfigProvider: UserDire
   private val queries = Queries(
     userDirectoryConfig = UserDirectoryConfigQueryOps(
       sharedSecretIds = () => userDirectoryConfigProvider.sharedSecretIds,
+      settingsClasses = () => userDirectoryConfigProvider.settingsClasses,
       pluginConfig = args => userDirectoryConfigProvider.pluginConfig(args.settingsClass)
     )
   )

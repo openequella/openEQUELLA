@@ -4,6 +4,7 @@ import com.tle.webtests.framework.factory.RefreshableElement;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.apache.commons.lang3.StringUtils;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
@@ -114,20 +115,41 @@ public final class ExpectedConditions2 {
     };
   }
 
+  /**
+   * Runs a check against an element, giving back null when the element is not there to be checked.
+   * Intended for wait conditions, where null leaves the waiter polling.
+   *
+   * <p>That covers a StaleElementReferenceException, the plain WebDriverException Chrome sometimes
+   * reports instead - see {@link #isChromeStaleNodeException} - and a NoSuchElementException from
+   * looking the element up. Any other exception propagates.
+   */
+  private static <T> T nullIfElementMissing(Supplier<T> check) {
+    try {
+      return check.get();
+    } catch (NoSuchElementException | StaleElementReferenceException e) {
+      return null;
+    } catch (WebDriverException e) {
+      if (!isChromeStaleNodeException(e)) {
+        throw e;
+      }
+      return null;
+    }
+  }
+
+  /** Reports the element when it is visible, and null when it is not - or has gone stale. */
   private static WebElement elementIfVisible(WebElement element) {
-    return element.isDisplayed() ? element : null;
+    return nullIfElementMissing(() -> element.isDisplayed() ? element : null);
   }
 
   public static ExpectedCondition<WebElement> presenceOfElement(final WebElement element) {
-    return new ExpectedCondition<WebElement>() {
+    return new ExpectedCondition<>() {
       @Override
       public WebElement apply(WebDriver driver) {
-        try {
-          element.isDisplayed();
-          return element;
-        } catch (StaleElementReferenceException | NoSuchElementException e) {
-          return null;
-        }
+        return nullIfElementMissing(
+            () -> {
+              element.isDisplayed();
+              return element;
+            });
       }
 
       @Override
@@ -346,21 +368,17 @@ public final class ExpectedConditions2 {
   /** An expectation for checking if the given text is present in the specified element. */
   public static ExpectedCondition<Boolean> textToEqualInElement(
       final SearchContext searchContext, final By locator, final String text) {
-    return new ExpectedCondition<Boolean>() {
+    return new ExpectedCondition<>() {
       private String lastValue;
 
       @Override
       public Boolean apply(WebDriver from) {
-        try {
-          SearchContext realContext = searchContext;
-          if (realContext == null) {
-            realContext = from;
-          }
-          lastValue = realContext.findElement(locator).getText();
-          return lastValue.equals(text);
-        } catch (StaleElementReferenceException e) {
-          return null;
-        }
+        final SearchContext context = searchContext == null ? from : searchContext;
+        return nullIfElementMissing(
+            () -> {
+              lastValue = context.findElement(locator).getText();
+              return lastValue.equals(text);
+            });
       }
 
       @Override
@@ -374,17 +392,16 @@ public final class ExpectedConditions2 {
 
   public static ExpectedCondition<Boolean> textToBePresentInElement(
       final WebElement element, final String text) {
-    return new ExpectedCondition<Boolean>() {
+    return new ExpectedCondition<>() {
       private String lastValue;
 
       @Override
       public Boolean apply(WebDriver from) {
-        try {
-          lastValue = element.getText();
-          return lastValue.contains(text);
-        } catch (StaleElementReferenceException e) {
-          return null;
-        }
+        return nullIfElementMissing(
+            () -> {
+              lastValue = element.getText();
+              return lastValue.contains(text);
+            });
       }
 
       @Override
@@ -493,16 +510,16 @@ public final class ExpectedConditions2 {
    */
   public static ExpectedCondition<Boolean> inputValueToBe(final By locator, final String text) {
 
-    return new ExpectedCondition<Boolean>() {
+    return new ExpectedCondition<>() {
       @Override
       public Boolean apply(WebDriver driver) {
-        try {
-          String inputText =
-              Optional.ofNullable(driver.findElement(locator).getDomProperty("value")).orElse("");
-          return text.equals(inputText);
-        } catch (StaleElementReferenceException e) {
-          return false;
-        }
+        return nullIfElementMissing(
+            () -> {
+              String inputText =
+                  Optional.ofNullable(driver.findElement(locator).getDomProperty("value"))
+                      .orElse("");
+              return text.equals(inputText);
+            });
       }
 
       @Override

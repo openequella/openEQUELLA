@@ -80,14 +80,20 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
   case class CollectionQueryOps(
       @GQLDescription("List all collections")
       list: CollectionListArgs => List[BaseEntityReference],
-      @GQLDescription("Export a collection, returning a base64 encoded zip file")
-      export: CollectionExportArgs => Option[String],
-      @GQLDescription("Get the collection ID for a given UUID")
-      idForUuid: String => Option[Long],
-      @GQLDescription("Get a collection by ID")
-      byId: CollectionByIdArgs => Option[CollectionDefinition],
-      @GQLDescription("Get a collection by UUID")
-      byUuid: CollectionByUuidArgs => Option[CollectionDefinition],
+      @GQLDescription(
+        "Export a collection, returning a base64 encoded zip file. Returns NOT_FOUND if no collection has that ID."
+      )
+      export: CollectionExportArgs => ResultWithErrors[String],
+      @GQLDescription(
+        "Get the collection ID for a given UUID. Returns NOT_FOUND if no collection has that UUID."
+      )
+      idForUuid: String => ResultWithErrors[Long],
+      @GQLDescription("Get a collection by ID. Returns NOT_FOUND if no collection has that ID.")
+      byId: CollectionByIdArgs => ResultWithErrors[CollectionDefinition],
+      @GQLDescription(
+        "Get a collection by UUID. Returns NOT_FOUND if no collection has that UUID."
+      )
+      byUuid: CollectionByUuidArgs => ResultWithErrors[CollectionDefinition],
       @GQLDescription("List the wizard categories in use across all collections")
       categories: () => List[String],
       @GQLDescription("List the collections which use the specified schema")

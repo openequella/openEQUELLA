@@ -7,13 +7,18 @@ import equellatests.instgen.workflow
 import equellatests.pages.search.ManageResourcesPage
 import equellatests.restapi._
 import equellatests.sections.search.{BulkOpConfirm, BulkOperationDialog, ResetToTaskConfigPage}
-import equellatests.{PropertyBasedBrowserTest, SimpleSeleniumBrowser, SimpleTestCase, StatefulTest}
+import equellatests.{
+  PropertyBasedBrowserTest,
+  SimpleSeleniumBrowser,
+  SimpleTestCase,
+  StatefulBrowserTest
+}
 import testng.annotation.NewUIOnly
 import org.scalacheck.{Arbitrary, Gen, Prop}
 import org.scalacheck.Prop._
 
 @NewUIOnly
-class BulkItemTest extends PropertyBasedBrowserTest with StatefulTest with SimpleTestCase {
+class BulkItemTest extends PropertyBasedBrowserTest with StatefulBrowserTest with SimpleTestCase {
 
   object BulkItemOp extends Enumeration {
     type BulkItemOp = Value

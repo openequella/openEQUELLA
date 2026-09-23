@@ -47,7 +47,7 @@ object InternalUserQueries {
       )
     )
 
-  /** Retrieve details of a user based on username
+  /** Retrieve details of a user based on username. Returns NOT_FOUND if no user has that username.
     */
   def byUsername[A](username: String)(
       innerSelection: SelectionBuilder[User, A]
@@ -58,7 +58,7 @@ object InternalUserQueries {
       arguments = List(Argument("username", username, "String!"))
     )
 
-  /** Retrieve details of a user based on unique ID
+  /** Retrieve details of a user based on unique ID. Returns NOT_FOUND if no user has that ID.
     */
   def byId[A](id: String)(innerSelection: SelectionBuilder[User, A])(implicit
       encoder0: ArgEncoder[String]

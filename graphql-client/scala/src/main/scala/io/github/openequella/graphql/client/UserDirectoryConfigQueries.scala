@@ -28,6 +28,12 @@ object UserDirectoryConfigQueries {
   def sharedSecretIds: SelectionBuilder[UserDirectoryConfigQueries, List[String]] =
     _root_.caliban.client.SelectionBuilder.Field("sharedSecretIds", ListOf(Scalar()))
 
+  /** List the settings classes of the configurable user management plugins, for use with
+    * pluginConfig and setPluginConfig
+    */
+  def settingsClasses: SelectionBuilder[UserDirectoryConfigQueries, scala.Option[List[String]]] =
+    _root_.caliban.client.SelectionBuilder.Field("settingsClasses", OptionOf(ListOf(Scalar())))
+
   /** Retrieve a UserManagementSettings configuration as a JSON string
     */
   def pluginConfig(settingsClass: String)(implicit

@@ -1,5 +1,7 @@
 package com.tle.webtests.test.contribute.controls.asc;
 
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertEqualsNoOrder;
 import static org.testng.Assert.assertFalse;
@@ -8,6 +10,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.AbstractPage;
 import com.tle.webtests.pageobject.ErrorPage;
@@ -41,7 +44,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 import testng.annotation.RetryTest;
@@ -1092,14 +1094,11 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
    * to retrieve any output values.
    */
   private String getAscMessage() {
-    By ascMessageXpath = By.xpath("//div[@id='ascMessage']/span");
-    WebDriverWait wait = getWaiter();
-    wait.until(ExpectedConditions.visibilityOfElementLocated(ascMessageXpath));
-    return wait.until(d -> d.findElement(ascMessageXpath).getText());
+    return $("#ascMessage > span").shouldBe(visible).getText();
   }
 
-  private WebElement getAscMessage1() {
-    return context.getDriver().findElement(By.xpath("//div[@id='ascMessage1']/span"));
+  private SelenideElement getAscMessage1() {
+    return $("#ascMessage1 > span");
   }
 
   /**
@@ -1120,10 +1119,7 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
 
   /** Takes the id of the select element and the value of the option you want to select. */
   private void ascSelectDropdown(String id, String optText) {
-    WebDriverWait wait = new WebDriverWait(context.getDriver(), Duration.ofSeconds(30));
-    wait.until(ExpectedConditions.presenceOfElementLocated(By.id(id)));
-    Select dropdown = new Select(context.getDriver().findElement(By.id(id)));
-    dropdown.selectByVisibleText(optText);
+    $(By.id(id)).selectOption(optText);
   }
 
   private void clickAscCheckbox(String id, boolean enable) {

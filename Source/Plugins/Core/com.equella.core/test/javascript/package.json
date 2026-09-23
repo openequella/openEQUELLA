@@ -15,9 +15,9 @@
   "devDependencies": {
     "@types/jest": "30.0.0",
     "@types/rewire": "2.5.30",
-    "babel-jest": "30.4.1",
-    "jest": "30.4.2",
-    "jest-config": "30.4.2",
+    "babel-jest": "30.5.1",
+    "jest": "30.5.1",
+    "jest-config": "30.5.1",
     "rewire": "9.0.1",
     "ts-jest": "29.4.12",
     "typescript": "6.0.3"

@@ -40,3 +40,6 @@ Source/Plugins/Core/com.equella.reporting/lib
 
 # Per-developer Claude Code settings (shared settings go in .claude/settings.json)
 /.claude/settings.local.json
+
+# Checkstyle report (created by npm run check:java)
+checkstyle-report.txt

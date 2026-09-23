@@ -147,7 +147,7 @@ than by package, so a new ScalaTest suite is picked up wherever it lives.
 `testOnly` has to name the configuration too:
 
 ```bash
-./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.SanityTest"
+./sbt "project autotest" "ScalaTest/testOnly equellatests.tests.BulkItemTest"
 ```
 
 Note that `testOnly` does **not** work for the TestNG side: sbt-testng-plugin ignores the filter and
@@ -221,8 +221,27 @@ The report lands in `target/coverage-report/index.html`.
 ## Writing tests
 
 - New tests go in `src/test/scala`, under ScalaTest.
-- Use the page-object pattern — see the existing objects under
-  `src/test/java/com/tle/webtests/pageobject/`.
-- Prefer semantic and ARIA locators, then `data-testid`, then text. Avoid XPath.
+- Use the page-object pattern. New Scala page objects belong under
+  `src/test/scala/io/github/openequella/pages/`; the Java ones under
+  `src/test/java/com/tle/webtests/pageobject/` are the older set, still in wide use.
+- Follow the locator priority below.
 - Wait explicitly for what you need; never sleep.
 - For property-based tests over browser state, see [docs/statefultesting.md](docs/statefultesting.md).
+
+### Locator strategy
+
+Locator choice drives both flakiness and how much the suite tells you about accessibility, so prefer
+them in this order:
+
+| Priority             | Locator type                        | Example                                          | Why                                                                                       |
+| -------------------- | ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| **1. Semantic/ARIA** | `[aria-label]`, `[role]`, `[title]` | `By.cssSelector("[aria-label='Submit']")`        | Mimics a screen reader. If this breaks, accessibility is broken - which is worth knowing. |
+| **2. Test IDs**      | `[data-testid]`                     | `By.cssSelector("[data-testid='login-button']")` | Dedicated QA hooks that don't move with CSS or layout.                                    |
+| **3. Text content**  | `linkText`, `partialLinkText`       | `By.linkText("Submit")`                          | User-centric, but fragile under i18n.                                                     |
+| **4. Unique IDs**    | `By.id`                             | `By.id("submit-btn")`                            | Fast, but often absent or auto-generated in the New UI.                                   |
+| **5. CSS selectors** | `By.cssSelector`                    | `By.cssSelector(".main-nav .login-btn")`         | Structural, so it breaks when the structure moves. Keep them short and specific.          |
+| **6. XPath**         | `By.xpath`                          | `By.xpath("//button[text()='Submit']")`          | Last resort, for parent-child traversals CSS genuinely cannot express.                    |
+
+**Don't use XPath unless nothing else will do.** If an element is hard to target, the better fix is
+usually to give it an `aria-label` or a `data-testid` in the UI code - that improves the product as
+well as the test.

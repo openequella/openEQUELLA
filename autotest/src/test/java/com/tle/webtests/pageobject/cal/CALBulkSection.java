@@ -14,6 +14,6 @@ public class CALBulkSection extends AbstractPage<CALBulkSection> {
 
   public CALRolloverDialog rollover() {
     BulkActionDialog dialog = bulk.executeCommandPage("rollover");
-    return new CALRolloverDialog(dialog).get();
+    return new CALRolloverDialog(dialog, bulk).get();
   }
 }

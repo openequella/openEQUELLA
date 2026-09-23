@@ -21,7 +21,7 @@ Test / unmanagedResourceDirectories += baseDirectory.value / "config" / "resourc
 lazy val IntegTester = project in file("IntegTester")
 
 val circeVersion  = "0.14.12"
-val http4sVersion = "0.23.36"
+val http4sVersion = "0.23.37"
 val catsVersion   = "2.13.0"
 
 libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.15" classifier "runtime"
@@ -34,7 +34,7 @@ libraryDependencies ++= Seq(
   "commons-httpclient" % "commons-httpclient" % "3.1"    % Test,
   // Drives the property-based suites under `equellatests`. ScalaTest itself comes from
   // CommonSettings; scalacheck-1-19 is the ScalaTest 3.2.20 <-> ScalaCheck 1.19 bridge.
-  "org.scalacheck"    %% "scalacheck"      % "1.19.0"   % Test,
+  "org.scalacheck"    %% "scalacheck"      % "1.20.0"   % Test,
   "org.scalatestplus" %% "scalacheck-1-19" % "3.2.20.0" % Test
 )
 
@@ -49,8 +49,8 @@ libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.20.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.46.0",
-  "com.codeborne"             % "selenide"             % "7.17.0",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.49.0",
+  "com.codeborne"             % "selenide"             % "7.18.1",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
@@ -138,6 +138,11 @@ ScalaTest / testOptions += Tests.Argument(
   (target.value / "scalatest-junitreports").absolutePath
 )
 
+// Specifying -u above leaves ScalaTest with no standard-out reporter, so without an explicit -o
+// the logs carry only the run summary - not which test failed, or why. D adds durations, F full
+// stack traces.
+ScalaTest / testOptions += Tests.Argument(TestFrameworks.ScalaTest, "-oDF")
+
 // The TestNG suites have long been run strictly sequentially (see `threadCount: 1` in
 // suites/all.yaml), and every config that is actually used sets `tests.parallel = false`.
 // Honouring the same key for both keeps the ScalaTest suites in step, which is what isolates the ones
@@ -187,7 +192,10 @@ installOptions := {
     dbhost = db.getString("host"),
     dbuser = db.getString("user"),
     dbpassword = db.getString("password"),
-    auditLevel = ic.getString("auditLevel")
+    auditLevel = ic.getString("auditLevel"),
+    memoryMin = ic.getString("memory.min"),
+    memoryMax = ic.getString("memory.max"),
+    extraJavaOpts = ic.getString("javaopts.extra")
   )
 }
 
