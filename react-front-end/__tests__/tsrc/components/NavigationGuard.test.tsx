@@ -25,6 +25,11 @@ const mockBlockNavigationWithBrowser = jest.spyOn(
 );
 
 describe("<NavigationGuard />", () => {
+  // The guard now restores whatever handler it found, so each test needs a known starting point.
+  afterEach(() => {
+    window.onbeforeunload = null;
+  });
+
   // 'useBlocker' only works inside a data router, so the guard is rendered within one.
   const renderComponent = (when: boolean) => {
     const router = createMemoryRouter([

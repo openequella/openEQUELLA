@@ -41,12 +41,15 @@ const ROUTER_STATE_KEY = "usr";
  */
 export const updateHistoryState = <T>(update: Partial<T>): void => {
   const current = window.history.state ?? {};
+  const recorded = current[ROUTER_STATE_KEY];
+
+  // Location state may be any value - `navigate(to, { state: "anything" })` is legal - so only
+  // merge into what is already there when it is something that can be merged with.
+  const mergeInto =
+    typeof recorded === "object" && recorded !== null ? recorded : {};
 
   window.history.replaceState(
-    {
-      ...current,
-      [ROUTER_STATE_KEY]: { ...current[ROUTER_STATE_KEY], ...update },
-    },
+    { ...current, [ROUTER_STATE_KEY]: { ...mergeInto, ...update } },
     "",
   );
 };

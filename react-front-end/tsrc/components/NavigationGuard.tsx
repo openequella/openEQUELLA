@@ -56,9 +56,11 @@ export const NavigationGuard = ({ when }: NavigationGuardProps) => {
    * Do not handle this event when this component will unmount.
    */
   useEffect(() => {
+    const previousHandler = window.onbeforeunload;
     blockNavigationWithBrowser(when);
+
     return () => {
-      window.onbeforeunload = null;
+      window.onbeforeunload = previousHandler;
     };
   }, [when]);
 

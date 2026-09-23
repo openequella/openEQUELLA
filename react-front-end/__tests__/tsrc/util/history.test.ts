@@ -67,6 +67,17 @@ describe("updateHistoryState", () => {
     });
   });
 
+  it("replaces recorded state that cannot be merged into", () => {
+    // Location state may be any value, so what is already there is not necessarily an object.
+    window.history.replaceState({ [ROUTER_STATE_KEY]: "not an object" }, "");
+
+    updateHistoryState({ customData: { favouritesType: "searches" } });
+
+    expect(recordedState()).toEqual({
+      customData: { favouritesType: "searches" },
+    });
+  });
+
   it("copes with there being no History state yet", () => {
     updateHistoryState({ customData: { myResourcesType: "Archive" } });
 

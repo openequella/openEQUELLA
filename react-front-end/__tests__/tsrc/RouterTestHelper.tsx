@@ -24,6 +24,10 @@ import {
   useLocation,
 } from "react-router";
 
+/**
+ * An arbitrary origin, needed only because the `URL` constructor requires one to resolve a
+ * relative path. The value itself is irrelevant - only the pathname, search and hash are kept.
+ */
 const TEST_ORIGIN = "http://localhost";
 
 /**
