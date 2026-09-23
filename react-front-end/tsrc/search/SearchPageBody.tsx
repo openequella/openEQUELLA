@@ -33,7 +33,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useHistory } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { getBaseUrl } from "../AppConfig";
 import { DateRangeSelector } from "../components/DateRangeSelector";
 import MessageInfo, { MessageInfoVariant } from "../components/MessageInfo";
@@ -229,7 +229,8 @@ export const SearchPageBody = ({
   const { advancedSearches } = searchSettings;
 
   const { currentUser } = useContext(AppContext);
-  const history = useHistory();
+  const navigate = useNavigate();
+  const location = useLocation();
   const searchBarRef = useRef<HTMLDivElement>(null);
 
   const [snackBar, setSnackBar] = useState<SnackBarDetails>({
@@ -272,7 +273,7 @@ export const SearchPageBody = ({
   );
 
   const navigationWithHistory = (config: SearchPageNavigationConfig) =>
-    navigateTo(config, history.push);
+    navigateTo(config, navigate);
 
   const handleAdvancedSearchChanged = (
     advancedSearch: OEQ.Common.BaseEntitySummary | null,
@@ -616,8 +617,7 @@ export const SearchPageBody = ({
             advancedSearches={advancedSearches}
             onSelectionChange={handleAdvancedSearchChanged}
             value={advancedSearches.find(
-              ({ uuid }) =>
-                uuid === getAdvancedSearchIdFromLocation(history.location),
+              ({ uuid }) => uuid === getAdvancedSearchIdFromLocation(location),
             )}
           />
         ),

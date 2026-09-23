@@ -38,7 +38,7 @@ import * as A from "fp-ts/Array";
 import HTMLReactParser from "html-react-parser";
 import * as React from "react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import { Date as DateDisplay } from "../../components/Date";
 import { HashLink } from "../../components/HashLink";
@@ -244,7 +244,7 @@ export default function SearchResult({
     bookmark?.id,
   );
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const [drmDialog, setDrmDialog] = useState<React.JSX.Element | undefined>(
     undefined,
@@ -399,7 +399,7 @@ export default function SearchResult({
     const { url, onClick } = buildOpenSummaryPageHandler(
       uuid,
       version,
-      history.push,
+      navigate,
     );
 
     return (

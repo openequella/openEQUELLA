@@ -20,7 +20,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import AddIcon from "@mui/icons-material/Add";
 import { pipe } from "fp-ts/function";
 import { useCallback, useContext } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import { AppContext } from "../../mainui/App";
@@ -49,7 +49,7 @@ interface PortletCreationListProps {
 export const PortletCreationList = ({
   creatablePortletTypes,
 }: PortletCreationListProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { appErrorHandler } = useContext(AppContext);
 
   const createPortlet = useCallback(
@@ -59,9 +59,9 @@ export const PortletCreationList = ({
           () => getLegacyPortletCreationPageRoute(portletType),
           (e) => sprintf(failedToOpenCreationPage, `${e}`),
         ),
-        TE.match(appErrorHandler, (route) => history.push(route)),
+        TE.match(appErrorHandler, (route) => navigate(route)),
       )(),
-    [appErrorHandler, history],
+    [appErrorHandler, navigate],
   );
 
   return A.isNonEmpty(creatablePortletTypes) ? (

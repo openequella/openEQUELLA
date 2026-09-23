@@ -22,7 +22,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { BrowserRouter } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import { getRouterBaseName } from "../AppConfig";
 import MessageInfo from "../components/MessageInfo";
 import { getOeqTheme } from "../modules/ThemeModule";
@@ -53,23 +53,30 @@ interface NewPageProps {
    * A New UI page such as SearchPage.tsx.
    */
   children: ReactNode;
-  /**
-   * Whether to refresh the page when navigating to different route.
-   */
-  forceRefresh?: boolean;
 }
 
 /**
  * A wrapper component which is typically used in the environment where Old UI and New UI pages
  * are mixed.
  */
-const NewPage = ({ children, forceRefresh = false }: NewPageProps) => (
-  <ThemeProvider theme={getOeqTheme()}>
-    <BrowserRouter basename={getRouterBaseName()} forceRefresh={forceRefresh}>
-      {children}
-    </BrowserRouter>
-  </ThemeProvider>
-);
+const NewPage = ({ children }: NewPageProps) => {
+  // Each entry page wraps a single, fixed page for the lifetime of the mount, so the router is
+  // built once - rebuilding it on any later render would discard the navigation state.
+  const routerRef =
+    React.useRef<ReturnType<typeof createBrowserRouter>>(undefined);
+  if (!routerRef.current) {
+    routerRef.current = createBrowserRouter(
+      [{ path: "*", element: children }],
+      { basename: getRouterBaseName() },
+    );
+  }
+
+  return (
+    <ThemeProvider theme={getOeqTheme()}>
+      <RouterProvider router={routerRef.current} />
+    </ThemeProvider>
+  );
+};
 
 interface AppProps {
   entryPage: EntryPage;
@@ -169,10 +176,12 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
           </NewPage>
         ),
         settingsPage: () => (
-          // When SettingsPage is used in old UI, each route change should trigger a refresh
-          // for the whole page because there are no React component matching routes.
-          <NewPage forceRefresh>
-            <SettingsPage updateTemplate={nop} isReloadNeeded={false} />
+          <NewPage>
+            <SettingsPage
+              updateTemplate={nop}
+              isReloadNeeded={false}
+              useFullPageLinks
+            />
           </NewPage>
         ),
         hierarchyPage: () => (

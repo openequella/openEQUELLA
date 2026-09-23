@@ -26,7 +26,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useHistory } from "react-router";
+import { useLocation } from "react-router";
 import { AppContext } from "../mainui/App";
 import { NEW_FAVOURITES_PATH } from "../mainui/routes";
 import type { TemplateUpdateProps } from "../mainui/Template";
@@ -54,6 +54,7 @@ import {
   type SearchPageRefinePanelConfig,
 } from "../search/SearchPageHelper";
 import type { SearchPageSearchResult } from "../search/SearchPageReducer";
+import { updateHistoryState } from "../util/history";
 import { languageStrings } from "../util/langstrings";
 import FavouritesSelector from "./components/FavouritesSelector";
 import {
@@ -66,7 +67,6 @@ import {
   isFavouritesResources,
   listFavouriteSearches,
   SORT_ORDER_ADDED_AT,
-  writeFavouritesTypeToHistory,
 } from "./FavouritesPageHelper";
 
 const { title } = languageStrings.favourites;
@@ -76,9 +76,11 @@ const { title: favouritesSelectorTitle } =
 const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const { currentUser } = useContext(AppContext);
 
-  const history = useHistory<SearchPageHistoryState<FavouritesType>>();
+  const location = useLocation();
+  const favouritesHistoryState = location.state as
+    SearchPageHistoryState<FavouritesType> | undefined;
   const [favouritesType, setFavouritesType] = useState<FavouritesType>(
-    getInitialFavouritesType(history.location.state, history.location.search),
+    getInitialFavouritesType(favouritesHistoryState, location.search),
   );
 
   const initialSearchConfig = useMemo<InitialSearchConfig>(() => {
@@ -101,7 +103,9 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
     ({ search }: SearchContextProps) =>
     (value: FavouritesType) => {
       setFavouritesType(value);
-      writeFavouritesTypeToHistory(value, history);
+      updateHistoryState<SearchPageHistoryState<FavouritesType>>({
+        customData: { favouritesType: value },
+      });
       search(defaultFavouritesPageOptions);
     };
 

@@ -24,7 +24,7 @@ import * as O from "fp-ts/Option";
 import * as S from "fp-ts/string";
 import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
-import { Location } from "history";
+import { Location } from "react-router";
 import * as t from "io-ts";
 import * as td from "io-ts-types";
 import { pick } from "lodash";

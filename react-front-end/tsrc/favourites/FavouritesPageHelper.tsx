@@ -19,7 +19,6 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import * as H from "history";
 import type { ReactNode } from "react";
 import {
   FAVOURITES_TYPE_PARAM,
@@ -212,23 +211,3 @@ export const getInitialFavouritesType = (
     O.alt(() => getFavouriteTypeFromSearchParams(new URLSearchParams(search))),
     O.getOrElse<FavouritesType>(() => "resources"),
   );
-
-/**
- * Write the value of favourites type to History custom data.
- *
- * @param favouritesType The type of Favourites.
- * @param history The history to write to.
- */
-export const writeFavouritesTypeToHistory = (
-  favouritesType: FavouritesType,
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
-) =>
-  history.replace({
-    ...history.location,
-    state: {
-      ...history.location.state,
-      customData: {
-        favouritesType,
-      },
-    },
-  });

@@ -17,7 +17,7 @@
  */
 import * as React from "react";
 import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 /**
  * How long to keep watching for the target element before giving up.
