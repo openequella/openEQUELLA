@@ -92,7 +92,7 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(AbstractItemlikeListAttachmentDisplaySection.class);
   private static final IncludeFile JS =
-      new IncludeFile(resources.url("scripts/itemlistattachments.js"));
+      new IncludeFile(resources.url("scripts/itemlistattachments.js"), JQueryUIEffects.FADE);
   private static final JSCallAndReference ATTACHMENT_LIST_CLASS =
       new ExternallyDefinedFunction("ItemListAttachments", JS);
   private static final JSCallable TOGGLE =
@@ -297,15 +297,15 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
 
   private TagState createAttDivState(final SimpleElementId attId) {
     final TagState attDivState = new TagState(attId);
-    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("blind"));
+    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("fade"));
     attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("transfer"));
     return attDivState;
   }
 
   private Map<String, Object> getEffectMap() {
     final Map<String, Object> params = Maps.newHashMap();
-    params.put("showEffect", "blind");
-    params.put("hideEffect", "blind");
+    params.put("showEffect", "fade");
+    params.put("hideEffect", "fade");
     return params;
   }
 

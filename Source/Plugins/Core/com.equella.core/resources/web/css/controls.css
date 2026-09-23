@@ -100,29 +100,29 @@
 }
 
 /************************/
+/* The language <select> is intentionally not width:100%. multieditbox.css
+   sizes it at 100px. A percentage width measures as 0 while the control is
+   hidden, and stylish-select copies that onto the visible dropdown. On a
+   full page load the same percentage resolves to the whole text field. */
 .wizard-controls .multieditbox input[type="text"],
-.wizard-controls .multieditbox select,
 .wizard-controls .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent1 .multieditbox input[type="text"],
-.wizard-controls .indent1 .multieditbox select,
 .wizard-controls .indent1 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent2 .multieditbox input[type="text"],
-.wizard-controls .indent2 .multieditbox select,
 .wizard-controls .indent2 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent3 .multieditbox input[type="text"],
-.wizard-controls .indent3 .multieditbox select,
 .wizard-controls .indent3 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
