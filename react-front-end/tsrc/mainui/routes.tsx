@@ -94,7 +94,6 @@ export type NavigateTo = (to: string) => void;
 export interface BaseOEQRouteComponentProps {
   updateTemplate: (edit: TemplateUpdate) => void;
   redirect: (to: LocationDescriptor) => void;
-  setPreventNavigation: (b: boolean) => void;
   isReloadNeeded: boolean;
 }
 

@@ -35,7 +35,6 @@ describe("<ProtectedPage/>", () => {
     newUIProps: {
       updateTemplate: jest.fn(),
       redirect: jest.fn(),
-      setPreventNavigation: jest.fn(),
       isReloadNeeded: false,
     },
     path: path,

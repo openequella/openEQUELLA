@@ -45,7 +45,6 @@ import {
 } from "../modules/SecurityModule";
 import { AppContext } from "./App";
 import ErrorPage from "./ErrorPage";
-import { defaultNavMessage, NavAwayDialog } from "./PreventNavigation";
 import ProtectedPage from "./ProtectedPage";
 import {
   BaseOEQRouteComponentProps,
@@ -81,11 +80,6 @@ if (renderData?.analyticsId != null) {
   ReactGA.initialize(renderData.analyticsId);
 }
 
-const beforeunload = function (e: BeforeUnloadEvent) {
-  e.returnValue = "Are you sure?";
-  return "Are you sure?";
-};
-
 const removeLegacyCss = (): void => {
   const head = document.getElementsByTagName("head")[0];
   const legacyCss = window.document.querySelector(
@@ -104,33 +98,11 @@ export default function IndexPage() {
   const [fullPageError, setFullPageError] = React.useState<ErrorResponse>();
   const errorShowing = React.useRef(false);
 
-  const [navAwayCallback, setNavAwayCallback] = React.useState<{
-    message: string;
-    cb: (confirm: boolean) => void;
-  }>();
-
-  const [preventNavMessage, setPreventNavMessage] = React.useState<string>();
-
   const [templateProps, setTemplateProps] = React.useState<TemplateProps>({
     title: "",
     fullscreenMode: "NO", // Match default on the server to avoid superfluous template updates
     children: [],
   });
-
-  const setPreventNavigation = React.useCallback(
-    (prevent: boolean) => {
-      const message = prevent ? defaultNavMessage() : undefined;
-      if (message) {
-        window.addEventListener("beforeunload", beforeunload, false);
-      } else {
-        window.removeEventListener("beforeunload", beforeunload, false);
-      }
-      setPreventNavMessage(message);
-    },
-    [setPreventNavMessage],
-  );
-
-  const nonBlankNavMessage = preventNavMessage ? preventNavMessage : "";
 
   const updateTemplate = React.useCallback((edit: TemplateUpdate) => {
     setTemplateProps((tp) => {
@@ -144,10 +116,9 @@ export default function IndexPage() {
       ...p,
       updateTemplate,
       redirect: p.history.push,
-      setPreventNavigation,
       isReloadNeeded: !renderData?.newUI, // Indicate that new UI is displayed but not enabled.
     }),
-    [setPreventNavigation, updateTemplate],
+    [updateTemplate],
   );
 
   const errorCallback = React.useCallback((err: ErrorResponse) => {
@@ -316,29 +287,15 @@ export default function IndexPage() {
   return (
     <BrowserRouter
       basename={getRouterBaseName()}
-      getUserConfirmation={(message, cb) => {
-        if (errorShowing.current) {
-          errorShowing.current = false;
-          setFullPageError(undefined);
-          cb(true);
-        } else {
-          setNavAwayCallback({ message, cb });
-        }
+      getUserConfirmation={(_, cb) => {
+        // A navigation away from a full page error is always allowed to proceed; the error is
+        // simply cleared on the way past.
+        errorShowing.current = false;
+        setFullPageError(undefined);
+        cb(true);
       }}
     >
-      <Prompt
-        when={Boolean(preventNavMessage) || errorShowing.current}
-        message={nonBlankNavMessage}
-      />
-      <NavAwayDialog
-        open={Boolean(navAwayCallback)}
-        message={nonBlankNavMessage}
-        navigateConfirm={(confirm) => {
-          if (navAwayCallback) navAwayCallback.cb(confirm);
-          if (confirm) setPreventNavMessage(undefined);
-          setNavAwayCallback(undefined);
-        }}
-      />
+      <Prompt when={errorShowing.current} message="" />
       <Template {...templateProps}>
         <React.Suspense fallback={<>loading</>}>
           <Switch>

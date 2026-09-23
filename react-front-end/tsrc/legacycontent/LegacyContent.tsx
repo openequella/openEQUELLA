@@ -112,7 +112,6 @@ export const LegacyContent = React.memo(function LegacyContent({
   pathname,
   search,
   redirect,
-  setPreventNavigation,
   updateTemplate,
   isReloadNeeded,
 }: LegacyContentProps) {
@@ -164,7 +163,6 @@ export const LegacyContent = React.memo(function LegacyContent({
               pathname: "/" + href.substr(0, ind),
               search: href.substr(ind),
             };
-      setPreventNavigation(false);
       redirect(redirloc);
     }
   };
