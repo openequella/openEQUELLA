@@ -23,6 +23,7 @@ import io.github.openequella.graphql.{Client, ClientConfiguration}
 import org.scalatest.Assertions.fail
 import org.scalatest.matchers.must.Matchers.have
 import org.scalatest.matchers.should.Matchers.{a, convertToAnyShouldWrapper}
+import org.scalatest.prop.TableFor1
 import org.scalatest.prop.Tables.Table
 import sttp.model.Uri
 
@@ -213,7 +214,7 @@ object TestHelper {
     * session:
     *
     * {{{
-    * CollectionDefinitionApi.getById(id)(sessionInOtherInstitution()) shouldBe Right(None)
+    * assertNotFoundError(CollectionDefinitionApi.getById(id)(sessionInOtherInstitution()))
     * }}}
     *
     * Entity IDs are globally unique, so a by-ID lookup which is not institution filtered hands this
@@ -273,9 +274,19 @@ object TestHelper {
     }
   }
 
+  /** Retrieve the specified item with the provided getter, or None if not found. Any other error is
+    * a real failure and is reported as such rather than being mistaken for "no match".
+    */
+  def getIfPresent[I, T](name: String, id: I)(getter: I => Either[List[ApiError], T]): Option[T] =
+    getter(id) match {
+      case Right(item)                                                  => Some(item)
+      case Left(errors) if errors.exists(_.isInstanceOf[NotFoundError]) => None
+      case Left(errors) => fail(s"Retrieving $name $id failed: $errors")
+    }
+
   /** Special characters to test in queries.
     */
-  val specialCharacters = Table(
+  val specialCharacters: TableFor1[String] = Table(
     "char",
     "!",
     "@",

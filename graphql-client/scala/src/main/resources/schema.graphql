@@ -510,13 +510,13 @@ type CollectionMutations {
 type CollectionQueries {
   "List all collections"
   list("Whether to include 'system type' collections such as the \"My Content\" collection backing the Scrapbook. Defaults to false if not provided." includeSystem: Boolean): [BaseEntityReference!]!
-  "Export a collection, returning a base64 encoded zip file"
+  "Export a collection, returning a base64 encoded zip file. Returns NOT_FOUND if no collection has that ID."
   export("ID of the collection to export" id: Long!, "Whether to include security information in the export" withSecurity: Boolean!): String
-  "Get the collection ID for a given UUID"
+  "Get the collection ID for a given UUID. Returns NOT_FOUND if no collection has that UUID."
   idForUuid(value: String!): Long
-  "Get a collection by ID"
+  "Get a collection by ID. Returns NOT_FOUND if no collection has that ID."
   byId("ID of the collection" id: Long!): CollectionDefinition
-  "Get a collection by UUID"
+  "Get a collection by UUID. Returns NOT_FOUND if no collection has that UUID."
   byUuid("UUID of the collection" uuid: String!): CollectionDefinition
   "List the wizard categories in use across all collections"
   categories: [String!]!
@@ -839,11 +839,11 @@ type MetadataSchemaMutations {
 type MetadataSchemaQueries {
   "List all metadata schemas"
   list("Whether to include 'system type' metadata schemas such as the \"My Content\" schema backing the Scrapbook. Defaults to false if not provided." includeSystem: Boolean): [BaseEntityReference!]!
-  "Export a metadata schema, returning a base64 encoded zip file"
+  "Export a metadata schema, returning a base64 encoded zip file. Returns NOT_FOUND if no metadata schema has that ID."
   export("ID of the metadata schema to export" id: Long!, "Whether to include security information in the export" withSecurity: Boolean!): String
-  "Get the metadata schema ID for a given UUID"
+  "Get the metadata schema ID for a given UUID. Returns NOT_FOUND if no metadata schema has that UUID."
   idForUuid(value: String!): Long
-  "Get a metadata schema by ID"
+  "Get a metadata schema by ID. Returns NOT_FOUND if no metadata schema has that ID."
   byId("ID of the metadata schema" id: Long!): MetadataSchema
   "Get the uses of a metadata schema by ID"
   uses("ID of the metadata schema" id: Long!): [BaseEntityReference!]!

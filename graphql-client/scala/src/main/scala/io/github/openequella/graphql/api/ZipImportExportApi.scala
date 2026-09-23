@@ -39,16 +39,16 @@ trait ZipImportExportApi[Q, M] extends NestedApi[Q, M] {
   /** Executes an export query and decodes the base64-encoded ZIP result to bytes.
     *
     * @param exportQuery
-    *   A selection that returns an optional base64 string representing a ZIP file.
+    *   A selection that returns a base64 string representing a ZIP file.
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of errors or an optional `Array[Byte]` containing the ZIP file contents.
+    *   The ZIP file contents, or a [[NotFoundError]] if the entity cannot be resolved.
     */
   protected def exportZip(
       exportQuery: SelectionBuilder[Q, Option[String]]
-  )(implicit cfg: ClientConfiguration): Either[List[ApiError], Option[Array[Byte]]] =
-    query(exportQuery).map(_.map(Base64.getDecoder.decode))
+  )(implicit cfg: ClientConfiguration): Either[List[ApiError], Array[Byte]] =
+    flatQuery(exportQuery).map(Base64.getDecoder.decode)
 
   /** Encodes a ZIP file as base64, builds the import mutation, and executes it.
     *
