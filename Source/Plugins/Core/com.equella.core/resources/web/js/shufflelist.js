@@ -73,8 +73,7 @@
 			}
 
 			// Locate the entry row of a clicked row action, and the table holding it.
-			function locateRow(action)
-			{
+      const locateRow = (action) =>	{
 				const row = $(action).closest('tr');
 				return { row, table: row.closest('table.shuffle') };
 			}
