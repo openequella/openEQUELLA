@@ -39,9 +39,9 @@ import HTMLReactParser from "html-react-parser";
 import * as React from "react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useHistory } from "react-router";
-import { HashLink } from "react-router-hash-link";
 import { sprintf } from "sprintf-js";
 import { Date as DateDisplay } from "../../components/Date";
+import { HashLink } from "../../components/HashLink";
 import HighlightField from "../../components/HighlightField";
 import MetadataRow from "../../components/MetadataRow";
 import { OEQLink } from "../../components/OEQLink";
@@ -351,10 +351,7 @@ export default function SearchResult({
 
       {commentCount > 0 && isMdUp && (
         <Typography component="span">
-          <HashLink
-            to={`${routes.ViewItem.to(uuid, version)}#comments-list`}
-            smooth
-          >
+          <HashLink to={`${routes.ViewItem.to(uuid, version)}#comments-list`}>
             {formatSize(commentCount, commentStrings)}
           </HashLink>
         </Typography>
