@@ -138,10 +138,14 @@ class TLEGroupSchema @Inject() (tleGroupProvider: TLEGroupProvider) extends Sche
 
   @GQLName("InternalGroupQueries")
   case class InternalGroupQueryOps(
-      @GQLDescription("Retrieve a group by its unique ID")
-      byId: GroupByIdArgs => Option[InternalGroup],
-      @GQLDescription("Retrieve a group by its name")
-      byName: GroupByNameArgs => Option[InternalGroup],
+      @GQLDescription(
+        "Retrieve a group by its unique ID. Returns NOT_FOUND if no group has that ID."
+      )
+      byId: GroupByIdArgs => ResultWithErrors[InternalGroup],
+      @GQLDescription(
+        "Retrieve a group by its name. Returns NOT_FOUND if no group has that name."
+      )
+      byName: GroupByNameArgs => ResultWithErrors[InternalGroup],
       @GQLDescription(
         "List all groups at a specific level in the hierarchy determined by the parent ID - or none for the root."
       )

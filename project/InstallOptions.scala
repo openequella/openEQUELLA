@@ -19,7 +19,10 @@ case class InstallOptions(
     dbname: String,
     dbuser: String,
     dbpassword: String,
-    auditLevel: String
+    auditLevel: String,
+    memoryMin: String,
+    memoryMax: String,
+    extraJavaOpts: String
 ) {
   def writeXML(xmlFile: File, baseInstall: File) = {
     val optXml = <commands>
@@ -58,7 +61,7 @@ case class InstallOptions(
         <context>/</context>
         <javaopts>-Xss2m -Dequella.autotest=true -Duser.timezone=Australia/Hobart {
       jacoco.map(_.opts).getOrElse("")
-    }</javaopts>
+    } {extraJavaOpts}</javaopts>
       </webserver>
       <service>
         <port>3000</port>
@@ -67,8 +70,8 @@ case class InstallOptions(
         <connection>false</connection>
       </proxy>
       <memory>
-        <min>96m</min>
-        <max>512m</max>
+        <min>{memoryMin}</min>
+        <max>{memoryMax}</max>
       </memory>
       <imagemagick>
         <path>/opt/imagemagick</path>

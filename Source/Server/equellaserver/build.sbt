@@ -17,21 +17,21 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
-val TomcatVersion             = "9.0.121"
+val TomcatVersion             = "9.0.122"
 val axis2Version              = "2.0.1"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.12"
-val fs2Version                = "3.13.0"
+val fs2Version                = "3.14.0"
 val guiceVersion              = "6.0.0"
 val jsassVersion              = "5.11.1"
-val jsoupVersion              = "1.23.1"
+val jsoupVersion              = "1.23.2"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
 val tikaVersion               = "3.3.2"
 val luceneVersion             = "10.5.1"
-val nettyVersion              = "4.2.17.Final"
+val nettyVersion              = "4.2.18.Final"
 val rampartVersion            = "1.8.0"
 
 libraryDependencies ++= Seq(
@@ -50,7 +50,7 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
-  "com.auth0" % "java-jwt" % "4.6.0",
+  "com.auth0" % "java-jwt" % "4.6.1",
   "com.auth0" % "jwks-rsa" % "0.24.1"
 )
 
@@ -84,9 +84,9 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
-  "com.google.api-client"         % "google-api-client"           % "2.9.0",
+  "com.google.api-client"         % "google-api-client"           % "2.9.1",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260817-2.0.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260902-2.0.0",
   "com.google.code.gson"          % "gson"                        % "2.14.0",
   "com.google.guava"              % "guava"                       % "33.7.1-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
@@ -215,12 +215,12 @@ libraryDependencies ++= Seq(
   "org.apache.tomcat"               % "tomcat-util"                    % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-util-scan"               % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-ssi"                     % TomcatVersion,
-  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.85.2",
+  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.86",
   "org.ccil.cowan.tagsoup"          % "tagsoup"                        % "1.2.1",
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
   "org.dspace"                      % "cql-java"                       % "1.0",
   "org.omegat"                      % "jmyspell-core"                  % "1.0.0-beta-2",
-  "org.freemarker"                  % "freemarker"                     % "2.3.34",
+  "org.freemarker"                  % "freemarker"                     % "2.3.35",
   "com.github.equella.legacy"       % "hurl"                           % "1.1",
   "org.jboss.resteasy"              % "resteasy-jaxrs"                 % RestEasyVersion,
   "org.jboss.spec.javax.annotation" % "jboss-annotations-api_1.3_spec" % "2.0.1.Final",
@@ -232,8 +232,8 @@ libraryDependencies ++= Seq(
   xstreamDep,
   postgresDep,
   "org.scannotation" % "scannotation"   % "1.0.3",
-  "org.slf4j"        % "jcl-over-slf4j" % "2.0.18",
-  "org.slf4j"        % "slf4j-api"      % "2.0.18",
+  "org.slf4j"        % "jcl-over-slf4j" % "2.0.19",
+  "org.slf4j"        % "slf4j-api"      % "2.0.19",
   springAop,
   springWeb,
   springContext,
@@ -250,11 +250,11 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.1",
+  "org.scala-sbt"                %% "io"                       % "1.13.2",
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
-  "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.4.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.194",
+  "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
+  "io.github.classgraph"          % "classgraph"               % "4.8.195",
   "com.fasterxml"                 % "classmate"                % "1.7.3",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",

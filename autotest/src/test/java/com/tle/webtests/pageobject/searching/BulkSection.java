@@ -26,6 +26,10 @@ public class BulkSection extends AbstractPage<BulkSection> {
     return executeButton;
   }
 
+  public WaitingPageObject<?> getResultsUpdateWaiter() {
+    return results.getResultsUpdateWaiter();
+  }
+
   public boolean deleteAll() {
     return commandAll("delete");
   }

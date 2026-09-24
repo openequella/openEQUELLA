@@ -35,7 +35,7 @@ public class CALBookRulesTest extends AbstractActivationsTest {
     assertTrue(summary.isActive(1, ATTACH1_FILENAME));
     CALActivatePage<CALSummaryPage> activatePage = summary.activate(3, ATTACH1_FILENAME);
     activatePage.setCourse(COURSE);
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summary.isInactive(3, ATTACH1_FILENAME));
   }
@@ -143,7 +143,7 @@ public class CALBookRulesTest extends AbstractActivationsTest {
     CALActivatePage<CALSummaryPage> activatePage =
         cal.activate(context.getFullName(OR_PORTION), ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
-    CALOverridePage overridePage = activatePage.activateWithOverride();
+    CALOverridePage overridePage = activatePage.activateExpectingOverride();
     overridePage.setReason("lmao imma activate this anyway, try and stop me #rekt");
     cal = overridePage.clickContinue();
     assertTrue(cal.isActive(context.getFullName(OR_PORTION), ATTACH1_FILENAME));

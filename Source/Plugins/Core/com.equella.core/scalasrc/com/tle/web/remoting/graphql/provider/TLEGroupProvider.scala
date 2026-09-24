@@ -25,17 +25,16 @@ import com.tle.core.guice.Bind
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.core.usermanagement.standard.service.TLEGroupService
 import com.tle.web.remoting.graphql.ErrorCode
-import com.tle.web.remoting.graphql.schema.{Page, paginationOffsetLimit}
 import com.tle.web.remoting.graphql.schema.types.{
   InternalGroup,
   InternalGroupConnection,
   StringConnection
 }
+import com.tle.web.remoting.graphql.schema.{Page, paginationOffsetLimit}
 import org.slf4j.LoggerFactory
 
 import javax.inject.{Inject, Singleton}
 import scala.jdk.CollectionConverters._
-import scala.language.implicitConversions
 import scala.util.{Failure, Success, Try}
 
 /** A Provider for operations involving TLE Group entities. Ultimately proxied to the
@@ -49,10 +48,7 @@ import scala.util.{Failure, Success, Try}
 class TLEGroupProvider @Inject() (tleGroupService: TLEGroupService) {
   private val LOGGER = LoggerFactory.getLogger(classOf[TLEGroupProvider])
 
-  /** Retrieval of TLEGroup objects often result in `null` values, so this helper `implicit`
-    * conversion is used to convert `null` to `None`.
-    */
-  private implicit def optionalGroup(g: TLEGroup): Option[InternalGroup] = Option(g).map(toGroup)
+  private def groupByIdNotFound(uniqueId: String): String = s"Group with id of $uniqueId not found"
 
   /** Convert an entity of `TLEGroup` to a GraphQL type `TLEGroup`. Done as a method rather than a
     * Group companion object due to the need for the `tleGroupService` to check for children and
@@ -190,22 +186,25 @@ class TLEGroupProvider @Inject() (tleGroupService: TLEGroupService) {
     * @param uniqueId
     *   the unique ID of the group to retrieve
     * @return
-    *   the `Group` object with the specified unique ID, or `None` if no group is found
+    *   the `Group` with the specified unique ID, or a `NOT_FOUND` error if no group has that ID
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_USER_MANAGEMENT)
-  def groupById(uniqueId: String): Option[InternalGroup] =
-    tleGroupService.get(uniqueId)
+  def groupById(uniqueId: String): Either[ProviderError, InternalGroup] =
+    getTLEGroup(uniqueId).map(toGroup)
 
   /** Retrieve a group by its name.
     *
     * @param name
     *   the name of the group to retrieve
     * @return
-    *   the `Group` object with the specified name, or `None` if no group is found
+    *   the `Group` with the specified name, or a `NOT_FOUND` error if no group has that name
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_USER_MANAGEMENT)
-  def groupByName(name: String): Option[InternalGroup] =
-    tleGroupService.getByName(name)
+  def groupByName(name: String): Either[ProviderError, InternalGroup] =
+    errorIfNotFound(s"Group with name of $name not found") {
+      tleGroupService.getByName(name)
+    }
+      .map(toGroup)
 
   /** List user IDs for all users in the specified group.
     *
@@ -295,8 +294,7 @@ class TLEGroupProvider @Inject() (tleGroupService: TLEGroupService) {
       case None => Right(g)
     }
 
-    Option(tleGroupService.get(uniqueId))
-      .toRight(ProviderError(s"Group with id of $uniqueId not found", ErrorCode.NOT_FOUND))
+    getTLEGroup(uniqueId)
       .flatMap(updateParent(_, parentId))
       .flatMap { g =>
         name.foreach(g.setName)
@@ -322,4 +320,9 @@ class TLEGroupProvider @Inject() (tleGroupService: TLEGroupService) {
         ProviderError("Parent group not found with id: " + id, ErrorCode.NOT_FOUND)
       )
   }
+
+  private def getTLEGroup(id: String): Either[ProviderError, TLEGroup] =
+    errorIfNotFound(groupByIdNotFound(id)) {
+      tleGroupService.get(id)
+    }
 }

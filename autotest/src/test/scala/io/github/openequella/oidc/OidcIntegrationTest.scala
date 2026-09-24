@@ -14,7 +14,7 @@ import io.github.openequella.pages.myresources.NewMyResourcesPage
 import io.github.openequella.pages.oidc.OidcSettingsPage
 import io.github.openequella.pages.search.NewSearchPage
 import org.openqa.selenium.By
-import org.openqa.selenium.support.ui.{ExpectedConditions, WebDriverWait}
+import org.openqa.selenium.support.ui.ExpectedConditions
 import org.testng.Assert.{assertEquals, assertTrue}
 import org.testng.annotations.{DataProvider, Test}
 import testng.annotation.NewUIOnly
@@ -200,8 +200,7 @@ class OidcIntegrationTest extends AbstractIntegrationTest {
   private def checkErrorMessage(
       expectedErrorMsg: String
   ): Unit = {
-    val waiter = new WebDriverWait(context.getDriver, context.getTestConfig.getStandardTimeout)
-    assertEquals(LoginPage.getLoginErrorDetails(waiter), expectedErrorMsg)
+    assertEquals(LoginPage.getLoginErrorDetails(), expectedErrorMsg)
   }
 
   private def checkProfile(): Unit = {

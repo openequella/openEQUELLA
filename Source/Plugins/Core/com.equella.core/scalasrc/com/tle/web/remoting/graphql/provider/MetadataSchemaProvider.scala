@@ -24,6 +24,7 @@ import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.guice.Bind
 import com.tle.core.schema.service.SchemaService
 import com.tle.core.security.impl.{RequiresPrivilege, SecureEntity}
+import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.conversion.EditableEntityConverter.toEntityPack
 import com.tle.web.remoting.graphql.schema.conversion.MetadataSchemaConverter
 import com.tle.web.remoting.graphql.schema.types._
@@ -52,6 +53,8 @@ class MetadataSchemaProvider @Inject() (
     stagingService: StagingService
 ) {
   private val LOGGER = LoggerFactory.getLogger(classOf[MetadataSchemaProvider])
+
+  private def schemaNotFound(id: Long): String = s"Metadata schema with id of $id not found"
 
   /** List all metadata schemas the current user can edit.
     *
@@ -82,12 +85,13 @@ class MetadataSchemaProvider @Inject() (
     * @param withSecurity
     *   whether to include security information in the export.
     * @return
-    *   a base64 encoded string representing the exported zip file.
+    *   a base64 encoded string representing the exported zip file, or a `NOT_FOUND` error if no
+    *   metadata schema has that ID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def exportSchema(id: Long, withSecurity: Boolean): Option[String] = {
+  def exportSchema(id: Long, withSecurity: Boolean): Either[ProviderError, String] = {
     LOGGER.debug(s"Exporting metadata schema with id $id")
-    noneIfNotFound {
+    errorIfNotFound(schemaNotFound(id)) {
       schemaService.exportEntity(id, withSecurity)
     }.map(zipFile => Base64.getEncoder.encodeToString(zipFile))
   }
@@ -116,12 +120,13 @@ class MetadataSchemaProvider @Inject() (
     * @param uuid
     *   the UUID of the metadata schema.
     * @return
-    *   the ID of the metadata schema.
+    *   the ID of the metadata schema, or a `NOT_FOUND` error if no metadata schema has that UUID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def schemaIdForUuid(uuid: String): Option[Long] = {
+  def schemaIdForUuid(uuid: String): Either[ProviderError, Long] = {
     LOGGER.debug(s"Getting metadata schema ID for UUID $uuid")
     idForUuid(uuid, schemaService.identifyByUuid)
+      .toRight(ProviderError(s"Metadata schema with uuid of $uuid not found", ErrorCode.NOT_FOUND))
   }
 
   /** Start editing an existing metadata schema. This method returns an `EditableBaseEntity` that
@@ -254,12 +259,12 @@ class MetadataSchemaProvider @Inject() (
     * @param id
     *   the ID of the metadata schema.
     * @return
-    *   the metadata schema, if found.
+    *   the metadata schema, or a `NOT_FOUND` error if no metadata schema has that ID.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def schemaById(id: Long): Option[MetadataSchema] = {
+  def schemaById(id: Long): Either[ProviderError, MetadataSchema] = {
     LOGGER.debug(s"Getting metadata schema by ID: $id")
-    noneIfNotFound {
+    errorIfNotFound(schemaNotFound(id)) {
       schemaService.get(id)
     }.map(MetadataSchema.apply)
   }

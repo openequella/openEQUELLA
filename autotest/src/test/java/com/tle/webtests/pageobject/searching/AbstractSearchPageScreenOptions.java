@@ -5,13 +5,11 @@ import com.tle.webtests.pageobject.generic.component.EquellaSelect;
 import com.tle.webtests.pageobject.generic.page.AbstractScreenOptions;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.Select;
 
 public abstract class AbstractSearchPageScreenOptions<T extends AbstractSearchPageScreenOptions<T>>
     extends AbstractScreenOptions<T> {
 
   private EquellaSelect perPageList;
-  private Select newPerPageList;
 
   public AbstractSearchPageScreenOptions(PageContext context) {
     super(context);
@@ -21,27 +19,26 @@ public abstract class AbstractSearchPageScreenOptions<T extends AbstractSearchPa
   public void checkLoaded() throws Error {
     super.checkLoaded();
     WebElement perPageElem = driver.findElement(By.id("p_pp"));
-    if (context.getTestConfig().isNewUI()) {
-      newPerPageList = new Select(perPageElem);
-    } else {
-      perPageList = new EquellaSelect(context, perPageElem);
-    }
+    perPageList = new EquellaSelect(context, perPageElem);
   }
 
   /**
-   * *
+   * Selects the number-of-results-per-page option and closes screen options in the New UI.
    *
-   * @param perPage - Must be either min, middle, max
+   * @param perPage option value: {@code min}, {@code middle}, or {@code max}
    */
   public void setPerPage(String perPage) {
-    if (perPageList != null) {
-      perPageList.selectByValue(perPage);
-    } else {
-      newPerPageList.selectByValue(perPage);
+    perPageList.selectByValue(perPage);
+    if (isNewUI()) {
       close();
     }
   }
 
+  /**
+   * Parses the selected per-page option value as an integer.
+   *
+   * @return the numeric value of the selected option
+   */
   public int getPerPage() {
     return Integer.parseInt(perPageList.getSelectedValue());
   }

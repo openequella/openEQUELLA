@@ -28,7 +28,7 @@ import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{
   executeOrThrow,
   getAllUnpaginated,
-  getOptionalEntityOrNotFound
+  getEntityOrNotFound
 }
 import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntityLabel, Schema}
@@ -53,7 +53,7 @@ class AdminSchemaServiceImpl @Inject() (implicit
   override def entityDescription: String = "schema"
 
   override def get(id: Long): Schema =
-    getOptionalEntityOrNotFound("Schema [by id]", id, MetadataSchemaApi.getById) convert toSchema
+    getEntityOrNotFound("Schema [by id]", id, MetadataSchemaApi.getById) convert toSchema
 
   override def getSchemaUses(id: Long): util.List[BaseEntityLabel] =
     getAllUnpaginated("Schema uses", id, MetadataSchemaApi.getUses).map(toBaseEntityLabel).asJava

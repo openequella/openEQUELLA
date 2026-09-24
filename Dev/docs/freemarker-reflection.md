@@ -39,10 +39,10 @@ This returns the `DirectiveCallPlace` for the **current directive** — i.e., th
 **always** has a child (`<#nested/>`), so `getChildCount() > 0` is always true
 regardless of whether the user provided content to `<@render>`.
 
-| API target                        | Returns                        | Useful? |
-| --------------------------------- | ------------------------------ | ------- |
-| `getCurrentDirectiveCallPlace()`  | `<@_render>` UnifiedCall       | ❌ No   |
-| `getCurrentMacroContext()` (refl) | `<@render>` Macro.Context      | ✅ Yes  |
+| API target                        | Returns                   | Useful? |
+| --------------------------------- | ------------------------- | ------- |
+| `getCurrentDirectiveCallPlace()`  | `<@_render>` UnifiedCall  | ❌ No   |
+| `getCurrentMacroContext()` (refl) | `<@render>` Macro.Context | ✅ Yes  |
 
 ### `TemplateDirectiveBody` nullness
 
@@ -73,20 +73,20 @@ Only steps 1 and 2 require reflection. Step 3 is public API.
 ### Historical note
 
 In FreeMarker 2.3.23, `Macro.Context` had a `nestedContent` field (a direct
-`TemplateElement` reference, null when no nested content). In 2.3.34, this was
+`TemplateElement` reference, null when no nested content). It has since been
 replaced with `callPlace` (a reference to the `UnifiedCall` element), and nested
 content is determined via `getChildCount()`.
 
 ## Risk Assessment
 
-| Risk                                          | Likelihood | Mitigation                                       |
-| --------------------------------------------- | ---------- | ------------------------------------------------ |
-| Method/field renamed in future FreeMarker      | Low        | Graceful fallback with logging; field names have  |
-|                                                |            | been stable across 2.3.x for 10+ years           |
-| Java module system blocks reflection           | Moderate   | Would affect all FreeMarker internal usage across |
-|                                                |            | the codebase; broader upgrade concern             |
-| FreeMarker 3.x changes structure               | N/A        | FM3 is a different package namespace entirely;    |
-|                                                |            | would require a full migration regardless         |
+| Risk                                      | Likelihood | Mitigation                                        |
+| ----------------------------------------- | ---------- | ------------------------------------------------- |
+| Method/field renamed in future FreeMarker | Low        | Graceful fallback with logging; field names have  |
+|                                           |            | been stable across 2.3.x for 10+ years            |
+| Java module system blocks reflection      | Moderate   | Would affect all FreeMarker internal usage across |
+|                                           |            | the codebase; broader upgrade concern             |
+| FreeMarker 3.x changes structure          | N/A        | FM3 is a different package namespace entirely;    |
+|                                           |            | would require a full migration regardless         |
 
 ## Alternatives Considered
 
