@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { useBlocker } from "react-router";
 import { commonString } from "../util/commonstrings";
 import { languageStrings } from "../util/langstrings";
+import { isBlocked } from "../util/router";
 import ConfirmDialog from "./ConfirmDialog";
 
 /**
@@ -69,7 +70,7 @@ export const NavigationGuard = ({ when }: NavigationGuardProps) => {
       title={title}
       onConfirm={() => blocker.proceed?.()}
       onCancel={() => blocker.reset?.()}
-      open={blocker.state === "blocked"}
+      open={isBlocked(blocker)}
       confirmButtonText={commonString.action.ok}
     >
       {message}

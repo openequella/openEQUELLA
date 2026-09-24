@@ -45,6 +45,7 @@ import {
   isViewHierarchyTopicACLGranted,
   RequiredPermissionCheck,
 } from "../modules/SecurityModule";
+import { isBlocked } from "../util/router";
 import { AppContext } from "./App";
 import ErrorPage from "./ErrorPage";
 import ProtectedPage from "./ProtectedPage";
@@ -246,14 +247,7 @@ const DashboardRoute = (props: LegacyOrNewUIRouteProps) => {
 };
 
 const newUIRoutes = (): OEQRouteNewUI[] =>
-  Object.keys(routes)
-    .map<OEQRouteNewUI | undefined>((name) => {
-      // @ts-expect-error:  Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Routes'
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const maybeRoute: any = routes[name];
-      return isNewUIRoute(maybeRoute) ? maybeRoute : undefined;
-    })
-    .filter((maybeRoute): maybeRoute is OEQRouteNewUI => !!maybeRoute);
+  Object.values(routes).filter(isNewUIRoute);
 
 /**
  * Holds the state shared by the whole New UI and renders the matched page. Lives inside the
@@ -277,10 +271,10 @@ function IndexPageShell() {
   // A blocked navigation away from a full page error is always allowed to proceed; the error is
   // simply cleared on the way past.
   React.useEffect(() => {
-    if (blocker.state === "blocked" && errorShowing.current) {
+    if (isBlocked(blocker) && errorShowing.current) {
       errorShowing.current = false;
       setFullPageError(undefined);
-      blocker.proceed?.();
+      blocker.proceed();
     }
   }, [blocker]);
 

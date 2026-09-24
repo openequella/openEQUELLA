@@ -32,6 +32,7 @@ import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
+import * as S from "fp-ts/string";
 import * as TE from "fp-ts/TaskEither";
 import { InitialEntry, MemoryRouter } from "react-router";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
@@ -123,7 +124,7 @@ describe("<MyResourcesPage/>", () => {
     // arrived at in production - it reads the state from the Location and writes it to History.
     window.history.replaceState(
       {
-        usr: typeof initialEntry === "string" ? undefined : initialEntry.state,
+        usr: S.isString(initialEntry) ? undefined : initialEntry.state,
       },
       "",
     );
