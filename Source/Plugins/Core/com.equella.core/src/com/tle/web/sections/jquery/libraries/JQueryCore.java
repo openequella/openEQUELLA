@@ -39,9 +39,9 @@ public class JQueryCore implements PreRenderable, JavascriptModule {
       ResourcesService.getResourceHelper(JQueryCore.class);
 
   private static final IncludeFile CORE_URL =
-      new IncludeFile(urlHelper.url("jquerycore/jquery.js"));
+      new IncludeFile(urlHelper.url("vendor/jquery/dist/jquery.js"));
   private static final IncludeFile JQ_SHIM =
-      new IncludeFile(urlHelper.url("jquerycore/jquery-migrate.js"), CORE_URL);
+      new IncludeFile(urlHelper.url("vendor/jquery-migrate/dist/jquery-migrate.js"), CORE_URL);
   public static final IncludeFile PRERENDER = JQ_SHIM;
   public static final ExternallyDefinedFunction JQUERY =
       new ExternallyDefinedFunction("$", PRERENDER);

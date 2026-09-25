@@ -18,9 +18,6 @@
 
 import fs from "node:fs";
 import { assemblyOutputDir, outputDirs } from "./assembly-paths.js";
-import { assembleCore } from "./core-assembly.js";
-import { assembleJQLibraries } from "./plugin-assembly.js";
-import { assembleTheme } from "./theme-assembly.js";
 import { assembleUi } from "./ui-assembly.js";
 import { prepareOutputDirs } from "./utils.js";
 
@@ -30,14 +27,11 @@ const resetOutputTree = (): void => {
   prepareOutputDirs(outputDirs);
 };
 
-/** Clears and rebuilds the complete legacy jQuery output tree. */
+/** Clears and rebuilds the complete legacy jQuery-ui output tree. */
 const buildJqueryAssets = (): void => {
   resetOutputTree();
-  assembleCore();
   assembleUi();
-  assembleTheme();
-  assembleJQLibraries();
-  console.info("Successfully assembled jquery and jquery-ui files.");
+  console.info("Successfully assembled jquery-ui files.");
 };
 
 try {

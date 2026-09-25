@@ -40,7 +40,10 @@ public class JQueryUICore implements PreRenderable, JavascriptModule {
       new IncludeFile(
               urlHelper.url("jquerylib/jquery.ui.core.js"),
               JQueryCore.PRERENDER,
-              CssInclude.include(urlHelper.url("css/themes/equella/jquery-ui.css")).hasMin().make())
+              CssInclude.include(
+                      urlHelper.url("vendor/jquery-ui/dist/themes/smoothness/jquery-ui.css"))
+                  .hasMin()
+                  .make())
           .hasMin();
 
   @Override

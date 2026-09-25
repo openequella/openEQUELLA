@@ -54,38 +54,18 @@ const projectDir = path.resolve(import.meta.dirname, "../..");
 const fromProject = (...parts: string[]): string =>
   path.join(projectDir, ...parts);
 
-/** Joins path segments onto jquery/node_modules/. */
-export const fromNodeModules = (...parts: string[]): string =>
-  fromProject("node_modules", ...parts);
-
-/** Locates the installed jQuery UI package used as the assembly source. */
-const uiPackageDir = fromNodeModules("jquery-ui");
-
-/** jQuery core's prebuilt distribution (node_modules/jquery/dist). */
-export const coreDistDir: string = fromNodeModules("jquery", "dist");
-
-/** jQuery Migrate's prebuilt distribution (node_modules/jquery-migrate/dist). */
-export const migrateDistDir: string = fromNodeModules("jquery-migrate", "dist");
-
 /** Assembly output root; cleaned at the start of every run. */
 export const assemblyOutputDir: string = fromProject("target", "assembled");
 
 /** jQuery UI's split ES-module source root (node_modules/jquery-ui/ui). */
-export const uiSourceDir: string = path.join(uiPackageDir, "ui");
-
-/** Upstream Smoothness theme directory (CSS + images). */
-export const themeSourceDir: string = path.join(
-  uiPackageDir,
-  "dist",
-  "themes",
-  "smoothness",
+export const uiSourceDir: string = fromProject(
+  "node_modules",
+  "jquery-ui",
+  "ui",
 );
 
 /** Mirrors the server's web layout so sbt can rebase the whole subtree in one copy. */
 const webOutputDir = path.join(assemblyOutputDir, "web");
-
-/** jQuery core and Migrate output dir (web/jquerycore). */
-export const coreOutputDir: string = path.join(webOutputDir, "jquerycore");
 
 /** Flat legacy JS output dir (web/jquerylib). */
 export const jquerylibOutputDir: string = path.join(webOutputDir, "jquerylib");
@@ -93,31 +73,9 @@ export const jquerylibOutputDir: string = path.join(webOutputDir, "jquerylib");
 /** Datepicker i18n locale-pack output dir (web/jquerylib/i18n). */
 export const i18nOutputDir: string = path.join(jquerylibOutputDir, "i18n");
 
-/** Theme output dir under the legacy Equella runtime path (web/css/themes/equella). */
-export const themeOutputDir: string = path.join(
-  webOutputDir,
-  "css",
-  "themes",
-  "equella",
-);
-
-/** Output dir for plugins served from web/js. */
-export const jsOutputDir = path.join(webOutputDir, "js");
-
-/** Output dir for plugin CSS served from web/css. */
-export const cssOutputDir = path.join(webOutputDir, "css");
-
-/** Output dir for plugins served from web/scripts. */
-export const scriptsOutputDir = path.join(webOutputDir, "scripts");
-
 /** Every directory the assembly writes into; created up front by the build. */
 export const outputDirs: string[] = [
   assemblyOutputDir,
-  coreOutputDir,
   jquerylibOutputDir,
   i18nOutputDir,
-  themeOutputDir,
-  jsOutputDir,
-  cssOutputDir,
-  scriptsOutputDir,
 ];

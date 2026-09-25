@@ -122,17 +122,31 @@ Compile / resourceGenerators += Def.task {
   ).toSeq
 }.taskValue
 
-// Pull in the jQuery libraries: core, Migrate and jQuery UI.
+// Pull in the jQuery libraries.
+lazy val jqueryVendorDirs = Seq(
+  "jquery/dist",
+  "jquery-migrate/dist",
+  "select2/dist",
+  "jquery-ui/dist/themes/smoothness",
+  "jquery.scrollto",
+  "jquery-mousewheel"
+)
+
 Compile / resourceGenerators += Def.task {
-  val jqDir  = baseDirectory.value / "jquery"
-  val webSrc = jqDir / "target/assembled/web"
-  val webOut = (Compile / resourceManaged).value / "web"
+  val jqDir     = baseDirectory.value / "jquery"
+  val modules   = jqDir / "node_modules"
+  val assembled = jqDir / "target/assembled/web"
+  val webOut    = (Compile / resourceManaged).value / "web"
+  val assets    = "*.js" | "*.css" | "*.png"
 
   Common.nodeInstall(jqDir)
   Common.nodeScript("build", jqDir)
 
+  val vendorFiles = jqueryVendorDirs.flatMap(dir => ((modules / dir) ** assets).get)
+
   IO.copy(
-    (webSrc ** "*").pair(rebase(webSrc, webOut))
+    (assembled ** "*").pair(rebase(assembled, webOut)) ++
+      vendorFiles.pair(rebase(modules, webOut / "vendor"))
   ).toSeq
 }.taskValue
 
