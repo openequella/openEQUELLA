@@ -74,6 +74,14 @@ const props: InlineFileUploaderProps = {
 describe("<InlineFileUploader />", () => {
   let component: RenderResult;
 
+  // react-dropzone reads the dropped files from `DataTransfer.items` and no longer falls back to
+  // `DataTransfer.files` since v19.
+  const toDataTransferItem = (file: File) => ({
+    kind: "file",
+    type: file.type,
+    getAsFile: () => file,
+  });
+
   const dropFiles = async (container: HTMLElement, files: File[]) => {
     const dropZone = container.querySelector<HTMLDivElement>(".filedrop");
     if (dropZone) {
@@ -81,6 +89,7 @@ describe("<InlineFileUploader />", () => {
         await fireEvent.drop(dropZone, {
           dataTransfer: {
             files,
+            items: files.map(toDataTransferItem),
             types: ["Files"],
           },
         });
