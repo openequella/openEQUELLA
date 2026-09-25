@@ -18,8 +18,8 @@
 import "@testing-library/jest-dom";
 import { queryByText, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
+import { newLocationTracker, TrackLocation } from "../../RouterTestHelper";
 import { DRM_VIOLATION, drmTerms } from "../../../../__mocks__/Drm.mock";
 import * as DrmModule from "../../../../tsrc/modules/DrmModule";
 import { GallerySearchResultItem } from "../../../../tsrc/modules/GallerySearchModule";
@@ -32,7 +32,6 @@ import {
   galleryDrmUnauthorisedItem,
   galleryScrapbook,
 } from "./GallerySearchResultHelpers";
-import * as ReactRouterDom from "react-router-dom";
 
 const {
   searchpage: {
@@ -44,25 +43,21 @@ const {
   lightboxComponent: { viewNext, viewPrevious, openSummaryPage },
 } = languageStrings;
 
-/*
- * Need to mock the react-router context and function 'push' so that we can test for navigating
- * to item summary pages.
- */
-const mockUseHistoryPush = jest.fn();
-jest.mock("react-router", () => ({
-  ...(jest.requireActual("react-router") as typeof ReactRouterDom), // Only mock 'useHistory'.
-  useHistory: () => ({
-    push: mockUseHistoryPush,
-  }),
-}));
-
 describe("<GallerySearchResult />", () => {
-  const renderGallery = (items: GallerySearchResultItem[] = buildItems(5)) =>
-    render(
-      <Router history={createMemoryHistory()}>
-        <GallerySearchResult items={items} />
-      </Router>,
-    ); // 16 entries in total.
+  // A tracker per render, so an assertion cannot pass on a previous test's navigation.
+  const renderGallery = (items: GallerySearchResultItem[] = buildItems(5)) => {
+    const locationTracker = newLocationTracker();
+
+    return {
+      locationTracker,
+      ...render(
+        <MemoryRouter>
+          <TrackLocation tracker={locationTracker} />
+          <GallerySearchResult items={items} />
+        </MemoryRouter>,
+      ), // 16 entries in total.
+    };
+  };
 
   it("displays the lightbox when the image is clicked on", async () => {
     const { getAllByLabelText, queryAllByLabelText } = renderGallery();
@@ -73,11 +68,10 @@ describe("<GallerySearchResult />", () => {
   });
 
   it("navigates to the images item when the information icon is clicked on", async () => {
-    const { getAllByLabelText } = renderGallery();
+    const { getAllByLabelText, locationTracker } = renderGallery();
     await userEvent.click(getAllByLabelText(viewItem)[0]);
 
-    expect(mockUseHistoryPush).toHaveBeenCalled();
-    expect(mockUseHistoryPush.mock.calls[0][0].match("/items/")).toBeTruthy();
+    expect(locationTracker.location?.pathname).toContain("/items/");
   });
 
   it("displays the Share Attachment dialog when the Share icon is clicked on", async () => {

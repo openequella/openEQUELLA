@@ -86,7 +86,7 @@ public class Select2Select extends AbstractPage<Select2Select> {
     return value;
   }
 
-  public List<WebElement> getSelectableHyperinks() {
+  public List<WebElement> getSelectableHyperlinks() {
     List<WebElement> foundElements = clickOn().findElements(By.xpath(".//li"));
     // we may need to click again to close the list, but can't do it yet
     return foundElements;

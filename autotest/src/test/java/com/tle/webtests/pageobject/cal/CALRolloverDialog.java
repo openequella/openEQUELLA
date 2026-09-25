@@ -1,11 +1,11 @@
 package com.tle.webtests.pageobject.cal;
 
 import com.tle.webtests.pageobject.AbstractPage;
-import com.tle.webtests.pageobject.PageObject;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.generic.component.SelectCourseDialog;
 import com.tle.webtests.pageobject.searching.BulkActionDialog;
 import com.tle.webtests.pageobject.searching.BulkResultsPage;
+import com.tle.webtests.pageobject.searching.BulkSection;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
@@ -14,14 +14,16 @@ public class CALRolloverDialog extends AbstractPage<CALRolloverDialog> {
   private WebElement courseDropDown;
 
   private final BulkActionDialog dialog;
+  private final BulkSection bulk;
 
   @FindBy(id = "bro_rd")
   private WebElement rolloverDatesCheckbox;
 
-  public CALRolloverDialog(BulkActionDialog dialog) {
+  public CALRolloverDialog(BulkActionDialog dialog, BulkSection bulk) {
     super(dialog.getContext());
     mustBeVisible = false;
     this.dialog = dialog;
+    this.bulk = bulk;
   }
 
   @Override
@@ -36,11 +38,17 @@ public class CALRolloverDialog extends AbstractPage<CALRolloverDialog> {
     return get();
   }
 
-  public <T extends PageObject> boolean execute(WaitingPageObject<T> targetPage) {
+  /**
+   * Runs the bulk operation and waits for the refreshed search results, so the result list is safe
+   * to read as soon as this returns.
+   *
+   * @return whether the operation completed without reporting any errors
+   */
+  public boolean execute() {
     BulkResultsPage resultsPage = dialog.execute();
     resultsPage.waitForAll();
     boolean noErrors = resultsPage.noErrors();
-    resultsPage.close(targetPage);
+    resultsPage.close(bulk.getResultsUpdateWaiter());
     return noErrors;
   }
 

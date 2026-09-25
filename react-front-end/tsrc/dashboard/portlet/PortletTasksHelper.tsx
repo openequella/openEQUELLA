@@ -20,8 +20,8 @@ import * as A from "fp-ts/Array";
 import * as E from "fp-ts/Either";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import type { History } from "history";
 import * as React from "react";
+import { NavigateTo } from "../../mainui/routes";
 import {
   buildLegacyLinkOnClickHandler,
   getLegacyTaskPageRoute,
@@ -85,11 +85,11 @@ export const createTasksListMaybe =
 /**
  * Builds an `onClick` handler for a task item.
  *
- * @param history The history object to use for navigation.
+ * @param navigate Used to navigate to the legacy task page.
  * @param legacyEventId The legacy event ID for the server to set up the legacy task page.
  */
 export const buildTaskOnClickHandler =
-  (history: History, legacyEventId: string) => (taskId: string) =>
-    buildLegacyLinkOnClickHandler(history, () =>
+  (navigate: NavigateTo, legacyEventId: string) => (taskId: string) =>
+    buildLegacyLinkOnClickHandler(navigate, () =>
       getLegacyTaskPageRoute(legacyEventId, taskId),
     );

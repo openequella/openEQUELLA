@@ -46,10 +46,10 @@ class JavaScriptProvider @Inject() (javaScriptService: JavascriptService) {
   @RequiresLogin(message =
     "Guest (unauthenticated) users cannot get JavaScript module names and IDs."
   )
-  def modulesByLibraryId(libraryId: String): Option[List[NameValue]] = {
+  def modulesByLibraryId(libraryId: String): Either[ProviderError, List[NameValue]] = {
     LOGGER.debug(s"Getting all JavaScript module names and IDs for library ID: $libraryId")
 
-    noneIfNotFound {
+    errorIfNotFound(s"JavaScript library with id of $libraryId not found") {
       javaScriptService.modulesByLibraryId(libraryId)
     }.map(modules => modules.asScala.map(NameValue(_)).toList)
   }

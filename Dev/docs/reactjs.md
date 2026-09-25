@@ -3,9 +3,9 @@
 Rather than a mix of server side components / JavaScript plumbing / jQuery, the new architecture takes
 the much cleaner approach of creating the UI completely in
 [TypeScript](https://www.typescriptlang.org/), which creates
-[React](https://reactjs.org/) components to interact with the browser DOM.
+[React](https://react.dev/) components to interact with the browser DOM.
 
-To achieve a modern look and feel based on Google's [Material Design](https://material.io/), a
+To achieve a modern look and feel based on Google's [Material Design](https://m3.material.io/), a
 React component library called [Material UI](https://mui.com/) is used.
 
 [Vite](https://vite.dev/) bundles the TypeScript into the JavaScript that is served to browsers.
@@ -19,10 +19,16 @@ All the front end code lives in `react-front-end/`, which contains:
 - `__tests__/` - Jest tests
 - `__stories__/` - Storybook stories
 - `build-tools/` - Supporting build scripts, e.g. the language bundle generator
+- `patches/` - `patch-package` patches applied to `node_modules/` by the `postinstall` script
 - `target/` - Build output, which the SBT task `buildReactFrontEnd` copies into the
   openEQUELLA server as web accessible resources
 - `vite.config.mts` - Bundler configuration; the comments there explain the less obvious parts
 - `package.json` - NPM dependencies + build tasks
+
+Note that `react-front-end` depends on the typed REST client in
+[oeq-ts-rest-api](../../oeq-ts-rest-api/) as a `file:` dependency, so that module has to be built
+first. The `buildReactFrontEnd` SBT task does both in the right order; if you are working by hand,
+build `oeq-ts-rest-api` before running anything here.
 
 ## Entry points
 
@@ -80,3 +86,5 @@ dependency changes. So in the face of strange errors, try cleaning first:
 ```bash
 npm run clean
 ```
+
+`clean` removes `target/` and `node_modules/`, so follow it with `npm ci`.

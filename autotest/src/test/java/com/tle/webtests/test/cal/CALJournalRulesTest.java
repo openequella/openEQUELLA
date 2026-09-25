@@ -51,7 +51,7 @@ public class CALJournalRulesTest extends AbstractActivationsTest {
     activatePage = summary.activateJournal(portionTitle2, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summary.isJournalInactive(portionTitle2, ATTACH1_FILENAME));
 
@@ -106,7 +106,7 @@ public class CALJournalRulesTest extends AbstractActivationsTest {
     activatePage = summary.activateJournal(journalPortion3, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summary.isJournalInactive(journalPortion3, ATTACH1_FILENAME));
   }

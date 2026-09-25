@@ -44,7 +44,7 @@ public class CALExtractTest extends AbstractCALTest {
     activatePage = summaryPage.activate(none2, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summaryPage.isInactive(none2, ATTACH1_FILENAME));
 
@@ -81,7 +81,7 @@ public class CALExtractTest extends AbstractCALTest {
     activatePage = summaryPage.activate(2, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summaryPage.isInactive(2, ATTACH1_FILENAME));
 
@@ -111,14 +111,14 @@ public class CALExtractTest extends AbstractCALTest {
     activatePage = summaryPage.activate(extract1, ATTACH2_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summaryPage.isInactive(extract1, ATTACH2_FILENAME));
 
     activatePage = summaryPage.activate(extract2, ATTACH1_FILENAME);
     activatePage.setCourse("A Simple Course");
     activatePage.setDates(getNowRange());
-    activatePage.activateViolation();
+    activatePage.activateExpectingViolation();
     activatePage.okViolation();
     assertTrue(summaryPage.isInactive(extract2, ATTACH1_FILENAME));
   }

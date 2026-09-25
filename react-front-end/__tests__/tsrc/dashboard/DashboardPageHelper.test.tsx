@@ -40,7 +40,13 @@ import { DndColumnData } from "../../../tsrc/dashboard/portlet/PortletDropZoneGr
 import { portletFilterByColumn } from "../../../tsrc/dashboard/portlet/PortletHelper";
 import { PortletPosition } from "../../../tsrc/modules/DashboardModule";
 
-const mockEdge = jest.spyOn(ClosestEdge, "extractClosestEdge");
+// closest-edge re-exports its members through non-configurable getters, so jest.spyOn
+// cannot replace them. Mock the module instead.
+jest.mock("@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge", () => ({
+  extractClosestEdge: jest.fn(),
+}));
+
+const mockEdge = jest.mocked(ClosestEdge.extractClosestEdge);
 
 describe("computeDndPortletNewPosition", () => {
   const topPortletDndData: DndPortletData = {

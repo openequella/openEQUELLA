@@ -25,7 +25,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { getBaseUrl } from "../AppConfig";
 import { AppContext } from "../mainui/App";
 import { routes } from "../mainui/routes";

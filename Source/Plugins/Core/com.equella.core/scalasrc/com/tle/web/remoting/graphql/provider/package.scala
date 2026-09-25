@@ -46,6 +46,25 @@ package object provider {
     }
   }
 
+  /** Looks up a value which may be absent, reporting absence as a `NOT_FOUND` error rather than as
+    * an `Option`.
+    *
+    * This is the standard way to express "fetch by an explicit key" in a provider: a miss is an
+    * error, so it can be distinguished from a successful result which happens to be empty. Built on
+    * [[noneIfNotFound]], so it copes with both a service which throws and one which returns `null`.
+    *
+    * @param description
+    *   a human-readable description of what could not be found, used as the error message
+    * @param fn
+    *   the lookup to execute
+    * @tparam T
+    *   the type of the value being looked up
+    * @return
+    *   a `Right` with the value, or a `Left` with a `NOT_FOUND` `ProviderError` if it is absent
+    */
+  def errorIfNotFound[T](description: => String)(fn: => T): Either[ProviderError, T] =
+    noneIfNotFound(fn).toRight(ProviderError(description, ErrorCode.NOT_FOUND))
+
   /** Resolve an entity ID from UUID using a service identify function.
     *
     * Many legacy identify-by-UUID service methods return `0L` when no entity is found. This helper

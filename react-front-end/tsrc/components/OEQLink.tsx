@@ -18,7 +18,7 @@
 import MUILink from "@mui/material/Link";
 import { ReactNode } from "react";
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { isSelectionSessionOpen } from "../modules/LegacySelectionSessionModule";
 
 interface OEQLinkProps {

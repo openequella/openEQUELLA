@@ -19,7 +19,11 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.test.TestHelper.{INVALID_ENTITY_ID, assertAccessDeniedError}
+import io.github.openequella.graphql.test.TestHelper.{
+  INVALID_ENTITY_ID,
+  assertAccessDeniedError,
+  assertNotFoundError
+}
 import io.github.openequella.graphql.test.ZipTestHelper
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -50,10 +54,8 @@ import java.util.zip.ZipInputStream
 case class ExportBehaviorConfig(
     entityName: String,
     getFirstIdFn: () => Long,
-    exportFn: (Long, ClientConfiguration) => Either[List[ApiError], Option[Array[Byte]]],
-    exportWithSecurityFn: (Long, ClientConfiguration) => Either[List[ApiError], Option[
-      Array[Byte]
-    ]],
+    exportFn: (Long, ClientConfiguration) => Either[List[ApiError], Array[Byte]],
+    exportWithSecurityFn: (Long, ClientConfiguration) => Either[List[ApiError], Array[Byte]],
     expectedEntityClass: String
 )
 
@@ -108,10 +110,9 @@ trait ExportTestBehaviours {
     val securityElement = "<targetList>"
 
     def checkExportZip(
-        result: Either[List[ApiError], Option[Array[Byte]]]
+        result: Either[List[ApiError], Array[Byte]]
     )(checkSecurity: String => Unit): Unit = {
-      result.isRight shouldBe true
-      val zis = result.value.map(ZipTestHelper.bytesToZipInputStream).get
+      val zis = ZipTestHelper.bytesToZipInputStream(result.value)
       zis shouldBe a[ZipInputStream]
       val entityXml = ZipTestHelper.extractEntityXml(zis).value
       entityXml should (startWith("<com.tle.common.ImportExportPack>") and include(
@@ -149,12 +150,12 @@ trait ExportTestBehaviours {
       }
     }
 
-    it(s"returns None for an invalid ${config.entityName} ID") {
+    it(s"returns a NotFoundError for an invalid ${config.entityName} ID") {
       Given(s"an invalid ${config.entityName} ID")
       val result = config.exportFn(INVALID_ENTITY_ID, cfg)
 
-      Then("returns None")
-      result shouldBe Right(None)
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     // The ID is irrelevant - an unauthenticated caller is turned away by the privilege check before

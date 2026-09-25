@@ -1,5 +1,5 @@
 val guiceVersion = "5.1.0"
-val slf4jVersion = "2.0.18"
+val slf4jVersion = "2.0.19"
 val sttpVersion  = "3.11.0"
 
 libraryDependencies ++= Seq(
@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
   "com.softwaremill.sttp.client3" %% "core"  % sttpVersion,
   "com.softwaremill.sttp.client3" %% "circe" % sttpVersion,
   // Circe generic for decoding REST JSON responses
-  "io.circe" %% "circe-generic" % "0.14.15"
+  "io.circe" %% "circe-generic" % "0.14.16"
 )
 
 excludeDependencies ++= Seq(

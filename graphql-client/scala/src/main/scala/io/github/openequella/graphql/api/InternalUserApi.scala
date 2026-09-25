@@ -69,17 +69,16 @@ object InternalUserApi extends NestedApi[InternalUserQueries, InternalUserMutati
     * @param cfg
     *   The client configuration.
     * @return
-    *   Left containing a list of errors or Right if the operation was successful. Some if user was
-    *   found, None if not.
+    *   The matching user, or a [[NotFoundError]] if the ID cannot be resolved.
     */
   def getByUniqueId(uniqueId: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[InternalUserView]] = {
+  ): Either[List[ApiError], InternalUserView] = {
     val q = InternalUserQueries.byId(uniqueId) {
       tleUser
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the details of an individual user by their username.
@@ -89,17 +88,16 @@ object InternalUserApi extends NestedApi[InternalUserQueries, InternalUserMutati
     * @param cfg
     *   The client configuration.
     * @return
-    *   Left containing a list of errors or Right if the operation was successful. Some if user was
-    *   found, None if not.
+    *   The matching user, or a [[NotFoundError]] if the username cannot be resolved.
     */
   def getByUsername(
       username: String
-  )(implicit cfg: ClientConfiguration): Either[List[ApiError], Option[InternalUserView]] = {
+  )(implicit cfg: ClientConfiguration): Either[List[ApiError], InternalUserView] = {
     val q = InternalUserQueries.byUsername(username) {
       tleUser
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Creates a new user.
