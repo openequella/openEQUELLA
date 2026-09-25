@@ -75,6 +75,11 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "mssql-jdbc publishes some releases with an .x86 suffix alongside .jre11. Maven version ordering ranks .x86 above .jre11, so Renovate proposes switching to the x86 build of the version we already have. Exclude those builds.",
+      "matchPackageNames": ["com.microsoft.sqlserver:mssql-jdbc"],
+      "allowedVersions": "!/\\.x86$/"
+    },
+    {
       "groupName": "Apache Axiom packages",
       "matchPackageNames": [
         "/^org.apache.ws.commons.axiom/"
