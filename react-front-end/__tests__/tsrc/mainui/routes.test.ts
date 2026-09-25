@@ -25,8 +25,7 @@ const { path, to } = routes.EditLti13Platform;
  * Pulls the encoded platform ID out of a path the same way the app does.
  */
 const encodedIdFromRoute = (platformId: string): string | undefined =>
-  matchPath<{ platformIdBase64: string }>(to(platformId), { path })?.params
-    .platformIdBase64;
+  matchPath(path, to(platformId))?.params.platformIdBase64;
 
 describe("routes.EditLti13Platform.to", () => {
   // A platform ID is supplied by the user, so plain `btoa`/`atob` is not enough to carry it in a

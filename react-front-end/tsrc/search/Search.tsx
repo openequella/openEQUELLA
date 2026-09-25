@@ -26,7 +26,7 @@ import {
   useReducer,
   useState,
 } from "react";
-import { useHistory } from "react-router";
+import { useLocation } from "react-router";
 import { AppContext } from "../mainui/App";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
 import { getAdvancedSearchesFromServer } from "../modules/AdvancedSearchModule";
@@ -51,6 +51,7 @@ import {
   SearchOptions,
 } from "../modules/SearchModule";
 import { getSearchSettingsFromServer } from "../modules/SearchSettingsModule";
+import { updateHistoryState } from "../util/history";
 import { languageStrings } from "../util/langstrings";
 import {
   defaultGeneralSearchSettings,
@@ -173,9 +174,9 @@ export const Search = ({
   listModeSearchProvider = defaultListModeSearch,
   galleryModeSearchItemsProvider = searchItems,
 }: SearchProps) => {
-  const history = useHistory<SearchPageHistoryState>();
-  const searchPageHistoryState: SearchPageHistoryState | undefined =
-    history.location.state;
+  const location = useLocation();
+  const searchPageHistoryState = location.state as
+    SearchPageHistoryState | undefined;
 
   const [searchState, dispatch] = useReducer(reducer, {
     status: "initialising",
@@ -250,7 +251,7 @@ export const Search = ({
       // If the search options are available from browser history, ignore those in the query string.
       searchPageHistoryState
         ? Promise.resolve(undefined)
-        : generateSearchPageOptionsFromLocation(history.location),
+        : generateSearchPageOptionsFromLocation(location),
       getAdvancedSearchesFromServer(),
     ])
       .then(
@@ -301,7 +302,7 @@ export const Search = ({
     updateTemplate,
     initialSearchConfig,
     pageTitle,
-    history.location,
+    location,
     searchPageHistoryState,
   ]);
 
@@ -381,12 +382,8 @@ export const Search = ({
           });
 
           // Save searchPageOptions in the browser history.
-          history.replace({
-            ...history.location,
-            state: {
-              ...searchPageHistoryState,
-              searchPageOptions: options,
-            },
+          updateHistoryState<SearchPageHistoryState>({
+            searchPageOptions: options,
           });
 
           // Run provided callback.
@@ -404,7 +401,6 @@ export const Search = ({
   }, [
     dispatch,
     searchPageErrorHandler,
-    history,
     searchState,
     searchPageHistoryState,
     listModeSearchProvider,

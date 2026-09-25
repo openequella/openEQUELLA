@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, type RenderResult, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -39,15 +40,17 @@ export const renderDashboardPage = async (
   currentUser: OEQ.LegacyContent.CurrentUserDetails = getCurrentUserMock,
 ): Promise<RenderResult> => {
   const page = render(
-    <AppContext.Provider
-      value={{
-        appErrorHandler: jest.fn(),
-        refreshUser: jest.fn(),
-        currentUser,
-      }}
-    >
-      <Dashboard updateTemplate={jest.fn()} />
-    </AppContext.Provider>,
+    <MemoryRouter>
+      <AppContext.Provider
+        value={{
+          appErrorHandler: jest.fn(),
+          refreshUser: jest.fn(),
+          currentUser,
+        }}
+      >
+        <Dashboard updateTemplate={jest.fn()} />
+      </AppContext.Provider>
+    </MemoryRouter>,
   );
 
   const { container, queryByText } = page;
