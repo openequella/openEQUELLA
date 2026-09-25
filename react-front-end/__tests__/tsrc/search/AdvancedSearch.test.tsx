@@ -24,8 +24,7 @@ import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getAdvancedSearchDefinition,
   mockWizardControlFactory,
@@ -91,12 +90,13 @@ const togglePanel = async () =>
 const renderAdvancedSearchPage = async () => {
   window.matchMedia = createMatchMedia(1280, true);
 
-  const history = createMemoryHistory();
-  history.push("/page/advancedsearch/4be6ae54-68ca-4d8b-acd0-0ca96fc39280");
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
+      <MemoryRouter
+        initialEntries={[
+          "/page/advancedsearch/4be6ae54-68ca-4d8b-acd0-0ca96fc39280",
+        ]}
+      >
         <AppContext.Provider
           value={{
             appErrorHandler: jest.fn(),
@@ -106,7 +106,7 @@ const renderAdvancedSearchPage = async () => {
         >
           <AdvancedSearchPage updateTemplate={jest.fn()} />
         </AppContext.Provider>
-      </Router>
+      </MemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search

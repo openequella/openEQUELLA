@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import { History } from "history";
 import { MD5 } from "object-hash";
 import { API_BASE_URL } from "../AppConfig";
 import type {
@@ -24,6 +23,7 @@ import type {
   SearchPageOptions,
 } from "../search/SearchPageHelper";
 import { navigateTo } from "../search/SearchPageHelper";
+import { NavigateTo } from "../mainui/routes";
 import { saveDataToStorage } from "./BrowserStorageModule";
 import {
   getLegacyScrapbookCreatingPageRoute,
@@ -58,13 +58,13 @@ export const saveSearchPageOptions = (searchPageOptions: SearchPageOptions) => {
   return uuid;
 };
 
-const openScrapbookLegacyPage = (path: string, history: History) => {
+const openScrapbookLegacyPage = (path: string, navigate: NavigateTo) => {
   const navConfig: SearchPageNavigationConfig = {
     path,
     selectionSessionPathBuilder: () => buildSelectionSessionScrapbookLink(path),
   };
 
-  navigateTo(navConfig, history);
+  navigateTo(navConfig, navigate);
 };
 
 /**
@@ -76,34 +76,34 @@ const openScrapbookLegacyPage = (path: string, history: History) => {
  * in the session storage so that we can retrieve it again.
  *
  * @param scrapbookType Type of Scrapbook which must be either 'file' or 'page'.
- * @param history History of browser in which the returning route will be pushed in.
+ * @param navigate Used to navigate to the returning route.
  * @param searchPageOptions Current SearchPageOptions to be saved in the session storage.
  */
 export const openLegacyFileCreatingPage = async (
   scrapbookType: ScrapbookType,
-  history: History,
+  navigate: NavigateTo,
   searchPageOptions: SearchPageOptions,
 ): Promise<void> => {
   const uuid = saveSearchPageOptions(searchPageOptions);
   const path = await getLegacyScrapbookCreatingPageRoute(scrapbookType, uuid);
 
-  openScrapbookLegacyPage(path, history);
+  openScrapbookLegacyPage(path, navigate);
 };
 
 /**
  * Similar to {@link openLegacyFileCreatingPage}, returns the route for Scrapbook editing pages.
  *
  * @param key Unique key of the Scrapbook including the UUID and version.
- * @param history History of browser in which the returning route will be pushed in.
+ * @param navigate Used to navigate to the returning route.
  * @param searchPageOptions Current SearchPageOptions to be saved in the session storage.
  */
 export const openLegacyFileEditingPage = async (
   key: string,
-  history: History,
+  navigate: NavigateTo,
   searchPageOptions: SearchPageOptions,
 ): Promise<void> => {
   const uuid = saveSearchPageOptions(searchPageOptions);
   const path = await getLegacyScrapbookEditingPageRoute(key, uuid);
 
-  openScrapbookLegacyPage(path, history);
+  openScrapbookLegacyPage(path, navigate);
 };

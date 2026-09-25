@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Location as HistoryLocation } from "history";
+import { Location as HistoryLocation } from "react-router";
 import { memoize } from "lodash";
 import { API_BASE_URL } from "../AppConfig";
 import * as OEQ from "@openequella/rest-api-client";

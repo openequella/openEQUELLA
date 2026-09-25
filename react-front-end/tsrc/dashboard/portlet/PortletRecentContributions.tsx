@@ -24,7 +24,7 @@ import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import { DateTime } from "luxon";
 import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { routes } from "../../mainui/routes";
 import { searchItemsBasic } from "../../modules/SearchModule";
 import { languageStrings } from "../../util/langstrings";
@@ -56,7 +56,7 @@ export const PortletRecentContributions: React.FC<
   searchProvider = searchItemsBasic,
   ...restProps
 }: PortletRecentContributionsProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const [loading, setLoading] = React.useState<boolean>(true);
   const [items, setItems] = React.useState<OEQ.Search.SearchResultItem[]>([]);
@@ -109,7 +109,7 @@ export const PortletRecentContributions: React.FC<
       buildSearchParams(),
       convertSearchParamsToOptions,
       routes.SearchPage.withOptions,
-      history.push,
+      (route) => navigate(route),
     );
 
   return (

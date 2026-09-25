@@ -31,8 +31,8 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getBaseUrl } from "../AppConfig";
+import { Link } from "react-router";
+import { getBaseUrl, getRouterBaseName } from "../AppConfig";
 import { AppContext } from "../mainui/App";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
 import { fetchSettings } from "../modules/GeneralSettingsModule";
@@ -69,11 +69,18 @@ const Root = styled("div")(({ theme }) => {
 
 interface SettingsPageProps extends TemplateUpdateProps {
   isReloadNeeded: boolean;
+  /**
+   * Render the links to individual settings as plain anchors, so that following one loads a whole
+   * new page. Required wherever no React component matches the settings routes, which is the case
+   * when this page is embedded in the Old UI.
+   */
+  useFullPageLinks?: boolean;
 }
 
 const SettingsPage = ({
   updateTemplate,
   isReloadNeeded,
+  useFullPageLinks = false,
 }: SettingsPageProps) => {
   const [adminDialogOpen, setAdminDialogOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -151,7 +158,14 @@ const SettingsPage = ({
   const SettingLink = (setting: OEQ.Settings.GeneralSetting) => {
     let link = <div />;
     if (setting.links.route) {
-      link = <Link to={setting.links.route}>{setting.name}</Link>;
+      const route = setting.links.route;
+      link = useFullPageLinks ? (
+        <MUILink href={`${getRouterBaseName()}${route}`}>
+          {setting.name}
+        </MUILink>
+      ) : (
+        <Link to={route}>{setting.name}</Link>
+      );
     } else if (setting.links.href) {
       link = <MUILink href={setting.links.href}>{setting.name}</MUILink>;
     } else if (setting.id === languageStrings.adminconsoledownload.id) {

@@ -25,8 +25,7 @@ import {
   RenderResult,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Route, Router } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import {
   getHierarchyDetails,
   getMyAcls,
@@ -100,22 +99,20 @@ const renderHierarchyPage = async (
   // Create a mock window.location object with testing pathname and query parameters.
   mockWindowLocation(pathname, isNewPath ? "" : `topic=${compoundUuid}`);
 
-  const history = createMemoryHistory();
-  history.push(pathname);
-
   const result = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
-        <Route
-          path={
-            isNewPath
-              ? `${NEW_HIERARCHY_PATH}:compoundUuid`
-              : OLD_HIERARCHY_PATH
-          }
-        >
-          <RootHierarchyPage updateTemplate={jest.fn()} />
-        </Route>
-      </Router>
+      <MemoryRouter initialEntries={[pathname]}>
+        <Routes>
+          <Route
+            path={
+              isNewPath
+                ? `${NEW_HIERARCHY_PATH}:compoundUuid`
+                : OLD_HIERARCHY_PATH
+            }
+            element={<RootHierarchyPage updateTemplate={jest.fn()} />}
+          />
+        </Routes>
+      </MemoryRouter>
     </ThemeProvider>,
   );
 

@@ -22,7 +22,7 @@ import { pipe } from "fp-ts/function";
 import * as TE from "../../../../util/TaskEither.extended";
 import * as React from "react";
 import { useContext, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import LoadingCircle from "../../../../components/LoadingCircle";
 import MessageInfo from "../../../../components/MessageInfo";
 import SettingsList from "../../../../components/SettingsList";
@@ -94,9 +94,7 @@ const EditLti13Platform = ({
   rotateKeyPairProvider = rotateKeyPair,
   ...configureLti13PlatformProps
 }: EditLti13PlatformProps) => {
-  const { platformIdBase64 } = useParams<{
-    platformIdBase64: string;
-  }>();
+  const { platformIdBase64 } = useParams();
 
   const { appErrorHandler } = useContext(AppContext);
   const [platform, setPlatform] = useState<
@@ -112,9 +110,15 @@ const EditLti13Platform = ({
 
   React.useEffect(() => {
     // decode platform ID and update state
-    const pid: E.Either<string, string> = E.tryCatch(
-      () => decode(platformIdBase64),
-      (e) => `${wrongURL}: ${e}`,
+    const pid: E.Either<string, string> = pipe(
+      platformIdBase64,
+      E.fromNullable(wrongURL),
+      E.chain((encoded) =>
+        E.tryCatch(
+          () => decode(encoded),
+          (e) => `${wrongURL}: ${e}`,
+        ),
+      ),
     );
 
     const getPlatformTask = (

@@ -32,9 +32,9 @@ import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
+import * as S from "fp-ts/string";
 import * as TE from "fp-ts/TaskEither";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { InitialEntry, MemoryRouter } from "react-router";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
 import {
   getModerationItemsSearchResult,
@@ -79,7 +79,6 @@ import {
 
 const { title: addKeyResourceText } = languageStrings.searchpage.addToHierarchy;
 
-const history = createMemoryHistory();
 const buildMyResourcesSearchPageOptions = (
   status: OEQ.Common.ItemStatus[],
   resourcesType: MyResourcesType,
@@ -117,12 +116,22 @@ describe("<MyResourcesPage/>", () => {
   // influence how the page is rendered.
   const renderMyResourcesPageWithUser = async (
     currentUser: OEQ.LegacyContent.CurrentUserDetails,
+    initialEntry: InitialEntry = "/page/myresources",
   ) => {
     window.matchMedia = createMatchMedia(1280);
+    // Under a real browser the Location state and `window.history.state.usr` are one and the same,
+    // but a MemoryRouter keeps its entries separately, so seed both to match how the page is
+    // arrived at in production - it reads the state from the Location and writes it to History.
+    window.history.replaceState(
+      {
+        usr: S.isString(initialEntry) ? undefined : initialEntry.state,
+      },
+      "",
+    );
 
     const page = render(
       <ThemeProvider theme={createTheme()}>
-        <Router history={history}>
+        <MemoryRouter initialEntries={[initialEntry]}>
           <AppContext.Provider
             value={{
               refreshUser: jest.fn(),
@@ -132,7 +141,7 @@ describe("<MyResourcesPage/>", () => {
           >
             <MyResourcesPage updateTemplate={jest.fn()} />
           </AppContext.Provider>
-        </Router>
+        </MemoryRouter>
       </ThemeProvider>,
     );
 
@@ -145,13 +154,14 @@ describe("<MyResourcesPage/>", () => {
     resourceType: MyResourcesType = "Published",
     currentUser: OEQ.LegacyContent.CurrentUserDetails = getCurrentUserMock,
   ) => {
-    history.push("/page/myresources", {
-      customData: {
-        myResourcesType: resourceType,
+    return await renderMyResourcesPageWithUser(currentUser, {
+      pathname: "/page/myresources",
+      state: {
+        customData: {
+          myResourcesType: resourceType,
+        },
       },
     });
-
-    return await renderMyResourcesPageWithUser(currentUser);
   };
 
   // Should only be used when 'getSearchResult' is used to mock the search result because
@@ -265,7 +275,7 @@ describe("<MyResourcesPage/>", () => {
     it("saves currently selected My resources type in the browser history", async () => {
       const resourceType: MyResourcesType = "Archive";
       await renderMyResourcesPage(resourceType);
-      expect(history.location.state).toEqual({
+      expect(window.history.state?.usr).toEqual({
         searchPageOptions: buildMyResourcesSearchPageOptions(
           ["ARCHIVED"],
           resourceType,
@@ -551,10 +561,11 @@ describe("<MyResourcesPage/>", () => {
     const baseUrl = "/page/myresources";
 
     it("selects the resource type based on myResourcesType", async () => {
-      history.push(baseUrl + "?myResourcesType=Moderation queue");
       mockSearch.mockResolvedValueOnce(getModerationItemsSearchResult());
-      const { queryByLabelText } =
-        await renderMyResourcesPageWithUser(getCurrentUserMock);
+      const { queryByLabelText } = await renderMyResourcesPageWithUser(
+        getCurrentUserMock,
+        baseUrl + "?myResourcesType=Moderation queue",
+      );
 
       expect(
         queryByLabelText(
@@ -569,11 +580,11 @@ describe("<MyResourcesPage/>", () => {
         // UserModuleMock.users[0] matches the owner.id in the `searchOptions` below.
         .mockResolvedValue([UserModuleMock.users[0]]);
 
-      history.push(
+      await renderMyResourcesPageWithUser(
+        getCurrentUserMock,
         baseUrl +
           '?myResourcesType=All+resources&searchOptions={"rowsPerPage"%3A10%2C"currentPage"%3A0%2C"sortOrder"%3A"name"%2C"rawMode"%3Afalse%2C"status"%3A["PERSONAL"%2C"LIVE"]%2C"searchAttachments"%3Atrue%2C"query"%3A""%2C"collections"%3A[]%2C"lastModifiedDateRange"%3A{}%2C"owner"%3A{"id"%3A"680f5eb7-22e2-4ab6-bcea-25205165e36e"}%2C"mimeTypeFilters"%3A[]%2C"displayMode"%3A"list"%2C"dateRangeQuickModeEnabled"%3Atrue}',
       );
-      await renderMyResourcesPageWithUser(getCurrentUserMock);
 
       const searchCriteria: SearchOptions | undefined =
         searchPromise.mock.lastCall?.[0];
