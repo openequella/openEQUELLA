@@ -115,9 +115,9 @@ bash .agents/skills/oeq-graphql/graphql-helper.sh login
 bash .agents/skills/oeq-graphql/graphql-helper.sh login AutoTest automated
 ```
 
-This calls the REST login endpoint with credentials as **query parameters**
-(not JSON body — using a JSON body causes a 500 error). The session cookie is
-saved to `.graphql-cookies.txt` in the repo root.
+This posts the credentials as a JSON body to the REST login endpoint
+(`api/auth/login`). The session cookie is saved to `.graphql-cookies.txt` in
+the repo root.
 
 ### Fetch the schema
 
@@ -224,7 +224,6 @@ entity remains locked and subsequent `startEdit` calls will fail with
 |---------|-------|-----|
 | HTTP 400 on all POST requests | Schema validation failed at startup | Check server logs — likely an invalid type in the schema |
 | HTTP 401 / `"Not logged in"` | Missing or expired session | Re-run `login` |
-| HTTP 500 on login | Credentials sent as JSON body | This script uses query params correctly — check you're using the script |
 | `"Entity is locked"` on `startEdit` | Previous `startEdit` not cancelled | Call `cancelEdit` first |
 | Empty/null fields in response | Fields not requested in selection set | GraphQL only returns what you ask for |
 | `login` fails with connection error | Server not running | Use the oeq-dev-server skill to start it |
