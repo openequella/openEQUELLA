@@ -25,17 +25,23 @@ import path from "node:path";
  * ├── node_modules/
  * │   ├── jquery/dist/                prebuilt jQuery core
  * │   ├── jquery-migrate/dist/        prebuilt jQuery Migrate
- * │   └── jquery-ui/
- * │       ├── ui/                     split ES-module sources (locale packs in ui/i18n)
- * │       └── dist/themes/smoothness/ upstream Smoothness theme
+ * │   ├── jquery-ui/
+ * │   │   ├── ui/                     split ES-module sources (locale packs in ui/i18n)
+ * │   │   └── dist/themes/smoothness/ upstream Smoothness theme
+ * │   ├── select2/dist/               prebuilt Select2 JS and CSS
+ * │   ├── jquery.scrollto/            prebuilt ScrollTo
+ * │   └── jquery-mousewheel/          prebuilt Mousewheel
  * └── target/
  *     ├── build/                      TypeScript output from tsc
  *     └── assembled/
  *         └── web/                    copied into the server's web resources by sbt
  *             ├── jquerycore/         jQuery core and Migrate, copied verbatim
- *             ├── jquerylib/          assembled legacy JavaScript
+ *             ├── jquerylib/          assembled legacy JavaScript including ScrollTo
  *             │   └── i18n/           datepicker locale packs
- *             └── css/themes/equella/ theme CSS and images
+ *             ├── js/                 Select2
+ *             ├── scripts/            Mousewheel
+ *             └── css/                Select2 stylesheets
+ *                 └── themes/equella/ theme CSS and images
  *
  * `import.meta.dirname` is the emitted script's location (target/build), so the project root
  * is two levels up. Keep the `../..` below in sync with `outDir` in tsconfig.json.
@@ -48,49 +54,28 @@ const projectDir = path.resolve(import.meta.dirname, "../..");
 const fromProject = (...parts: string[]): string =>
   path.join(projectDir, ...parts);
 
-/** Joins path segments onto jquery/node_modules/. */
-const fromNodeModules = (...parts: string[]): string =>
-  fromProject("node_modules", ...parts);
-
-/** Locates the installed jQuery UI package used as the assembly source. */
-const uiPackageDir = fromNodeModules("jquery-ui");
-
-/** jQuery core's prebuilt distribution (node_modules/jquery/dist). */
-export const coreDistDir: string = fromNodeModules("jquery", "dist");
-
-/** jQuery Migrate's prebuilt distribution (node_modules/jquery-migrate/dist). */
-export const migrateDistDir: string = fromNodeModules("jquery-migrate", "dist");
-
 /** Assembly output root; cleaned at the start of every run. */
 export const assemblyOutputDir: string = fromProject("target", "assembled");
 
 /** jQuery UI's split ES-module source root (node_modules/jquery-ui/ui). */
-export const uiSourceDir: string = path.join(uiPackageDir, "ui");
-
-/** Upstream Smoothness theme directory (CSS + images). */
-export const themeSourceDir: string = path.join(
-  uiPackageDir,
-  "dist",
-  "themes",
-  "smoothness",
+export const uiSourceDir: string = fromProject(
+  "node_modules",
+  "jquery-ui",
+  "ui",
 );
 
 /** Mirrors the server's web layout so sbt can rebase the whole subtree in one copy. */
 const webOutputDir = path.join(assemblyOutputDir, "web");
 
-/** jQuery core and Migrate output dir (web/jquerycore). */
-export const coreOutputDir: string = path.join(webOutputDir, "jquerycore");
-
 /** Flat legacy JS output dir (web/jquerylib). */
-export const jsOutputDir: string = path.join(webOutputDir, "jquerylib");
+export const jquerylibOutputDir: string = path.join(webOutputDir, "jquerylib");
 
 /** Datepicker i18n locale-pack output dir (web/jquerylib/i18n). */
-export const i18nOutputDir: string = path.join(jsOutputDir, "i18n");
+export const i18nOutputDir: string = path.join(jquerylibOutputDir, "i18n");
 
-/** Theme output dir under the legacy Equella runtime path (web/css/themes/equella). */
-export const themeOutputDir: string = path.join(
-  webOutputDir,
-  "css",
-  "themes",
-  "equella",
-);
+/** Every directory the assembly writes into; created up front by the build. */
+export const outputDirs: string[] = [
+  assemblyOutputDir,
+  jquerylibOutputDir,
+  i18nOutputDir,
+];

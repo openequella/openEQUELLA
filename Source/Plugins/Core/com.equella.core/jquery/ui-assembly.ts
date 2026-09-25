@@ -19,7 +19,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { minify_sync } from "terser";
-import { i18nOutputDir, jsOutputDir, uiSourceDir } from "./assembly-paths.js";
+import {
+  i18nOutputDir,
+  jquerylibOutputDir,
+  uiSourceDir,
+} from "./assembly-paths.js";
 import { requireExisting } from "./utils.js";
 
 /** A single assembled output and the upstream sources it is built from. */
@@ -181,9 +185,9 @@ const writeAssembledOutput = (
   fileName: string,
   { unminified, minified }: AssembledOutput,
 ): void => {
-  const unminifiedPath = path.join(jsOutputDir, fileName);
+  const unminifiedPath = path.join(jquerylibOutputDir, fileName);
   const minifiedPath = path.join(
-    jsOutputDir,
+    jquerylibOutputDir,
     `${fileName.slice(0, -3)}.min.js`,
   );
 
@@ -225,9 +229,6 @@ const copyDatepickerLocales = (): void => {
 
 /** Assemble the legacy JavaScript bundles and datepicker locale packs from jQuery UI sources. */
 export const assembleUi = (): void => {
-  fs.mkdirSync(jsOutputDir, { recursive: true });
-  fs.mkdirSync(i18nOutputDir, { recursive: true });
-
   for (const spec of OUTPUT_SPECS) {
     assemble(spec);
   }

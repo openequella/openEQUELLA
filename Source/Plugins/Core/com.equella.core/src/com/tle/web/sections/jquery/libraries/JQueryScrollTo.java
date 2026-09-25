@@ -32,7 +32,9 @@ public class JQueryScrollTo implements JavascriptModule {
       ResourcesService.getResourceHelper(JQueryScrollTo.class);
 
   public static final IncludeFile INCLUDE =
-      new IncludeFile(urlHelper.url("jquerylib/jquery.scrollTo.js"), JQueryCore.PRERENDER).hasMin();
+      new IncludeFile(
+              urlHelper.url("vendor/jquery.scrollto/jquery.scrollTo.js"), JQueryCore.PRERENDER)
+          .hasMin();
 
   @Override
   public String getDisplayName() {

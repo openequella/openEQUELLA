@@ -23,3 +23,7 @@ export const requireExisting = (target: string, label: string): string => {
   if (!fs.existsSync(target)) throw new Error(`${label}: ${target}`);
   return target;
 };
+
+/** Creates each directory, including any missing parents. */
+export const prepareOutputDirs = (dirs: string[]): void =>
+  dirs.forEach((dir) => fs.mkdirSync(dir, { recursive: true }));

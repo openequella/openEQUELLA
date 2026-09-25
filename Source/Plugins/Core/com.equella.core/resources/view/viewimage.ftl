@@ -3,7 +3,7 @@
 
 <@css "gsiv.css" />
 
-<@script "jquery.mousewheel.pack.js" />
+<@script path="jquery-mousewheel/jquery.mousewheel.js" base="vendor/" />
 <@script "GSIV.js" />
 <@script "GSIV-thumbnail.js" />
 
