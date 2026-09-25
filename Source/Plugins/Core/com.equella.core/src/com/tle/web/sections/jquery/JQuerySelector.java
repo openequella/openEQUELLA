@@ -28,16 +28,31 @@ import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.JSUtils;
 import com.tle.web.sections.js.generic.Js;
 import com.tle.web.sections.js.generic.expression.AbstractExpression;
+import com.tle.web.sections.js.generic.expression.ArrayExpression;
+import com.tle.web.sections.js.generic.expression.CombinedExpression;
 import com.tle.web.sections.js.generic.expression.CombinedPropertyExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.expression.PropertyExpression;
+import com.tle.web.sections.js.generic.expression.ScriptExpression;
 import com.tle.web.sections.js.generic.expression.StringExpression;
+import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
 public class JQuerySelector extends AbstractExpression {
+  /** Ids jQuery resolves via its getElementById fast path; emitted as plain literals. */
+  private static final Pattern PLAIN_ID = Pattern.compile("[A-Za-z0-9_-]+");
+
+  /** jQuery's CSS escaper, used at runtime for ids that {@link #PLAIN_ID} does not match. */
+  private static final JSCallable ESCAPE_SELECTOR =
+      new ExternallyDefinedFunction("$.escapeSelector", 1, JQueryCore.PRERENDER);
+
   private ElementId elementId;
   private JSExpression expr;
   private JSExpression contextExpr;
 
+  /** Selector kinds: an element id, a class name, a raw selector, or a name attribute. */
   public enum Type {
     ID,
     CLASS,
@@ -45,22 +60,15 @@ public class JQuerySelector extends AbstractExpression {
     NAME
   }
 
+  /** Builds the selector string for every type except {@link Type#ID}. */
   private String getSelectString(Type type, String id) {
-    String typeChar = "";
-    switch (type) {
-      case ID:
-        typeChar = "#";
-        break;
-      case CLASS:
-        typeChar = ".";
-        break;
-      case RAW:
-        typeChar = "";
-        break;
-      case NAME:
-        return "[name=\"" + JSUtils.escape(id, false) + "\"]";
-    }
-    return typeChar + JSUtils.escape(id, false);
+    String escapedId = JSUtils.escape(id, false);
+    return switch (type) {
+      case CLASS -> "." + escapedId;
+      case RAW -> escapedId;
+      case NAME -> "[name=\"" + escapedId + "\"]";
+      case ID -> throw new IllegalArgumentException("ID selectors are built by selectorArgument");
+    };
   }
 
   public JQuerySelector(Object expr) {
@@ -73,7 +81,7 @@ public class JQuerySelector extends AbstractExpression {
   }
 
   public JQuerySelector(Type type, String id) {
-    this.expr = new StringExpression(getSelectString(type, id));
+    this.expr = selectorArgument(type, id);
   }
 
   public void setContextExpr(JSExpression contextExpr) {
@@ -83,7 +91,7 @@ public class JQuerySelector extends AbstractExpression {
   @Override
   public String getExpression(RenderContext info) {
     if (expr == null) {
-      expr = new StringExpression(getSelectString(Type.ID, elementId.getElementId(info)));
+      expr = selectorArgument(Type.ID, elementId.getElementId(info));
     }
 
     return JQueryCore.JQUERY.getExpressionForCall(
@@ -121,5 +129,32 @@ public class JQuerySelector extends AbstractExpression {
       JQuerySelector selector, JSCallable method, Object... params) {
     return new CombinedPropertyExpression(
         selector, new PropertyExpression(Js.call(method, params)));
+  }
+
+  /**
+   * Builds the argument for {@code $()}. A blank id gives an empty set instead of {@code $('#')}.
+   */
+  private JSExpression selectorArgument(Type type, String id) {
+    if (type != Type.ID) {
+      return new StringExpression(getSelectString(type, id));
+    }
+    return Optional.ofNullable(id)
+        .filter(StringUtils::isNotBlank)
+        .map(this::idSelectorArgument)
+        .orElseGet(ArrayExpression::new);
+  }
+
+  /**
+   * Builds an {@code #id} selector. Ids made of letters, digits, {@code _} and {@code -} are used
+   * as they are; any other id is escaped in the browser by {@code $.escapeSelector}.
+   */
+  private JSExpression idSelectorArgument(String id) {
+    if (PLAIN_ID.matcher(id).matches()) {
+      return new StringExpression("#" + id);
+    }
+    // Rarely reached: generated ids are almost always plain.
+    return new CombinedExpression(
+        new ScriptExpression("'#'+"),
+        new FunctionCallExpression(ESCAPE_SELECTOR, new StringExpression(id)));
   }
 }
