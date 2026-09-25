@@ -26,44 +26,52 @@ const ROUTER_STATE_KEY = "usr";
 
 const recordedState = () => window.history.state?.[ROUTER_STATE_KEY];
 
+/**
+ * State updates as the pages record them, one per page so that they can be combined to show how
+ * the writes interact.
+ */
+const searchOptions = { searchPageOptions: { rowsPerPage: 10 } };
+const favouritesTab = { customData: { favouritesType: "searches" } };
+const myResourcesPublished = { customData: { myResourcesType: "Published" } };
+const myResourcesArchive = { customData: { myResourcesType: "Archive" } };
+
+/**
+ * The rest of a History entry, which React Router maintains for its own use.
+ */
+const routerHistoryEntry = { key: "b4d1e7", idx: 4 };
+
 describe("updateHistoryState", () => {
   beforeEach(() => window.history.replaceState(null, ""));
 
   it("records the update where React Router reads location state from", () => {
-    updateHistoryState({ searchPageOptions: { rowsPerPage: 10 } });
+    updateHistoryState(searchOptions);
 
-    expect(recordedState()).toEqual({ searchPageOptions: { rowsPerPage: 10 } });
+    expect(recordedState()).toEqual(searchOptions);
   });
 
   it("merges with what is already recorded, so that pages do not clobber each other", () => {
     // Search records its options, and Favourites then records which tab is showing.
-    updateHistoryState({ searchPageOptions: { rowsPerPage: 10 } });
-    updateHistoryState({ customData: { favouritesType: "searches" } });
+    updateHistoryState(searchOptions);
+    updateHistoryState(favouritesTab);
 
-    expect(recordedState()).toEqual({
-      searchPageOptions: { rowsPerPage: 10 },
-      customData: { favouritesType: "searches" },
-    });
+    expect(recordedState()).toEqual({ ...searchOptions, ...favouritesTab });
   });
 
   it("replaces a property it has already recorded", () => {
-    updateHistoryState({ customData: { myResourcesType: "Published" } });
-    updateHistoryState({ customData: { myResourcesType: "Archive" } });
+    updateHistoryState(myResourcesPublished);
+    updateHistoryState(myResourcesArchive);
 
-    expect(recordedState()).toEqual({
-      customData: { myResourcesType: "Archive" },
-    });
+    expect(recordedState()).toEqual(myResourcesArchive);
   });
 
   it("preserves the rest of the History state, which React Router also uses", () => {
-    window.history.replaceState({ key: "b4d1e7", idx: 4 }, "");
+    window.history.replaceState(routerHistoryEntry, "");
 
-    updateHistoryState({ searchPageOptions: { rowsPerPage: 10 } });
+    updateHistoryState(searchOptions);
 
     expect(window.history.state).toEqual({
-      key: "b4d1e7",
-      idx: 4,
-      [ROUTER_STATE_KEY]: { searchPageOptions: { rowsPerPage: 10 } },
+      ...routerHistoryEntry,
+      [ROUTER_STATE_KEY]: searchOptions,
     });
   });
 
@@ -71,18 +79,14 @@ describe("updateHistoryState", () => {
     // Location state may be any value, so what is already there is not necessarily an object.
     window.history.replaceState({ [ROUTER_STATE_KEY]: "not an object" }, "");
 
-    updateHistoryState({ customData: { favouritesType: "searches" } });
+    updateHistoryState(favouritesTab);
 
-    expect(recordedState()).toEqual({
-      customData: { favouritesType: "searches" },
-    });
+    expect(recordedState()).toEqual(favouritesTab);
   });
 
   it("copes with there being no History state yet", () => {
-    updateHistoryState({ customData: { myResourcesType: "Archive" } });
+    updateHistoryState(myResourcesArchive);
 
-    expect(recordedState()).toEqual({
-      customData: { myResourcesType: "Archive" },
-    });
+    expect(recordedState()).toEqual(myResourcesArchive);
   });
 });
