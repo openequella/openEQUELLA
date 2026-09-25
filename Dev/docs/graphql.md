@@ -301,4 +301,5 @@ A few things that catch out the unit tests:
   needs an explicit type argument.
 
 For poking at the API by hand, there is an `oeq-graphql` skill under `.agents/skills/` which handles
-login, schema fetch and running operations.
+login, schema fetch and running operations. For adding or changing an operation end to end, the
+`oeq-graphql-operation` skill walks through the whole sequence.

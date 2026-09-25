@@ -240,3 +240,5 @@ entity remains locked and subsequent `startEdit` calls will fail with
 - The script depends on `jq` for JSON construction and formatting.
 - For the Scala GraphQL client tests (a different testing approach), see
   `graphql-client/scala/README.md`.
+- For adding or changing an operation end to end — server, client and tests —
+  use the **oeq-graphql-operation** skill.
