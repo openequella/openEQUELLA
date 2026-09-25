@@ -18,7 +18,7 @@
 import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import * as React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { sprintf } from "sprintf-js";
 import { getFavouriteSearchesResp } from "../../../../__mocks__/Favourites.mock";
 import { basicSearchObj } from "../../../../__mocks__/searchresult_mock_data";

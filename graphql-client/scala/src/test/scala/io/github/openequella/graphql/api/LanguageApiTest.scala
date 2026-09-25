@@ -105,8 +105,8 @@ class LanguageApiTest
     schemaIds should not be empty
     schemaIds.tail should not be empty
 
-    val firstNameBundleId  = BaseEntityApi.getNameById(schemaIds.head).value.value.id
-    val secondNameBundleId = BaseEntityApi.getNameById(schemaIds.tail.head).value.value.id
+    val firstNameBundleId  = BaseEntityApi.getNameById(schemaIds.head).value.id
+    val secondNameBundleId = BaseEntityApi.getNameById(schemaIds.tail.head).value.id
 
     List(firstNameBundleId, secondNameBundleId)
   }

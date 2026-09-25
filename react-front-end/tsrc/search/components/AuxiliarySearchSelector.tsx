@@ -20,7 +20,7 @@ import { styled } from "@mui/material/styles";
 import LinkIcon from "@mui/icons-material/Link";
 import * as OEQ from "@openequella/rest-api-client";
 import { useEffect, useState } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { isSelectionSessionOpen } from "../../modules/LegacySelectionSessionModule";
 
 const PREFIX = "AuxiliarySearchSelector";
@@ -67,7 +67,7 @@ export const AuxiliarySearchSelector = ({
   urlGeneratorForRouteLink,
   urlGeneratorForMuiLink,
 }: AuxiliarySearchSelectorProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   // Replace all the spaces with hyphens to create a unique ID for the label.
   const labelId = `${PREFIX}-${label.replace(/\s+/g, "-")}`;
 
@@ -90,7 +90,7 @@ export const AuxiliarySearchSelector = ({
         onClick={() => {
           isSelectionSessionOpen()
             ? window.open(urlGeneratorForMuiLink(summary.uuid), "_self")
-            : history.push(urlGeneratorForRouteLink(summary.uuid));
+            : navigate(urlGeneratorForRouteLink(summary.uuid));
         }}
       >
         <LinkIcon className={classes.linkIcon} />

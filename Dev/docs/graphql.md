@@ -98,10 +98,8 @@ Two conventions for what a field should do when it finds nothing:
 - **A field returning a collection returns an empty collection**, not an error. An empty result set
   is a successful result. This already holds everywhere - every list field in the schema is
   non-nullable (`[X!]!`).
-- **A lookup for a single entity returns `NOT_FOUND`** when it does not exist. Write new fields this
-  way, using `errorIfNotFound` in the provider and `ResultWithErrors[T]` on the schema field. Most
-  of the schema now does this; the stragglers are `baseEntities.nameById` and `javaScript.modules`,
-  which still return `null`. Standardising the last of them is OEQ-3021.
+- **A lookup for a single entity returns `NOT_FOUND`** when it does not exist, rather than `null`.
+  Use `errorIfNotFound` in the provider and `ResultWithErrors[T]` on the schema field.
 
 ### Pagination
 

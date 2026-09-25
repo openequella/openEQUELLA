@@ -19,10 +19,9 @@ import Axios from "axios";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
-import type { History } from "history";
 import * as t from "io-ts";
 import { API_BASE_URL, LEGACY_CSS_URL } from "../AppConfig";
-import { OLD_DASHBOARD_PATH } from "../mainui/routes";
+import { NavigateTo, OLD_DASHBOARD_PATH } from "../mainui/routes";
 import { languageStrings } from "../util/langstrings";
 import type { ScrapbookType } from "./ScrapbookModule";
 
@@ -199,12 +198,12 @@ export const submitRequest = <T extends SubmitResponse = SubmitResponse>(
  * the user goes to that page, a request is submitted to set up the relevant search/filter in the
  * server session to be rendered by the legacy UI.
  *
- * @param history The history object to use for navigation.
+ * @param navigate Used to navigate to the legacy route.
  * @param getLegacyRoute A function that returns the legacy route.
  */
 export const buildLegacyLinkOnClickHandler =
-  (history: History, getLegacyRoute: () => Promise<string>) => () => {
-    const redirect = () => getLegacyRoute().then(history.push);
+  (navigate: NavigateTo, getLegacyRoute: () => Promise<string>) => () => {
+    const redirect = () => getLegacyRoute().then((route) => navigate(route));
 
     pipe(
       TE.tryCatch(redirect, String),

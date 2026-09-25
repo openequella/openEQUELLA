@@ -114,9 +114,8 @@ final case class LockedError(message: String) extends ApiError with HasCause {
   override val cause: Cause = ApiErrorCause.LOCKED
 }
 
-/** Returned by the server if the requested resource was not found. Typically in the case of
-  * requesting an operation on a resource that does not exist. Not for retrieval operations where
-  * the specified resource does not exist.
+/** Returned by the server when the requested resource was not found - both for retrieving one by an
+  * explicit key and for operating on one that does not exist.
   */
 final case class NotFoundError(message: String) extends ApiError with HasCause {
   override val cause: Cause = ApiErrorCause.NOT_FOUND

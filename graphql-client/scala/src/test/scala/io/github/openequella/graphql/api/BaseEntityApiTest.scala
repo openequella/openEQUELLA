@@ -60,7 +60,7 @@ class BaseEntityApiTest
       val result = BaseEntityApi.getNameById(id)
 
       Then("returns the name of the base entity")
-      val languageBundle = result.value.value
+      val languageBundle = result.value
       languageBundle.id should be > 0L
       languageBundle.strings shouldBe a[List[_]]
       languageBundle.strings should not be empty
@@ -73,15 +73,15 @@ class BaseEntityApiTest
       }
     }
 
-    it("returns None for an unknown base entity") {
+    it("returns a NotFoundError for an unknown base entity") {
       Given("an invalid base entity ID")
       val invalidId = INVALID_ENTITY_ID
 
       When("calling getNameById with the invalid ID")
       val result = BaseEntityApi.getNameById(invalidId)
 
-      Then("returns None")
-      result shouldBe Right(None)
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -91,12 +91,12 @@ class BaseEntityApiTest
     // This query requires no privilege beyond being logged in, so without institution filtering any
     // user of any institution could enumerate IDs and harvest every entity name in the installation.
     crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Option[LanguageBundleView]](
+      CrossInstitutionBehaviorConfig[LanguageBundleView](
         entityName = "base entity's name",
         entityId = () => anEntityIdWithAName,
         lookup = (id, session) => BaseEntityApi.getNameById(id)(session),
-        assertFound = _.value shouldBe defined,
-        assertNotFound = _ shouldBe Right(None)
+        assertFound = _.value.id should be > 0L,
+        assertNotFound = assertNotFoundError
       )
     )
   }
@@ -191,7 +191,7 @@ class BaseEntityApiTest
       .value
       .sortBy(_.id)
       .view
-      .collectFirst { case ref if BaseEntityApi.getNameById(ref.id).value.isDefined => ref.id }
+      .collectFirst { case ref if nameIfPresent(ref.id).isDefined => ref.id }
       .getOrElse(fail("No base entity in this institution has a resolvable name"))
 
   /** Lowest ID, so this is an entity imported with the institution rather than one a concurrently
@@ -213,6 +213,9 @@ class BaseEntityApiTest
       .flatMap(id => CollectionDefinitionApi.getById(id).toOption)
       .flatMap(_.workflowId)
       .distinct
+
+  private def nameIfPresent(id: Long): Option[LanguageBundleView] =
+    getIfPresent("base entity name", id)(BaseEntityApi.getNameById)
 
   private def securityIfPresent(id: Long): Option[BaseEntitySecurityView] =
     getIfPresent("base entity security", id)(BaseEntityApi.getSecurityById)

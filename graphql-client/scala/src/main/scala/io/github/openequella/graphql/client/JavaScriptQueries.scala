@@ -30,7 +30,8 @@ object JavaScriptQueries {
   ): SelectionBuilder[JavaScriptQueries, List[A]] =
     _root_.caliban.client.SelectionBuilder.Field("libraries", ListOf(Obj(innerSelection)))
 
-  /** Retrieve names and IDs of all JavaScript modules for a given JavaScript library ID
+  /** Retrieve names and IDs of all JavaScript modules for a given JavaScript library ID. A library
+    * with no modules returns an empty list; an unknown library ID returns NOT_FOUND.
     */
   def modules[A](id: String)(innerSelection: SelectionBuilder[NameValue, A])(implicit
       encoder0: ArgEncoder[String]

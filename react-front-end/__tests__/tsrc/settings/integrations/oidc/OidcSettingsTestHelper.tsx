@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../RouterTestHelper";
 import * as OEQ from "@openequella/rest-api-client";
 import {
   getByLabelText,
@@ -27,8 +28,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
 import * as OidcModule from "../../../../../tsrc/modules/OidcModule";
 import OidcSettings from "../../../../../tsrc/settings/Integrations/oidc/OidcSettings";
 import { platforms } from "../../../../../tsrc/settings/Integrations/oidc/OidcSettingsHelper";
@@ -75,12 +74,10 @@ export const renderOidcSettings = async (
       new OEQ.Errors.ApiError("Not found", 404),
     );
   }
-
-  const history = createMemoryHistory();
   const result = render(
-    <Router history={history}>
+    <DataMemoryRouter>
       <OidcSettings {...props} />
-    </Router>,
+    </DataMemoryRouter>,
   );
   // wait for OIDC configuration page rendered.
   await waitFor(() => result.getByText(generalDetailsTitle));

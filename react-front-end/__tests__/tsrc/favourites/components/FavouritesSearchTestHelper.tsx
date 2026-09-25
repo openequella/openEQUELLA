@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getAdvancedSearchDefinition } from "../../../../__mocks__/AdvancedSearchModule.mock";
 import {
   fullOptionsFavouriteSearch,
@@ -99,12 +98,10 @@ export const mockApisForFavouriteSearches = (): {
 export const renderFavouriteSearch = (
   props: FavouritesSearchProps = defaultProps,
 ): RenderResult => {
-  const history = createMemoryHistory();
-
   return render(
-    <Router history={history}>
+    <MemoryRouter>
       <FavouritesSearch {...props} />
-    </Router>,
+    </MemoryRouter>,
   );
 };
 

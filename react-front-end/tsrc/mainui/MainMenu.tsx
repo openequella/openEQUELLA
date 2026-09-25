@@ -26,7 +26,7 @@ import {
 } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { getOeqTheme } from "../modules/ThemeModule";
 
 interface MainMenuProps {
@@ -49,7 +49,7 @@ interface MainMenuProps {
 const MainMenu = ({ menuGroups, onClickNavItem }: MainMenuProps) => {
   const menuColors = getOeqTheme().menu;
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const navItem = (item: OEQ.LegacyContent.MenuItem, ind: number) => (
     <ListItemButton
       component="a"
@@ -59,7 +59,7 @@ const MainMenu = ({ menuGroups, onClickNavItem }: MainMenuProps) => {
         onClickNavItem();
         if (item.route) {
           e.preventDefault();
-          history.push(item.route);
+          navigate(item.route);
         }
       }}
       key={ind}

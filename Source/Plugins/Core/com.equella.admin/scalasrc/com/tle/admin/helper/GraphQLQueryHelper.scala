@@ -69,43 +69,6 @@ object GraphQLQueryHelper {
     }
   }
 
-  /** Get an optional entity by its identifier, logging the result and throwing an exception if
-    * there are errors.
-    *
-    * @param label
-    *   the label for the entity type - useful for logging
-    * @param identifier
-    *   the identifier of the entity to use with the getter
-    * @param getter
-    *   the function to get the entity by its identifier
-    * @param logger
-    *   the logger to use for logging
-    * @tparam A
-    *   the type of the identifier
-    * @tparam E
-    *   the type of the entity optionally returned by the getter
-    * @return
-    *   the entity if it exists, or `None` if it does not
-    * @throws ClientRequestException
-    *   if there are errors getting the entity - i.e. if the getter returns `Left`
-    */
-  def getOptionalEntity[A, E](
-      label: String,
-      identifier: A,
-      getter: A => Either[List[ApiError], Option[E]]
-  )(implicit
-      logger: Logger
-  ): Option[E] = getter(identifier) match {
-    case Right(Some(entity)) =>
-      logger.debug("Successfully retrieved {}: {}", label, identifier)
-      Some(entity)
-    case Right(None) =>
-      logger.debug("No {} found for identifier: {}", label, identifier)
-      None
-    case Left(errors) =>
-      throw new ClientRequestException(s"Error getting $label: $identifier", errors)
-  }
-
   /** Get an entity by its identifier, treating NotFoundError responses as `None`.
     *
     * Use this for GraphQL fields that return a non-optional value on success but may report missing
