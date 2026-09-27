@@ -76,10 +76,12 @@ describe("<InlineFileUploader />", () => {
 
   // react-dropzone reads the dropped files from `DataTransfer.items` and no longer falls back to
   // `DataTransfer.files` since v19.
-  const toDataTransferItem = (file: File) => ({
+  const toDataTransferItem = (file: File): DataTransferItem => ({
     kind: "file",
     type: file.type,
     getAsFile: () => file,
+    getAsString: () => {},
+    webkitGetAsEntry: () => null,
   });
 
   const dropFiles = async (container: HTMLElement, files: File[]) => {
