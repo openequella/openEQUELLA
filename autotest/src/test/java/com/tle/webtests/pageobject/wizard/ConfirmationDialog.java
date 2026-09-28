@@ -1,7 +1,10 @@
 package com.tle.webtests.pageobject.wizard;
 
+import static com.codeborne.selenide.Selenide.$;
+
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
+import com.tle.webtests.pageobject.ExpectedConditions2;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import org.openqa.selenium.By;
@@ -11,6 +14,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class ConfirmationDialog extends AbstractPage<ConfirmationDialog> {
+  private static final By WIZARD_LAYOUT = By.className("wizard-layout");
+
   public static enum ConfirmButton {
     COMPLETE("1_complete"),
     PUBLISH("1_publish"),
@@ -34,13 +39,20 @@ public class ConfirmationDialog extends AbstractPage<ConfirmationDialog> {
   }
 
   public <T extends AbstractPage<T>> T finishInvalid(WaitingPageObject<T> page) {
-    confirm(ConfirmButton.COMPLETE);
+    confirmAndWaitForReload(ConfirmButton.COMPLETE);
     return page.get();
   }
 
   public <T extends AbstractPage<T>> T publishInvalid(WaitingPageObject<T> page) {
-    confirm(ConfirmButton.PUBLISH);
+    confirmAndWaitForReload(ConfirmButton.PUBLISH);
     return page.get();
+  }
+
+  /** Confirms and waits for the wizard being left to be updated. */
+  private void confirmAndWaitForReload(ConfirmButton cb) {
+    WebElement wizard = $(WIZARD_LAYOUT);
+    confirm(cb);
+    getWaiter().until(ExpectedConditions2.updateOfElement(wizard));
   }
 
   public WizardErrorPage publishErrorPage(WizardErrorPage page) {
