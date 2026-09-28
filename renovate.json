@@ -75,9 +75,9 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "mssql-jdbc publishes some releases with an .x86 suffix alongside .jre11. Maven version ordering ranks .x86 above .jre11, so Renovate proposes switching to the x86 build of the version we already have. Exclude those builds.",
+      "description": "Renovate's sbt-package datasource treats the separate mssql-jdbc_auth artifact as a Scala cross-build of mssql-jdbc, and merges in its .x64/.x86 versions. Look the driver up via its own maven-metadata.xml instead.",
       "matchPackageNames": ["com.microsoft.sqlserver:mssql-jdbc"],
-      "allowedVersions": "!/\\.x86$/"
+      "overrideDatasource": "maven"
     },
     {
       "groupName": "Apache Axiom packages",
