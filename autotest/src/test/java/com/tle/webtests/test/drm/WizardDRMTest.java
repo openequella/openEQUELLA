@@ -141,7 +141,7 @@ public class WizardDRMTest extends AbstractWizardControlsTest {
     accessPage = wizardPage.save().finishInvalid(accessPage);
 
     // Check for error and enter
-    accessPage.hasError("Please enter a value in this field");
+    accessPage.shouldShowError("Please enter a value in this field");
     accessPage.setAcceptanceTerms(TERM_MSG);
 
     // Fill out correctly and save and get ItemID

@@ -1,5 +1,9 @@
 package com.tle.webtests.pageobject.wizard;
 
+import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$$;
+
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
 import com.tle.webtests.pageobject.generic.component.ShuffleBox;
@@ -121,8 +125,8 @@ public class DRMAccessWizardPage extends AbstractPage<DRMAccessWizardPage> {
     }
   }
 
-  public boolean hasError(String error) {
-    return isPresent(
-        By.xpath("//p[@class='ctrlinvalidmessage' and text()=" + quoteXPath(error) + "]"));
+  /** Verifies that the given validation error is visible. */
+  public void shouldShowError(String error) {
+    $$(By.className("ctrlinvalidmessage")).findBy(exactText(error)).shouldBe(visible);
   }
 }
