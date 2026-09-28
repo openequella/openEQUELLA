@@ -18,4 +18,15 @@ public final class TestUtils {
   public static void forceButtonClickWithJS(JavascriptExecutor executor, WebElement button) {
     executor.executeScript("arguments[0].click();", button);
   }
+
+  /**
+   * Empties the value of an input using executeScript, for when WebElement.clear() rejects the
+   * element (e.g., it is hidden or zero-sized). No input or change event is fired.
+   *
+   * @param executor often the WebDriver for a Page, or otherwise the result of Context.getDriver()
+   * @param input WebElement whose value is emptied
+   */
+  public static void clearValueWithJS(JavascriptExecutor executor, WebElement input) {
+    executor.executeScript("arguments[0].value = '';", input);
+  }
 }
