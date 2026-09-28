@@ -148,6 +148,65 @@ Tests run against the `rest` institution (the standard test institution) to ensu
 expectations and data fixtures. The only exception is the cross-institution security tests, which
 additionally require `vanilla` — see [Test Configuration](#test-configuration).
 
+## Writing tests
+
+The tests are ScalaTest `AnyFunSpec` suites that run against a live server, logging in with
+`loginToRestInstitution()` from `TestHelper`. `TestHelper` is also the home for shared constants
+and assertions - add to it rather than repeating a literal across suites.
+
+### The suites run concurrently
+
+sbt runs the suites in parallel against the same institution, and the mutation suites create and
+delete entities while the query suites are reading. Most flaky failures here come from forgetting
+that. The symptom is a test that passes when run on its own and fails one full run in N.
+
+- **Mutation tests create their own entities** with the loan-pattern helpers in
+  `*MutationsTestHelper` (`withTestCollection`, `withTestSchema`), under names no other test uses,
+  and never modify the fixture entities.
+- **Never `.head` a listing and assume the entity is still there.** Scan for the first entity whose
+  lookup succeeds, with `.view` so the scan stops at the first match. `TestHelper.getIfPresent`
+  treats a `NotFoundError` as "gone" and fails on any other error, so a real fault is not
+  mistaken for a vanished entity.
+- **Don't compare counts across two calls** to prove one result is a superset of another; entities
+  come and go between them. Assert a property that concurrent churn cannot break instead.
+
+### Derive expectations from the API, not the fixtures
+
+Source entities from listing calls rather than hardcoding IDs, and derive expected values from other
+API calls - list the collections and fetch each one, say, rather than restating institution data.
+When a test needs an entity with a particular property, scan for one that has it, and `fail` if
+none does; the fixtures differ between institutions and are not always what their exports suggest.
+Where both sides of an assertion come from live data, also assert that the expectation is non-empty,
+so a data change fails loudly instead of passing empty against empty.
+
+### What to cover for each operation
+
+1. **Found** - a real entity, checked by identity (`details.id`, `details.uuid`).
+2. **Not found** - `TestHelper.INVALID_ENTITY_ID` or `INVALID_ENTITY_UUID`, asserted with
+   `assertNotFoundError` for a lookup, or an empty result for a listing. See the
+   [not-found convention](../../Dev/docs/graphql.md#errors).
+3. **Unauthenticated** - `assertAccessDeniedError(<Entity>Api.method(...)(_))`.
+4. **Another institution**, for a by-id lookup - `CrossInstitutionTestBehaviours` checks that an ID
+   from `rest` is `NOT_FOUND` from `vanilla`.
+
+When the change is a flag or a filter, **test the contrast** as well as the new behaviour. "The
+variant including system entities contains My Content" passes even if the flag is ignored, as long
+as the plain listing contains it too; the assertion that catches the bug is that the plain listing
+_does not_. `SystemEntityListingTestBehaviours` and `ExportTestBehaviours` show how to share such a
+pair between entity types.
+
+### Traps
+
+- **`shouldBe None` against a value that is not an `Option` compiles**, because `shouldBe` takes
+  `Any`, and then fails only at run time. After changing an API method's return type, search the
+  tests for `shouldBe None`, `Right(None)` and `shouldBe Some` rather than trusting a green compile.
+- **Sorted means natural order.** Server-side sorting generally uses `Format.STRING_COMPARATOR`,
+  which is case-insensitive and digit-aware, so a result does not equal Scala's default `.sorted`.
+  Compare contents with `contain theSameElementsAs`, and check the ordering separately.
+- **`TLE_ADMINISTRATOR` bypasses all method security**, so tests of privilege behaviour must use an
+  ordinary user such as `CREDENTIALS_AUTOTEST`. See
+  [Using security](../../Dev/docs/security.md#the-aop-annotations-and-what-they-dont-do).
+
 ## IntelliJ Setup
 
 ### Add the graphql-client module
