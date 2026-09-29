@@ -34,7 +34,7 @@ public class JQueryUIEffects implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   /** The effects available in jQuery UI effect. */
-  private static final Set<String> EFFECTS =
+  private static final Set<String> AVAILABLE_EFFECT_NAMES =
       Set.of(
           "blind",
           "bounce",
@@ -59,7 +59,7 @@ public class JQueryUIEffects implements JavascriptModule {
    */
   @Nullable
   public static PreRenderable getEffectLibrary(String effect) {
-    return EFFECTS.contains(effect) ? JQueryUICore.PRERENDER : null;
+    return AVAILABLE_EFFECT_NAMES.contains(effect) ? JQueryUICore.PRERENDER : null;
   }
 
   @Override
