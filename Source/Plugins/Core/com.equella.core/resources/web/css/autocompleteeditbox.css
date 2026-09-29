@@ -1,6 +1,6 @@
 .ui-autocomplete li {
-  margin: 0px;
-  padding: 2px 5px;
+  margin: 0;
+  padding: 0;
   cursor: default;
   display: block;
   font: menu;
