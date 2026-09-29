@@ -92,7 +92,8 @@ public class JQueryDatepicker implements JavascriptModule {
   private static final Set<String> LANG_PACKS = new HashSet<String>();
 
   static {
-    // Sigh... get things working again
+    // Mirrors node_modules/jquery-ui/ui/i18n/datepicker-*.js (jQuery UI 1.13.3); keep in sync on
+    // upgrade.
     final String[] packs =
         new String[] {
           "af", "ar-DZ", "ar", "az", "be", "bg", "bs", "ca", "cs", "cy-GB", "da", "de-AT", "de",
