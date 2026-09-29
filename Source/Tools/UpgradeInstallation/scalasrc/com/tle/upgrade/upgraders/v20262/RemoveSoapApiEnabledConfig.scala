@@ -23,34 +23,38 @@ import com.tle.upgrade.upgraders.AbstractUpgrader
 
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.nio.file.{Files, Path}
-import scala.jdk.CollectionConverters._
+import java.nio.file.{Files, Path, StandardCopyOption}
+import java.util.regex.Pattern
+import scala.io.Source
+import scala.util.{Failure, Success, Try, Using}
 
-/** Removes the now-dead `soapapi.enabled` documentation block from an existing installation's
-  * `optional-config.properties`. All legacy SOAP API endpoints this property used to gate have been
-  * removed except SoapHarvesterService, so the property has nothing left to control.
-  *
-  * The property ships commented out by default, so it's invisible to `PropertiesConfiguration` (a
-  * commented line isn't a key) - this can't be handled the way `RemoveClusterGroupName` removes an
-  * active property. Instead this matches the exact banner/comment block, whether or not an operator
-  * ever uncommented the property underneath it.
+/** Removes the optional configuration `soapapi.enabled`, which is no longer needed since 2026.2
+  * because all legacy SOAP API endpoints it used to gate have been removed except
+  * SoapHarvesterService, so the configuration has nothing left to control.
   */
 class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
-  private val BlockLines = List(
-    "###################################################################################################",
-    "# SOAP API (Deprecated)",
-    "###################################################################################################",
-    "# The legacy SOAP API is deprecated and will be removed in a future release.",
-    "# Only the Harvester SOAP service (/services/SoapHarvesterService) remains available",
-    "# by default. Set to true only if you still rely on the legacy SOAP API and have not",
-    "# yet migrated to the REST API."
-  )
 
-  private val PropertyLinePattern = "^#?\\s*soapapi\\.enabled\\s*=.*$".r
+  private val DocBlock =
+    """###################################################################################################
+      |# SOAP API (Deprecated)
+      |###################################################################################################
+      |# The legacy SOAP API is deprecated and will be removed in a future release.
+      |# Only the Harvester SOAP service (/services/SoapHarvesterService) remains available
+      |# by default. Set to true only if you still rely on the legacy SOAP API and have not
+      |# yet migrated to the REST API.""".stripMargin
+
+  private val DocBlockPattern = s"(?s)${Pattern.quote(DocBlock)}\\n?".r
+
+  private val PropertyLinePattern = "(?m)^#?soapapi\\.enabled\\s*=.*\\n?".r
 
   override def getId: String = "RemoveSoapApiEnabledConfig"
 
-  override def canBeRemoved: Boolean = false
+  /** This migration can be removed in the future because the target optional config and its
+    * documentation should have been dropped by this migration by then. Even if 2026.2 is skipped
+    * during upgrade, the target optional config is dead code and can be dropped manually at any
+    * time.
+    */
+  override def canBeRemoved: Boolean = true
 
   @throws[Exception]
   override def upgrade(result: UpgradeResult, tleInstallDir: File): Unit = {
@@ -59,47 +63,46 @@ class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
         new File(tleInstallDir, AbstractUpgrader.CONFIG_FOLDER),
         PropertyFileModifier.OPTIONAL_CONFIG
       )
-    if (!configFile.exists()) {
-      result.addLogMessage(s"${configFile.getName} does not exist, nothing to remove")
-      return
-    }
 
-    val path: Path          = configFile.toPath
-    val lines: List[String] = Files.readAllLines(path, StandardCharsets.UTF_8).asScala.toList
+    def doUpdate(updatedContent: String): Unit =
+      Try {
+        implicit val deleteOnRelease: Using.Releasable[Path] =
+          path => Files.deleteIfExists(path)
 
-    findBlock(lines) match {
-      case Some((start, end)) =>
-        result.addLogMessage("Removing the now-dead soapapi.enabled configuration block")
+        // Update by writing the new content to a temp file and then replacing the original file
+        // with the temp file.
+        val tempFile =
+          Files.createTempFile(configFile.getParentFile.toPath, configFile.getName, ".tmp")
 
-        val before     = lines.take(start)
-        val afterBlock = lines.drop(end)
-        // Drop one adjacent blank line too, so we don't leave a doubled-up blank gap behind -
-        // the block's own leading blank line (kept in `before`) is enough of a separator.
-        val after = afterBlock match {
-          case blank :: rest if blank.trim.isEmpty => rest
-          case _                                   => afterBlock
+        Using.resource(tempFile) { path =>
+          Files.write(path, updatedContent.getBytes(StandardCharsets.UTF_8))
+          Files.move(
+            path,
+            configFile.toPath,
+            StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE
+          )
         }
-
-        Files.write(path, (before ++ after).asJava, StandardCharsets.UTF_8)
-      case None =>
-        result.addLogMessage("soapapi.enabled configuration block not found, nothing to remove")
-    }
-  }
-
-  /** Finds the `[start, end)` line-index range of the SOAP block - the known banner/comment lines
-    * immediately followed by the `soapapi.enabled` property line (commented or not) - if present.
-    */
-  private def findBlock(lines: List[String]): Option[(Int, Int)] = {
-    val blockSize = BlockLines.size
-    lines.zipWithIndex
-      .sliding(blockSize)
-      .collectFirst {
-        case window
-            if window.map(_._1) == BlockLines &&
-              lines
-                .lift(window.last._2 + 1)
-                .exists(l => PropertyLinePattern.findFirstIn(l.trim).isDefined) =>
-          (window.head._2, window.last._2 + 2)
+      } match {
+        case Success(_) =>
+          result.info("Successfully removed the soapapi.enabled configuration.")
+        case Failure(error) =>
+          result.info(s"Failed to remove soapapi.enabled configuration: ${error.getMessage}")
       }
+
+    val update = Using.resource(Source.fromFile(configFile, StandardCharsets.UTF_8.name)) {
+      source =>
+        val original        = source.mkString
+        val withoutDocBlock = DocBlockPattern.replaceFirstIn(original, "")
+        val updated         = PropertyLinePattern.replaceFirstIn(withoutDocBlock, "")
+
+        Option.when(original != updated)(updated)
+    }
+
+    update match {
+      case Some(u) => doUpdate(u)
+      case None    =>
+        result.info("Optional config 'soapapi.enabled' not found - skipping this migration")
+    }
   }
 }
