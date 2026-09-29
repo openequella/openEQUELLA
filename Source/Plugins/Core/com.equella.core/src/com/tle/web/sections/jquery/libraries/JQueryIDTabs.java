@@ -27,7 +27,7 @@ public class JQueryIDTabs implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.idTabs.js", JQueryTabs.PRERENDER).hasMin();
+      new JQueryLibraryInclude("jquery.idTabs.js", JQueryUICore.PRERENDER).hasMin();
 
   @Override
   public String getDisplayName() {

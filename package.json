@@ -8,7 +8,7 @@
     "postinstall": "run-s coursier:*",
     "_sources:scala": "git ls-files --cached --others --exclude-standard -z '*.scala' '*.sbt'",
     "_sources:java": "git ls-files --cached --others --exclude-standard -z '*.java'",
-    "_eslint:ts": "eslint \"{react-front-end,Source/Plugins/Core/com.equella.core/test/javascript,Source/Plugins/Core/com.equella.core/jquery}/**/*.{js,ts,tsx}\"",
+    "_eslint:ts": "eslint \"{react-front-end,Source/Plugins/Core/com.equella.core/test/javascript}/**/*.{js,ts,tsx}\"",
     "_prettier:scss": "prettier \"Source/Plugins/Core/com.equella.core/{js,resources}/**/*.{css,scss}\"",
     "format:scala": "npm run --silent _sources:scala | xargs -0 -r scalafmt",
     "format:java": "npm run --silent _sources:java | xargs -0 -r google-java-format -r",

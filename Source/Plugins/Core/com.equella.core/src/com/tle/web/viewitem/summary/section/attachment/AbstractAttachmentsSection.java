@@ -42,7 +42,7 @@ import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.Jq;
-import com.tle.web.sections.jquery.libraries.JQuerySortable;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -75,7 +75,6 @@ import java.util.List;
 import javax.inject.Inject;
 
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractAttachmentsSection<
         I extends IItem<?>, M extends AbstractAttachmentsSection.AttachmentsModel>
     extends AbstractPrototypeSection<AbstractAttachmentsSection.AttachmentsModel>
@@ -86,8 +85,7 @@ public abstract class AbstractAttachmentsSection<
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(AbstractAttachmentsSection.class);
   private static final IncludeFile INCLUDE =
-      new IncludeFile(
-          resources.url("scripts/attachments/attachments.js"), JQuerySortable.PRERENDER);
+      new IncludeFile(resources.url("scripts/attachments/attachments.js"), JQueryUICore.PRERENDER);
   // TODO: move reorder code into new JS file, then make this private
   protected static final JSCallAndReference ATTACHMENTS_CLASS =
       new ExternallyDefinedFunction("Attachments", INCLUDE);

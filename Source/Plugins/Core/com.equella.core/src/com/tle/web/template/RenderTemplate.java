@@ -60,9 +60,8 @@ import com.tle.web.sections.header.InfoFormAction;
 import com.tle.web.sections.header.MutableHeaderHelper;
 import com.tle.web.sections.jquery.JQueryStatement;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryDraggable;
-import com.tle.web.sections.jquery.libraries.JQueryResizable;
 import com.tle.web.sections.jquery.libraries.JQueryTimer;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.*;
 import com.tle.web.sections.render.CssInclude.Priority;
@@ -76,7 +75,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-@SuppressWarnings("nls")
 public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.RenderTemplateModel>
     implements HtmlRenderer, ForwardEventListener, BeforeEventsListener {
   private static final Log LOGGER = LogFactory.getLog(RenderTemplate.class);
@@ -126,8 +124,7 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
           RESOURCES.url("scripts/debug_aaron.js"),
           DEBUG_JS,
           include(RESOURCES.url("css/debug.css")).make(),
-          JQueryDraggable.PRERENDER,
-          JQueryResizable.PRERENDER);
+          JQueryUICore.PRERENDER);
 
   @ViewFactory private FreemarkerFactory viewFactory;
 

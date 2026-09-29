@@ -30,7 +30,7 @@ import com.tle.web.sections.ajax.AjaxRenderContext;
 import com.tle.web.sections.equella.component.model.BoxState;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.js.JSHandler;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.generic.OverrideHandler;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.function.IncludeFile;
@@ -51,7 +51,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-@SuppressWarnings("nls")
 public class BoxRenderer extends TagRenderer {
   private static final Set<String> INTERNAL_EVENTS =
       new HashSet<String>(Arrays.asList("edit", "close", "minimise"));
@@ -60,7 +59,7 @@ public class BoxRenderer extends TagRenderer {
       ResourcesService.getResourceHelper(BoxRenderer.class);
 
   private static final PreRenderable INCLUDE =
-      new IncludeFile(RESOURCES.url("scripts/component/boxrenderer.js"), JQueryUIEffects.BLIND);
+      new IncludeFile(RESOURCES.url("scripts/component/boxrenderer.js"), JQueryUICore.PRERENDER);
   public static final ExternallyDefinedFunction MIN_MAX_EFFECT =
       new ExternallyDefinedFunction("toggleMinimise", INCLUDE);
   private static final CssInclude CSS =

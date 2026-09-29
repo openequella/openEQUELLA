@@ -22,8 +22,8 @@ import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
+import com.tle.web.resources.PluginResourceHelper;
 import com.tle.web.resources.ResourcesService;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
@@ -41,10 +41,11 @@ import java.util.Set;
 public class JQueryDatepicker implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  public static final PreRenderable DATEPICKER =
-      new JQueryLibraryInclude("jquery.ui.datepicker.js", JQueryUICore.PRERENDER).hasMin();
+  private static final PluginResourceHelper urlHelper =
+      ResourcesService.getResourceHelper(JQueryDatepicker.class);
+
   public static final PreRenderable PRERENDER =
-      new IncludeFile(JQueryLibraryInclude.urlHelper.url("js/datepicker.js"), DATEPICKER);
+      new IncludeFile(urlHelper.url("js/datepicker.js"), JQueryUICore.PRERENDER);
 
   private static final JSCallable SETUP_PICKER_FUNCTION =
       new ExternallyDefinedFunction("setupPicker", PRERENDER);
@@ -52,8 +53,7 @@ public class JQueryDatepicker implements JavascriptModule {
   public static final JSCallable DISABLE_PICKER_FUNCTION =
       new ExternallyDefinedFunction("disablePicker", PRERENDER);
 
-  private static final String IMAGE_URL =
-      ResourcesService.getResourceHelper(JQueryDatepicker.class).url("images/calendar-icon.png");
+  private static final String IMAGE_URL = urlHelper.url("images/calendar-icon.png");
 
   public static JSStatements setupPicker(
       JQuerySelector visibleElement,
@@ -82,9 +82,10 @@ public class JQueryDatepicker implements JavascriptModule {
   @Nullable
   public static PreRenderable getLangPackInclude(Locale locale) {
     // lang include
-    String langPack = findLangPack(CurrentLocale.getLocale());
+    String langPack = findLangPack(locale);
     if (langPack != null) {
-      return new JQueryLibraryInclude("i18n/jquery.ui.datepicker-" + langPack + ".js", PRERENDER);
+      return new IncludeFile(
+          urlHelper.url("vendor/jquery-ui/ui/i18n/datepicker-" + langPack + ".js"), PRERENDER);
     }
     return null;
   }
