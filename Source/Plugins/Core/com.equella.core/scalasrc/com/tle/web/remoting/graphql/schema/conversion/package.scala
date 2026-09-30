@@ -80,6 +80,27 @@ package object conversion {
     }
   }
 
+  /** Extension method to convert Scala iterables to mutable Java [[java.util.HashSet]]s.
+    *
+    * @param iterable
+    *   the Scala iterable to convert
+    * @tparam A
+    *   the element type
+    */
+  implicit class HashSetConverter[A](private val iterable: Iterable[A]) extends AnyVal {
+
+    /** Converts this Scala iterable to a new mutable [[java.util.HashSet]].
+      *
+      * @return
+      *   a new mutable [[java.util.HashSet]] containing all elements
+      */
+    def asHashSet: java.util.HashSet[A] = {
+      val set = new java.util.HashSet[A](iterable.size)
+      iterable.foreach(set.add)
+      set
+    }
+  }
+
   /** Extension method to convert Scala maps to mutable Java [[java.util.HashMap]]s.
     *
     * oEQ Java beans use [[java.util.HashMap]] for their map fields, including those stored via
