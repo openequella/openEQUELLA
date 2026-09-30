@@ -1,5 +1,5 @@
 import com.typesafe.config.{Config, ConfigFactory}
-import de.johoop.testngplugin.TestNGPlugin
+import com.github.sbt.testngplugin.TestNGPlugin
 import org.jacoco.core.tools.ExecFileLoader
 import org.jdom2.input.SAXBuilder
 import org.jdom2.input.sax.XMLReaders
