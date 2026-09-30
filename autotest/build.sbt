@@ -96,9 +96,7 @@ Global / excludeLintKeys += ScalaTest / configuration
 
 // sbt-testng-plugin appends to testFrameworks, so without these both configs would otherwise
 // discover both frameworks.
-val testNGFramework = TestFramework("de.johoop.testnginterface.TestNGFramework")
-
-Test / testFrameworks      := Seq(testNGFramework)
+Test / testFrameworks      := Seq(TestNGPlugin.TestNGFrameworkID)
 ScalaTest / testFrameworks := Seq(TestFrameworks.ScalaTest)
 
 testNGOutputDirectory := (target.value / "testng").absolutePath
