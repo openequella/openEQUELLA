@@ -1,4 +1,4 @@
-addSbtPlugin("com.typesafe.sbt" % "sbt-license-report" % "1.2.0")
+addSbtPlugin("com.github.sbt" % "sbt-license-report" % "1.10.0")
 
 addSbtPlugin("com.github.sbt" % "sbt-header" % "5.11.0")
 
