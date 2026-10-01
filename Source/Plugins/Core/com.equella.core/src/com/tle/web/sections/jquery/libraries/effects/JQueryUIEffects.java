@@ -47,8 +47,7 @@ public class JQueryUIEffects implements JavascriptModule {
           "pulsate",
           "scale",
           "shake",
-          "slide",
-          "transfer");
+          "slide");
 
   /**
    * Resolves an effect named at runtime, e.g. a {@code showEffect} parameter on an AJAX update.

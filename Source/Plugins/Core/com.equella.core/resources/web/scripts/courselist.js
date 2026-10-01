@@ -20,12 +20,7 @@ var CourseList = {
   transfer: function ($source) {
     var $selectedFolder = $(".targetfolder:has(input[type=radio]:checked)");
     if ($selectedFolder.length) {
-      $source.effect(
-        "transfer",
-        { to: $selectedFolder, className: "courselisttransfer" },
-        800,
-        null,
-      );
+      $source.transfer({ to: $selectedFolder, className: "courselisttransfer", duration: 800 });
     }
   },
 
