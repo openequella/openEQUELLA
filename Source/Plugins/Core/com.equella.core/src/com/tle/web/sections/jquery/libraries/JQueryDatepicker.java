@@ -94,6 +94,7 @@ public class JQueryDatepicker implements JavascriptModule {
   static {
     // Mirrors node_modules/jquery-ui/ui/i18n/datepicker-*.js (jQuery UI 1.13.3); keep in sync on
     // upgrade.
+    // TODO OEQ-3127: derive this list from those files so upgrades need no manual sync.
     final String[] packs =
         new String[] {
           "af", "ar-DZ", "ar", "az", "be", "bg", "bs", "ca", "cs", "cy-GB", "da", "de-AT", "de",
