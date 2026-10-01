@@ -9,7 +9,7 @@ addSbtPlugin("com.github.sbt" % "sbt-git" % "2.1.0")
 // their desire to support Java 8 still. But we're on JDK 21 so we can just force a newer JGit.
 libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.0.202609011348-r"
 
-addSbtPlugin("de.johoop" % "sbt-testng-plugin" % "3.1.1")
+addSbtPlugin("com.github.sbt" % "sbt-testng-plugin" % "3.3.0")
 
 addSbtPlugin("com.github.sbt.junit" % "sbt-jupiter-interface" % "0.19.0")
 

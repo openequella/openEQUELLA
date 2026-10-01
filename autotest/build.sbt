@@ -1,5 +1,5 @@
 import com.typesafe.config.{Config, ConfigFactory}
-import de.johoop.testngplugin.TestNGPlugin
+import com.github.sbt.testngplugin.TestNGPlugin
 import org.jacoco.core.tools.ExecFileLoader
 import org.jdom2.input.SAXBuilder
 import org.jdom2.input.sax.XMLReaders
@@ -96,9 +96,7 @@ Global / excludeLintKeys += ScalaTest / configuration
 
 // sbt-testng-plugin appends to testFrameworks, so without these both configs would otherwise
 // discover both frameworks.
-val testNGFramework = TestFramework("de.johoop.testnginterface.TestNGFramework")
-
-Test / testFrameworks      := Seq(testNGFramework)
+Test / testFrameworks      := Seq(TestNGPlugin.TestNGFrameworkID)
 ScalaTest / testFrameworks := Seq(TestFrameworks.ScalaTest)
 
 testNGOutputDirectory := (target.value / "testng").absolutePath
