@@ -2206,17 +2206,6 @@ div.skinnysearch {
   }
 }
 
-.ui-autocomplete li {
-  margin: 0px;
-  padding: 2px 5px;
-  cursor: default;
-  display: block;
-  font: menu;
-  font-size: 12px;
-  line-height: $doubleMargin;
-  overflow: hidden;
-}
-
 .autocompleteControl .autocomplete-container {
   float: none;
   // 120px for width of the select button and padding with default text 'select'.
@@ -2232,45 +2221,9 @@ div.skinnysearch {
   width: 100%;
 }
 
-.ac_odd {
-  background-color: #ffffef;
-}
-
 .ui-autocomplete .ui-menu-item {
   margin: 0;
   padding: 0;
-}
-
-.ui-autocomplete .ui-menu-item .ui-menu-item-wrapper.ui-state-active {
-  color: #4b4842;
-  background: #ffc !important;
-}
-
-.wizard-layout .autocompleteControl input[type="text"] {
-  width: 500px;
-}
-
-.wizard-layout .indent1 .autocompleteControl input[type="text"] {
-  width: 460px;
-}
-
-.wizard-layout .indent2 .autocompleteControl input[type="text"] {
-  width: 405px;
-}
-
-.wizard-layout .indent3 .autocompleteControl input[type="text"] {
-  width: 380px;
-}
-
-#selection-content-inner.wizard-layout .autocompleteControl input[type="text"] {
-  width: 430px;
-}
-
-#selection-content-inner.wizard-layout
-  .indent1
-  .autocompleteControl
-  input[type="text"] {
-  width: 390px;
 }
 
 .btn-plus {
@@ -2280,54 +2233,12 @@ div.skinnysearch {
   line-height: 1.25rem;
 }
 
-#selection-content-inner.wizard-layout
-  .indent2
-  .autocompleteControl
-  input[type="text"] {
-  width: 350px;
-}
 #sis_button.action-button {
   @include buttonShadowBorder;
 }
 
-#selection-content-inner.wizard-layout
-  .indent3
-  .autocompleteControl
-  input[type="text"] {
-  width: 310px;
-}
-
-.autocompleteControl p.error {
-  color: #ff0000;
-  float: left;
-}
-
-.autocomplete-container {
-  height: 25px;
-  position: relative;
-}
-
-.autocomplete-container input {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-}
-
-html[dir="rtl"] .autocomplete-container input {
-  right: 33px;
-}
-
-.autocomplete-container .real {
-  z-index: 999;
-}
-
 .autocomplete-container .prompt {
-  z-index: 888;
   height: 53px;
-}
-
-ul.ui-autocomplete {
-  font-size: 11px;
 }
 
 #searchresults-actions {

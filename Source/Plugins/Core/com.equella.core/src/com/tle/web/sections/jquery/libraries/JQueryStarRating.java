@@ -30,12 +30,11 @@ import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.statement.ScriptStatement;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 public class JQueryStarRating implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.stars.js", "jquery.stars.css", JQueryUIWidget.PRERENDER)
+      new JQueryLibraryInclude("jquery.stars.js", "jquery.stars.css", JQueryUICore.PRERENDER)
           .hasMin();
 
   public static final JSCallable FUNC_STARRATING =

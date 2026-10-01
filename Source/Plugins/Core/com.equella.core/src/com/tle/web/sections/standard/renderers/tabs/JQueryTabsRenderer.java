@@ -23,7 +23,7 @@ import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.jquery.Jq;
-import com.tle.web.sections.jquery.libraries.JQueryTabs;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.JSStatements;
@@ -121,7 +121,7 @@ public class JQueryTabsRenderer extends AbstractComponentRenderer {
   public void preRender(PreRenderContext info) {
     super.preRender(info);
 
-    info.preRender(JQueryTabs.PRERENDER);
+    info.preRender(JQueryUICore.PRERENDER);
     List<JSExpression> tabNames = new ArrayList<JSExpression>();
     TabModel tabModel = tabState.getTabModel();
     List<TabContent> tabs = tabModel.getVisibleTabs(info);

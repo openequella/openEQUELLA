@@ -5784,11 +5784,6 @@
     <parameter id="stateClassName" value="com.tle.web.sections.standard.model.HtmlListState" />
     <parameter id="class" value="bean:com.tle.web.sections.equella.render.EquellaDropdownExtension" />
   </extension>
-  <extension plugin-id="com.tle.web.sections.standard" point-id="rendererFactory" id="buttonGroup">
-    <parameter id="rendererId" value="buttongroup" />
-    <parameter id="stateClassName" value="com.tle.web.sections.standard.model.HtmlListState" />
-    <parameter id="class" value="bean:com.tle.web.sections.equella.render.ButtonGroupRendererFactory" />
-  </extension>
   <extension plugin-id="com.tle.web.sections.standard" point-id="rendererFactory" id="multiEditBoxRenderer">
     <parameter id="rendererId" value="multieditbox" />
     <parameter id="stateClassName" value="com.tle.web.sections.equella.component.model.MultiEditBoxState" />

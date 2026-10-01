@@ -51,7 +51,7 @@ import com.tle.web.sections.events.StandardRenderContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQuerySortable;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.expression.ObjectExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
@@ -76,11 +76,10 @@ public class ShowPortletsSection
   private static final ExternallyDefinedFunction SETUP_PORTAL =
       new ExternallyDefinedFunction(
           "setupPortal",
-          JQuerySortable.PRERENDER, // $NON-NLS-1$
-          new IncludeFile(resources.url("scripts/portal.js"))); // $NON-NLS-1$
+          JQueryUICore.PRERENDER,
+          new IncludeFile(resources.url("scripts/portal.js")));
 
-  private static final CssInclude CSS =
-      CssInclude.include(resources.url("css/portal.css")).make(); // $NON-NLS-1$
+  private static final CssInclude CSS = CssInclude.include(resources.url("css/portal.css")).make();
 
   private JSCallable portletMovedFunction;
 

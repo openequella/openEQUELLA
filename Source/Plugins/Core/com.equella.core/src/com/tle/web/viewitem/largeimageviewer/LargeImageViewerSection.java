@@ -41,8 +41,7 @@ import com.tle.web.sections.equella.component.NavBarBuilder;
 import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryDraggable;
-import com.tle.web.sections.jquery.libraries.JQueryDroppable;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.expression.ElementIdExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
@@ -80,7 +79,6 @@ import javax.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind
 public class LargeImageViewerSection
     extends AbstractViewerSection<LargeImageViewerSection.LargeImageViewerModel>
@@ -155,8 +153,7 @@ public class LargeImageViewerSection
 
     // Init the javascript
     JSCallable function =
-        new ExternallyDefinedFunction(
-            "initializeGraphic", JQueryDraggable.PRERENDER, JQueryDroppable.PRERENDER);
+        new ExternallyDefinedFunction("initializeGraphic", JQueryUICore.PRERENDER);
     title.addReadyStatements(
         new ScriptStatement(
             new FunctionCallExpression(

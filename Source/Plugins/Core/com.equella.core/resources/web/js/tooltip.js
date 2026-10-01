@@ -2,7 +2,8 @@
  * settings must have a .tip
  */
 
-jQuery.fn.tooltip = function(settings)
+// Renamed from tooltip -> oeqTooltip to avoid the clash with third-party libraries plugin functions
+jQuery.fn.oeqTooltip = function(settings)
 {
 	settings = jQuery.extend(
 			{
