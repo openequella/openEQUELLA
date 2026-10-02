@@ -125,8 +125,8 @@ public class OAuthLogonSection extends AbstractPrototypeSection<OAuthLogonSectio
   @PlugKey("logon.error.badcredentials")
   private static Label LABEL_ERROR_CREDENTIALS;
 
-  @PlugKey("logon.error.toomanyrequests")
-  private static Label LABEL_ERROR_TOO_MANY_REQUESTS;
+  @PlugKey("logon.throttled")
+  private static Label LABEL_ERROR_THROTTLED;
 
   @PlugKey("oauth.logon.title")
   private static Label LABEL_TITLE;
@@ -283,7 +283,7 @@ public class OAuthLogonSection extends AbstractPrototypeSection<OAuthLogonSectio
       model.setAuthError(LABEL_ERROR_CREDENTIALS);
     } catch (TooManyAttemptsException e) {
       info.preventGET();
-      model.setAuthError(LABEL_ERROR_TOO_MANY_REQUESTS);
+      model.setAuthError(LABEL_ERROR_THROTTLED);
     }
   }
 
