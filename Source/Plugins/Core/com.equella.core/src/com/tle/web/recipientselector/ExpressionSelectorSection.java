@@ -1153,9 +1153,7 @@ public class ExpressionSelectorSection
     Optional.ofNullable(parent)
         .ifPresent(
             parentNode -> {
-              if (findGroupingNode(selected.getValue(info), node) != null) {
-                selected.setValue(info, DEFAULT_GROUPING);
-              }
+              resetSelectedGroupingIfDeleted(info, node);
               parentNode.remove(node);
             });
   }
@@ -1462,6 +1460,12 @@ public class ExpressionSelectorSection
           removeTemporaryNots(child);
         }
       }
+    }
+  }
+
+  private void resetSelectedGroupingIfDeleted(SectionInfo info, SelectionGroupingTreeNode deleted) {
+    if (findGroupingNode(selected.getValue(info), deleted) != null) {
+      selected.setValue(info, DEFAULT_GROUPING);
     }
   }
 }
