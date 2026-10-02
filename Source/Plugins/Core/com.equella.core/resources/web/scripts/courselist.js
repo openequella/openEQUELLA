@@ -190,10 +190,12 @@ var CourseList = {
     dropCallback,
     clickFolderCallback,
   ) {
-    var droppableOpts = {
+    const droppableOpts = {
       accept: acceptDraggables,
-      activeClass: "droptarget",
-      hoverClass: "hover",
+      classes: {
+        "ui-droppable-active": "droptarget",
+        "ui-droppable-hover": "hover"
+      },
       tolerance: "pointer",
       drop: dropCallback,
     };
