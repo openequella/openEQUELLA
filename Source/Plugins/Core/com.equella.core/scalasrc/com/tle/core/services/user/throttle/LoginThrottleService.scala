@@ -106,7 +106,8 @@ class LoginThrottleService(
         LoginThrottleService.cacheId,
         LoginThrottleService.maxLocalCacheSize,
         config.decay.getSeconds,
-        TimeUnit.SECONDS
+        TimeUnit.SECONDS,
+        true
       ),
       config
     )
