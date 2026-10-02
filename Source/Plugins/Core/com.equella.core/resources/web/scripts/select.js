@@ -9,18 +9,22 @@ function setupClick(id, $hidden, newGrouping)
 		$hidden.val(id);
 		selectedGroupingID = id;
 	});
-	
-	$(document).ready(function(){
-		$('#' + selectedGroupingID).addClass('selected');
-	});
-	
+
+  $(document).ready(function () {
+    selectedGroupingID = $hidden.val();
+
+    $("li.select").removeClass("selected");
+    $("#" + selectedGroupingID).addClass("selected");
+  });
+
 	if(newGrouping)
 	{
 		$('li.select').removeClass('selected');
 		$hidden.val(id);
+    selectedGroupingID = id
 		$('#' + id).addClass('selected');
 	}
-	
+
 	$('#myTab a').click(function (e) {
 		e.preventDefault();
 		$(this).tab('show');
@@ -28,7 +32,7 @@ function setupClick(id, $hidden, newGrouping)
 }
 
 function selectResult($link, select, resultId)
-{	
+{
 	var position = $('#'+selectedGroupingID).siblings().last();
 	if(position.length > 0)
 	{
