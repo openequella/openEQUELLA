@@ -1756,14 +1756,6 @@
     <parameter id="class" value="bean:com.tle.web.controls.resource.ResourceHandler" />
     <parameter id="order" value="200" />
   </extension>
-  <extension plugin-id="com.tle.web.integration" point-id="integration" id="integration">
-    <parameter id="id" value="bb" />
-    <parameter id="class" value="bean:com.tle.integration.blackboard.BlackboardIntegration" />
-  </extension>
-  <extension plugin-id="com.tle.web.core" point-id="webServlet" id="bbIconServlet">
-    <parameter id="bean" value="bean:com.tle.integration.blackboard.BlackboardIconServlet" />
-    <parameter id="url-pattern" value="/icons/*" />
-  </extension>
   <extension plugin-id="com.tle.core.connectors" point-id="connectorImplementation" id="moodle">
     <parameter id="type" value="moodle" />
     <parameter id="class" value="bean:com.tle.core.connectors.moodle.service.MoodleConnectorService" />
