@@ -1,67 +1,55 @@
-var selectedGroupingID = "grouping0";
+let selectedGroupingID = "grouping0";
 
-function setupClick(id, $hidden, newGrouping)
-{
-	$('#' + id).click(function(){
-		$('li.select').removeClass('selected');
-		$(this).addClass('selected');
-		var id = $(this).attr('id');
-		$hidden.val(id);
-		selectedGroupingID = id;
-	});
+// Register once when this script loads.
+$(document).on("click", "#myTab a", function (event) {
+  event.preventDefault();
+  $(this).tab("show");
+});
 
-  $(document).ready(function () {
-    selectedGroupingID = $hidden.val();
-
+const setupClick = (id, $hidden, newGrouping) => {
+  const selectGrouping = (groupingId) => {
     $("li.select").removeClass("selected");
-    $("#" + selectedGroupingID).addClass("selected");
-  });
+    $("#" + groupingId).addClass("selected");
+    $hidden.val(groupingId);
+    selectedGroupingID = groupingId;
+  };
 
-	if(newGrouping)
-	{
-		$('li.select').removeClass('selected');
-		$hidden.val(id);
-    selectedGroupingID = id
-		$('#' + id).addClass('selected');
-	}
+  $("#" + id).on("click", () => selectGrouping(id));
 
-	$('#myTab a').click(function (e) {
-		e.preventDefault();
-		$(this).tab('show');
-	});
+  selectGrouping(newGrouping ? id : $hidden.val());
 }
 
-function selectResult($link, select, resultId)
-{
-	var position = $('#'+selectedGroupingID).siblings().last();
-	if(position.length > 0)
-	{
-		$link.parents('li').transfer({to: $('#'+selectedGroupingID).siblings().last(), duration: 500});
-	}
-	else
-	{
-		$link.parents('li').transfer({to: $('#'+selectedGroupingID), duration: 500});
-	}
-	select(resultId);
+const selectResult = ($link, select, resultId) => {
+  applyTransferEffect($link.parents("li"));
+  select(resultId);
 }
 
-function selectResults(select)
-{
-	$('#search-result-list').transfer({to: $('#'+selectedGroupingID), duration: 500})  ;
-	select();
+const selectResults = (select)=> {
+  applyTransferEffect(
+    $("#search-result-list"),
+    $("#" + selectedGroupingID),
+  );
+  select();
 }
 
 
-function selectOther(select)
-{
-	var position = $('#'+selectedGroupingID).siblings().last();
-	if(position.length > 0)
-	{
-		$('input[type="radio"]:checked:visible').not(":disabled").transfer({to: $('#'+selectedGroupingID).siblings().last(),duration:500});
-	}
-	else
-	{
-		$('input[type="radio"]:checked:visible').not(":disabled").transfer({to: $('#'+selectedGroupingID), duration: 500});
-	}
-	select();
+const selectOther = (select) => {
+  applyTransferEffect(
+    $('input[type="radio"]:checked:visible').not(":disabled"),
+  );
+  select();
 }
+
+const applyTransferEffect = (
+  $source,
+  $target = $("#" + selectedGroupingID).siblings().last(),
+) => {
+  const $destination =
+    $target.length ? $target : $("#" + selectedGroupingID);
+
+  if (!$source.length || !$destination.length) {
+    return;
+  }
+  $source.transfer({ to: $destination, duration: 500 });
+
+};
