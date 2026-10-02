@@ -43,6 +43,7 @@ class Schema {
   @Inject private var tleUserSchema: TLEUserSchema                         = _
   @Inject private var userDirectoryConfigSchema: UserDirectoryConfigSchema = _
   @Inject private var userDirectorySchema: UserDirectorySchema             = _
+  @Inject private var workflowSchema: WorkflowSchema                       = _
 
   /** Get the full API for the GraphQL interface.
     */
@@ -63,7 +64,8 @@ class Schema {
       tleGroupSchema,
       tleUserSchema,
       userDirectoryConfigSchema,
-      userDirectorySchema
+      userDirectorySchema,
+      workflowSchema
     ).map(_.getApi).reduce(_ |+| _)
   }
 }
