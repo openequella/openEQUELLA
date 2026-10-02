@@ -119,13 +119,19 @@ class LoginThrottleService(
     * @throws TooManyAttemptsException
     *   if another attempt is not yet allowed
     */
-  def checkNotThrottled(username: String): Unit =
-    for {
-      key   <- getCacheKeyForUsername(username)
-      state <- currentState(key) if Instant.now().isBefore(state.nextAllowedAt)
-    } yield {
-      throw new TooManyAttemptsException("Too many recent failed login attempts")
+  def checkNotThrottled(username: String): Either[TooManyAttemptsException, Unit] = {
+    val state = getCacheKeyForUsername(username).flatMap(currentState)
+
+    state match {
+      case Some(s) =>
+        Either.cond(
+          Instant.now.isAfter(s.nextAllowedAt),
+          (),
+          new TooManyAttemptsException("Too many recent failed login attempts")
+        )
+      case None => Right()
     }
+  }
 
   /** Records a failed attempt and extends the backoff window for this username. */
   def recordFailure(username: String): Unit =

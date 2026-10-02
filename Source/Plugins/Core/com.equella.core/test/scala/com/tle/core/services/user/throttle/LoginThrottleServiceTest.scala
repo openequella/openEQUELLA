@@ -55,7 +55,10 @@ class LoginThrottleServiceTest
 
     // Mock of login
     def login(username: String = TESTING_USER): UserState = {
-      service.checkNotThrottled(username)
+      service.checkNotThrottled(username) match {
+        case Left(e)  => throw e
+        case Right(_) =>
+      }
       new DefaultUserState
     }
 

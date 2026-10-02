@@ -180,16 +180,29 @@ public class UserServiceImpl
   @Override
   public UserState authenticate(
       String username, String password, WebAuthenticationDetails details) {
-    loginThrottleService.checkNotThrottled(username);
+    loginThrottleService
+        .checkNotThrottled(username)
+        .fold(
+            e -> {
+              throw e;
+            },
+            (unit) ->
+                null // Throttle is not triggered - returning `null` to ignore the result of 'unit'.
+            );
     try {
       ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
       if (auth == null) {
         throw new BadCredentialsException("Username or password incorrect");
       }
       UserState userState = setupUserState(auth, details, true);
+
+      // `setupUserState` may throw exceptions so only record the success after the user state is
+      // set up.
       loginThrottleService.recordSuccess(username);
       return userState;
-    } catch (AuthenticationException ex) {
+    } catch (
+        AuthenticationException
+            ex) { // TooManyAttemptsException intentionally propagates without being caught
       loginThrottleService.recordFailure(username);
       throw ex;
     }
