@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../RouterTestHelper";
 import * as OEQ from "@openequella/rest-api-client";
 import {
   getByLabelText,
@@ -24,8 +25,6 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
 import {
   getPlatforms,
   platforms,
@@ -62,11 +61,10 @@ export const renderLti13PlatformsSettings = async (
     deletePlatformsProvider: deletePlatformsProvider,
     updateEnabledPlatformsProvider: updateEnabledPlatformsProvider,
   };
-  const history = createMemoryHistory();
   const result = render(
-    <Router history={history}>
+    <DataMemoryRouter>
       <Lti13PlatformsSettings {...props} />
-    </Router>,
+    </DataMemoryRouter>,
   );
   // wait for platform list rendered
   await waitFor(() => result.getByText(platforms[0].name));

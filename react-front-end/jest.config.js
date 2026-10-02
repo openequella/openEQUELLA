@@ -17,7 +17,8 @@
  */
 module.exports = {
   preset: "ts-jest/presets/js-with-babel",
-  testEnvironment: "jsdom",
+  // See jest.environment.js: jsdom is missing browser globals that React Router needs.
+  testEnvironment: "./jest.environment.js",
   testMatch: ["**/?(*.)+(spec|test).[jt]s?(x)"],
   setupFilesAfterEnv: ["./jest.setup.ts"],
   // One worker per physical core on both the CI runners and a typical dev machine. This lives here
@@ -53,5 +54,8 @@ module.exports = {
     "\\.(css|less)$": "identity-obj-proxy",
     // Mocking static files as per the jest documentation: https://jestjs.io/docs/webpack#handling-static-assets
     "\\.(png|jpg|jpeg)$": "<rootDir>/__mocks__/fileMock.ts",
+    // cookie-es ships only as `.mjs`, which Jest's CommonJS registry cannot load however it is
+    // transformed. It arrives via react-router's server runtime, which the New UI never uses.
+    "^cookie-es$": "<rootDir>/__mocks__/cookie-es.cjs",
   },
 };

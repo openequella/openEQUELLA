@@ -23,7 +23,8 @@ import caliban.client._
 
 object BaseEntityQueries {
 
-  /** Retrieve the name of the base entity by its unique ID
+  /** Retrieve the name of the base entity by its unique ID. Returns NOT_FOUND if no entity has that
+    * ID.
     */
   def nameById[A](id: Long)(innerSelection: SelectionBuilder[LanguageBundle, A])(implicit
       encoder0: ArgEncoder[Long]

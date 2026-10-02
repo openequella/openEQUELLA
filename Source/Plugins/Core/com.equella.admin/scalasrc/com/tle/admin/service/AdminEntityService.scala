@@ -19,6 +19,7 @@
 package com.tle.admin.service
 
 import com.tle.admin.graphql.conversion.BaseEntityReferenceViewConverter.toBaseEntityLabel
+import com.tle.admin.helper.GraphQLQueryHelper.isNotFound
 import com.tle.admin.graphql.conversion.EntityPackBuilder
 import com.tle.admin.rest.{
   splitPath,
@@ -204,11 +205,16 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     *   on GraphQL errors
     */
   protected def idByUuid(
-      getter: String => GraphQLClientResult[Option[Long]]
-  )(uuid: String): Long =
-    handleEither(getter(uuid), s"Error identifying $entityDescription by UUID: $uuid") {
-      _.getOrElse(0L)
-    }
+      getter: String => GraphQLClientResult[Long]
+  )(uuid: String): Long = getter(uuid) match {
+    case Right(id)                          => id
+    case Left(errors) if isNotFound(errors) => 0L
+    case Left(errors)                       =>
+      throw new ClientRequestException(
+        s"Error identifying $entityDescription by UUID: $uuid",
+        errors
+      )
+  }
 
   /** Exports an entity as a ZIP file, choosing the appropriate API call based on the `useSecurity`
     * flag.
@@ -229,20 +235,19 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     *   on GraphQL errors
     */
   protected def exportWith(
-      withoutSecurity: Long => GraphQLClientResult[Option[Array[Byte]]],
-      withSecurity: Long => GraphQLClientResult[Option[Array[Byte]]]
+      withoutSecurity: Long => GraphQLClientResult[Array[Byte]],
+      withSecurity: Long => GraphQLClientResult[Array[Byte]]
   )(id: Long, useSecurity: Boolean): Array[Byte] = {
     val exportResult = if (useSecurity) withSecurity(id) else withoutSecurity(id)
 
-    handleEither(
-      exportResult,
-      s"Error exporting $entityDescription with ID: $id"
-    ) {
-      case Some(bytes) => bytes
-      case None        =>
+    exportResult match {
+      case Right(bytes)                       => bytes
+      case Left(errors) if isNotFound(errors) =>
         throw new NotFoundException(
           s"${entityDescription.capitalize} with ID: $id not found or export failed."
         )
+      case Left(errors) =>
+        throw new ClientRequestException(s"Error exporting $entityDescription with ID: $id", errors)
     }
   }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import com.tle.common.Pair;
 import com.tle.common.PathUtils;
 import com.tle.webtests.framework.EBy;
+import com.tle.webtests.framework.TestUtils;
 import com.tle.webtests.pageobject.ExpectWaiter;
 import com.tle.webtests.pageobject.PageObject;
 import com.tle.webtests.pageobject.WaitingPageObject;
@@ -16,6 +17,7 @@ import java.net.URL;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.pagefactory.ByChained;
@@ -26,6 +28,19 @@ public class FileUniversalControlType extends AbstractAttachmentDialogPage<FileU
     implements AttachmentType<FileUniversalControlType, FileAttachmentEditPage> {
   private WebElement getFileUpload() {
     return byWizId("_dialog_fuh_fileUpload");
+  }
+
+  /**
+   * Selects a file in the upload input, then empties the input. The input accepts multiple files
+   * and WebDriver appends to its selection on every sendKeys, so without emptying it the next
+   * upload would send the previous files again.
+   */
+  private void selectFile(String filename) {
+    WebElement fileUpload = getFileUpload();
+    fileUpload.sendKeys(filename);
+    // The input is zero-sized, so WebElement.clear() rejects it as not interactable. Setting the
+    // value directly also avoids firing another change event at the uploader.
+    TestUtils.clearValueWithJS((JavascriptExecutor) driver, fileUpload);
   }
 
   private WebElement getMainDiv() {
@@ -127,7 +142,7 @@ public class FileUniversalControlType extends AbstractAttachmentDialogPage<FileU
   }
 
   private void uploadMultiple(String filename, String expectedFilename) {
-    getFileUpload().sendKeys(filename);
+    selectFile(filename);
     WebElement uploadRow =
         waitForElement(
             uploadsDiv, By.xpath("ul/div[.//div[text() = " + quoteXPath(expectedFilename) + "]]"));
@@ -141,7 +156,7 @@ public class FileUniversalControlType extends AbstractAttachmentDialogPage<FileU
 
   public FileUniversalControlType uploadError(URL file, String errorMessage) {
     ExpectedCondition<?> errorExpectation = getErrorExpectation(errorMessage);
-    getFileUpload().sendKeys(getPathFromUrl(file));
+    selectFile(getPathFromUrl(file));
     return ExpectWaiter.waiter(errorExpectation, this).get();
   }
 
@@ -193,7 +208,7 @@ public class FileUniversalControlType extends AbstractAttachmentDialogPage<FileU
       String filename, String nextButton, WaitingPageObject<T> nextPage) {
     ExpectedCondition<?> updateButtons = ajaxUpdateCondition(By.xpath(getButtonbar()));
     waitForHiddenElement(getFileUpload());
-    getFileUpload().sendKeys(filename);
+    selectFile(filename);
     waiter.until(updateButtons);
     driver.findElement(buttonBy(nextButton)).click();
     return nextPage.get();

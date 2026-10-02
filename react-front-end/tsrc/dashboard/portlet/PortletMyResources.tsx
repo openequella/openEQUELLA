@@ -21,7 +21,7 @@ import * as T from "fp-ts/Task";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
 import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { AppContext } from "../../mainui/App";
 import { routes } from "../../mainui/routes";
 import {

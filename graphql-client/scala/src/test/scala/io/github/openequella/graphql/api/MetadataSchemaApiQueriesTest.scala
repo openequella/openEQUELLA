@@ -20,15 +20,7 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, MetadataSchemaView}
-import io.github.openequella.graphql.test.TestHelper.{
-  INVALID_ENTITY_ID,
-  INVALID_ENTITY_UUID,
-  MY_CONTENT_SCHEMA_UUID,
-  assertAccessDeniedError,
-  assertNotFoundError,
-  checkApiError,
-  loginToRestInstitution
-}
+import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.prop.TableDrivenPropertyChecks
@@ -68,6 +60,9 @@ class MetadataSchemaApiQueriesTest
 
   private def aStableSchemaId: Long = aStableSchema.id
 
+  private def schemaIfPresent(id: Long): Option[MetadataSchemaView] =
+    getIfPresent("metadata schema", id)(MetadataSchemaApi.getById)
+
   /** The ID of a schema which has at least one import transformation. Scanned rather than assumed,
     * so that a cross-institution test cannot pass vacuously by comparing an empty list to an empty
     * list. Lowest ID first, so it settles on an institution fixture rather than a test's own
@@ -79,7 +74,7 @@ class MetadataSchemaApiQueriesTest
       .value
       .sortBy(_.id)
       .view
-      .flatMap(ref => MetadataSchemaApi.getById(ref.id).value)
+      .flatMap(ref => schemaIfPresent(ref.id))
       .collectFirst { case schema if schema.importTransforms.nonEmpty => schema.details.id }
       .getOrElse(fail("No metadata schema in this institution has an import transformation"))
 
@@ -121,20 +116,18 @@ class MetadataSchemaApiQueriesTest
       val result = MetadataSchemaApi.getIdByUuid(schema.uuid)
 
       Then("returns the schema ID")
-      result.isRight shouldBe true
-      result.value.get shouldBe schema.id
+      result.value shouldBe schema.id
     }
 
-    it("returns None for an invalid schema UUID") {
+    it("returns a NotFoundError for an invalid schema UUID") {
       Given("an invalid schema UUID")
       val invalidUuid = INVALID_ENTITY_UUID
 
       When("calling getIdByUuid with the invalid UUID")
       val result = MetadataSchemaApi.getIdByUuid(invalidUuid)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -275,22 +268,20 @@ class MetadataSchemaApiQueriesTest
       val result = MetadataSchemaApi.getById(schema.id)
 
       Then("returns the schema")
-      result.isRight shouldBe true
-      val fetchedSchema = result.value.value
+      val fetchedSchema = result.value
       fetchedSchema.details.id shouldBe schema.id
       fetchedSchema.details.uuid shouldBe schema.uuid
     }
 
-    it("returns None for an invalid schema ID") {
+    it("returns a NotFoundError for an invalid schema ID") {
       Given("an invalid schema ID")
       val invalidSchemaId = INVALID_ENTITY_ID
 
       When("calling getById with the invalid schema ID")
       val result = MetadataSchemaApi.getById(invalidSchemaId)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -298,12 +289,12 @@ class MetadataSchemaApiQueriesTest
     }
 
     crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Option[MetadataSchemaView]](
+      CrossInstitutionBehaviorConfig[MetadataSchemaView](
         entityName = "metadata schema",
         entityId = () => aStableSchemaId,
         lookup = (id, session) => MetadataSchemaApi.getById(id)(session),
-        assertFound = _.value shouldBe defined,
-        assertNotFound = _.value shouldBe None
+        assertFound = _.value.details.id should be > 0L,
+        assertNotFound = assertNotFoundError
       )
     )
   }

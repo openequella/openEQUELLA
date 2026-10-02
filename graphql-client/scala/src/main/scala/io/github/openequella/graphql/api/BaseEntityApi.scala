@@ -43,18 +43,17 @@ object BaseEntityApi extends NestedQueryApi[BaseEntityQueries] {
     * @param cfg
     *   The client configuration.
     * @return
-    *   Left containing a list of errors or Right if the operation was successful. Some if name was
-    *   found, None if not.
+    *   The entity's name, or a [[NotFoundError]] if the ID cannot be resolved.
     */
   def getNameById(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[LanguageBundleView]] = {
+  ): Either[List[ApiError], LanguageBundleView] = {
     val q = BaseEntityQueries.nameById(id) {
       (LanguageBundle.id ~ LanguageBundle.strings(LanguageStringView.selector))
         .mapN(LanguageBundleView.apply _)
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the access control details of any Base Entity by its unique identifier.

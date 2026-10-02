@@ -17,7 +17,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
-val TomcatVersion             = "9.0.121"
+val TomcatVersion             = "9.0.122"
 val axis2Version              = "2.0.1"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
@@ -83,7 +83,7 @@ libraryDependencies ++= Seq(
   "com.flickr4java"                % "flickr4java" % "3.0.11" excludeAll (
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
-  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
+  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.0",
   "com.google.api-client"         % "google-api-client"           % "2.9.1",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
   "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260902-2.0.0",
@@ -215,7 +215,7 @@ libraryDependencies ++= Seq(
   "org.apache.tomcat"               % "tomcat-util"                    % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-util-scan"               % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-ssi"                     % TomcatVersion,
-  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.85.2",
+  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.86",
   "org.ccil.cowan.tagsoup"          % "tagsoup"                        % "1.2.1",
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
   "org.dspace"                      % "cql-java"                       % "1.0",
@@ -250,7 +250,7 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.2",
+  "org.scala-sbt"                %% "io"                       % "1.13.3",
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",

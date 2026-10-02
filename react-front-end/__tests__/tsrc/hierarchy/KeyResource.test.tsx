@@ -23,8 +23,7 @@ import {
   screen,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Route, Router } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { DRM_VIOLATION, drmTerms } from "../../../__mocks__/Drm.mock";
 import {
   keyResourceWithAttachment,
@@ -51,18 +50,21 @@ const renderKeyResource = (
   keyResource: OEQ.BrowseHierarchy.KeyResource,
 ): RenderResult => {
   const path = "/page/hierarchy/uuid";
-  const history = createMemoryHistory();
-  history.push(path);
 
   return render(
-    <Router history={history}>
-      <Route path={path}>
-        <KeyResource
-          keyResource={keyResource}
-          onPinIconClick={Promise.resolve}
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route
+          path={path}
+          element={
+            <KeyResource
+              keyResource={keyResource}
+              onPinIconClick={Promise.resolve}
+            />
+          }
         />
-      </Route>
-    </Router>,
+      </Routes>
+    </MemoryRouter>,
   );
 };
 

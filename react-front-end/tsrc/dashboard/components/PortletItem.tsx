@@ -34,7 +34,7 @@ import { pipe } from "fp-ts/function";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
 import { useContext, useEffect, useRef } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
@@ -147,7 +147,7 @@ const PortletItem = ({
   } = useContext(DashboardPageContext);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [actionType, setActionType] = useState<ActionType>("Close");
-  const history = useHistory();
+  const navigate = useNavigate();
   const cardRef = useRef(null);
 
   // When the portlet is highlighted (i.e., just restored), scroll it into view
@@ -161,7 +161,7 @@ const PortletItem = ({
   const handleEdit = () => {
     pipe(
       TE.tryCatch(() => editPortlet(uuid), String),
-      TE.match(appErrorHandler, (path) => history.push(path)),
+      TE.match(appErrorHandler, (path) => navigate(path)),
     )();
   };
 

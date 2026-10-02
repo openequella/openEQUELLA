@@ -19,7 +19,7 @@
 package com.tle.admin.service
 
 import com.tle.admin.graphql.conversion.NameValueViewConverter.toNameValue
-import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getOptionalEntity}
+import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNoneOnNotFound}
 import com.tle.common.NameValue
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.JavaScriptApi
@@ -44,7 +44,7 @@ class AdminJavaScriptServiceImpl @Inject() (implicit
   override def modulesByLibraryId(
       libraryId: String
   ): java.util.Optional[java.util.List[NameValue]] =
-    getOptionalEntity(
+    getEntityOrNoneOnNotFound(
       "JavaScript modules [by library ID]",
       libraryId,
       JavaScriptApi.modulesByLibraryId

@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import { render, waitFor } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getSearchResult } from "../../../__mocks__/SearchResult.mock";
 import { Search } from "../../../tsrc/search/Search";
 import {
@@ -56,18 +55,15 @@ const renderSearch = async ({
   queryString,
   listModeSearchProvider,
 }: RenderSearchOptions = {}) => {
-  const history = createMemoryHistory();
-  if (queryString) history.push(queryString);
-
   const page = render(
-    <Router history={history}>
+    <MemoryRouter initialEntries={queryString ? [queryString] : undefined}>
       <Search
         updateTemplate={jest.fn()}
         listModeSearchProvider={listModeSearchProvider}
       >
         <div />
       </Search>
-    </Router>,
+    </MemoryRouter>,
   );
 
   await waitFor(() =>

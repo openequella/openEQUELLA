@@ -117,6 +117,8 @@ transitional and on its way out.
 - Consider migration scripts for schema changes
 - Consider data migration for Export/Import files changes (e.g. backward-compatible import)
 - Support all three databases (Postgres, MS SQL, Oracle)
+- Queries and DAO code - sessions, institution filtering, criteria over HQL over SQL:
+  [Dev/docs/persistence.md](Dev/docs/persistence.md)
 
 **Security-sensitive work:**
 

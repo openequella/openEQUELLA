@@ -24,7 +24,7 @@ import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
 import { memo, useCallback, useContext, useState } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { CustomRolesMappings } from "../../../../components/CustomRoleHelper";
 import SettingPageTemplate from "../../../../components/SettingPageTemplate";
 import { AppContext } from "../../../../mainui/App";
@@ -191,7 +191,7 @@ const ConfigureLti13Platform = ({
   KeyRotationSection,
 }: ConfigureLti13PlatformProps) => {
   const { appErrorHandler } = useContext(AppContext);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   // Indicates whether the page is waiting for a save request
   const [saving, setSaving] = useState<boolean>(false);
@@ -389,8 +389,8 @@ const ConfigureLti13Platform = ({
   // back to setting page if platform has been saved
   React.useEffect(() => {
     if (!saved) return;
-    history.push(routes.Lti13PlatformsSettings.path);
-  }, [history, saved]);
+    navigate(routes.Lti13PlatformsSettings.path);
+  }, [navigate, saved]);
 
   const handleSubmit = async () => {
     // once user try to submit the value, the validation error can be displayed.
@@ -407,7 +407,7 @@ const ConfigureLti13Platform = ({
     <SettingPageTemplate
       onSave={handleSubmit}
       onCancel={() => {
-        history.push(routes.Lti13PlatformsSettings.path);
+        navigate(routes.Lti13PlatformsSettings.path);
       }}
       saveButtonDisabled={saveButtonDisabled}
       snackBarOnClose={() => setShowSnackBar(false)}

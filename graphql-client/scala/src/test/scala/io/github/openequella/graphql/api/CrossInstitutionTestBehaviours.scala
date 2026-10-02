@@ -42,7 +42,8 @@ import org.scalatest.matchers.should.Matchers
   *   What a successful lookup looks like for this operation. Asserted against the caller's own
   *   institution, so a foreign not-found cannot be mistaken for the entity having vanished.
   * @param assertNotFound
-  *   What "found nothing" means for this operation - `None`, an empty list, or a not-found error.
+  *   What "found nothing" means for this operation - a not-found error for a by-key lookup, or an
+  *   empty collection for a listing.
   */
 case class CrossInstitutionBehaviorConfig[T](
     entityName: String,
@@ -74,12 +75,12 @@ case class CrossInstitutionBehaviorConfig[T](
   * {{{
   * describe("getById") {
   *   crossInstitutionBehavior(
-  *     CrossInstitutionBehaviorConfig[Option[MyEntityView]](
+  *     CrossInstitutionBehaviorConfig[MyEntityView](
   *       entityName = "my entity",
   *       entityId = () => aStableEntityId,
   *       lookup = (id, session) => MyApi.getById(id)(session),
-  *       assertFound = _.value shouldBe defined,
-  *       assertNotFound = _.value shouldBe None
+  *       assertFound = _.value.details.id should be > 0L,
+  *       assertNotFound = assertNotFoundError
   *     )
   *   )
   * }

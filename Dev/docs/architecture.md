@@ -494,6 +494,9 @@ Hibernate is the ORM. Entities are registered declaratively through the
 the union across descriptors. Institution-owned entities carry an `institution` property, matching
 the `CurrentInstitution` helpers. Connection pooling is HikariCP.
 
+The working rules for DAO code - which session a query runs on, and why institution filtering
+belongs in the query - are in [Persistence](persistence.md).
+
 **All three databases must be supported** (PostgreSQL, MS SQL Server, Oracle). This constrains
 schema changes, SQL in migrations, identifier lengths, and type choices, and it is a routine source
 of defects that only appear on one engine.

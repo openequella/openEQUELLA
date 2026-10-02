@@ -286,6 +286,11 @@ setup node and npm version
 nvm use
 ```
 
+Do this in every shell you build from, and re-run it after pulling: `.nvmrc` is updated regularly.
+`./sbt compile` runs `npm ci` itself for the TypeScript modules, so an out-of-date Node fails the
+_sbt_ build - often with what looks like a genuine dependency conflict (`ERESOLVE`, `Conflicting
+peer dependency`) rather than a version complaint.
+
 ### Pre-commit hook
 
 openEQUELLA provides [a script to set up git pre-commit hooks](https://github.com/typicode/husky)
@@ -361,6 +366,11 @@ Inside the `Source/Server/equellaserver` project.
 Ensure that your runner settings compiles the whole project before running:
 
 - IntelliJ - `Before Launch -> Build Project`
+
+If the server starts but lists no institutions, and every request redirects to the institutions
+page, look for "A database requires migration" there. It is common after pulling in schema changes.
+Log in to server administration, run the migration from the database page, and the institutions
+return without a rebuild.
 
 ### Running the Admin Console
 

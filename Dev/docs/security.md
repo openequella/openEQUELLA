@@ -83,3 +83,40 @@ For worked examples in current code, see:
   use for the [GraphQL providers](graphql.md#authorisation).
 
 (All paths relative to `Source/Plugins/Core/com.equella.core/`.)
+
+## The AOP annotations, and what they don't do
+
+Much existing code, including every GraphQL provider, is still secured by the annotations that
+`MethodSecurityInterceptor` enforces. They are easy to over-trust. Each of the following has been
+the root of a real bug.
+
+- **`@RequiresPrivilege` is a coarse gate.** It asks whether the user holds the privilege at _any_
+  scope, and never sees the method's arguments - so it cannot tell which entity an `id` refers to.
+- **`@SecureOnReturn` is what filters per entity**, by checking the returned objects against their
+  ACLs. It applies to service methods through Guice AOP. A class that only calls a service - a
+  GraphQL provider, say - cannot add per-entity filtering of its own, so when you switch which
+  service method it calls, check the new one carries the same `@SecureOnReturn` as the old. Two
+  listing methods that differ in name by one word can differ in security too.
+- **Neither annotation scopes to an institution.** `TLEAclManagerImpl.getLabelsForTarget` always
+  seeds the target set with `TARGET_EVERYTHING` (`"*"`), and an institution-wide grant such as
+  `EDIT_COLLECTION` on "All collections" is stored against `"*"`, so it matches an entity from
+  _any_ institution. Entity IDs are unique across institutions, so a by-id lookup must filter on
+  institution in the query itself - see [Persistence](persistence.md#filter-institution-in-the-query).
+- **An unregistered target class fails open.** When no security target handler recognises the
+  object, the labels are just `"*"` and the check silently degrades to an institution-wide
+  privilege check, ignoring per-object revokes. It never throws. Only hand registered types to a
+  security check. (`EntityPack` _is_ registered: `BaseEntitySecurityTargetHandler` declares
+  `handlesTransformationOf` and unwraps the pack to the entity it holds.)
+- **`TLE_ADMINISTRATOR` bypasses all of it.** That user's `isSystem()` is `true`, and the
+  interceptor short-circuits for system users before any check. So privilege behaviour cannot be
+  validated as `TLE_ADMINISTRATOR` - use an ordinary user. The converse is useful: to prove a
+  cross-institution lookup is filtered, run it as the _other_ institution's `TLE_ADMINISTRATOR`,
+  because then the institution filter is the only thing that can produce a not-found.
+- **Guice AOP is subclass based, so self-calls are intercepted** - unlike Spring's proxy AOP. A
+  secured method calling another secured method on the same service runs both checks.
+- **A class-level `@SecureEntity` is required for the `*_VIRTUAL_BASE` privileges.** A privilege
+  such as `EDIT_VIRTUAL_BASE` is resolved against the entity type named by `@SecureEntity`. Code
+  serving every entity type has no single type to name, and a virtual-base privilege without one
+  fails when the Guice injector is created - at server startup, not on first call. Such code uses
+  `@RequiresLogin` and relies on the concrete service it delegates to for the ACL checks. Say so in
+  its documentation, because it otherwise looks unsecured.

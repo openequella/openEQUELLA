@@ -10,7 +10,7 @@
     "src"
   ],
   "engines": {
-    "node": "24.20.0"
+    "node": "24.21.0"
   },
   "scripts": {
     "prepare": "cd gen-io-ts && npm ci && npm run gen && cd -",
@@ -28,7 +28,7 @@
     "trailingComma": "es5"
   },
   "dependencies": {
-    "axios": "1.19.0",
+    "axios": "1.20.0",
     "buffer": "6.0.3",
     "fp-ts": "2.16.11",
     "io-ts": "2.2.22",
@@ -43,10 +43,10 @@
     "@babel/preset-env": "7.29.7",
     "@types/jest": "30.0.0",
     "@types/lodash": "4.17.25",
-    "@types/node": "24.13.3",
+    "@types/node": "24.13.5",
     "@types/tough-cookie": "^4.0.0",
-    "@typescript-eslint/eslint-plugin": "8.69.0",
-    "@typescript-eslint/parser": "8.69.0",
+    "@typescript-eslint/eslint-plugin": "8.70.1",
+    "@typescript-eslint/parser": "8.70.1",
     "axios-cookiejar-support": "7.0.0",
     "core-js": "3.50.0",
     "eslint": "9.39.5",
@@ -57,8 +57,8 @@
     "eslint-plugin-unused-imports": "4.4.1",
     "jest": "30.5.1",
     "jest-config": "30.5.1",
-    "prettier": "3.9.6",
-    "rollup": "4.63.1",
+    "prettier": "3.9.7",
+    "rollup": "4.63.3",
     "rollup-plugin-typescript2": "0.37.0",
     "tough-cookie": "6.0.2",
     "ts-jest": "29.4.12",

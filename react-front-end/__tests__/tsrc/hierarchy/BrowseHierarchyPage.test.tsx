@@ -17,8 +17,7 @@
  */
 // Helper to render ACLExpressionBuilder and wait for component under test
 import { render, RenderResult } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getRootHierarchies,
   getSubHierarchies,
@@ -38,11 +37,10 @@ jest.mock("../../../tsrc/modules/HierarchyModule", () => ({
 }));
 
 const renderBrowseHierarchyPage = async (): Promise<RenderResult> => {
-  const history = createMemoryHistory();
   const result = render(
-    <Router history={history}>
+    <MemoryRouter>
       <BrowseHierarchyPage updateTemplate={jest.fn()} />
-    </Router>,
+    </MemoryRouter>,
   );
   await result.findByText(rootHierarchies[0].name!);
   return result;

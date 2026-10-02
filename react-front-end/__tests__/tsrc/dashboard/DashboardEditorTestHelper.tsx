@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -115,7 +116,11 @@ export const renderDashboardEditor = () => {
     creatablePortletTypes,
   };
 
-  const renderResult = render(<DashboardEditor {...defaultProps} />);
+  const renderResult = render(
+    <MemoryRouter>
+      <DashboardEditor {...defaultProps} />
+    </MemoryRouter>,
+  );
 
   const { getByRole } = renderResult;
 
