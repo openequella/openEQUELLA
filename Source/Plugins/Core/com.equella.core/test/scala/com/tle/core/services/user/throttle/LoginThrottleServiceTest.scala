@@ -176,7 +176,8 @@ class LoginThrottleServiceTest
         anyString(),
         anyLong(),
         eqTo(LoginThrottleConfig.Default.decay.getSeconds),
-        eqTo(TimeUnit.SECONDS)
+        eqTo(TimeUnit.SECONDS),
+        eqTo(true)
       )
     }
   }
