@@ -1,3 +1,6 @@
+// The grouping new entries are added to. Starts as the root grouping, whose id is
+// ExpressionSelectorSection.DEFAULT_GROUPING: the server renders groupings as
+// "grouping" + a per-request counter, and numbers the root first.
 let selectedGroupingID = "grouping0";
 
 // Register once when this script loads.
