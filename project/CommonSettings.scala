@@ -1,6 +1,6 @@
 import com.typesafe.config.Config
-import de.heikoseeberger.sbtheader.HeaderPlugin
-import de.heikoseeberger.sbtheader.HeaderPlugin.autoImport._
+import sbtheader.HeaderPlugin
+import sbtheader.HeaderPlugin.autoImport._
 import com.github.sbt.junit.jupiter.sbt.Import.JupiterKeys
 import sbt.Keys._
 import sbt._
