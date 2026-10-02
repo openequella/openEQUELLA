@@ -86,7 +86,6 @@
   <extension plugin-id="com.tle.core.guice" point-id="module" id="guiceModules">
     <parameter id="class" value="com.tle.legacy.LegacyGuice" />
     <parameter id="class" value="com.tle.core.collection.guice.CollectionTrackerModule" />
-    <parameter id="class" value="com.tle.core.connectors.blackboard.guice.BlackboardConnectorModule" />
     <parameter id="class" value="com.tle.core.connectors.brightspace.guice.BrightspaceConnectorModule" />
     <parameter id="class" value="com.tle.core.entity.guice.EntityTrackerModule" />
     <parameter id="class" value="com.tle.core.filesystem.guice.FilesystemModule" />
@@ -297,10 +296,6 @@
   </extension>
   <extension plugin-id="com.tle.core.security" point-id="privilegeTreeProviders" id="quickContributeAndVersionSettingsPrivilegeTreeProvider">
     <parameter id="provider" value="bean:com.tle.web.quickcontributeandversion.QuickContributeAndVersionSettingsPrivilegeTreeProvider" />
-  </extension>
-  <extension plugin-id="com.tle.web.connectors" point-id="connectorEditor" id="blackboardEditor">
-    <parameter id="id" value="blackboard" />
-    <parameter id="class" value="bean:com.tle.web.connectors.blackboard.editor.BlackboardConnectorEditor" />
   </extension>
   <extension plugin-id="com.tle.web.connectors" point-id="connectorEditor" id="blackboardRESTEditor">
     <parameter id="id" value="blackboardrest" />
@@ -4147,10 +4142,6 @@
     <parameter id="bean" value="bean:com.tle.core.adminconsole.AdminConsoleDownloadServlet"/>
     <parameter id="url-pattern" value="/adminconsole.jar"/>
   </extension>
-  <extension plugin-id="com.tle.core.connectors" point-id="connectorImplementation" id="blackboard">
-    <parameter id="type" value="blackboard" />
-    <parameter id="class" value="bean:com.tle.core.connectors.blackboard.service.BlackboardConnectorService" />
-  </extension>
   <extension plugin-id="com.tle.core.connectors" point-id="connectorImplementation" id="blackboardrest">
     <parameter id="type" value="blackboardrest" />
     <parameter id="class" value="bean:com.tle.core.connectors.blackboard.service.BlackboardRESTConnectorService" />
@@ -4159,21 +4150,10 @@
     <parameter id="bean" value="bean:com.tle.web.connectors.blackboard.servlet.BlackboardRestOauthSignonServlet" />
     <parameter id="url-pattern" value="/blackboardrestauth" />
   </extension>
-  <extension plugin-id="com.tle.core.connectors" point-id="connectorType" id="blackboardConnector">
-    <parameter id="id" value="blackboard" />
-    <parameter id="nameKey" value="com.equella.core.connector.name" />
-    <parameter id="descriptionKey" value="com.equella.core.connector.description" />
-  </extension>
   <extension plugin-id="com.tle.core.connectors" point-id="connectorType" id="blackboardRESTConnector">
     <parameter id="id" value="blackboardrest" />
     <parameter id="nameKey" value="com.equella.core.blackboardrest.connector.name" />
     <parameter id="descriptionKey" value="com.equella.core.blackboardrest.connector.description" />
-  </extension>
-  <extension plugin-id="com.tle.core.scheduler" point-id="scheduledTask" id="bbConnectorTask">
-    <parameter id="id" value="Blackboard Connector Synchronisation" />
-    <parameter id="bean" value="bean:com.tle.core.connectors.blackboard.scheduler.SynchroniseEquellaContentTask" />
-    <parameter id="frequency" value="weekly" />
-    <parameter id="scope" value="institution" />
   </extension>
   <extension plugin-id="com.tle.core.application" point-id="onStartup" id="tomcat">
     <parameter id="bean" value="bean:com.tle.tomcat.service.TomcatService" />
