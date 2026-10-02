@@ -57,7 +57,6 @@ import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.Jq;
 import com.tle.web.sections.jquery.libraries.JQueryUICore;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -297,8 +296,7 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
 
   private TagState createAttDivState(final SimpleElementId attId) {
     final TagState attDivState = new TagState(attId);
-    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("fade"));
-    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("transfer"));
+    attDivState.addPreRenderable(JQueryUICore.PRERENDER);
     return attDivState;
   }
 
