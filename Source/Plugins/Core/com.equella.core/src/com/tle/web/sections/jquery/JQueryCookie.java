@@ -33,7 +33,8 @@ public class JQueryCookie implements JavascriptModule, PreRenderable {
 
   public static final IncludeFile PRERENDER =
       new IncludeFile(
-          ResourcesService.getResourceHelper(JQueryEquellaUtils.class).url("js/jquery.cookie.js"),
+          ResourcesService.getResourceHelper(JQueryEquellaUtils.class)
+              .url("vendor/cookie/jquery.cookie.js"),
           JQueryCore.PRERENDER);
 
   @Override

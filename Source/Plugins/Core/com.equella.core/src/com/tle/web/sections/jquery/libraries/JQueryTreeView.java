@@ -18,8 +18,6 @@
 
 package com.tle.web.sections.jquery.libraries;
 
-import static com.tle.web.sections.jquery.JQueryLibraryInclude.cssb;
-
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
 import com.tle.web.sections.jquery.JQueryLibraryInclude;
@@ -29,6 +27,7 @@ import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryTreeView implements JavascriptModule {
@@ -38,9 +37,12 @@ public class JQueryTreeView implements JavascriptModule {
   public static final PreRenderable PRERENDER =
       new JQueryLibraryInclude(
           new String[] {
-            "jquery.treeview.js", "jquery.treeview.async.js",
+            "vendor/treeview/jquery.treeview.js", "vendor/treeview/jquery.treeview.async.js",
           },
-          cssb("jquery.treeview.css").hasRtl().make());
+          CssInclude.include(
+                  JQueryLibraryInclude.urlHelper.url("vendor/treeview/jquery.treeview.css"))
+              .hasRtl()
+              .make());
 
   public static final JSCallable FUNC_TREEVIEW =
       new ExternallyDefinedFunction("treeview", PRERENDER); // $NON-NLS-1$

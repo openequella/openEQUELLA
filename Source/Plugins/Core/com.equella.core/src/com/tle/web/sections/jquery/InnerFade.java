@@ -50,7 +50,8 @@ public class InnerFade extends AbstractExpression {
       };
 
   private static final String JS_URL =
-      ResourcesService.getResourceHelper(InnerFade.class).url("jquerylib/jquery.innerfade.js");
+      ResourcesService.getResourceHelper(InnerFade.class)
+          .url("vendor/innerfade/jquery.innerfade.js");
 
   public static final PreRenderable PRERENDER = new InnerFade();
 

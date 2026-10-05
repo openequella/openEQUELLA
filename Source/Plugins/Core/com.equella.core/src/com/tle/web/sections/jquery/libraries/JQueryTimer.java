@@ -20,19 +20,25 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
+import com.tle.web.resources.PluginResourceHelper;
+import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.js.JSStatements;
 import com.tle.web.sections.js.generic.expression.PropertyExpression;
 import com.tle.web.sections.js.generic.expression.ScriptVariable;
 import com.tle.web.sections.js.generic.function.AnonymousFunction;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.js.generic.statement.FunctionCallStatement;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryTimer implements JavascriptModule {
   private static final long serialVersionUID = 1L;
+
+  public static final PluginResourceHelper urlHelper =
+      ResourcesService.getResourceHelper(JQueryTimer.class);
+
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.timer.js").hasMin();
+      new IncludeFile(urlHelper.url("vendor/timer/jquery.timer.js"), JQueryCore.PRERENDER).hasMin();
 
   @SuppressWarnings("nls")
   private static final ExternallyDefinedFunction TIMER_FUNC =

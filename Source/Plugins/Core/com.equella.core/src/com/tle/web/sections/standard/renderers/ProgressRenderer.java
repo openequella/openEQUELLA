@@ -43,7 +43,7 @@ public final class ProgressRenderer implements PreRenderable {
   @Override
   public void preRender(PreRenderContext info) {
     info.preRender(JQueryCore.PRERENDER, JQueryTimer.PRERENDER);
-    info.addJs(URL_HELPER.url("jquerylib/jquery.progression.js"));
+    info.addJs(URL_HELPER.url("vendor/progression/jquery.progression.js"));
     info.addJs(URL_HELPER.url("js/upload.js"));
     info.addCss(URL_HELPER.url("css/uploadprogress.css"));
   }

@@ -42,7 +42,7 @@ public class JQueryTextFieldHint implements TagProcessor, JavascriptModule {
   public static final PreRenderable INCLUDE =
       new IncludeFile(
               ResourcesService.getResourceHelper(JQueryTextFieldHint.class)
-                  .url("jquerylib/jquery.hint.js"))
+                  .url("vendor/hint/jquery.hint.js"))
           .hasMin();
 
   public static final JSCallable HINT_FUNC = new ExternallyDefinedFunction("hint", INCLUDE);

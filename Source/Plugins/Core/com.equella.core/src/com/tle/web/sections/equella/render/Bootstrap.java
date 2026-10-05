@@ -38,12 +38,12 @@ public class Bootstrap implements JavascriptModule {
       ResourcesService.getResourceHelper(Bootstrap.class);
 
   public static final CssInclude CSS =
-      CssInclude.include(URL_HELPER.url("bootstrap/css/bootstrap.css"))
+      CssInclude.include(URL_HELPER.url("vendor/bootstrap/css/bootstrap.css"))
           .hasMin()
           .priority(Priority.LOWEST)
           .make();
   public static final PreRenderable PRERENDER =
-      new IncludeFile(URL_HELPER.url("bootstrap/js/bootstrap.js"), CSS, JQueryCore.PRERENDER)
+      new IncludeFile(URL_HELPER.url("vendor/bootstrap/js/bootstrap.js"), CSS, JQueryCore.PRERENDER)
           .hasMin();
   public static final TagProcessor TOGGLE_ATTR = new ExtraAttributes("data-toggle", "dropdown");
 
