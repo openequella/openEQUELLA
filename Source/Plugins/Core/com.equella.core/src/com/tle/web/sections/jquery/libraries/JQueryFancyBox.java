@@ -28,7 +28,6 @@ import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 public class JQueryFancyBox implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 

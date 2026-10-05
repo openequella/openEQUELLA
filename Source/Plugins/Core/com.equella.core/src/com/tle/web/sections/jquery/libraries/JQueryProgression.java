@@ -29,7 +29,6 @@ import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 public final class JQueryProgression {
   public static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(JQueryProgression.class);

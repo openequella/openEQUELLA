@@ -30,7 +30,6 @@ import com.tle.web.sections.render.ExtraAttributes;
 import com.tle.web.sections.render.PreRenderable;
 import com.tle.web.sections.render.TagProcessor;
 
-@SuppressWarnings("nls")
 public class Bootstrap implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 

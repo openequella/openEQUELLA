@@ -40,7 +40,6 @@ public class JQueryTimer implements JavascriptModule {
   public static final PreRenderable PRERENDER =
       new IncludeFile(urlHelper.url("vendor/timer/jquery.timer.js"), JQueryCore.PRERENDER).hasMin();
 
-  @SuppressWarnings("nls")
   private static final ExternallyDefinedFunction TIMER_FUNC =
       new ExternallyDefinedFunction(
           PropertyExpression.create(JQueryCore.JQUERY, "timer"), -1, PRERENDER);

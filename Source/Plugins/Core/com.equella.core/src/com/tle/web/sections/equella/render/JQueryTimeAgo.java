@@ -52,7 +52,6 @@ import java.util.Date;
 import java.util.Map;
 import java.util.TimeZone;
 
-@SuppressWarnings("nls")
 public class JQueryTimeAgo implements JavascriptModule, PreRenderable {
   private static final long serialVersionUID = 1L;
   public static final String DATE_FORMAT_APPROX = "format.approx";

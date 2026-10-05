@@ -35,7 +35,6 @@ import com.tle.web.sections.render.PreRenderable;
 public class JQueryTreeView implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  @SuppressWarnings("nls")
   public static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(JQueryTreeView.class);
 
@@ -49,7 +48,7 @@ public class JQueryTreeView implements JavascriptModule {
       new IncludeFile(urlHelper.url("vendor/treeview/jquery.treeview.async.js"), TREEVIEW);
 
   public static final JSCallable FUNC_TREEVIEW =
-      new ExternallyDefinedFunction("treeview", PRERENDER); // $NON-NLS-1$
+      new ExternallyDefinedFunction("treeview", PRERENDER);
 
   public static JQueryStatement treeView(ElementId tag, JSExpression params) {
     return new JQueryStatement(tag, new FunctionCallExpression(FUNC_TREEVIEW, params));
@@ -57,12 +56,12 @@ public class JQueryTreeView implements JavascriptModule {
 
   @Override
   public String getDisplayName() {
-    return CurrentLocale.get("com.tle.web.sections.jquery.modules.treeview.name"); // $NON-NLS-1$
+    return CurrentLocale.get("com.tle.web.sections.jquery.modules.treeview.name");
   }
 
   @Override
   public String getId() {
-    return "treeview"; //$NON-NLS-1$
+    return "treeview";
   }
 
   @Override

@@ -35,7 +35,6 @@ import com.tle.web.sections.render.PreRenderable;
 import com.tle.web.sections.render.TagProcessor;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class JQueryTextFieldHint implements TagProcessor, JavascriptModule {
   private static final long serialVersionUID = 1L;
 

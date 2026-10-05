@@ -29,7 +29,6 @@ import com.tle.web.sections.render.TagProcessor;
 import com.tle.web.sections.render.TagState;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class InnerFade extends AbstractExpression {
   private static final String THUMBFADE_CLASS = "thumbfade";
   private static final TagProcessor GLOBALFADE =
