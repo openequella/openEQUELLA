@@ -277,11 +277,18 @@ public class AbstractResourcesServletTest {
   }
 
   @Test
-  public void testLeadingDoubleSlashRejected() {
+  public void testLeadingDoubleSlashBlocked() {
     // A leading "//" is a network-path reference: URI treats "test.txt" as an authority. Such a
     // path is rejected at input validation rather than normalized, since it can be reinterpreted
     // during URL resolution.
     assertSchemeOverrideBlocked("//test.txt");
+  }
+
+  @Test
+  public void testEmptyResourcePathResolvesWithinRoot() throws Exception {
+    servlet.testService(request, response, "", "text/plain");
+
+    verifyContentStreamWritten();
   }
 
   @Test
@@ -335,15 +342,9 @@ public class AbstractResourcesServletTest {
     // false), so this path reaches buildResourceUrl, where the leading slash is stripped and the
     // path resolves to an absolute file: URL. The URL containment check is the layer that catches
     // it - a defense-in-depth backstop should the input check ever be bypassed.
-    SecurityException exception =
-        assertThrows(
-            SecurityException.class,
-            () ->
-                servlet.testService(
-                    request, response, "/file:" + createOutsideFile().getAbsolutePath(), null));
+    String path = "/file:" + createOutsideFile().getAbsolutePath();
 
-    assertTrue(
-        exception.getMessage().contains("Access denied: path resolves outside root directory"));
+    assertSecurityViolation(path, "Access denied: path resolves outside root directory");
     verifyNoContentStreamWritten();
   }
 
@@ -354,17 +355,27 @@ public class AbstractResourcesServletTest {
   }
 
   /**
+   * Asserts that serving the given path throws a SecurityException whose message contains the
+   * expected fragment, and returns the exception for any further assertions.
+   *
+   * @param path the resource path expected to be rejected
+   * @param expectedMessage a substring expected in the exception message
+   */
+  private void assertSecurityViolation(String path, String expectedMessage) {
+    SecurityException exception =
+        assertThrows(
+            SecurityException.class, () -> servlet.testService(request, response, path, null));
+
+    assertTrue(exception.getMessage().contains(expectedMessage));
+  }
+
+  /**
    * Asserts that the given path is blocked as a directory traversal attempt.
    *
    * @param maliciousPath the path expected to trigger a SecurityException
    */
   private void assertPathTraversalBlocked(String maliciousPath) {
-    SecurityException exception =
-        assertThrows(
-            SecurityException.class,
-            () -> servlet.testService(request, response, maliciousPath, null));
-
-    assertTrue(exception.getMessage().contains("directory traversal"));
+    assertSecurityViolation(maliciousPath, "directory traversal");
   }
 
   /**
@@ -374,12 +385,7 @@ public class AbstractResourcesServletTest {
    * @param absoluteUrl a resource path that is itself an absolute URL
    */
   private void assertSchemeOverrideBlocked(String absoluteUrl) {
-    SecurityException exception =
-        assertThrows(
-            SecurityException.class,
-            () -> servlet.testService(request, response, absoluteUrl, null));
-
-    assertTrue(exception.getMessage().contains("Access denied: resource path must be relative"));
+    assertSecurityViolation(absoluteUrl, "Access denied: resource path must be relative");
     verifyNoContentStreamWritten();
     // Blocked at input validation - the plugin root is never resolved
     verify(pluginService, never()).getClassLoader(anyString());
