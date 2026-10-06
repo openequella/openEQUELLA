@@ -118,7 +118,7 @@ Compile / resourceGenerators += Def.task {
   val assets  = "*.js" | "*.css" | "*.png"
 
   Common.nodeInstall(jqDir)
-  // Minifies the plugins in jquery/vendor into jquery/target/vendor, replacing YUI Compressor.
+  // Minifies the plugins in jquery/vendor into jquery/target/vendor.
   Common.nodeScript("build", jqDir)
 
   val vendorFiles = jqueryVendorDirs.flatMap(dir => ((modules / dir) ** assets).get) ++
@@ -126,11 +126,23 @@ Compile / resourceGenerators += Def.task {
 
   // Plugins with no maintained npm release are kept as source in jquery/vendor, with their
   // images, fonts and licence notices; copy them and their minified twins as-is.
-  val pluginFiles = Seq(jqDir / "vendor", jqDir / "target" / "vendor").flatMap(dir =>
-    (dir ** "*").get.filter(_.isFile).pair(rebase(dir, webOut / "vendor"))
-  )
+  val pluginDirs =
+    Seq(
+      jqDir / "vendor",
+      jqDir / "target" / "vendor"
+    )
 
-  IO.copy(vendorFiles.pair(rebase(modules, webOut / "vendor")) ++ pluginFiles).toSeq
+  val pluginFiles =
+    pluginDirs.flatMap { dir =>
+      (dir ** "*").get
+        .filter(_.isFile)
+        .pair(rebase(dir, webOut / "vendor"))
+    }
+
+  val filesToCopy =
+    vendorFiles.pair(rebase(modules, webOut / "vendor")) ++ pluginFiles
+
+  IO.copy(filesToCopy).toSeq
 }.taskValue
 
 clean := {
