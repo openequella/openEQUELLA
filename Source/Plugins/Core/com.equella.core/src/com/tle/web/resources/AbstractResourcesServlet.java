@@ -305,12 +305,19 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * segments are resolved rather than compared literally, and the comparison does not rely on the
    * earlier {@code ..} rejection holding.
    *
+   * <p><b>Prefix matching semantics:</b> containment is a string prefix test, so the root must end
+   * with a slash for it to be a directory boundary. Without it, root {@code file:/plugins/web}
+   * would also match the sibling {@code file:/plugins/web-evil}. The root always ends with a slash
+   * here (it comes from {@code getRootPath()} values such as "web/", and {@code new URL(root,
+   * path)} only resolves correctly when it does), but {@link #ensureTrailingSlash} enforces it so
+   * the check does not depend on that invariant holding elsewhere.
+   *
    * @param rootUrl the plugin's root URL
    * @param resourceUrl the resolved resource URL
    * @throws SecurityException if the resolved URL is not beneath the root URL
    */
   private void verifyWithinRootUrl(URL rootUrl, URL resourceUrl) {
-    final String normalizedRoot = normalizeUrl(rootUrl);
+    final String normalizedRoot = ensureTrailingSlash(normalizeUrl(rootUrl));
     final String normalizedResource = normalizeUrl(resourceUrl);
     if (!normalizedResource.startsWith(normalizedRoot)) {
       LOGGER.warn(
@@ -319,6 +326,11 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
           normalizedRoot);
       throw new SecurityException(OUTSIDE_ROOT_MESSAGE);
     }
+  }
+
+  /** Appends a trailing slash if the given URL string does not already end with one. */
+  private String ensureTrailingSlash(String url) {
+    return url.endsWith("/") ? url : url + "/";
   }
 
   /**
@@ -333,6 +345,10 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
     try {
       return new URI(url.toExternalForm()).normalize().toString();
     } catch (URISyntaxException e) {
+      LOGGER.warn(
+          "URL normalization failed, using raw form: {}",
+          getSanitizedPath(url.toExternalForm()),
+          e);
       return url.toExternalForm();
     }
   }
