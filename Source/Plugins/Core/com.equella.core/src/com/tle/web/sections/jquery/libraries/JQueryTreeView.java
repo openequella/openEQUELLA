@@ -20,32 +20,26 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.resources.PluginResourceHelper;
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.jquery.JQueryStatement;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.function.IncludeFile;
-import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryTreeView implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  public static final PluginResourceHelper urlHelper =
-      ResourcesService.getResourceHelper(JQueryTreeView.class);
-
   private static final IncludeFile TREEVIEW =
-      new IncludeFile(
-          urlHelper.url("vendor/treeview/jquery.treeview.js"),
-          CssInclude.include(urlHelper.url("vendor/treeview/jquery.treeview.css")).hasRtl().make(),
-          JQueryCore.PRERENDER);
+      new VendoredPluginInclude(
+          "treeview/jquery.treeview.js",
+          VendoredPluginInclude.css("treeview/jquery.treeview.css").hasRtl().make());
 
   public static final PreRenderable PRERENDER =
-      new IncludeFile(urlHelper.url("vendor/treeview/jquery.treeview.async.js"), TREEVIEW);
+      new VendoredPluginInclude("treeview/jquery.treeview.async.js", TREEVIEW);
 
   public static final JSCallable FUNC_TREEVIEW =
       new ExternallyDefinedFunction("treeview", PRERENDER);

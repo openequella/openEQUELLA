@@ -20,26 +20,19 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.resources.PluginResourceHelper;
-import com.tle.web.resources.ResourcesService;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
-import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryFancyBox implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  public static final PluginResourceHelper urlHelper =
-      ResourcesService.getResourceHelper(JQueryFancyBox.class);
-
   public static final CssInclude CSS =
-      CssInclude.include(urlHelper.url("vendor/fancybox/jquery.fancybox.css")).hasMin().make();
+      VendoredPluginInclude.css("fancybox/jquery.fancybox.css").hasMin().make();
   public static final PreRenderable PRERENDER =
-      new IncludeFile(
-              urlHelper.url("vendor/fancybox/jquery.fancybox.js"), CSS, JQueryCore.PRERENDER)
-          .hasMin();
+      new VendoredPluginInclude("fancybox/jquery.fancybox.js", CSS).hasMin();
 
   public static final JSCallAndReference FANCYBOX =
       new ExternallyDefinedFunction("fancybox", -1, PRERENDER);

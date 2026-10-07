@@ -30,6 +30,9 @@ and JavaScript output targets ES5.
 The Bootstrap CSS hacks (`*zoom`) and the tablesorter `typeof` comparison produce esbuild
 warnings. They are preserved, not fixed.
 
-To add a vendored plugin, put it in its own `vendor/<plugin>/` directory and point its Java
-wrapper at `vendor/<plugin>/...`. It is copied automatically. If its wrapper uses `.hasMin()`,
+To add a vendored plugin, put it in its own `vendor/<plugin>/` directory. It is copied
+automatically. In its Java wrapper, include it with
+`new VendoredPluginInclude("<plugin>/<file>.js", ...)` and its stylesheets with
+`VendoredPluginInclude.css("<plugin>/<file>.css")`. Paths are relative to `vendor/`, and jQuery
+core is added as a dependency automatically. If its wrapper uses `.hasMin()`,
 also add the corresponding source file to `minify:js` or `minify:css` in `package.json`.

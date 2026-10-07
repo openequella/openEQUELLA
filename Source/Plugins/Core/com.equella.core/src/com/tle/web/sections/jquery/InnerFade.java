@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.jquery;
 
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.RenderContext;
@@ -48,9 +47,7 @@ public class InnerFade extends AbstractExpression {
         }
       };
 
-  private static final String JS_URL =
-      ResourcesService.getResourceHelper(InnerFade.class)
-          .url("vendor/innerfade/jquery.innerfade.js");
+  private static final String JS_URL = VendoredPluginInclude.url("innerfade/jquery.innerfade.js");
 
   public static final PreRenderable PRERENDER = new InnerFade();
 

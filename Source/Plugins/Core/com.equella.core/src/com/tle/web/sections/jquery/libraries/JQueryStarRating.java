@@ -20,30 +20,24 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.resources.PluginResourceHelper;
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.events.RenderContext;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.expression.PropertyExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
-import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.js.generic.statement.ScriptStatement;
-import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryStarRating implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  public static final PluginResourceHelper urlHelper =
-      ResourcesService.getResourceHelper(JQueryStarRating.class);
-
   public static final PreRenderable PRERENDER =
-      new IncludeFile(
-              urlHelper.url("vendor/stars/jquery.stars.js"),
+      new VendoredPluginInclude(
+              "stars/jquery.stars.js",
               JQueryUICore.PRERENDER,
-              CssInclude.include(urlHelper.url("vendor/stars/jquery.stars.css")).make())
+              VendoredPluginInclude.css("stars/jquery.stars.css").make())
           .hasMin();
 
   public static final JSCallable FUNC_STARRATING =

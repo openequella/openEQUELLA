@@ -24,7 +24,6 @@ import com.tle.common.util.Dates;
 import com.tle.common.util.LocalDate;
 import com.tle.core.javascript.JavascriptModule;
 import com.tle.core.plugins.AbstractPluginService;
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
@@ -32,7 +31,7 @@ import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.JQuerySelector.Type;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.expression.LabelExpression;
@@ -95,10 +94,7 @@ public class JQueryTimeAgo implements JavascriptModule, PreRenderable {
   ;
 
   private static final IncludeFile TIMEAGO_JS =
-      new IncludeFile(
-          ResourcesService.getResourceHelper(JQueryTimeAgo.class)
-              .url("vendor/timeago/jquery.timeago.js"),
-          JQueryCore.PRERENDER);
+      new VendoredPluginInclude("timeago/jquery.timeago.js");
 
   private static final AssignStatement ALLOW_FUTURE_OPTION =
       new AssignStatement(new ScriptExpression("jQuery.timeago.settings.allowFuture"), true);

@@ -21,7 +21,7 @@ package com.tle.web.sections.standard.renderers;
 import com.tle.web.resources.PluginResourceHelper;
 import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.events.PreRenderContext;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
+import com.tle.web.sections.jquery.libraries.JQueryProgression;
 import com.tle.web.sections.jquery.libraries.JQueryTimer;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.render.PreRenderable;
@@ -42,8 +42,7 @@ public final class ProgressRenderer implements PreRenderable {
 
   @Override
   public void preRender(PreRenderContext info) {
-    info.preRender(JQueryCore.PRERENDER, JQueryTimer.PRERENDER);
-    info.addJs(URL_HELPER.url("vendor/progression/jquery.progression.js"));
+    info.preRender(JQueryTimer.PRERENDER, JQueryProgression.PRERENDER);
     info.addJs(URL_HELPER.url("js/upload.js"));
     info.addCss(URL_HELPER.url("css/uploadprogress.css"));
   }

@@ -20,20 +20,14 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.resources.PluginResourceHelper;
-import com.tle.web.resources.ResourcesService;
-import com.tle.web.sections.js.generic.function.IncludeFile;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryIDTabs implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  public static final PluginResourceHelper urlHelper =
-      ResourcesService.getResourceHelper(JQueryIDTabs.class);
-
   public static final PreRenderable PRERENDER =
-      new IncludeFile(urlHelper.url("vendor/idtabs/jquery.idTabs.js"), JQueryUICore.PRERENDER)
-          .hasMin();
+      new VendoredPluginInclude("idtabs/jquery.idTabs.js", JQueryUICore.PRERENDER).hasMin();
 
   @Override
   public String getDisplayName() {
