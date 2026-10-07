@@ -75,8 +75,14 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
   /** Parent directory traversal sequence used in path traversal attacks. */
   private static final String PARENT_DIR_SEQUENCE = "..";
 
-  private static final String OUTSIDE_ROOT_MESSAGE =
-      "Access denied: path resolves outside root directory";
+  static final String URL_OUTSIDE_ROOT_MESSAGE =
+      "Access denied: resource URL resolves outside plugin root";
+
+  private static final String ROOT_NOT_DIRECTORY_MESSAGE =
+      "Access denied: file resource requested but plugin root is not a directory";
+
+  static final String CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE =
+      "Access denied: canonical path resolves outside plugin root directory";
 
   /**
    * Flag to determine if ETag should be calculated for the resource. Subclasses can set this to
@@ -324,7 +330,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
           "Resource URL traversal attempt detected: {} is outside root {}",
           getSanitizedPath(normalizedResource),
           normalizedRoot);
-      throw new SecurityException(OUTSIDE_ROOT_MESSAGE);
+      throw new SecurityException(URL_OUTSIDE_ROOT_MESSAGE);
     }
   }
 
@@ -381,7 +387,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
                     LOGGER.warn(
                         "File-based resource {} rejected: plugin root is not a directory",
                         getSanitizedPath(canonicalFilePath.toString()));
-                    return new SecurityException(OUTSIDE_ROOT_MESSAGE);
+                    return new SecurityException(ROOT_NOT_DIRECTORY_MESSAGE);
                   });
       checkPathWithinRoot(canonicalFilePath, rootFile);
     } catch (IOException e) {
@@ -416,7 +422,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
         LOGGER.warn(
             "Canonical path traversal attempt detected: file path {} is outside root directory",
             sanitizedPath);
-        throw new SecurityException(OUTSIDE_ROOT_MESSAGE);
+        throw new SecurityException(CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE);
       }
     } catch (IOException e) {
       throw new RuntimeException("Failed to resolve canonical root path", e);
