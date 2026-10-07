@@ -20,26 +20,32 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
+import com.tle.web.resources.PluginResourceHelper;
+import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.events.RenderContext;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.JQueryStatement;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import com.tle.web.sections.js.generic.function.IncludeFile;
+import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryFakeSelect implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
+  public static final PluginResourceHelper urlHelper =
+      ResourcesService.getResourceHelper(JQueryFakeSelect.class);
+
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude(
-          "jquery.fakeselect.js", "jquery.fakeselect.css"); // $NON-NLS-1$//$NON-NLS-2$
+      new IncludeFile(
+          urlHelper.url("js/jquery.fakeselect.js"),
+          JQueryCore.PRERENDER,
+          CssInclude.include(urlHelper.url("css/jquery.fakeselect.css")).make());
 
   public static final JSCallable FUNC_FAKE_SELECT =
-      new ExternallyDefinedFunction(
-          "fakeselect", //$NON-NLS-1$
-          PRERENDER);
+      new ExternallyDefinedFunction("fakeselect", PRERENDER);
 
   public static void convertSelect(RenderContext info, JQuerySelector selector) {
     JQueryCore.appendReady(
@@ -48,12 +54,12 @@ public class JQueryFakeSelect implements JavascriptModule {
 
   @Override
   public String getDisplayName() {
-    return CurrentLocale.get("com.tle.web.sections.jquery.modules.fakeselect.name"); // $NON-NLS-1$
+    return CurrentLocale.get("com.tle.web.sections.jquery.modules.fakeselect.name");
   }
 
   @Override
   public String getId() {
-    return "fakeselect"; //$NON-NLS-1$
+    return "fakeselect";
   }
 
   @Override
