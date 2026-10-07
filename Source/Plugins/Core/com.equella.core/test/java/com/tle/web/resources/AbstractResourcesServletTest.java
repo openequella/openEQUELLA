@@ -200,7 +200,8 @@ public class AbstractResourcesServletTest {
               SecurityException.class,
               () -> servlet.testService(request, response, evilLinkName, null));
 
-      assertTrue(exception.getMessage().contains("outside root directory"));
+      assertEquals(
+          AbstractResourcesServlet.CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE, exception.getMessage());
     } catch (UnsupportedOperationException | IOException e) {
       // Skip test if symlinks not supported
       System.out.println("Skipping symlink test - not supported on this filesystem");
@@ -344,7 +345,7 @@ public class AbstractResourcesServletTest {
     // it - a defense-in-depth backstop should the input check ever be bypassed.
     String path = "/file:" + createOutsideFile().getAbsolutePath();
 
-    assertSecurityViolation(path, "Access denied: path resolves outside root directory");
+    assertSecurityViolation(path, AbstractResourcesServlet.URL_OUTSIDE_ROOT_MESSAGE);
     verifyNoContentStreamWritten();
   }
 
