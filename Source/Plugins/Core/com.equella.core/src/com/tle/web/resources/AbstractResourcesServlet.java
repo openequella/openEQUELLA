@@ -238,15 +238,17 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    */
   private void rejectAbsoluteUrl(String resourcePath) {
     final URI uri;
+    String sanitizedPath = getSanitizedPath(resourcePath);
+
     try {
       uri = new URI(resourcePath);
     } catch (URISyntaxException e) {
-      LOGGER.warn("Invalid resource path rejected: {}", getSanitizedPath(resourcePath));
+      LOGGER.warn("Invalid resource path rejected: {}", sanitizedPath);
       throw new SecurityException("Access denied: invalid resource path", e);
     }
 
     if (uri.isAbsolute() || uri.getAuthority() != null) {
-      LOGGER.warn("Absolute URL rejected in resource path: {}", getSanitizedPath(resourcePath));
+      LOGGER.warn("Absolute URL rejected in resource path: {}", sanitizedPath);
       throw new SecurityException("Access denied: resource path must be relative");
     }
   }
