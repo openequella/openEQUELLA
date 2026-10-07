@@ -188,22 +188,28 @@ TreeNavControl.prototype.nodeCreatedCallback = function(node)
 		var after = $(".after", node);
 		after.get(0).node = node;
 
+    const baseDroppableOptions = {
+      accept:".droppable",
+      classes:{"ui-droppable-hover": "midhover"},
+      tolerance:"pointer"
+    }
+
 		nodeline.draggable({opacity:0.7, helper:"clone", distance: 5});
-		nodeline.droppable({accept:".droppable", hoverClass:"drophover", tolerance:"pointer",
+		nodeline.droppable({ ...baseDroppableOptions, classes: {"ui-droppable-hover": "drophover"},
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
 				TreeLib.moveNode(tree, node, this.node, "on");
 			}
 		});
-		before.droppable({accept:".droppable", hoverClass:"midhover", tolerance:"pointer",
+		before.droppable({...baseDroppableOptions,
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
 				TreeLib.moveNode(tree, ui.draggable[0].node, this.node, "before");
 			}
 		});
-		after.droppable({accept:".droppable", hoverClass:"midhover", tolerance:"pointer",
+		after.droppable({...baseDroppableOptions,
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
@@ -339,13 +345,13 @@ TreeNavControl.prototype.addDataForNodes = function(nodes)
 	{
 		var node = nodes[i];
 		var id = node.attr("id");
-		
+
 		//add to array of edits
-		TreeLib.addHidden(this, this.names.edit, id, false); 
-		
+		TreeLib.addHidden(this, this.names.edit, id, false);
+
 		TreeLib.addHidden(this, "dis-" + id, node.textvalue, true); //display name of node
 		TreeLib.addHidden(this, "ind-" + id, i, true); //index of this node
-		
+
 		if (node.details.newnode)
 		{
 			// set isNew
@@ -372,7 +378,7 @@ TreeNavControl.prototype.addDataForNodes = function(nodes)
 TreeNavControl.prototype.refreshTabs = function(currentNode)
 {
 	var tree = this;
-	
+
 	$("li", tree.tabs).unbind().remove();
 	if (!currentNode || !currentNode.tabs)
 	{
@@ -391,7 +397,7 @@ TreeNavControl.prototype.refreshTabs = function(currentNode)
 							tree.startEditTab(currentNode, event.data);
 							return false;
 						});
-			
+
 			if (!tree.disabled)
 			{
 				var deleteLink = $("<a href=\"javascript:void(0)\" id=\"" + uid + "delete\" name=\"" + uid + "delete\" class=\"unselect\"></a>")
@@ -468,7 +474,7 @@ TreeNavControl.prototype.stopEditTab = function(node, tab)
 	{
 		tab.name = orig;
 	}
-	
+
 	tab.attachment = popup.attachment.val();
 	tab.viewer = popup.viewer.val();
 	this.refreshTabs(node);
@@ -734,9 +740,9 @@ TreeNavControl.prototype.submit = function()
 	}
 
 	//Clear existing data so this operation is repeatable
-	TreeLib.removeHidden(this, this.names.edit, null); //array of edited node ids	
+	TreeLib.removeHidden(this, this.names.edit, null); //array of edited node ids
 	//TreeLib.removeHidden(this, this.names., null);
-	
+
 	this.addDataForNodes(this.rootNodes);
 };
 

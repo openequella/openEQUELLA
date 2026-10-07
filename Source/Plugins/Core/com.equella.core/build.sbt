@@ -101,7 +101,6 @@ Compile / resourceGenerators += Def.task {
 // Pull in the jQuery libraries.
 lazy val jqueryVendorDirs = Seq(
   "jquery/dist",
-  "jquery-migrate/dist",
   "select2/dist",
   "jquery-ui/dist/themes/smoothness",
   "jquery-ui/ui/i18n",

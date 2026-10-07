@@ -101,6 +101,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.Stack;
 
@@ -1146,13 +1147,15 @@ public class ExpressionSelectorSection
 
   @EventHandlerMethod
   public void deleteGrouping(SectionInfo info, String groupingId) {
-    SelectionGroupingTreeNode groupTree =
-        (SelectionGroupingTreeNode) userSessionService.getAttribute(TREE_KEY);
+    SelectionGroupingTreeNode groupTree = userSessionService.getAttribute(TREE_KEY);
     SelectionGroupingTreeNode node = findGroupingNode(groupingId, groupTree);
     SelectionGroupingTreeNode parent = node.getParent();
-    if (parent != null) {
-      parent.remove(node);
-    }
+    Optional.ofNullable(parent)
+        .ifPresent(
+            parentNode -> {
+              resetSelectedGroupingIfDeleted(info, node);
+              parentNode.remove(node);
+            });
   }
 
   @EventHandlerMethod
@@ -1457,6 +1460,12 @@ public class ExpressionSelectorSection
           removeTemporaryNots(child);
         }
       }
+    }
+  }
+
+  private void resetSelectedGroupingIfDeleted(SectionInfo info, SelectionGroupingTreeNode deleted) {
+    if (findGroupingNode(selected.getValue(info), deleted) != null) {
+      selected.setValue(info, DEFAULT_GROUPING);
     }
   }
 }
