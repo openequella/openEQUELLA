@@ -21,29 +21,24 @@ package com.tle.web.sections.jquery.libraries;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
 import com.tle.web.DebugSettings;
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.jquery.JQueryStatement;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
-import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.Label;
 import com.tle.web.sections.render.PreRenderable;
 import com.tle.web.sections.render.TagProcessor;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class JQueryTextFieldHint implements TagProcessor, JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable INCLUDE =
-      new IncludeFile(
-              ResourcesService.getResourceHelper(JQueryTextFieldHint.class)
-                  .url("jquerylib/jquery.hint.js"))
-          .hasMin();
+      new VendoredPluginInclude("hint/jquery.hint.js").hasMin();
 
   public static final JSCallable HINT_FUNC = new ExternallyDefinedFunction("hint", INCLUDE);
 

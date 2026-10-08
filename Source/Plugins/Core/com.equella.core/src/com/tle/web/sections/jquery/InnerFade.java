@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.jquery;
 
-import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.RenderContext;
@@ -29,7 +28,6 @@ import com.tle.web.sections.render.TagProcessor;
 import com.tle.web.sections.render.TagState;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class InnerFade extends AbstractExpression {
   private static final String THUMBFADE_CLASS = "thumbfade";
   private static final TagProcessor GLOBALFADE =
@@ -49,8 +47,7 @@ public class InnerFade extends AbstractExpression {
         }
       };
 
-  private static final String JS_URL =
-      ResourcesService.getResourceHelper(InnerFade.class).url("jquerylib/jquery.innerfade.js");
+  private static final String JS_URL = VendoredPluginInclude.url("innerfade/jquery.innerfade.js");
 
   public static final PreRenderable PRERENDER = new InnerFade();
 

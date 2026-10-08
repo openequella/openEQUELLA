@@ -18,30 +18,6 @@ langStrings := {
   ) ++ pluginLangStrings
 }
 
-lazy val jql = Seq(
-  "jquery.fancybox.js",
-  "jquery.stars.js",
-  "jquery.stylish-select.js",
-  "jquery.hint.js",
-  "jquery.timer.js",
-  "jquery.tablesorter.js",
-  "jquery.idTabs.js"
-)
-lazy val jqlc = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
-
-yuiResources := {
-  val bd      = (Compile / resourceDirectory).value / "web"
-  val jqlDir  = bd / "jquerylib"
-  val jqlcDir = bd / "css/jquerylib"
-  jql.map(jqlDir./) ++ jqlc.map(jqlcDir./)
-}
-
-yuiResources ++= Seq("js/bootstrap.js", "css/bootstrap.css").map(p =>
-  (Compile / resourceDirectory).value / "web/bootstrap" / p
-)
-
-enablePlugins(YUICompressPlugin)
-
 import org.apache.axis2.wsdl.WSDL2Java
 
 Compile / sourceGenerators += Def.task {
@@ -141,11 +117,31 @@ Compile / resourceGenerators += Def.task {
   val assets  = "*.js" | "*.css" | "*.png"
 
   Common.nodeInstall(jqDir)
+  // Minifies the plugins in jquery/vendor into jquery/target/vendor.
+  Common.nodeScript("build", jqDir)
 
   val vendorFiles = jqueryVendorDirs.flatMap(dir => ((modules / dir) ** assets).get) ++
     jqueryVendorTopLevelDirs.flatMap(dir => ((modules / dir) * assets).get)
 
-  IO.copy(vendorFiles.pair(rebase(modules, webOut / "vendor"))).toSeq
+  // Plugins with no maintained npm release are kept as source in jquery/vendor, with their
+  // images, fonts and licence notices; copy them and their minified twins as-is.
+  val pluginDirs =
+    Seq(
+      jqDir / "vendor",
+      jqDir / "target" / "vendor"
+    )
+
+  val pluginFiles =
+    pluginDirs.flatMap { dir =>
+      (dir ** "*").get
+        .filter(_.isFile)
+        .pair(rebase(dir, webOut / "vendor"))
+    }
+
+  val filesToCopy =
+    vendorFiles.pair(rebase(modules, webOut / "vendor")) ++ pluginFiles
+
+  IO.copy(filesToCopy).toSeq
 }.taskValue
 
 clean := {
