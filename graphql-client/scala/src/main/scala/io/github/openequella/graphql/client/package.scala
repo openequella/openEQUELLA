@@ -83,6 +83,12 @@ package object client {
   type UserDirectoryQueries
   type UserEdge
   type UserWithId
+  type Workflow
+  type WorkflowDecision
+  type WorkflowNode
+  type WorkflowQueries
+  type WorkflowScript
+  type WorkflowTask
   type Queries   = _root_.caliban.client.Operations.RootQuery
   type Mutations = _root_.caliban.client.Operations.RootMutation
 }

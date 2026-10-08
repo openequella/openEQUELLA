@@ -20,6 +20,40 @@ enum OtherTargetListType {
   WORKFLOW_TASK
 }
 
+"The automatic action taken when a moderation task's action period elapses."
+enum WorkflowAutoAction {
+  "The task is automatically accepted."
+  ACCEPT
+  "No automatic action is taken; the task continues to wait for a moderator."
+  NONE
+  "The task is automatically rejected."
+  REJECT
+}
+
+"Whether, and at what point, a workflow step moves the item live."
+enum WorkflowMoveLive {
+  "The item is moved live when the step is accepted."
+  ACCEPTED
+  "The item is moved live when it reaches the step."
+  ARRIVAL
+  "The step does not move the item live."
+  NO
+}
+
+"The kind of step represented by a workflow node."
+enum WorkflowNodeType {
+  "A branch which selects child steps by evaluating a script."
+  DECISION
+  "A group of child steps which run in parallel."
+  PARALLEL
+  "A step which executes a script instead of involving a moderator."
+  SCRIPT
+  "A group of child steps which run one after another."
+  SERIAL
+  "A moderation task assigned to moderators who accept or reject the item."
+  TASK
+}
+
 "A configuration of a transform which controls how licensed materials are cited in openEQUELLA."
 input CitationInput {
   "Name for the citation"
@@ -932,6 +966,8 @@ type Queries {
   userDirectoryConfig: UserDirectoryConfigQueries!
   "Queries for the user directory - users, groups, and roles from all configured user management plugins"
   userDirectory: UserDirectoryQueries!
+  "Queries for Workflows"
+  workflow: WorkflowQueries!
 }
 
 "A role from the user directory system, representing a role from any configured user management plugin."
@@ -1068,4 +1104,119 @@ type UserWithId {
   id: String!
   "The resolved user"
   user: User!
+}
+
+"A workflow defining the moderation process applied to items in a collection."
+type Workflow {
+  "Common details of the workflow."
+  details: EntityDetails!
+  "Whether items using this workflow move live when moderation completes."
+  moveLive: Boolean!
+  "All steps in this workflow, returned as a flat list. Parent relationships are expressed by each node's parentUuid, and sibling order by its childIndex."
+  nodes: [WorkflowNode!]!
+}
+
+"Details of a workflow decision that selects child steps by evaluating a script."
+type WorkflowDecision {
+  "The script used to select the child steps to proceed to."
+  script: String
+  "The UUID of the collection against which the decision is evaluated."
+  collectionUuid: String
+}
+
+"A single step, or grouping of steps, within a workflow."
+type WorkflowNode {
+  "Unique identifier for this node."
+  id: Long!
+  "Universally unique identifier for this node, used to resolve parent references on save."
+  uuid: String!
+  "The kind of step represented by this node."
+  nodeType: WorkflowNodeType!
+  "Language bundle containing the display name of this node."
+  name: LanguageBundle
+  "Whether rejecting at this node returns the item here rather than to the start of the workflow."
+  rejectPoint: Boolean!
+  "Position of this node among its siblings."
+  childIndex: Int!
+  "UUID of this node's parent. None for the workflow root."
+  parentUuid: String
+  "Task-specific detail. Only populated when the node type is TASK."
+  task: WorkflowTask
+  "Script-specific detail. Only populated when the node type is SCRIPT."
+  script: WorkflowScript
+  "Decision-specific detail. Only populated when the node type is DECISION."
+  decision: WorkflowDecision
+}
+
+type WorkflowQueries {
+  "List all workflows the current user can edit"
+  list: [BaseEntityReference!]!
+  "Get the workflow ID for a given UUID. Returns NOT_FOUND if no workflow has that UUID."
+  idForUuid("UUID of the workflow" value: String!): Long
+  "Get a workflow by ID. Returns NOT_FOUND if no workflow has that ID."
+  byId("ID of the workflow" id: Long!): Workflow
+}
+
+"Script-specific detail for a workflow node."
+type WorkflowScript {
+  "Language bundle containing the description of this step."
+  description: LanguageBundle
+  "The script executed when the item reaches this step."
+  script: String
+  "Whether, and at what point, this step moves the item live."
+  moveLive: WorkflowMoveLive!
+  "Whether the item proceeds to the next step after the script completes."
+  proceedNext: Boolean!
+  "Whether to notify the nominated users and groups when the script completes."
+  notifyOnCompletion: Boolean!
+  "IDs of users notified when the script completes."
+  usersNotifyOnCompletion: [String!]!
+  "IDs of groups notified when the script completes."
+  groupsNotifyOnCompletion: [String!]!
+  "IDs of users notified when the script fails."
+  usersNotifyOnError: [String!]!
+  "IDs of groups notified when the script fails."
+  groupsNotifyOnError: [String!]!
+}
+
+"Task-specific detail for a workflow node."
+type WorkflowTask {
+  "IDs of users assigned as moderators for this task."
+  users: [String!]!
+  "IDs of groups whose members are moderators for this task."
+  groups: [String!]!
+  "IDs of roles whose members are moderators for this task."
+  roles: [String!]!
+  "Language bundle containing the description shown to moderators."
+  description: LanguageBundle
+  "Whether every moderator must accept the task rather than only one moderator."
+  unanimousAcceptance: Boolean!
+  "Whether the task is escalated after its escalation period elapses."
+  escalate: Boolean!
+  "Number of days before the task is escalated."
+  escalationDays: Int!
+  "Whether moderators may edit the item while moderating this task."
+  allowEditing: Boolean!
+  "Whether, and at what point, this task moves the item live."
+  moveLive: WorkflowMoveLive!
+  "Relative priority of this task in a moderator's task list."
+  priority: Int!
+  "The automatic action taken when the task's action period elapses."
+  autoAction: WorkflowAutoAction!
+  "Number of days before the automatic action is taken."
+  actionDays: Int!
+  "UUIDs of earlier tasks whose moderators are automatically assigned to this task."
+  autoAssigns: [String!]!
+  "Metadata path containing the user ID automatically assigned to this task."
+  autoAssignNode: String
+  "UUID of the metadata schema containing `autoAssignNode`."
+  autoAssignSchemaUuid: String
+  "Metadata path containing the user ID allowed to edit the item during this task."
+  userPath: String
+  "UUID of the metadata schema containing `userPath`."
+  userSchemaUuid: String
+  "Metadata path containing the due date for this task."
+  dueDatePath: String
+  "UUID of the metadata schema containing `dueDatePath`."
+  dueDateSchemaUuid: String
 }
