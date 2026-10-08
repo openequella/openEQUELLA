@@ -224,8 +224,8 @@ the main build (`project/CommonSettings.scala` wires it in; `com.equella.admin` 
 deliberately not published - see [its README](../../graphql-client/scala/README.md).
 
 - `src/main/resources/schema.graphql` - the committed SDL, downloaded from a running server.
-- `src/main/scala/io/github/openequella/graphql/client/` - 92 generated files, **committed** so that
-  schema changes show up as a reviewable diff.
+- `src/main/scala/io/github/openequella/graphql/client/` - the generated files, **committed** so
+  that schema changes show up as a reviewable diff.
 - `src/main/scala/io/github/openequella/graphql/api/` - hand-written wrappers over the generated
   client, plus `views/` mapped with Chimney. This is what the Admin Console calls.
 
