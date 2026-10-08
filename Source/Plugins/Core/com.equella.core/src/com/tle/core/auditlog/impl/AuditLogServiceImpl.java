@@ -56,7 +56,6 @@ public class AuditLogServiceImpl implements AuditLogService {
   private static final String ENTITY_CATEGORY = "ENTITY";
   private static final String SEARCH_CATEGORY = "SEARCH";
   private static final String ITEM_CATEGORY = "ITEM";
-  private static final String EXTERNAL_CONN_CATEGORY = "EXTERNAL_CONNECTOR";
 
   private static final String CREATED_TYPE = "CREATED";
   private static final String MODIFIED_TYPE = "MODIFIED";
@@ -67,8 +66,6 @@ public class AuditLogServiceImpl implements AuditLogService {
 
   private static final String SEARCH_FEDERATED_TYPE = "FEDERATED";
   private static final String SEARCH_EXPORT_TYPE = "EXPORT";
-
-  private static final String USED_TYPE = "USED";
 
   @Inject private AuditLogDao dao;
   private PluginTracker<AuditLogExtension> extensionTracker;
@@ -201,21 +198,6 @@ public class AuditLogServiceImpl implements AuditLogService {
         Integer.toString(item.getVersion()),
         null,
         null);
-  }
-
-  @Override
-  public void logExternalConnectorUsed(
-      String externalConnectorUrl,
-      String requestLimit,
-      String requestRemaining,
-      String timeToReset) {
-    logGeneric(
-        EXTERNAL_CONN_CATEGORY,
-        USED_TYPE,
-        externalConnectorUrl,
-        requestLimit,
-        requestRemaining,
-        timeToReset);
   }
 
   private void logEntityGeneric(String type, long entityId) {

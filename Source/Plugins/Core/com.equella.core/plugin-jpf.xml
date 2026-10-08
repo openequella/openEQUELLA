@@ -297,10 +297,6 @@
   <extension plugin-id="com.tle.core.security" point-id="privilegeTreeProviders" id="quickContributeAndVersionSettingsPrivilegeTreeProvider">
     <parameter id="provider" value="bean:com.tle.web.quickcontributeandversion.QuickContributeAndVersionSettingsPrivilegeTreeProvider" />
   </extension>
-  <extension plugin-id="com.tle.web.connectors" point-id="connectorEditor" id="blackboardRESTEditor">
-    <parameter id="id" value="blackboardrest" />
-    <parameter id="class" value="bean:com.tle.web.connectors.blackboard.editor.BlackboardRESTConnectorEditor" />
-  </extension>
   <extension plugin-id="com.tle.core.hibernate" point-id="domainObjects" id="userScriptsObjects">
     <parameter id="class" value="com.tle.common.userscripts.entity.UserScript" />
   </extension>
@@ -4141,19 +4137,6 @@
   <extension plugin-id="com.tle.web.core" point-id="webServlet" id="adminConsoleServlet">
     <parameter id="bean" value="bean:com.tle.core.adminconsole.AdminConsoleDownloadServlet"/>
     <parameter id="url-pattern" value="/adminconsole.jar"/>
-  </extension>
-  <extension plugin-id="com.tle.core.connectors" point-id="connectorImplementation" id="blackboardrest">
-    <parameter id="type" value="blackboardrest" />
-    <parameter id="class" value="bean:com.tle.core.connectors.blackboard.service.BlackboardRESTConnectorService" />
-  </extension>
-  <extension plugin-id="com.tle.web.core" point-id="webServlet" id="blackboardRestOAuthServlet">
-    <parameter id="bean" value="bean:com.tle.web.connectors.blackboard.servlet.BlackboardRestOauthSignonServlet" />
-    <parameter id="url-pattern" value="/blackboardrestauth" />
-  </extension>
-  <extension plugin-id="com.tle.core.connectors" point-id="connectorType" id="blackboardRESTConnector">
-    <parameter id="id" value="blackboardrest" />
-    <parameter id="nameKey" value="com.equella.core.blackboardrest.connector.name" />
-    <parameter id="descriptionKey" value="com.equella.core.blackboardrest.connector.description" />
   </extension>
   <extension plugin-id="com.tle.core.application" point-id="onStartup" id="tomcat">
     <parameter id="bean" value="bean:com.tle.tomcat.service.TomcatService" />
