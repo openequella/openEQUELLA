@@ -141,7 +141,14 @@ Compile / resourceGenerators += Def.task {
   val filesToCopy =
     vendorFiles.pair(rebase(modules, webOut / "vendor")) ++ pluginFiles
 
-  IO.copy(filesToCopy).toSeq
+  // List the datepicker language packs for JQueryDatepicker.
+  // It is returned with the copied files so it is packaged alongside them.
+  val i18nDir         = modules / "jquery-ui/ui/i18n"
+  val datepickerLangs = webOut / "vendor/jquery-ui/ui/i18n/datepicker-langs.txt"
+  val langs = (i18nDir * "datepicker-*.js").get.map(_.base.stripPrefix("datepicker-")).sorted
+  IO.writeLines(datepickerLangs, langs)
+
+  IO.copy(filesToCopy).toSeq :+ datepickerLangs
 }.taskValue
 
 clean := {
