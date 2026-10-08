@@ -376,7 +376,7 @@ public class AbstractResourcesServletTest {
    * @param maliciousPath the path expected to trigger a SecurityException
    */
   private void assertPathTraversalBlocked(String maliciousPath) {
-    assertSecurityViolation(maliciousPath, "directory traversal");
+    assertSecurityViolation(maliciousPath, AbstractResourcesServlet.TRAVERSAL_SEQUENCE_MESSAGE);
   }
 
   /**
@@ -386,7 +386,7 @@ public class AbstractResourcesServletTest {
    * @param absoluteUrl a resource path that is itself an absolute URL
    */
   private void assertSchemeOverrideBlocked(String absoluteUrl) {
-    assertSecurityViolation(absoluteUrl, "Access denied: resource path must be relative");
+    assertSecurityViolation(absoluteUrl, AbstractResourcesServlet.PATH_NOT_RELATIVE_MESSAGE);
     verifyNoContentStreamWritten();
     // Blocked at input validation - the plugin root is never resolved
     verify(pluginService, never()).getClassLoader(anyString());
