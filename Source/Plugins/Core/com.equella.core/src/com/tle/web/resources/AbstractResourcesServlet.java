@@ -75,14 +75,24 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
   /** Parent directory traversal sequence used in path traversal attacks. */
   private static final String PARENT_DIR_SEQUENCE = "..";
 
+  // Rejection messages, one per check, so it is clear which check rejected a request. Those
+  // asserted on by tests are package-private.
+  static final String TRAVERSAL_SEQUENCE_MESSAGE =
+      accessDeniedMessage("resource path contains directory traversal sequences");
+
+  private static final String INVALID_PATH_MESSAGE = accessDeniedMessage("invalid resource path");
+
+  static final String PATH_NOT_RELATIVE_MESSAGE =
+      accessDeniedMessage("resource path must be relative");
+
   static final String URL_OUTSIDE_ROOT_MESSAGE =
-      "Access denied: resource URL resolves outside plugin root";
+      accessDeniedMessage("resource URL resolves outside plugin root");
 
   private static final String ROOT_NOT_DIRECTORY_MESSAGE =
-      "Access denied: file resource requested but plugin root is not a directory";
+      accessDeniedMessage("file resource requested but plugin root is not a directory");
 
   static final String CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE =
-      "Access denied: canonical path resolves outside plugin root directory";
+      accessDeniedMessage("canonical path resolves outside plugin root directory");
 
   /**
    * Flag to determine if ETag should be calculated for the resource. Subclasses can set this to
@@ -214,13 +224,23 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
     if (resourcePath.contains(PARENT_DIR_SEQUENCE)) {
       String sanitizedPath = getSanitizedPath(resourcePath);
       LOGGER.warn("Path traversal attempt detected in resource path: {}", sanitizedPath);
-      throw new SecurityException(
-          "Access denied: resource path contains directory traversal sequences");
+      throw new SecurityException(TRAVERSAL_SEQUENCE_MESSAGE);
     }
   }
 
   private static @NonNull String getSanitizedPath(String resourcePath) {
     return resourcePath.replace(PARENT_DIR_SEQUENCE, "[REDACTED]");
+  }
+
+  /**
+   * Builds the message for a rejected request, giving every rejection the same "Access denied: "
+   * prefix.
+   *
+   * @param reason why the request was rejected
+   * @return the access denied message
+   */
+  private static String accessDeniedMessage(String reason) {
+    return "Access denied: " + reason;
   }
 
   /**
@@ -244,12 +264,12 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
       uri = new URI(resourcePath);
     } catch (URISyntaxException e) {
       LOGGER.warn("Invalid resource path rejected: {}", sanitizedPath);
-      throw new SecurityException("Access denied: invalid resource path", e);
+      throw new SecurityException(INVALID_PATH_MESSAGE, e);
     }
 
     if (uri.isAbsolute() || uri.getAuthority() != null) {
       LOGGER.warn("Absolute URL rejected in resource path: {}", sanitizedPath);
-      throw new SecurityException("Access denied: resource path must be relative");
+      throw new SecurityException(PATH_NOT_RELATIVE_MESSAGE);
     }
   }
 
