@@ -26,4 +26,6 @@ class TrieMapCache[T <: Serializable] extends ReplicatedCache[T] {
   override def invalidate(keys: String*): Unit = keys.foreach(cache.remove)
 
   override def iterate(keyPrefixFilter: String): lang.Iterable[Pair[String, T]] = ???
+
+  def clear(): Unit = cache.clear()
 }
