@@ -11,7 +11,7 @@ script={
 
 	function deploy() {
     var v = \$('.version-item:checked');
-    if( v.size() == 0 ) {
+    if( v.length == 0 ) {
       alert('You must select a version above');
       return false;
     \}
@@ -32,13 +32,10 @@ script={
 
 	\$(function() {
 		\$('#deploy').tabs({
-			fx: {
-				height: 'toggle',
-				opacity: 'toggle'
-			\},
-			selected: $tabIndex$
+			show: { effect: "blind", duration: 300 \},
+			hide: { effect: "blind", duration: 300 \},
+			active: $tabIndex$
 		\});
-		\$('#deploy').tabs('option', 'selected', $tabIndex$);
 
 		updateStatus();
 	\});
@@ -53,9 +50,9 @@ content={
    </dl>
   </form>
   <div id="deploy">
-   <ul class="ui-tabs-nav">
-     <li class="ui-tabs-selected"><a class="" href="/pages/versions"><span>Downloaded Versions</span></a></li>
-     <li class=""><a href="/pages/other"><span>Get Other Versions</span></a></li>
+   <ul>
+     <li><a href="/pages/versions"><span>Downloaded Versions</span></a></li>
+     <li><a href="/pages/other"><span>Get Other Versions</span></a></li>
    </ul>
   </div>
 },
