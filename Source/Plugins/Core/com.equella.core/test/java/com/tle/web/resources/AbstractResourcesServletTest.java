@@ -1,10 +1,12 @@
 package com.tle.web.resources;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -133,25 +135,25 @@ public class AbstractResourcesServletTest {
   }
 
   @Test
-  public void testBasicPathTraversal() {
+  public void testBasicPathTraversal() throws Exception {
     // Test basic path traversal attempt with ../
     assertPathTraversalBlocked("../etc/passwd");
   }
 
   @Test
-  public void testPathTraversalWithBackslash() {
+  public void testPathTraversalWithBackslash() throws Exception {
     // Test path traversal with Windows-style separator
     assertPathTraversalBlocked("..\\etc\\passwd");
   }
 
   @Test
-  public void testPathTraversalInMiddle() {
+  public void testPathTraversalInMiddle() throws Exception {
     // Test path traversal in the middle of path
     assertPathTraversalBlocked("subdir/../../../etc/passwd");
   }
 
   @Test
-  public void testPathTraversalWithEncodedDots() {
+  public void testPathTraversalWithEncodedDots() throws Exception {
     // This test demonstrates that the string "..%2F..%2Fetc%2Fpasswd" is caught
     // because it contains literal ".." sequences.
     //
@@ -167,7 +169,7 @@ public class AbstractResourcesServletTest {
   }
 
   @Test
-  public void testMultipleTraversalSequences() {
+  public void testMultipleTraversalSequences() throws Exception {
     // Test multiple traversal sequences
     assertPathTraversalBlocked("../../../../../../etc/passwd");
   }
@@ -195,13 +197,8 @@ public class AbstractResourcesServletTest {
 
       // Attempt to access via symlink - should be caught by canonical path check
       // Note: This test may not work on all filesystems that don't support symlinks
-      SecurityException exception =
-          assertThrows(
-              SecurityException.class,
-              () -> servlet.testService(request, response, evilLinkName, null));
-
-      assertEquals(
-          AbstractResourcesServlet.CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE, exception.getMessage());
+      assertSecurityViolation(
+          evilLinkName, AbstractResourcesServlet.CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE);
     } catch (UnsupportedOperationException | IOException e) {
       // Skip test if symlinks not supported
       System.out.println("Skipping symlink test - not supported on this filesystem");
@@ -219,6 +216,23 @@ public class AbstractResourcesServletTest {
             () -> servlet.testService(request, response, "test.txt", "text/plain"));
 
     assertTrue(exception.getMessage().contains("Plugin root path not found"));
+  }
+
+  @Test
+  public void testNormalSecurityExceptionPropagates() throws Exception {
+    // Only the ResourceAccessDeniedException become a 404 - any other SecurityException is a
+    // genuine
+    // failure and must not be hidden behind one.
+    SecurityException normal = new SecurityException("normal");
+    when(classLoader.getResource("web/")).thenThrow(normal);
+
+    SecurityException exception =
+        assertThrows(
+            SecurityException.class,
+            () -> servlet.testService(request, response, "test.txt", "text/plain"));
+
+    assertEquals(normal, exception);
+    verify(response, never()).sendError(anyInt());
   }
 
   @Test
@@ -268,17 +282,17 @@ public class AbstractResourcesServletTest {
   }
 
   @Test
-  public void testTraversalAtEndOfPath() {
+  public void testTraversalAtEndOfPath() throws Exception {
     assertPathTraversalBlocked("somepath/..");
   }
 
   @Test
-  public void testTraversalAtBeginningOfPath() {
+  public void testTraversalAtBeginningOfPath() throws Exception {
     assertPathTraversalBlocked("../somepath");
   }
 
   @Test
-  public void testLeadingDoubleSlashBlocked() {
+  public void testLeadingDoubleSlashBlocked() throws Exception {
     // A leading "//" is a network-path reference: URI treats "test.txt" as an authority. Such a
     // path is rejected at input validation rather than normalized, since it can be reinterpreted
     // during URL resolution.
@@ -320,19 +334,19 @@ public class AbstractResourcesServletTest {
   }
 
   @Test
-  public void testFileSchemeOverrideBlocked() {
+  public void testFileSchemeOverrideBlocked() throws Exception {
     // file: would escape to an arbitrary file on disk, e.g. hibernate.properties
     assertSchemeOverrideBlocked("file:/etc/passwd");
   }
 
   @Test
-  public void testJarSchemeOverrideBlocked() {
+  public void testJarSchemeOverrideBlocked() throws Exception {
     // jar: would read an entry from an arbitrary JAR on disk
     assertSchemeOverrideBlocked("jar:file:/path/to/other.jar!/secret.properties");
   }
 
   @Test
-  public void testHttpSchemeOverrideBlocked() {
+  public void testHttpSchemeOverrideBlocked() throws Exception {
     // http: would turn the endpoint into a server-side request forwarder
     assertSchemeOverrideBlocked("http://example.com/payload");
   }
@@ -346,7 +360,6 @@ public class AbstractResourcesServletTest {
     String path = "/file:" + createOutsideFile().getAbsolutePath();
 
     assertSecurityViolation(path, AbstractResourcesServlet.URL_OUTSIDE_ROOT_MESSAGE);
-    verifyNoContentStreamWritten();
   }
 
   /** Verifies that the content stream writer was called to output a stream (without ETag). */
@@ -356,18 +369,22 @@ public class AbstractResourcesServletTest {
   }
 
   /**
-   * Asserts that serving the given path throws a SecurityException whose message contains the
-   * expected fragment, and returns the exception for any further assertions.
+   * Asserts that the given path is rejected by the check identified by the expected message, and
+   * that serving it sends a plain 404 without writing any content or exposing the rejection.
    *
    * @param path the resource path expected to be rejected
-   * @param expectedMessage a substring expected in the exception message
+   * @param expectedMessage the message of the check expected to reject the path
    */
-  private void assertSecurityViolation(String path, String expectedMessage) {
-    SecurityException exception =
+  private void assertSecurityViolation(String path, String expectedMessage) throws IOException {
+    ResourceAccessDeniedException exception =
         assertThrows(
-            SecurityException.class, () -> servlet.testService(request, response, path, null));
+            ResourceAccessDeniedException.class,
+            () -> servlet.resolveContentStream(request, path, null));
+    assertEquals(expectedMessage, exception.getMessage());
 
-    assertTrue(exception.getMessage().contains(expectedMessage));
+    assertDoesNotThrow(() -> servlet.testService(request, response, path, null));
+    verify(response).sendError(HttpServletResponse.SC_NOT_FOUND);
+    verifyNoContentStreamWritten();
   }
 
   /**
@@ -375,7 +392,7 @@ public class AbstractResourcesServletTest {
    *
    * @param maliciousPath the path expected to trigger a SecurityException
    */
-  private void assertPathTraversalBlocked(String maliciousPath) {
+  private void assertPathTraversalBlocked(String maliciousPath) throws IOException {
     assertSecurityViolation(maliciousPath, AbstractResourcesServlet.TRAVERSAL_SEQUENCE_MESSAGE);
   }
 
@@ -385,9 +402,8 @@ public class AbstractResourcesServletTest {
    *
    * @param absoluteUrl a resource path that is itself an absolute URL
    */
-  private void assertSchemeOverrideBlocked(String absoluteUrl) {
+  private void assertSchemeOverrideBlocked(String absoluteUrl) throws IOException {
     assertSecurityViolation(absoluteUrl, AbstractResourcesServlet.PATH_NOT_RELATIVE_MESSAGE);
-    verifyNoContentStreamWritten();
     // Blocked at input validation - the plugin root is never resolved
     verify(pluginService, never()).getClassLoader(anyString());
   }
