@@ -21,9 +21,6 @@ public class ScheduledTasksPage extends AbstractPage<ScheduledTasksPage> {
   @FindBy(linkText = "Check Moderation")
   WebElement checkModerationLink;
 
-  @FindBy(linkText = "Blackboard Connector Synchronisation")
-  WebElement blackboardSyncLink;
-
   @FindBy(linkText = "Check-URLs")
   WebElement checkUrlsLink;
 
@@ -62,10 +59,6 @@ public class ScheduledTasksPage extends AbstractPage<ScheduledTasksPage> {
 
   public ScheduledTasksPage runCheckUpdatedPurchasedItemsTask(boolean really) {
     return clickAndUpdate(checkUpdatedPurchasedItemsLink);
-  }
-
-  public ScheduledTasksPage runSyncEquellaContent() {
-    return clickAndUpdate(blackboardSyncLink);
   }
 
   public ScheduledTasksPage runHarvesterProfiles() {
