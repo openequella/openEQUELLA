@@ -28,7 +28,6 @@ import org.slf4j.{Logger, LoggerFactory}
 import java.time.{Duration, Instant}
 import java.util.concurrent.TimeUnit
 import javax.inject.{Inject, Singleton}
-import scala.jdk.OptionConverters.RichOptional
 
 /** The recent failed-authentication history for one throttle key.
   *
@@ -63,8 +62,7 @@ object LoginThrottleConfig {
 
   /** Default login throttle configuration, including:
     *   - 5 login attempts allowed; the 5th failure earns a delay, so the 6th attempt is refused.
-    *   - The initial delay of 2 seconds which a user must wait for until next attempt of login is
-    *     accepted.
+    *   - Starts with a 2-second delay before the next login attempt is allowed.
     *   - The maximum delay of 60 seconds which a user must wait for until next attempt of login is
     *     accepted.
     *   - 10 minutes of wait before the record of failures is reset.
@@ -121,7 +119,7 @@ class LoginThrottleService(
     *   if another attempt is not yet allowed
     */
   def checkNotThrottled(username: String): Either[TooManyAttemptsException, Unit] = {
-    val state = getCacheKeyForUsername(username).flatMap(currentState)
+    val state = buildCacheKeyForUsername(username).flatMap(currentState)
 
     state match {
       case Some(s) =>
@@ -137,7 +135,7 @@ class LoginThrottleService(
   /** Records a failed attempt and extends the backoff window for this username. */
   def recordFailure(username: String): Unit =
     for {
-      key <- getCacheKeyForUsername(username)
+      key <- buildCacheKeyForUsername(username)
       failures = currentState(key).map(_.failures + 1).getOrElse(1)
       delay    = delayFor(failures)
       next     = Instant.now().plus(delay)
@@ -155,37 +153,37 @@ class LoginThrottleService(
   /** Clears the failure count for this username after a successful authentication. */
   def recordSuccess(username: String): Unit =
     for {
-      key <- getCacheKeyForUsername(username)
-      _   <- stateCache.get(key).toJavaUtil.toScala
+      key <- buildCacheKeyForUsername(username)
+      _   <- currentState(key)
     } yield stateCache.invalidate(key)
 
-  /** The delay earned by a given failure count: nothing until the threshold is reached, then
-    * doubling for each further failure, never exceeding `maxDelay`.
+  /** Calculates the backoff delay for the given number of failures.
     *
-    * With the defaults a user gets 5 attempts; the 5th failure earns a 2s wait, so the 6th attempt
-    * is refused. A further failure then waits 4s, the next 8s and so on, up to the one minute
-    * ceiling.
+    * No delay is applied before `maxFailures` is reached. The failure that reaches the threshold
+    * starts the initial delay, which then doubles after each subsequent failure, up to `maxDelay`.
+    *
+    * For example, with `maxFailures = 5` and `initialDelay = 2 seconds`:
+    *   - failures 1-4: no delay
+    *   - failure 5: 2-second delay
+    *   - failure 6: 4-second delay
+    *   - failure 7: 8-second delay
+    *   - subsequent delays continue doubling up to `maxDelay`
     */
   private[throttle] def delayFor(failures: Int): Duration = {
-    // + 1 so that the maxFailures'th failure already earns a delay, making the next attempt the
-    // first to be refused. Without it, maxFailures + 1 attempts would get through, because the
-    // attempt that pushes the count past the threshold is itself checked before it is recorded.
-    val failuresFromThreshold = failures - config.maxFailures + 1
+    val failuresBeyondThreshold = failures - config.maxFailures
 
-    if (failuresFromThreshold <= 0) Duration.ZERO
-    else
-      Duration.ofSeconds(
-        math.min(
-          math.pow(config.initialDelay.toSeconds, failuresFromThreshold).toLong,
-          config.maxDelay.toSeconds
-        )
-      )
+    if (failuresBeyondThreshold < 0) {
+      Duration.ZERO
+    } else {
+      val delaySeconds = config.initialDelay.toSeconds * math.pow(2, failuresBeyondThreshold)
+      Duration.ofSeconds(math.min(delaySeconds, config.maxDelay.toSeconds.toDouble).toLong)
+    }
   }
 
   private def currentState(key: String): Option[ThrottleState] =
     Option(stateCache.get(key).orNull())
 
-  private[throttle] def getCacheKeyForUsername(username: String): Option[String] =
+  private[throttle] def buildCacheKeyForUsername(username: String): Option[String] =
     Option(username)
       .map(name => DigestUtils.sha256Hex(name.trim.toLowerCase))
 }

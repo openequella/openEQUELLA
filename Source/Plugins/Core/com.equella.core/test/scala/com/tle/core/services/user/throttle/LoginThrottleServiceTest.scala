@@ -90,7 +90,7 @@ class LoginThrottleServiceTest
 
       And("the delay they earned has since elapsed")
       // Mutate the cache value to mock the wait.
-      val key = service.getCacheKeyForUsername(TESTING_USER).value
+      val key = service.buildCacheKeyForUsername(TESTING_USER).value
       cache.put(
         key,
         ThrottleState(failures = failures, nextAllowedAt = Instant.now().minusSeconds(1))
@@ -134,7 +134,7 @@ class LoginThrottleServiceTest
 
       Then("the failure record is reset")
       val isRecordReset = service
-        .getCacheKeyForUsername(TESTING_USER)
+        .buildCacheKeyForUsername(TESTING_USER)
         .map(cache.get)
         .exists(_.toJavaUtil.isEmpty)
 

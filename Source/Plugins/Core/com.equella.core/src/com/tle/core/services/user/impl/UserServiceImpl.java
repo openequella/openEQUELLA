@@ -77,6 +77,7 @@ import com.tle.core.usermanagement.standard.dao.UserInfoBackupDao;
 import com.tle.exceptions.AuthenticationException;
 import com.tle.exceptions.BadCredentialsException;
 import com.tle.exceptions.TokenException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.exceptions.UsernameNotFoundException;
 import com.tle.integration.oidc.service.OidcConfigurationService;
 import com.tle.plugins.ump.UserDirectory;
@@ -180,15 +181,9 @@ public class UserServiceImpl
   @Override
   public UserState authenticate(
       String username, String password, WebAuthenticationDetails details) {
-    loginThrottleService
-        .checkNotThrottled(username)
-        .fold(
-            e -> {
-              throw e;
-            },
-            (unit) ->
-                null // Throttle is not triggered - returning `null` to ignore the result of 'unit'.
-            );
+    // Checked here, before authentication is attempted and outside the try below, so a throttled
+    // attempt propagates straight out and is never recorded as a failure.
+    ensureNotThrottled(username);
     try {
       ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
       if (auth == null) {
@@ -200,12 +195,25 @@ public class UserServiceImpl
       // set up.
       loginThrottleService.recordSuccess(username);
       return userState;
-    } catch (
-        AuthenticationException
-            ex) { // TooManyAttemptsException intentionally propagates without being caught
+    } catch (AuthenticationException ex) {
       loginThrottleService.recordFailure(username);
       throw ex;
     }
+  }
+
+  /**
+   * Rejects the attempt immediately when the username is currently throttled.
+   *
+   * @throws TooManyAttemptsException if the username is within a backoff window
+   */
+  private void ensureNotThrottled(String username) {
+    loginThrottleService
+        .checkNotThrottled(username)
+        .fold(
+            e -> {
+              throw e;
+            },
+            ignored -> null);
   }
 
   @Override

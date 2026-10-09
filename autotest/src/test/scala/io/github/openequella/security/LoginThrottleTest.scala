@@ -11,6 +11,7 @@ import java.util.UUID
 @TestInstitution("fiveo")
 class LoginThrottleTest extends AbstractSessionTest {
 
+  private val WRONG_PASSWORD      = "not-the-password"
   private val INVALID_CREDENTIALS = "Sorry, the details you supplied were invalid."
   private val THROTTLED = "Too many failed login attempts. Please wait a moment and try again."
 
@@ -24,7 +25,7 @@ class LoginThrottleTest extends AbstractSessionTest {
     // Showing the bad credential error in the first 5 attempts.
     (1 to 5).foreach { attempt =>
       assertEquals(
-        page.loginWithError(username, "not-the-password").getLoginFailure,
+        page.loginWithError(username, WRONG_PASSWORD).getLoginFailure,
         INVALID_CREDENTIALS,
         s"Attempt $attempt should have been refused as an ordinary bad password"
       )
@@ -32,7 +33,7 @@ class LoginThrottleTest extends AbstractSessionTest {
 
     // Showing the too many request error from the sixth attempt.
     assertEquals(
-      page.loginWithError(username, "not-the-password").getLoginFailure,
+      page.loginWithError(username, WRONG_PASSWORD).getLoginFailure,
       THROTTLED,
       "The attempt past the threshold should have been refused as throttled"
     )
