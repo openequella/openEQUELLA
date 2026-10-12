@@ -32,13 +32,29 @@ import com.tle.web.sections.js.generic.Js;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.PreRenderable;
-import java.util.HashSet;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Optional;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @NonNullByDefault
 public class JQueryDatepicker implements JavascriptModule {
   private static final long serialVersionUID = 1L;
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(JQueryDatepicker.class);
+
+  // Written by the core build from the jQuery UI package, one locale code per line.
+  private static final String LANG_PACK_LIST = "web/vendor/jquery-ui/ui/i18n/datepicker-langs.txt";
+
+  // The URL path of one language pack, filled in with its locale code (e.g. de-AT).
+  private static final String LANG_PACK_PATH = "vendor/jquery-ui/ui/i18n/datepicker-%s.js";
+
+  private static final List<String> LANG_PACKS = loadLangPacks();
 
   private static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(JQueryDatepicker.class);
@@ -78,64 +94,78 @@ public class JQueryDatepicker implements JavascriptModule {
         buttonText);
   }
 
+  /**
+   * Returns a script include for the best available locale, or {@code null} when using datepicker's
+   * built-in US English settings or when no matching language pack exists.
+   */
   @Nullable
   public static PreRenderable getLangPackInclude(Locale locale) {
-    // lang include
-    String langPack = findLangPack(locale);
-    if (langPack != null) {
-      return new IncludeFile(
-          urlHelper.url("vendor/jquery-ui/ui/i18n/datepicker-" + langPack + ".js"), PRERENDER);
-    }
-    return null;
+    return findLangPack(locale).map(JQueryDatepicker::createLangPackInclude).orElse(null);
   }
 
-  private static final Set<String> LANG_PACKS = new HashSet<String>();
-
-  static {
-    // Mirrors node_modules/jquery-ui/ui/i18n/datepicker-*.js (jQuery UI 1.13.3); keep in sync on
-    // upgrade.
-    // TODO OEQ-3127: derive this list from those files so upgrades need no manual sync.
-    final String[] packs =
-        new String[] {
-          "af", "ar-DZ", "ar", "az", "be", "bg", "bs", "ca", "cs", "cy-GB", "da", "de-AT", "de",
-          "el", "en-AU", "en-GB", "en-NZ", "eo", "es", "et", "eu", "fa", "fi", "fo", "fr-CA",
-          "fr-CH", "fr", "gl", "he", "hi", "hr", "hu", "hy", "id", "is", "it-CH", "it", "ja", "ka",
-          "kk", "km", "ko", "ky", "lb", "lt", "lv", "mk", "ml", "ms", "nb", "nl-BE", "nl", "nn",
-          "no", "pl", "pt-BR", "pt", "rm", "ro", "ru", "sk", "sl", "sq", "sr-SR", "sr", "sv", "ta",
-          "th", "tj", "tr", "uk", "vi", "zh-CN", "zh-HK", "zh-TW"
-        };
-    for (String pack : packs) {
-      LANG_PACKS.add(pack);
-    }
-  }
-
-  @Nullable
-  private static String findLangPack(Locale locale) {
-    final String lang = locale.getLanguage();
-    String country = locale.getCountry();
-    if (country != null) {
-      country = country.toUpperCase();
-    }
-    final String composite = lang + '-' + country;
-    // en-US is the default for datepicker, there is no pack for this
-    if (composite.equals("en-US")) {
-      return null;
-    }
-
-    if (LANG_PACKS.contains(composite)) {
-      return composite;
-    }
-    if (LANG_PACKS.contains(lang)) {
-      return lang;
-    }
-    // look for same lang with a different country
-    for (String pack : LANG_PACKS) {
-      if (pack.startsWith(lang + '-')) {
-        return pack;
+  /**
+   * Reads the language packs listed in {@link #LANG_PACK_LIST}. Never throws: if the list is
+   * missing or unreadable it logs a warning and returns no packs, so datepickers use US English.
+   */
+  private static List<String> loadLangPacks() {
+    try (InputStream in =
+        JQueryDatepicker.class.getClassLoader().getResourceAsStream(LANG_PACK_LIST)) {
+      if (in == null) {
+        LOGGER.warn("No datepicker language pack list at {}", LANG_PACK_LIST);
+        return List.of();
       }
+      return parseLangPacks(in);
+    } catch (IOException e) {
+      LOGGER.warn("Unable to read datepicker language pack list {}", LANG_PACK_LIST, e);
+      return List.of();
+    }
+  }
+
+  /**
+   * Parses the list, one locale code per line. The codes are sorted so the fallback to another
+   * country is always the same.
+   */
+  private static List<String> parseLangPacks(InputStream in) throws IOException {
+    return new String(in.readAllBytes(), StandardCharsets.UTF_8)
+        .lines()
+        .map(String::strip)
+        .filter(line -> !line.isEmpty())
+        .sorted()
+        .toList();
+  }
+
+  /**
+   * Finds the language pack for a locale: first for its language and country, otherwise for its
+   * language alone, or for its language with any other country.
+   */
+  private static Optional<String> findLangPack(Locale locale) {
+    String language = locale.getLanguage();
+    String languageAndCountry = language + "-" + locale.getCountry();
+
+    // US English is built into datepicker.
+    if (language.isEmpty() || "en-US".equals(languageAndCountry)) {
+      return Optional.empty();
     }
 
-    return null;
+    return findPackForCountryOrLanguage(languageAndCountry, language)
+        .or(() -> findPackForAnyCountry(language));
+  }
+
+  /**
+   * The pack for the language and country (e.g. de-AT), or else for the language alone (e.g. de).
+   */
+  private static Optional<String> findPackForCountryOrLanguage(
+      String languageAndCountry, String language) {
+    return Stream.of(languageAndCountry, language).filter(LANG_PACKS::contains).findFirst();
+  }
+
+  /** The first pack, in sorted order, for the language with any country (e.g. en-AU for en). */
+  private static Optional<String> findPackForAnyCountry(String language) {
+    return LANG_PACKS.stream().filter(pack -> pack.startsWith(language + "-")).findFirst();
+  }
+
+  private static IncludeFile createLangPackInclude(String pack) {
+    return new IncludeFile(urlHelper.url(String.format(LANG_PACK_PATH, pack)), PRERENDER);
   }
 
   @Override
