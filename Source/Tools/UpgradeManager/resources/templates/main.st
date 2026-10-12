@@ -4,7 +4,7 @@ script={
   function updateStatus() {
     \$.getJSON('/pages/ajaxstatus', function(data) {
       \$('#ajaxstatus').empty().append(data[0]);
-      \$("#mainform").attr("action", data[1]);
+      \$('#mainform').attr("action", data[1]);
       setTimeout(updateStatus, $timeout$);
     \});
   \}
@@ -31,9 +31,10 @@ script={
 	\}
 
 	\$(function() {
+	  const panelAnimation = { effect: "blind", duration: 300 \};
 		\$('#deploy').tabs({
-			show: { effect: "blind", duration: 300 \},
-			hide: { effect: "blind", duration: 300 \},
+			show: panelAnimation,
+			hide: panelAnimation,
 			active: $tabIndex$
 		\});
 
