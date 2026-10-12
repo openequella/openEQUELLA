@@ -36,6 +36,7 @@ class Schema {
   @Inject private var adminConsolePluginSchema: AdminConsolePluginSchema   = _
   @Inject private var baseEntitySchema: BaseEntitySchema                   = _
   @Inject private var collectionSchema: CollectionSchema                   = _
+  @Inject private var dynaCollectionSchema: DynaCollectionSchema           = _
   @Inject private var javaScriptSchema: JavaScriptSchema                   = _
   @Inject private var languageSchema: LanguageSchema                       = _
   @Inject private var metadataSchemaSchema: MetadataSchemaSchema           = _
@@ -58,6 +59,7 @@ class Schema {
       adminConsolePluginSchema,
       baseEntitySchema,
       collectionSchema,
+      dynaCollectionSchema,
       javaScriptSchema,
       languageSchema,
       metadataSchemaSchema,
