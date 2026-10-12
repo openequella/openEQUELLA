@@ -45,7 +45,7 @@ Compile / resourceGenerators += Def.task {
   val baseDir = baseDirectory.value
   val modules = baseDir / "node_modules"
   val webOut  = (Compile / resourceManaged).value / "web/vendor"
-  val assets  = "*.js" | "*.css" | "*.png"
+  val assets  = "*.min.js" | "*.min.css" | "*.png"
 
   Common.nodeInstall(baseDir)
 
