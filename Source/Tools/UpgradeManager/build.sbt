@@ -32,11 +32,13 @@ libraryDependencies ++= Seq(
 packageOptions += ManifestAttributes(Attributes.Name.CLASS_PATH -> ".")
 
 // Pull in jQuery and jQuery UI for the upgrade manager.
+// Copied with their subfolders: jQuery's builds, and the smoothness theme with its images.
 lazy val jqueryVendorDirs = Seq(
   "jquery/dist",
   "jquery-ui/dist/themes/smoothness"
 )
 
+// Top level only: the jQuery UI bundle, without the other themes under dist/themes.
 lazy val jqueryVendorTopLevelDirs = Seq("jquery-ui/dist")
 
 Compile / resourceGenerators += Def.task {
