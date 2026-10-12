@@ -216,7 +216,7 @@ body {
 .console {
   padding-left: 35px;
   font-size: x-small;
-  font: courier, serif;
+  font-family: courier, monospace;
 }
 .error {
   color: #ff0000;
