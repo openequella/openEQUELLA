@@ -111,7 +111,7 @@ public class JQueryDatepicker implements JavascriptModule {
     try (InputStream in =
         JQueryDatepicker.class.getClassLoader().getResourceAsStream(LANG_PACK_LIST)) {
       if (in == null) {
-        LOGGER.warn("No datepicker language pack list at {}; using US English", LANG_PACK_LIST);
+        LOGGER.warn("No datepicker language pack list at {}", LANG_PACK_LIST);
         return List.of();
       }
       return parseLangPacks(in);

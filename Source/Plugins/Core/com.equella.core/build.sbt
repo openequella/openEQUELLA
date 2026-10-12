@@ -146,6 +146,7 @@ Compile / resourceGenerators += Def.task {
   val i18nDir         = modules / "jquery-ui/ui/i18n"
   val datepickerLangs = webOut / "vendor/jquery-ui/ui/i18n/datepicker-langs.txt"
   val localeCodes = (i18nDir * "datepicker-*.js").get.map(_.base.stripPrefix("datepicker-")).sorted
+  require(localeCodes.nonEmpty, s"No datepicker language packs found in $i18nDir")
   IO.writeLines(datepickerLangs, localeCodes)
 
   IO.copy(filesToCopy).toSeq :+ datepickerLangs
