@@ -166,6 +166,7 @@ body {
   margin-left: 1em;
 }
 
+/* The jQuery UI theme draws a border around the tabs, so use a margin to keep the gap above that border. */
 #deploy {
   clear: both;
   margin-top: 1em;
@@ -191,6 +192,7 @@ body {
   margin-right: 0.5em;
 }
 
+/* jQuery UI's 1.1em widget font is too large on this page's 16px base, so scale it to 12px. */
 .ui-widget {
   font-size: 0.75em;
 }
