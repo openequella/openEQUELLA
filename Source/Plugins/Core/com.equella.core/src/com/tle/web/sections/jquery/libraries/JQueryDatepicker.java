@@ -108,7 +108,8 @@ public class JQueryDatepicker implements JavascriptModule {
    * missing or unreadable it logs a warning and returns no packs, so datepickers use US English.
    */
   private static List<String> loadLangPacks() {
-    try (var in = JQueryDatepicker.class.getClassLoader().getResourceAsStream(LANG_PACK_LIST)) {
+    try (InputStream in =
+        JQueryDatepicker.class.getClassLoader().getResourceAsStream(LANG_PACK_LIST)) {
       if (in == null) {
         LOGGER.warn("No datepicker language pack list at {}; using US English", LANG_PACK_LIST);
         return List.of();
@@ -138,8 +139,8 @@ public class JQueryDatepicker implements JavascriptModule {
    * language alone, or for its language with any other country.
    */
   private static Optional<String> findLangPack(Locale locale) {
-    var language = locale.getLanguage();
-    var languageAndCountry = language + "-" + locale.getCountry();
+    String language = locale.getLanguage();
+    String languageAndCountry = language + "-" + locale.getCountry();
 
     // US English is built into datepicker.
     if (language.isEmpty() || "en-US".equals(languageAndCountry)) {

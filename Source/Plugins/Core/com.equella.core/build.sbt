@@ -145,8 +145,8 @@ Compile / resourceGenerators += Def.task {
   // It is returned with the copied files so it is packaged alongside them.
   val i18nDir         = modules / "jquery-ui/ui/i18n"
   val datepickerLangs = webOut / "vendor/jquery-ui/ui/i18n/datepicker-langs.txt"
-  val langs = (i18nDir * "datepicker-*.js").get.map(_.base.stripPrefix("datepicker-")).sorted
-  IO.writeLines(datepickerLangs, langs)
+  val localeCodes = (i18nDir * "datepicker-*.js").get.map(_.base.stripPrefix("datepicker-")).sorted
+  IO.writeLines(datepickerLangs, localeCodes)
 
   IO.copy(filesToCopy).toSeq :+ datepickerLangs
 }.taskValue
