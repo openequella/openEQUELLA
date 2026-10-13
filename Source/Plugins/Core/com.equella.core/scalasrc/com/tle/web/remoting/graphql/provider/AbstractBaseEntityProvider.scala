@@ -26,6 +26,7 @@ import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.types.BaseEntityReference
 import org.slf4j.LoggerFactory
 
+import java.util.Base64
 import scala.jdk.CollectionConverters._
 
 /** The common operations of a GraphQL provider for one type of base entity, built on the shared
@@ -98,5 +99,25 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     LOGGER.debug(s"Getting $entityName ID for UUID $uuid")
     idForUuid(uuid, service.identifyByUuid)
       .toRight(ProviderError(notFoundByUuid(uuid), ErrorCode.NOT_FOUND))
+  }
+
+  /** Export an entity as a base64 String representing the contents of a zip file. This can then be
+    * decoded as a byte array and saved to a file. The resulting file can be imported into another
+    * system.
+    *
+    * @param id
+    *   the ID of the entity to export.
+    * @param withSecurity
+    *   whether to include security information in the export.
+    * @return
+    *   a base64 encoded string representing the exported zip file, or a `NOT_FOUND` error if no
+    *   entity of this type has that ID in the current institution.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
+  def export(id: Long, withSecurity: Boolean): Either[ProviderError, String] = {
+    LOGGER.debug(s"Exporting $entityName with ID: $id")
+    errorIfNotFound(notFoundById(id)) {
+      service.exportEntity(id, withSecurity)
+    }.map(Base64.getEncoder.encodeToString)
   }
 }
