@@ -4,14 +4,14 @@ script={
   function updateStatus() {
     \$.getJSON('/pages/ajaxstatus', function(data) {
       \$('#ajaxstatus').empty().append(data[0]);
-      \$("#mainform").attr("action", data[1]);
+      \$('#mainform').attr("action", data[1]);
       setTimeout(updateStatus, $timeout$);
     \});
   \}
 
 	function deploy() {
     var v = \$('.version-item:checked');
-    if( v.size() == 0 ) {
+    if( v.length == 0 ) {
       alert('You must select a version above');
       return false;
     \}
@@ -31,14 +31,12 @@ script={
 	\}
 
 	\$(function() {
+	  const panelAnimation = { effect: "blind", duration: 300 \};
 		\$('#deploy').tabs({
-			fx: {
-				height: 'toggle',
-				opacity: 'toggle'
-			\},
-			selected: $tabIndex$
+			show: panelAnimation,
+			hide: panelAnimation,
+			active: $tabIndex$
 		\});
-		\$('#deploy').tabs('option', 'selected', $tabIndex$);
 
 		updateStatus();
 	\});
@@ -53,9 +51,9 @@ content={
    </dl>
   </form>
   <div id="deploy">
-   <ul class="ui-tabs-nav">
-     <li class="ui-tabs-selected"><a class="" href="/pages/versions"><span>Downloaded Versions</span></a></li>
-     <li class=""><a href="/pages/other"><span>Get Other Versions</span></a></li>
+   <ul>
+     <li><a href="/pages/versions"><span>Downloaded Versions</span></a></li>
+     <li><a href="/pages/other"><span>Get Other Versions</span></a></li>
    </ul>
   </div>
 },
