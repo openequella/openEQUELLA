@@ -49,6 +49,8 @@ import com.tle.admin.service.AdminUserDirectoryConfigService;
 import com.tle.admin.service.AdminUserDirectoryConfigServiceImpl;
 import com.tle.admin.service.AdminUserDirectoryService;
 import com.tle.admin.service.AdminUserDirectoryServiceImpl;
+import com.tle.admin.service.AdminWorkflowService;
+import com.tle.admin.service.AdminWorkflowServiceImpl;
 import io.github.openequella.graphql.ClientConfiguration;
 import java.net.URL;
 import javax.inject.Singleton;
@@ -79,6 +81,7 @@ public class ClientModule extends AbstractModule {
     bind(AdminTLEUserService.class).to(AdminTLEUserServiceImpl.class);
     bind(AdminUserDirectoryConfigService.class).to(AdminUserDirectoryConfigServiceImpl.class);
     bind(AdminUserDirectoryService.class).to(AdminUserDirectoryServiceImpl.class);
+    bind(AdminWorkflowService.class).to(AdminWorkflowServiceImpl.class);
   }
 
   @Provides

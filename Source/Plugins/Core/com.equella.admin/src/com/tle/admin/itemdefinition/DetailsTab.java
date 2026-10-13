@@ -28,6 +28,7 @@ import com.tle.admin.gui.i18n.I18nTextField;
 import com.tle.admin.service.AdminCollectionDefinitionService;
 import com.tle.admin.service.AdminSchemaService;
 import com.tle.admin.service.AdminUserDirectoryService;
+import com.tle.admin.service.AdminWorkflowService;
 import com.tle.beans.entity.BaseEntityLabel;
 import com.tle.beans.entity.Schema;
 import com.tle.beans.entity.SchemaTransform;
@@ -40,7 +41,6 @@ import com.tle.common.applet.gui.AppletGuiUtils;
 import com.tle.common.filesystem.remoting.RemoteFileSystemService;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.recipientselector.SingleUserSelector;
-import com.tle.common.workflow.RemoteWorkflowService;
 import com.tle.common.workflow.Workflow;
 import com.tle.i18n.BundleCache;
 import java.awt.Component;
@@ -399,7 +399,7 @@ public class DetailsTab extends AbstractItemdefTab
   protected Collection<NameValue> getWorkflows() {
     try {
       List<BaseEntityLabel> results =
-          clientService.getService(RemoteWorkflowService.class).listAll();
+          clientService.getService(AdminWorkflowService.class).listAll();
       List<NameValue> nameValues = BundleCache.getNameValues(results);
       Collections.sort(nameValues, Format.NAME_VALUE_COMPARATOR);
       return nameValues;
