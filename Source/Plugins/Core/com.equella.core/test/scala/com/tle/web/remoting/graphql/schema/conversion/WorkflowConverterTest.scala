@@ -98,6 +98,7 @@ class WorkflowConverterTest
       val expected = node(
         uuid = rootNodeUuid,
         nodeType = WorkflowNodeType.SERIAL,
+        id = 42L,
         childIndex = 2,
         name = Some(nameBundle),
         rejectPoint = true
@@ -108,6 +109,7 @@ class WorkflowConverterTest
       val actual = getNode(WorkflowConverter.toWorkflow(from), expected.uuid)
 
       Then("the common node fields are mapped")
+      actual.getId shouldBe expected.id
       actual.getUuid shouldBe expected.uuid
       actual.getChildIndex shouldBe expected.childIndex
       actual.isRejectPoint shouldBe expected.rejectPoint
@@ -255,18 +257,18 @@ class WorkflowConverterTest
         mismatch("priority", actual.getPriority, expected.priority),
         mismatch("autoAction", WorkflowAutoAction(actual.getAutoAction), expected.autoAction),
         mismatch("actionDays", actual.getActionDays, expected.actionDays),
-        mismatch("autoAssignNode", Option(actual.getAutoAssignNode), expected.autoAssignNode),
-        mismatch(
+        nullableMismatch("autoAssignNode", actual.getAutoAssignNode, expected.autoAssignNode),
+        nullableMismatch(
           "autoAssignSchemaUuid",
-          Option(actual.getAutoAssignSchemaUuid),
+          actual.getAutoAssignSchemaUuid,
           expected.autoAssignSchemaUuid
         ),
-        mismatch("userPath", Option(actual.getUserPath), expected.userPath),
-        mismatch("userSchemaUuid", Option(actual.getUserSchemaUuid), expected.userSchemaUuid),
-        mismatch("dueDatePath", Option(actual.getDueDatePath), expected.dueDatePath),
-        mismatch(
+        nullableMismatch("userPath", actual.getUserPath, expected.userPath),
+        nullableMismatch("userSchemaUuid", actual.getUserSchemaUuid, expected.userSchemaUuid),
+        nullableMismatch("dueDatePath", actual.getDueDatePath, expected.dueDatePath),
+        nullableMismatch(
           "dueDateSchemaUuid",
-          Option(actual.getDueDateSchemaUuid),
+          actual.getDueDateSchemaUuid,
           expected.dueDateSchemaUuid
         )
       ).flatten ++ descriptionMismatches(actual.getDescription, expected.description)
@@ -275,7 +277,7 @@ class WorkflowConverterTest
   private def matchScript(expected: WorkflowScript): Matcher[ScriptNode] =
     fieldsMatcher[ScriptNode]("Script node") { actual =>
       List(
-        mismatch("script", Option(actual.getScript), expected.script),
+        nullableMismatch("script", actual.getScript, expected.script),
         mismatch("moveLive", WorkflowMoveLive(actual.getMovelive), expected.moveLive),
         mismatch("proceedNext", actual.isProceedNext, expected.proceedNext),
         mismatch("notifyOnCompletion", actual.isNotifyOnCompletion, expected.notifyOnCompletion),
@@ -305,8 +307,8 @@ class WorkflowConverterTest
   private def matchDecision(expected: WorkflowDecision): Matcher[DecisionNode] =
     fieldsMatcher[DecisionNode]("Decision node") { actual =>
       List(
-        mismatch("script", Option(actual.getScript), expected.script),
-        mismatch("collectionUuid", Option(actual.getCollectionUuid), expected.collectionUuid)
+        nullableMismatch("script", actual.getScript, expected.script),
+        nullableMismatch("collectionUuid", actual.getCollectionUuid, expected.collectionUuid)
       ).flatten
     }
 
@@ -325,4 +327,8 @@ class WorkflowConverterTest
       expected: List[String]
   ): Option[String] =
     mismatch(field, actual.asScala.toList.sorted, expected.sorted)
+
+  // As `mismatch`, but treats a null actual value as `None`, for nullable Java getters.
+  private def nullableMismatch[A](field: String, actual: A, expected: Option[A]): Option[String] =
+    mismatch(field, Option(actual), expected)
 }

@@ -146,6 +146,7 @@ object WorkflowTestFixtures {
   def node(
       uuid: String,
       nodeType: WorkflowNodeType,
+      id: Long = 0L,
       parentUuid: Option[String] = None,
       childIndex: Int = 0,
       name: Option[LanguageBundle] = None,
@@ -155,7 +156,7 @@ object WorkflowTestFixtures {
       decision: Option[WorkflowDecision] = None
   ): WorkflowNode =
     WorkflowNode(
-      id = 0L,
+      id = id,
       uuid = uuid,
       nodeType = nodeType,
       name = name,
