@@ -18,38 +18,9 @@
 
 package com.tle.admin.service
 
-import com.tle.beans.entity.BaseEntityLabel
 import com.tle.common.workflow.Workflow
+import com.tle.core.remoting.RemoteAbstractEntityService
 
 /** Service class for admin operations on workflows via the GraphQL library.
   */
-trait AdminWorkflowService {
-
-  /** Get labels for all workflows.
-    */
-  def listAll: java.util.List[BaseEntityLabel]
-
-  /** Get a workflow by its ID.
-    *
-    * @param id
-    *   the ID of the workflow.
-    * @return
-    *   the workflow, including all of its nodes.
-    * @throws com.tle.common.beans.exception.NotFoundException
-    *   if no workflow has the given ID.
-    */
-  def get(id: Long): Workflow
-
-  /** Export a workflow as a zip file, which can be imported into another institution.
-    *
-    * @param id
-    *   the ID of the workflow.
-    * @param withSecurity
-    *   whether to include the security ACLs of the workflow in the export.
-    * @return
-    *   the contents of the zip file.
-    * @throws com.tle.common.beans.exception.NotFoundException
-    *   if no workflow has the given ID.
-    */
-  def exportEntity(id: Long, withSecurity: Boolean): Array[Byte]
-}
+trait AdminWorkflowService extends RemoteAbstractEntityService[Workflow]
