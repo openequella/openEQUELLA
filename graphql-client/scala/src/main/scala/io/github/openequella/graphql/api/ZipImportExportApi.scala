@@ -23,18 +23,18 @@ import io.github.openequella.graphql.ClientConfiguration
 
 import java.util.Base64
 
-/** Mixin for APIs that send and receive entity data as base64-encoded ZIP files over GraphQL.
+/** Mixin for APIs that receive entity data as base64-encoded ZIP files over GraphQL.
   *
-  * The GraphQL transport represents ZIP file data as base64 strings. This trait encapsulates that
-  * encoding/decoding concern so that API methods can work directly with `Array[Byte]` without
-  * needing to know about the underlying base64 representation.
+  * The GraphQL transport represents ZIP file data as base64 strings. This trait encapsulates the
+  * decoding concern so that API methods can work directly with `Array[Byte]` without needing to
+  * know about the underlying base64 representation.
+  *
+  * Use [[ZipImportExportApi]] for an entity type that can also be imported.
   *
   * @tparam Q
   *   The GraphQL query type.
-  * @tparam M
-  *   The GraphQL mutation type.
   */
-trait ZipImportExportApi[Q, M] extends NestedApi[Q, M] {
+trait ZipExportApi[Q] extends NestedQueryApi[Q] {
 
   /** Executes an export query and decodes the base64-encoded ZIP result to bytes.
     *
@@ -49,6 +49,20 @@ trait ZipImportExportApi[Q, M] extends NestedApi[Q, M] {
       exportQuery: SelectionBuilder[Q, Option[String]]
   )(implicit cfg: ClientConfiguration): Either[List[ApiError], Array[Byte]] =
     flatQuery(exportQuery).map(Base64.getDecoder.decode)
+}
+
+/** Mixin for APIs that send entity data as base64-encoded ZIP files over GraphQL.
+  *
+  * The GraphQL transport represents ZIP file data as base64 strings. This trait encapsulates the
+  * encoding concern so that API methods can work directly with `Array[Byte]` without needing to
+  * know about the underlying base64 representation.
+  *
+  * Use [[ZipImportExportApi]] for an entity type that can also be exported.
+  *
+  * @tparam M
+  *   The GraphQL mutation type.
+  */
+trait ZipImportApi[M] extends NestedMutationApi[M] {
 
   /** Encodes a ZIP file as base64, builds the import mutation, and executes it.
     *
@@ -68,3 +82,13 @@ trait ZipImportExportApi[Q, M] extends NestedApi[Q, M] {
   )(implicit cfg: ClientConfiguration): Either[List[ApiError], A] =
     flatMutate(buildImportMutation(Base64.getEncoder.encodeToString(zip)))
 }
+
+/** Mixin for APIs that send and receive entity data as base64-encoded ZIP files over GraphQL,
+  * combining [[ZipExportApi]] and [[ZipImportApi]].
+  *
+  * @tparam Q
+  *   The GraphQL query type.
+  * @tparam M
+  *   The GraphQL mutation type.
+  */
+trait ZipImportExportApi[Q, M] extends ZipExportApi[Q] with ZipImportApi[M] with NestedApi[Q, M]
