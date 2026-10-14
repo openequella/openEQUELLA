@@ -25,7 +25,7 @@ import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNotFo
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.common.workflow.Workflow
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.WorkflowApi
+import io.github.openequella.graphql.api.{ApiError, WorkflowApi}
 import org.slf4j.{Logger, LoggerFactory}
 
 import javax.inject.{Inject, Singleton}
@@ -46,4 +46,12 @@ class AdminWorkflowServiceImpl @Inject() (implicit
   override def get(id: Long): Workflow =
     getEntityOrNotFound("Workflow [by id]", id, WorkflowApi.getById) convert
       toWorkflow
+
+  override def exportEntity(id: Long, withSecurity: Boolean): Array[Byte] = {
+    val exportFn: Long => Either[List[ApiError], Array[Byte]] =
+      if (withSecurity) WorkflowApi.exportWorkflowWithSecurity(_)
+      else WorkflowApi.exportWorkflow(_)
+
+    getEntityOrNotFound("Workflow [export]", id, exportFn)
+  }
 }
