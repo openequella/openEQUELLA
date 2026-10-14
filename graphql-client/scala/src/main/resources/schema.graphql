@@ -1151,6 +1151,8 @@ type WorkflowNode {
 type WorkflowQueries {
   "List all workflows the current user can edit"
   list: [BaseEntityReference!]!
+  "Export a workflow, returning a base64 encoded zip file. Returns NOT_FOUND if no workflow has that ID."
+  export("ID of the workflow to export" id: Long!, "Whether to include security information in the export" withSecurity: Boolean!): String
   "Get the workflow ID for a given UUID. Returns NOT_FOUND if no workflow has that UUID."
   idForUuid("UUID of the workflow" value: String!): Long
   "Get a workflow by ID. Returns NOT_FOUND if no workflow has that ID."

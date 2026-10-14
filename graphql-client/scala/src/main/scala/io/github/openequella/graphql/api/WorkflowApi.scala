@@ -26,7 +26,7 @@ import io.github.openequella.graphql.client.{Queries, WorkflowQueries}
 
 /** Provides access to the openEQUELLA workflow API.
   */
-object WorkflowApi extends NestedQueryApi[WorkflowQueries] {
+object WorkflowApi extends ZipExportApi[WorkflowQueries] {
 
   override protected def queryWrapper[A]
       : SelectionBuilder[WorkflowQueries, A] => SelectionBuilder[RootQuery, A] =
@@ -85,4 +85,36 @@ object WorkflowApi extends NestedQueryApi[WorkflowQueries] {
 
     flatQuery(q)
   }
+
+  /** Exports a workflow as a ZIP file, without security information.
+    *
+    * @param id
+    *   The ID of the workflow to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported workflow as a zip file.
+    * @see
+    *   [[exportWorkflowWithSecurity]] to include security ACLs in the export.
+    */
+  def exportWorkflow(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(WorkflowQueries.export(id, withSecurity = false))
+
+  /** Exports a workflow as a ZIP file, including security ACL information.
+    *
+    * @param id
+    *   The ID of the workflow to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported workflow as a zip file.
+    * @see
+    *   [[exportWorkflow]] to export without security ACLs.
+    */
+  def exportWorkflowWithSecurity(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(WorkflowQueries.export(id, withSecurity = true))
 }
