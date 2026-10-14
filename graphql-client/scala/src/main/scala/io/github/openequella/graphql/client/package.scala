@@ -39,10 +39,13 @@ package object client {
   type CollectionSummaryDisplayTemplate
   type CollectionSummarySectionConfig
   type CollectionWizard
+  type DynaCollection
+  type DynaCollectionQueries
   type EditableEntityCollectionDefinition
   type EditableEntityMetadataSchema
   type EditableEntitySkeleton
   type EntityDetails
+  type EntityScript
   type Group
   type GroupConnection
   type GroupEdge
