@@ -91,4 +91,4 @@ trait ZipImportApi[M] extends NestedMutationApi[M] {
   * @tparam M
   *   The GraphQL mutation type.
   */
-trait ZipImportExportApi[Q, M] extends ZipExportApi[Q] with ZipImportApi[M] with NestedApi[Q, M]
+trait ZipImportExportApi[Q, M] extends ZipExportApi[Q] with ZipImportApi[M]

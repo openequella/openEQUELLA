@@ -117,6 +117,18 @@ public interface RemoteAbstractEntityService<T extends BaseEntity> {
    */
   boolean hasReferencingClasses(long id);
 
+  /**
+   * Exports the entity with the given ID as a zip file, which can be imported into another
+   * institution with {@link #importEntity(byte[])}. The zip contains the entity definition as
+   * {@code _entity.xml}, along with any files associated with the entity.
+   *
+   * @param id the ID of the entity to export
+   * @param withSecurity whether to include the access control rules (target lists) of the entity in
+   *     the export
+   * @return the contents of the zip file
+   * @throws com.tle.common.beans.exception.NotFoundException if no entity of this type has the
+   *     given ID
+   */
   byte[] exportEntity(long id, boolean withSecurity);
 
   /**
