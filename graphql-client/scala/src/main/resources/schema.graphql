@@ -614,6 +614,33 @@ type CollectionWizard {
   fixedMetadata: String
 }
 
+"A dynamic collection - a saved search across collections and metadata schemas, optionally virtualised into one collection per value found at a metadata path."
+type DynaCollection {
+  "Common details of the dynamic collection."
+  details: EntityDetails!
+  "IDs of the usages this dynamic collection is available to, such as searching or selection in a wizard control."
+  usageIds: [String!]!
+  "Free text query restricting the items, or absent if there is none."
+  freetextQuery: String
+  "The collections searched, each with an optional where clause."
+  collectionScripts: [EntityScript!]!
+  "The metadata schemas searched, each with an optional where clause."
+  schemaScripts: [EntityScript!]!
+  "ID of the virtualiser, or absent if the dynamic collection is not virtualised."
+  virtualisationId: String
+  "Metadata path whose values the dynamic collection is virtualised by, or absent if it is not virtualised."
+  virtualisationPath: String
+}
+
+type DynaCollectionQueries {
+  "List all dynamic collections the current user can edit"
+  list: [BaseEntityReference!]!
+  "Get the dynamic collection ID for a given UUID. Returns NOT_FOUND if no dynamic collection has that UUID."
+  idForUuid("UUID of the dynamic collection" uuid: String!): Long
+  "Get a dynamic collection by ID. Returns NOT_FOUND if no dynamic collection has that ID."
+  byId("ID of the dynamic collection" id: Long!): DynaCollection
+}
+
 "The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
 type EditableEntityCollectionDefinition {
   "Base entity being edited"
@@ -672,6 +699,16 @@ type EntityDetails {
   attributes: [KVStringString!]!
   "Indicates whether this entity is disabled, affecting its visibility and usability."
   disabled: Boolean!
+}
+
+"A base entity paired with a where clause restricting the items of that entity."
+type EntityScript {
+  "The database ID of the referenced entity."
+  entityId: Long!
+  "The UUID of the referenced entity."
+  entityUuid: String!
+  "The where clause, or absent if the items of the entity are not restricted."
+  script: String
 }
 
 "A group from the user directory system, representing a group from any configured user management plugin."
@@ -952,6 +989,8 @@ type Queries {
   baseEntities: BaseEntityQueries!
   "Queries for Collections"
   collection: CollectionQueries!
+  "Queries for Dynamic Collections"
+  dynaCollection: DynaCollectionQueries!
   "Queries for JavaScript"
   javaScript: JavaScriptQueries!
   "Queries for language"
