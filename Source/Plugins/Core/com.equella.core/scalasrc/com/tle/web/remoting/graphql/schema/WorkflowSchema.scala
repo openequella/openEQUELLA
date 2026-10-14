@@ -37,6 +37,7 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
   private val queries = Queries(
     workflow = WorkflowQueryOps(
       list = () => workflowProvider.list(),
+      export = args => workflowProvider.export(args.id, args.withSecurity),
       idForUuid = args => workflowProvider.getIdForUuid(args.value),
       byId = args => workflowProvider.byId(args.id)
     )
@@ -52,11 +53,22 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
       @GQLDescription("List all workflows the current user can edit")
       list: () => List[BaseEntityReference],
       @GQLDescription(
+        "Export a workflow, returning a base64 encoded zip file. Returns NOT_FOUND if no workflow has that ID."
+      )
+      export: WorkflowExportArgs => ResultWithErrors[String],
+      @GQLDescription(
         "Get the workflow ID for a given UUID. Returns NOT_FOUND if no workflow has that UUID."
       )
       idForUuid: WorkflowIdForUuidArgs => ResultWithErrors[Long],
       @GQLDescription("Get a workflow by ID. Returns NOT_FOUND if no workflow has that ID.")
       byId: WorkflowByIdArgs => ResultWithErrors[Workflow]
+  )
+
+  case class WorkflowExportArgs(
+      @GQLDescription("ID of the workflow to export")
+      id: Long,
+      @GQLDescription("Whether to include security information in the export")
+      withSecurity: Boolean
   )
 
   // The argument is named `value` for symmetry with the `idForUuid` of the other entity types.

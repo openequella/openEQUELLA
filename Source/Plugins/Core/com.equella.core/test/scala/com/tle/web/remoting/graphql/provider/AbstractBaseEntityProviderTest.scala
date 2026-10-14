@@ -28,6 +28,7 @@ import org.scalatest.GivenWhenThen
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
+import java.util.Base64
 import scala.jdk.CollectionConverters._
 
 /** Covers the behaviour of [[AbstractBaseEntityProvider]] through a minimal subclass, keeping the
@@ -174,6 +175,53 @@ class AbstractBaseEntityProviderTest
 
       Then("a NOT_FOUND error identifies the entity type and UUID")
       assertNotFound(result, EntityUuid)
+    }
+  }
+
+  describe("AbstractBaseEntityProvider.export") {
+
+    it("returns the exported zip encoded as base64") {
+      Given("a service which exports the entity")
+      val zip      = Array[Byte](0x50, 0x4b, 0x03, 0x04)
+      val provider = providerFor { service =>
+        when(service.exportEntity(EntityId, true)).thenReturn(zip)
+      }
+
+      When("the entity is exported")
+      val result = provider.export(EntityId, withSecurity = true)
+
+      Then("the zip is returned base64 encoded")
+      Base64.getDecoder.decode(result.value) shouldBe zip
+    }
+
+    it("passes the security flag to the export service") {
+      Given("a service that returns different data based on the security flag")
+      val withSecurity    = Array[Byte](1)
+      val withoutSecurity = Array[Byte](2)
+      val provider        = providerFor { service =>
+        when(service.exportEntity(EntityId, true)).thenReturn(withSecurity)
+        when(service.exportEntity(EntityId, false)).thenReturn(withoutSecurity)
+      }
+
+      When("the entity is exported without security information")
+      val result = provider.export(EntityId, withSecurity = false)
+
+      Then("the export without security information is returned")
+      Base64.getDecoder.decode(result.value) shouldBe withoutSecurity
+    }
+
+    it("returns NOT_FOUND when the entity does not exist") {
+      Given("a service which throws NotFoundException")
+      val provider = providerFor { service =>
+        when(service.exportEntity(EntityId, true))
+          .thenThrow(new NotFoundException("gone"))
+      }
+
+      When("the entity is exported")
+      val result = provider.export(EntityId, withSecurity = true)
+
+      Then("a NOT_FOUND error identifies the entity type and ID")
+      assertNotFound(result, EntityId.toString)
     }
   }
 }
