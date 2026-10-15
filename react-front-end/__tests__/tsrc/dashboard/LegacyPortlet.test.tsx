@@ -15,6 +15,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// @vitest-environment jsdom
+/// <reference types="vitest/jsdom" />
+// Under Vitest, Happy DOM does not report errors thrown by inline event handlers to `window` as
+// 'error' events, which is how LegacyPortlet catches failures in legacy scripts.
 import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
@@ -127,6 +131,16 @@ describe("<LegacyPortlet />", () => {
     const legacyButtonText = "legacy button";
 
     const mockConsole = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // The legacy scripts below run in jsdom's own window, but under Vitest the `window` the
+    // component registers its legacy functions on is the global jsdom was copied onto - a different
+    // object. Let the scripts find those functions where the component put them.
+    beforeAll(() => {
+      const legacyFunctions = `EQ-${portletUuid}`;
+      Object.defineProperty(jsdom.window, legacyFunctions, {
+        get: () => Reflect.get(window, legacyFunctions),
+      });
+    });
 
     it("displays an alert if the legacy content request fails", async () => {
       mockConsole.mockClear();
