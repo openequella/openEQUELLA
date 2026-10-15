@@ -17,7 +17,7 @@
  */
 import { mockGetBaseUrl, updateMockGetBaseUrl } from "./BaseUrlHelper";
 import {
-  mockGlobalCourseList,
+  restoreGlobalCourseList,
   updateMockGlobalCourseList,
 } from "./CourseListHelper";
 import {
@@ -34,6 +34,6 @@ export const prepareSelectionSession = () => {
 
 export const closeSelectionSession = () => {
   mockGetBaseUrl.mockRestore();
-  mockGlobalCourseList.mockRestore();
+  restoreGlobalCourseList();
   mockGetRenderData.mockRestore();
 };

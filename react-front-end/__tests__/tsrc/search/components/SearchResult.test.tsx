@@ -28,6 +28,7 @@ import {
   act,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import Axios from "axios";
 import * as React from "react";
 import { BrowserRouter } from "react-router";
 import { sprintf } from "sprintf-js";
@@ -46,12 +47,9 @@ import {
 import type { RenderData } from "../../../../tsrc/AppConfig";
 import { TooltipIconButton } from "../../../../tsrc/components/TooltipIconButton";
 import * as DrmModule from "../../../../tsrc/modules/DrmModule";
-import * as LegacySelectionSessionModule from "../../../../tsrc/modules/LegacySelectionSessionModule";
 import {
+  buildPostDataForStructured,
   getGlobalCourseList,
-  selectResourceForCourseList,
-  selectResourceForSelectOrAdd,
-  selectResourceForSkinny,
 } from "../../../../tsrc/modules/LegacySelectionSessionModule";
 import * as MimeTypesModule from "../../../../tsrc/modules/MimeTypesModule";
 import SearchResult from "../../../../tsrc/search/components/SearchResult";
@@ -396,30 +394,19 @@ describe("<SearchResult/>", () => {
       vi.clearAllMocks();
     });
 
-    const mockSelectResourceForCourseList = vi.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForCourseList",
-    );
-    mockSelectResourceForCourseList.mockResolvedValue();
-
-    const mockSelectResourceForSelectOrAdd = vi.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForSelectOrAdd",
-    );
-    mockSelectResourceForSelectOrAdd.mockResolvedValue();
-
-    const mockSelectResourceForSkinny = vi.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForSkinny",
-    );
-    mockSelectResourceForSkinny.mockResolvedValue();
+    // Each Selection Session layout submits a selection to its own endpoint, so these confirm the
+    // right one was chosen. The request is intercepted rather than the function choosing it, as
+    // LegacySelectionSessionModule makes that choice internally, where a spy cannot reach.
+    const mockSubmitSelection = vi
+      .spyOn(Axios, "post")
+      .mockResolvedValue({ data: {} });
 
     const STRUCTURED = "structured";
     const SELECT_OR_ADD = "selectOrAdd";
     const SKINNY = "skinny";
-    const selectForCourseFunc = selectResourceForCourseList;
-    const selectForSelectOrAdd = selectResourceForSelectOrAdd;
-    const selectForSkinny = selectResourceForSkinny;
+    const courseListEndpoint = "/content/submit/access/course/searching.do";
+    const selectOrAddEndpoint = "/content/submit/selectoradd/searching.do";
+    const skinnyEndpoint = "/content/submit/access/skinny/searching.do";
 
     const makeSelection = async (findSelector: () => HTMLElement | null) => {
       const selectorControl = findSelector();
@@ -430,55 +417,46 @@ describe("<SearchResult/>", () => {
       await userEvent.click(selectorControl!);
     };
 
-    type selectResourceFuncType =
-      | ((itemKey: string, attachmentUUIDs: string[]) => Promise<void>)
-      | ((itemKey: string, attachmentUUID?: string) => Promise<void>);
-
     it.each([
       [
         selectSummaryPageString,
         STRUCTURED,
-        selectForCourseFunc,
+        courseListEndpoint,
         basicRenderData,
       ],
       [
         selectAllAttachmentsString,
         STRUCTURED,
-        selectForCourseFunc,
+        courseListEndpoint,
         basicRenderData,
       ],
-      [
-        selectAttachmentString,
-        STRUCTURED,
-        selectForCourseFunc,
-        basicRenderData,
-      ],
+      [selectAttachmentString, STRUCTURED, courseListEndpoint, basicRenderData],
       [
         selectSummaryPageString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
       [
         selectAllAttachmentsString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
       [
         selectAttachmentString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
-      [selectSummaryPageString, SKINNY, selectForSkinny, renderDataForSkinny],
-      [selectAttachmentString, SKINNY, selectForSkinny, renderDataForSkinny],
+      [selectSummaryPageString, SKINNY, skinnyEndpoint, renderDataForSkinny],
+      [selectAttachmentString, SKINNY, skinnyEndpoint, renderDataForSkinny],
     ])(
       "supports %s in %s mode",
       async (
         resourceType: string,
         selectionSessionMode: string,
-        selectResourceFunc: selectResourceFuncType,
+        endpoint: string,
         renderData: RenderData,
       ) => {
         updateMockGetRenderData(renderData);
@@ -487,7 +465,10 @@ describe("<SearchResult/>", () => {
           mockData.attachSearchObj,
         );
         await makeSelection(() => queryByLabelText(resourceType));
-        expect(selectResourceFunc).toHaveBeenCalled();
+        expect(mockSubmitSelection).toHaveBeenCalledWith(
+          expect.stringMatching(new RegExp(`${endpoint}$`)),
+          expect.anything(),
+        );
       },
     );
 
@@ -605,11 +586,13 @@ describe("<SearchResult/>", () => {
         // and an alive attachment...
         await userEvent.click(getByLabelText(selectAllAttachmentsString));
 
-        // The function should only have been called with the attachment
-        // 78883eff-7cf6-4b14-ab76-2b7f84dbe833 which is the intact one
-        expect(mockSelectResourceForCourseList).toHaveBeenCalledWith(
-          "72558c1d-8788-4515-86c8-b24a28cc451e/1",
-          ["78883eff-7cf6-4b14-ab76-2b7f84dbe833"],
+        // Only the attachment 78883eff-7cf6-4b14-ab76-2b7f84dbe833, the intact one, should have
+        // been submitted.
+        expect(mockSubmitSelection).toHaveBeenCalledWith(
+          expect.stringMatching(new RegExp(`${courseListEndpoint}$`)),
+          buildPostDataForStructured("72558c1d-8788-4515-86c8-b24a28cc451e/1", [
+            "78883eff-7cf6-4b14-ab76-2b7f84dbe833",
+          ]),
         );
       });
     });

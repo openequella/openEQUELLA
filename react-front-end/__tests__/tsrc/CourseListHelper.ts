@@ -15,13 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as LegacySelectionSessionModule from "../../tsrc/modules/LegacySelectionSessionModule";
-
-export const mockGlobalCourseList = vi.spyOn(
-  LegacySelectionSessionModule,
-  "getGlobalCourseList",
-);
-
 const basicCourseList = {
   updateCourseList: vi.fn(),
   prepareDraggableAndBind: vi.fn(),
@@ -29,5 +22,15 @@ const basicCourseList = {
   newSearchPageAttachmentClass: "SearchPage-Attachment",
 };
 
+/**
+ * Provide the `CourseList` global which the legacy Selection Session page defines. It is stubbed as a
+ * global rather than by spying on `getGlobalCourseList`, because `LegacySelectionSessionModule` also
+ * calls that from within itself, where a spy cannot reach.
+ */
 export const updateMockGlobalCourseList = (courseList = basicCourseList) =>
-  mockGlobalCourseList.mockReturnValue(courseList);
+  vi.stubGlobal("CourseList", courseList);
+
+/**
+ * Remove the `CourseList` global provided by `updateMockGlobalCourseList`.
+ */
+export const restoreGlobalCourseList = () => vi.unstubAllGlobals();
