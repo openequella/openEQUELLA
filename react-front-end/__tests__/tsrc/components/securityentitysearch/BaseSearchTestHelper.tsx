@@ -209,7 +209,7 @@ export const renderBaseSearch = async (
  * after which it will attempt to select the entity identified by selectEntityName.
  * It then returns the selections from `EntitySearch`.
  *
- * @param renderResult The jest render result of ACLEntitySearch.
+ * @param renderResult The render result of ACLEntitySearch.
  * @param searchFor A keyword will be used to do a search action.
  * @param selectEntityName The name of the entity which will be selected after search action.
  * @param onChange A mock function that will be called after select action.

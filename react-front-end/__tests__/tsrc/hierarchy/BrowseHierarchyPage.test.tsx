@@ -30,7 +30,8 @@ import {
 import BrowseHierarchyPage from "../../../tsrc/hierarchy/BrowseHierarchyPage";
 import { selectHierarchy } from "./HierarchyTestHelper";
 
-vi.mock("../../../tsrc/modules/HierarchyModule", () => ({
+vi.mock("../../../tsrc/modules/HierarchyModule", async (importOriginal) => ({
+  ...(await importOriginal()),
   getRootHierarchies: vi.fn(getRootHierarchies),
   getSubHierarchies: vi.fn(getSubHierarchies),
 }));

@@ -43,13 +43,11 @@ const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
   userUpdated: false,
 };
 
-vi.mock(
-  "../../../tsrc/legacycontent/JQueryDiv",
-  () =>
-    ({ html, ...otherProps }: JQueryDivProps) => (
-      <div {...otherProps} dangerouslySetInnerHTML={{ __html: html }} />
-    ),
-);
+vi.mock("../../../tsrc/legacycontent/JQueryDiv", () => ({
+  default: ({ html, ...otherProps }: JQueryDivProps) => (
+    <div {...otherProps} dangerouslySetInnerHTML={{ __html: html }} />
+  ),
+}));
 
 vi.spyOn(LegacyContentModule, "updateStylesheets").mockResolvedValue({});
 

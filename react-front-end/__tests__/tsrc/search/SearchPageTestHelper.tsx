@@ -67,18 +67,10 @@ export const SORTORDER_SELECT_ID = "#sort-order-select";
 
 /**
  * Provides a centralised place to mock all the Collaborators used by SearchPage, providing an object
- * with those which are often customised or interacted with. Also mocks some key system level items
- * like the clipboard and the `window.scrollTo` functionality.
+ * with those which are often customised or interacted with. Also mocks the `window.scrollTo`
+ * functionality.
  */
 export const mockCollaborators = () => {
-  // Charlie (mrblippy) tried mocking this using window.navigator.clipboard.writeText = vi.fn(),
-  // but the navigator object is undefined
-  Object.assign(navigator, {
-    clipboard: {
-      writeText: vi.fn(),
-    },
-  });
-
   window.scrollTo = vi.fn();
 
   vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
@@ -139,7 +131,7 @@ export const mockCollaborators = () => {
       .mockResolvedValue(getMimeTypeFilters),
     mockSaveDataToLocalStorage: vi
       .spyOn(BrowserStorageModule, "saveDataToStorage")
-      .mockImplementation(vi.fn),
+      .mockImplementation(() => {}),
     mockReadDataFromLocalStorage: vi.spyOn(
       BrowserStorageModule,
       "readDataFromStorage",

@@ -17,15 +17,16 @@
  */
 import * as E from "fp-ts/Either";
 import * as O from "fp-ts/Option";
+import type { MatcherResult } from "vitest";
 
 expect.extend({
   /**
-   * An expect matcher for Jest to confirm the response is a E.Left - typically to confirm an
+   * An expect matcher to confirm the response is a E.Left - typically to confirm an
    * error result.
    *
    * @param received The E.Either to validate
    */
-  toBeLeft: (received: E.Either<unknown, unknown>): jest.CustomMatcherResult =>
+  toBeLeft: (received: E.Either<unknown, unknown>): MatcherResult =>
     E.isLeft(received)
       ? {
           pass: true,
@@ -37,14 +38,12 @@ expect.extend({
         },
 
   /**
-   * An expect matcher for Jest to confirm the response is an E.Right - typically to confirm an
+   * An expect matcher to confirm the response is an E.Right - typically to confirm an
    * success result.
    *
    * @param received The E.Either to validate
    */
-  toBeRight: (
-    received: E.Either<unknown, unknown>,
-  ): jest.CustomMatcherResult =>
+  toBeRight: (received: E.Either<unknown, unknown>): MatcherResult =>
     E.isRight(received)
       ? {
           pass: true,
@@ -56,11 +55,11 @@ expect.extend({
         },
 
   /**
-   * An expect matcher for Jest to confirm the response is O.None.
+   * An expect matcher to confirm the response is O.None.
    *
    * @param received The O.Option to validate
    */
-  toBeNone: (received: O.Option<unknown>): jest.CustomMatcherResult =>
+  toBeNone: (received: O.Option<unknown>): MatcherResult =>
     O.isNone(received)
       ? {
           pass: true,
@@ -72,11 +71,11 @@ expect.extend({
         },
 
   /**
-   * An expect matcher for Jest to confirm the response is O.Some.
+   * An expect matcher to confirm the response is O.Some.
    *
    * @param received The O.Option to validate
    */
-  toBeSome: (received: O.Option<unknown>): jest.CustomMatcherResult =>
+  toBeSome: (received: O.Option<unknown>): MatcherResult =>
     O.isSome(received)
       ? {
           pass: true,
@@ -88,24 +87,25 @@ expect.extend({
         },
 });
 
-declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace jest {
+declare module "vitest" {
+  // Must repeat the type parameters of the declaration it augments, `T` included.
+  interface Matchers<
+    R extends void | Promise<void> = void | Promise<void>,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    interface Matchers<R> {
-      toBeLeft(): jest.CustomMatcherResult;
+    T = unknown,
+  > {
+    toBeLeft(): R;
 
-      toBeRight(): jest.CustomMatcherResult;
+    toBeRight(): R;
 
-      toBeNone(): jest.CustomMatcherResult;
+    toBeNone(): R;
 
-      toBeSome(): jest.CustomMatcherResult;
-    }
+    toBeSome(): R;
   }
 }
 
 /**
- * An expect matcher for Jest to confirm the response is an E.Right - typically to confirm a
+ * An expect matcher to confirm the response is an E.Right - typically to confirm a
  * success result. The value is also returned, albeit (unfortunately) unioned with an `undefined`.
  * It is considered safe to access the value via a bang - .e.g `const value = expectRight(either)!;`
  *

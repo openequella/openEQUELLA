@@ -62,7 +62,7 @@ describe("searchItems", () => {
 
   const expectSearchQueryToBeValid = (expectedQuery?: string) => {
     const calls = mockedSearch.mock.calls;
-    const params = calls[0][1]; // Second parameter of the call is the 'params'
+    const params = calls[0][1]!; // Second parameter of the call is the 'params'
     expect(params.query).toEqual(expectedQuery);
   };
 
@@ -164,7 +164,7 @@ describe("search with configured Collections", () => {
 
   const expectCollections = (expectedCollections: string[]) => {
     const calls = mockedSearch.mock.calls;
-    const params = calls[0][1];
+    const params = calls[0][1]!;
     expect(params.collections).toEqual(expectedCollections);
   };
 

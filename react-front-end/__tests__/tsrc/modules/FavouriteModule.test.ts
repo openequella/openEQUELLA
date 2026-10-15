@@ -24,7 +24,6 @@ import {
   searchFavouriteItems,
   searchFavouriteSearches,
 } from "../../../tsrc/modules/FavouriteModule";
-import { SearchOptions } from "../../../tsrc/modules/SearchModule";
 import { getFavouriteSearchesResp } from "../../../__mocks__/getFavouriteSearchesResp";
 
 vi.mock("@openequella/rest-api-client", async (importOriginal) => {
@@ -53,9 +52,9 @@ describe("searchFavouriteItems", () => {
     mockedItemsSearch.mockClear();
   });
 
-  const getMockedItemsSearchParams = (): SearchOptions => {
+  const getMockedItemsSearchParams = (): OEQ.Search.SearchParams => {
     expect(mockedItemsSearch).toHaveBeenCalledTimes(1);
-    return mockedItemsSearch.mock.calls[0][1]; // Second parameter of the call is the 'params'
+    return mockedItemsSearch.mock.calls[0][1]!; // Second parameter of the call is the 'params'
   };
 
   const expectSearchQueryToBe = (expected?: string) => {
@@ -127,7 +126,7 @@ describe("searchFavouriteSearches", () => {
 
   const expectSearchQueryToBe = (expected?: string) => {
     expect(mockedFavSearchesSearch).toHaveBeenCalledTimes(1);
-    const params = mockedFavSearchesSearch.mock.calls[0][1];
+    const params = mockedFavSearchesSearch.mock.calls[0][1]!;
     expect(params.query).toEqual(expected);
   };
 

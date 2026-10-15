@@ -39,12 +39,12 @@ const mockUpdateDuplicateMessage = vi.spyOn(
   FileUploaderModule,
   "updateDuplicateMessage",
 );
-mockUpdateDuplicateMessage.mockImplementation(vi.fn);
+mockUpdateDuplicateMessage.mockImplementation(() => {});
 const mockUpdateCtrlErrorText = vi.spyOn(
   FileUploaderModule,
   "updateCtrlErrorText",
 );
-mockUpdateCtrlErrorText.mockImplementation(vi.fn);
+mockUpdateCtrlErrorText.mockImplementation(() => {});
 
 const props: InlineFileUploaderProps = {
   elem: document.createElement("div"),

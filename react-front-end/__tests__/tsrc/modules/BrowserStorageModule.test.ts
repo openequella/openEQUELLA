@@ -24,7 +24,7 @@ import {
 const mockGetItem = vi.spyOn(Storage.prototype, "getItem");
 const mockSetItem = vi
   .spyOn(Storage.prototype, "setItem")
-  .mockImplementation(vi.fn);
+  .mockImplementation(() => {});
 const booleanValidator = t.boolean.is;
 const mockConsoleError = vi.spyOn(console, "error");
 const KEY = "test";

@@ -254,7 +254,7 @@ describe("Rendering of wizard", () => {
 
     // The following section is known to be long running because it has to manipulate all the
     // controls, and each interaction re-renders far more of the tree than it needs to. It relies on
-    // the generous `testTimeout` in jest.config.js rather than a per-file override. To track things
+    // the generous `testTimeout` in vitest.config.mts rather than a per-file override. To track things
     // though, we've added the various time tracking and console.table call(s) below.
     const setValuesTimeSummary = [];
     const setValuesTimer = startTimer("Set control values - TOTAL");
