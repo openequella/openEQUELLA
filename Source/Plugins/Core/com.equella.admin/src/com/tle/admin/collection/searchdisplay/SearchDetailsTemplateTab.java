@@ -38,7 +38,6 @@ import javax.swing.JRadioButton;
 import javax.swing.JSeparator;
 import net.miginfocom.swing.MigLayout;
 
-@SuppressWarnings("nls")
 public class SearchDetailsTemplateTab extends AbstractItemdefTab {
   public enum AttachmentDisplayOption {
     STRUCTURED,
@@ -155,7 +154,7 @@ public class SearchDetailsTemplateTab extends AbstractItemdefTab {
         // but it any of the 3 critical values is present we require
         // that they all are
         if (notTheCaseTheyAllEmpty && incomplete) {
-          throw new EditorException(getString("validation.incomplete"));
+          throw new EditorException(s("validation.incomplete"));
         }
       }
     }

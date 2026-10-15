@@ -19,7 +19,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Box, Stack } from "@mui/material";
-import { ChangeEvent, useState } from "react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { getRenderData } from "../AppConfig";
 import { LabelledIconButton } from "../components/LabelledIconButton";
@@ -208,20 +208,7 @@ export const UniversalFileUploader = ({
         />
       </Box>
       <Box {...getRootProps()}>
-        <input
-          id={`${ctrlId}_fileUpload`}
-          {...getInputProps({
-            onChange: (event: ChangeEvent<HTMLInputElement>) => {
-              const fileInput: HTMLInputElement = event.target;
-              const changeEventHandler = getInputProps().onChange;
-              if (changeEventHandler) {
-                changeEventHandler(event);
-              }
-              // Need to empty the input value to make 'Selenium - sendKeys' happy.
-              fileInput.value = "";
-            },
-          })}
-        />
+        <input id={`${ctrlId}_fileUpload`} {...getInputProps()} />
         <div className="filedrop">{strings.drop}</div>
       </Box>
       <Box>

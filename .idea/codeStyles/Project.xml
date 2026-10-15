@@ -65,6 +65,7 @@
       <option name="alwaysUsedImports">
         <array>
           <option value="caliban.schema.ArgBuilder.auto._" />
+          <option value="com.tle.web.remoting.graphql.schema.CollectionGraphQLInstances._" />
         </array>
       </option>
       <option name="FORMATTER" value="1" />

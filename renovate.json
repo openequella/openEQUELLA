@@ -75,6 +75,11 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Renovate's sbt-package datasource treats the separate mssql-jdbc_auth artifact as a Scala cross-build of mssql-jdbc, and merges in its .x64/.x86 versions. Look the driver up via its own maven-metadata.xml instead.",
+      "matchPackageNames": ["com.microsoft.sqlserver:mssql-jdbc"],
+      "overrideDatasource": "maven"
+    },
+    {
       "groupName": "Apache Axiom packages",
       "matchPackageNames": [
         "/^org.apache.ws.commons.axiom/"

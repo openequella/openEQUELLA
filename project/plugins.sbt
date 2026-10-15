@@ -1,6 +1,6 @@
-addSbtPlugin("com.typesafe.sbt" % "sbt-license-report" % "1.2.0")
+addSbtPlugin("com.github.sbt" % "sbt-license-report" % "1.10.0")
 
-addSbtPlugin("de.heikoseeberger" % "sbt-header" % "5.10.0")
+addSbtPlugin("com.github.sbt" % "sbt-header" % "5.11.0")
 
 addSbtPlugin("com.eed3si9n" % "sbt-assembly" % "2.3.1")
 
@@ -9,7 +9,7 @@ addSbtPlugin("com.github.sbt" % "sbt-git" % "2.1.0")
 // their desire to support Java 8 still. But we're on JDK 21 so we can just force a newer JGit.
 libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.0.202609011348-r"
 
-addSbtPlugin("de.johoop" % "sbt-testng-plugin" % "3.1.1")
+addSbtPlugin("com.github.sbt" % "sbt-testng-plugin" % "3.3.0")
 
 addSbtPlugin("com.github.sbt.junit" % "sbt-jupiter-interface" % "0.19.0")
 
@@ -33,7 +33,7 @@ addSbtPlugin("net.nmoncho" % "sbt-dependency-check" % "1.8.5")
 //    - revision is optional
 addDependencyTreePlugin
 
-val circeVersion = "0.14.16"
+val circeVersion = "0.14.17"
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core"    % circeVersion,
   "io.circe" %% "circe-generic" % circeVersion,
@@ -59,5 +59,5 @@ libraryDependencies ++= Seq(
   "commons-configuration" % "commons-configuration" % "1.10",
   "commons-beanutils"     % "commons-beanutils"     % "1.11.0",
   "commons-codec"         % "commons-codec"         % "1.22.1",
-  "org.slf4j"             % "slf4j-nop"             % "2.0.19"
+  "org.slf4j"             % "slf4j-nop"             % "2.0.20"
 )
