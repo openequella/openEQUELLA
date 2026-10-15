@@ -22,7 +22,7 @@ import "@testing-library/jest-dom";
 
 describe("<ErrorPage />", () => {
   const renderErrorPage = (error: ErrorResponse) =>
-    render(<ErrorPage error={error} updateTemplate={jest.fn()} />);
+    render(<ErrorPage error={error} updateTemplate={vi.fn()} />);
 
   it("should render with no code or description", () => {
     const { container, queryByText } = renderErrorPage({

@@ -20,7 +20,7 @@ import { getSchemasResp } from "../../../__mocks__/getSchemasResp";
 import { getSchemaUuidResp } from "../../../__mocks__/getSchemaUuidResp";
 import * as OEQ from "@openequella/rest-api-client";
 
-jest.mock("@openequella/rest-api-client");
+vi.mock("@openequella/rest-api-client");
 (
   OEQ.Schema.listSchemas as jest.Mock<
     Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>

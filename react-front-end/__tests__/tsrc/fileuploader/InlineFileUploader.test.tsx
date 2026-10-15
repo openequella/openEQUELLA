@@ -29,23 +29,23 @@ import {
 } from "../../../tsrc/fileuploader/InlineFileUploader";
 import * as FileUploaderModule from "../../../tsrc/modules/FileUploaderModule";
 
-const mockNewUpload = jest.spyOn(FileUploaderModule, "newUpload");
+const mockNewUpload = vi.spyOn(FileUploaderModule, "newUpload");
 mockNewUpload.mockImplementation(() =>
   Promise.resolve({
     ...successfulUploadResponse,
     entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
   }),
 );
-const mockUpdateDuplicateMessage = jest.spyOn(
+const mockUpdateDuplicateMessage = vi.spyOn(
   FileUploaderModule,
   "updateDuplicateMessage",
 );
-mockUpdateDuplicateMessage.mockImplementation(jest.fn);
-const mockUpdateCtrlErrorText = jest.spyOn(
+mockUpdateDuplicateMessage.mockImplementation(vi.fn);
+const mockUpdateCtrlErrorText = vi.spyOn(
   FileUploaderModule,
   "updateCtrlErrorText",
 );
-mockUpdateCtrlErrorText.mockImplementation(jest.fn);
+mockUpdateCtrlErrorText.mockImplementation(vi.fn);
 
 const props: InlineFileUploaderProps = {
   elem: document.createElement("div"),
@@ -53,7 +53,7 @@ const props: InlineFileUploaderProps = {
   entries: [],
   maxAttachments: 2,
   canUpload: true,
-  dialog: jest.fn(),
+  dialog: vi.fn(),
   editable: true,
   commandUrl: "https://localhost:8080/test/upload",
   strings: {

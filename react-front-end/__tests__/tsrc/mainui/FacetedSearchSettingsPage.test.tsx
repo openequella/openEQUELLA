@@ -66,7 +66,7 @@ const mockFacets: OEQ.FacetedSearchSettings.FacetedSearchClassification[] = [
   },
 ];
 
-jest.mock("@openequella/rest-api-client");
+vi.mock("@openequella/rest-api-client");
 (
   OEQ.Schema.listSchemas as jest.Mock<
     Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>
@@ -82,18 +82,18 @@ const mockFacetsWithFlags: FacetedSearchClassificationWithFlags[] =
   });
 
 // This test does not need NavigationGuard which is part of the Setting page template.
-jest.mock("../../../tsrc/components/NavigationGuard", () => ({
+vi.mock("../../../tsrc/components/NavigationGuard", () => ({
   NavigationGuard: (_: NavigationGuardProps) => {
     return <div />;
   },
 }));
 
-const mockGetFacetsFromServer = jest.spyOn(
+const mockGetFacetsFromServer = vi.spyOn(
   FacetedSearchSettingsModule,
   "getFacetsFromServer",
 );
-const mockBatchDelete = jest.spyOn(FacetedSearchSettingsModule, "batchDelete");
-const mockBatchUpdateOrAdd = jest.spyOn(
+const mockBatchDelete = vi.spyOn(FacetedSearchSettingsModule, "batchDelete");
+const mockBatchUpdateOrAdd = vi.spyOn(
   FacetedSearchSettingsModule,
   "batchUpdateOrAdd",
 );
@@ -107,7 +107,7 @@ describe("<FacetedSearchSettingsPage />", () => {
     languageStrings.settings.searching.facetedsearchsetting;
   let page: RenderResult;
   beforeEach(async () => {
-    page = render(<FacetedSearchSettingsPage updateTemplate={jest.fn()} />);
+    page = render(<FacetedSearchSettingsPage updateTemplate={vi.fn()} />);
     await act(async () => {
       await getFacetsPromise;
     });

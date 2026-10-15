@@ -32,7 +32,7 @@ const { customRoleSelectLtiRoleLabel } =
 
 export const commonLtiCustomRolesMappingProps = {
   value: new Map(),
-  onChange: jest.fn(),
+  onChange: vi.fn(),
   searchRoleProvider: searchRoles,
 };
 

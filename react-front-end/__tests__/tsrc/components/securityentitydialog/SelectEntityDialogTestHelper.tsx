@@ -47,12 +47,10 @@ const {
  * Provides a centralised place to mock all roles and groups API functions.
  */
 export const mockRoleAndGroupApis = () => {
-  jest
-    .spyOn(GroupModule, "findGroupsByIds")
-    .mockImplementation(findGroupsByIds);
-  jest.spyOn(GroupModule, "searchGroups").mockImplementation(searchGroups);
-  jest.spyOn(RoleModule, "findRolesByIds").mockImplementation(findRolesByIds);
-  jest.spyOn(RoleModule, "searchRoles").mockImplementation(searchRoles);
+  vi.spyOn(GroupModule, "findGroupsByIds").mockImplementation(findGroupsByIds);
+  vi.spyOn(GroupModule, "searchGroups").mockImplementation(searchGroups);
+  vi.spyOn(RoleModule, "findRolesByIds").mockImplementation(findRolesByIds);
+  vi.spyOn(RoleModule, "searchRoles").mockImplementation(searchRoles);
 };
 
 /**
@@ -158,7 +156,7 @@ export const testRemoveEntity = async (
   render: (onClose: jest.Mock) => Promise<RenderResult>,
   entityName: string,
 ) => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByRole } = await render(onClose);
 
   const dialog = getByRole("dialog");
@@ -178,7 +176,7 @@ export const testRemoveEntity = async (
 export const testRemoveAllAsync = async (
   render: (onClose: jest.Mock) => Promise<RenderResult>,
 ) => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByRole } = await render(onClose);
 
   const dialog = getByRole("dialog");

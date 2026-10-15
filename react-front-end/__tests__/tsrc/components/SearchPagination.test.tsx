@@ -22,8 +22,8 @@ import { SearchPagination } from "../../../tsrc/search/components/SearchPaginati
 import { queryPaginatorControls } from "./SearchPaginationTestHelper";
 
 describe("<SearchPagination/>", () => {
-  const mockOnPageChange = jest.fn();
-  const mockOnRowsPerPageChange = jest.fn();
+  const mockOnPageChange = vi.fn();
+  const mockOnRowsPerPageChange = vi.fn();
   const searchPagination = (
     resultCount: number,
     currentPage: number,

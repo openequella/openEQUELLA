@@ -69,7 +69,7 @@ const {
 
 describe("<DashboardPage/>", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows a special welcome message for system user", async () => {

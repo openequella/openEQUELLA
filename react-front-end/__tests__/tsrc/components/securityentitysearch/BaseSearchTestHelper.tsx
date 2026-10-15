@@ -163,7 +163,7 @@ export const querySearchResultList = (container: HTMLElement): Element | null =>
  */
 export const commonSearchProps = {
   enableMultiSelection: false,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
   groupSearch: GroupModuleMock.searchGroups,
   resolveGroupsProvider: GroupModuleMock.findGroupsByIds,
 };
@@ -174,7 +174,7 @@ export const commonSearchProps = {
 export const generateDefaultCheckboxModeProps = <T,>(): CheckboxMode<T> => ({
   type: "checkbox",
   selections: RS.empty,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
 });
 
 export const defaultBaseSearchProps: BaseSearchProps<OEQ.UserQuery.UserDetails> =
@@ -219,7 +219,7 @@ export const searchAndSelect = async <T,>(
   renderResult: RenderResult,
   searchFor: string,
   selectEntityName: string,
-  onChange = jest.fn(),
+  onChange = vi.fn(),
   doSearch: (dialog: HTMLElement, queryValue: string) => Promise<void>,
 ): Promise<ReadonlySet<T>> => {
   const { container } = renderResult;

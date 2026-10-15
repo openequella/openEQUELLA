@@ -45,7 +45,7 @@ const {
   maximise: maximiseText,
 } = languageStrings.common.action;
 
-const mockEditPortlet = jest
+const mockEditPortlet = vi
   .spyOn(DashboardModule, "editPortlet")
   .mockResolvedValue("");
 

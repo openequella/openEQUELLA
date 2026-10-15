@@ -65,7 +65,7 @@ const setupWithMocks = async (
   portletConfig: OEQ.Dashboard.RecentContributionsPortlet = publicRecentContributionsPortlet,
 ) => {
   // Create mock search provider
-  const mockSearchProvider = jest.fn().mockResolvedValue(searchResponse);
+  const mockSearchProvider = vi.fn().mockResolvedValue(searchResponse);
   const locationTracker = newLocationTracker();
 
   const context = await setupStoryComponent(

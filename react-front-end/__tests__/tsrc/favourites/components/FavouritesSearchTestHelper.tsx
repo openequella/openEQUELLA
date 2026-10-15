@@ -61,28 +61,29 @@ export const mockApisForFavouriteSearches = (): {
   mockFavSearchesSearch: jest.SpyInstance;
   mockDeleteFavouriteSearch: jest.SpyInstance;
 } => {
-  jest
-    .spyOn(HierarchyModule, "getHierarchyDetails")
-    .mockImplementation(getHierarchyDetails);
-  jest
-    .spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid")
-    .mockResolvedValue(getAdvancedSearchDefinition);
-  jest
-    .spyOn(UserModule, "resolveUsers")
-    .mockResolvedValue([UserModuleMock.users[0]]);
-  jest
-    .spyOn(CollectionsModule, "collectionListSummary")
-    .mockResolvedValue(getCollectionMap);
-  jest
-    .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
-    .mockResolvedValue(getMimeTypeFilters);
+  vi.spyOn(HierarchyModule, "getHierarchyDetails").mockImplementation(
+    getHierarchyDetails,
+  );
+  vi.spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid").mockResolvedValue(
+    getAdvancedSearchDefinition,
+  );
+  vi.spyOn(UserModule, "resolveUsers").mockResolvedValue([
+    UserModuleMock.users[0],
+  ]);
+  vi.spyOn(CollectionsModule, "collectionListSummary").mockResolvedValue(
+    getCollectionMap,
+  );
+  vi.spyOn(
+    SearchFilterSettingsModule,
+    "getMimeTypeFiltersFromServer",
+  ).mockResolvedValue(getMimeTypeFilters);
   updateMockGetBaseUrl();
 
   return {
-    mockFavSearchesSearch: jest
+    mockFavSearchesSearch: vi
       .spyOn(FavouriteModule, "searchFavouriteSearches")
       .mockResolvedValue(getFavouriteSearchesResp),
-    mockDeleteFavouriteSearch: jest
+    mockDeleteFavouriteSearch: vi
       .spyOn(FavouriteModule, "deleteFavouriteSearch")
       .mockResolvedValue(undefined),
   };
@@ -108,7 +109,7 @@ export const renderFavouriteSearch = (
 export const defaultProps: FavouritesSearchProps = {
   favouriteSearch: fullOptionsFavouriteSearch,
   highlights: [],
-  onFavouriteRemoved: jest.fn(),
+  onFavouriteRemoved: vi.fn(),
 };
 
 /**

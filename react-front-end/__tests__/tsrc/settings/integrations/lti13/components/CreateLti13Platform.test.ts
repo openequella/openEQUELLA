@@ -157,7 +157,7 @@ describe("CreateLti13Platform", () => {
   ])(
     "supports the configuration of %s when creating a new platform",
     async (_: string, configuration, expectedResult) => {
-      const createPlatform = jest.fn();
+      const createPlatform = vi.fn();
       const renderResult = await renderCreateLti13Platform({
         ...commonCreateLti13PlatformProps,
         createPlatformProvider: createPlatform,
@@ -188,7 +188,7 @@ describe("CreateLti13Platform", () => {
   );
 
   it("highlights any required fields whose value is empty", async () => {
-    const createPlatform = jest.fn();
+    const createPlatform = vi.fn();
     const { container } = await renderCreateLti13Platform({
       ...commonCreateLti13PlatformProps,
       createPlatformProvider: createPlatform,
@@ -219,7 +219,7 @@ describe("CreateLti13Platform", () => {
       [platformAuthenticationRequestURLLabel, "httpstest://www.test.com"],
       [usernameClaimLabel, "[[[username]"],
     ]);
-    const createPlatform = jest.fn();
+    const createPlatform = vi.fn();
     const { container } = await renderCreateLti13Platform({
       ...commonCreateLti13PlatformProps,
       createPlatformProvider: createPlatform,

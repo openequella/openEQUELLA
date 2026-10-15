@@ -51,10 +51,10 @@ const { delete: deleteLabel } = languageStrings.common.action;
 export const renderLti13PlatformsSettings = async (
   updateEnabledPlatformsProvider: (
     enabledStatus: OEQ.LtiPlatform.LtiPlatformEnabledStatus[],
-  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = jest.fn(),
+  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = vi.fn(),
   deletePlatformsProvider: (
     platformIds: string[],
-  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = jest.fn(),
+  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = vi.fn(),
 ): Promise<RenderResult> => {
   const props = {
     ...commonProps,

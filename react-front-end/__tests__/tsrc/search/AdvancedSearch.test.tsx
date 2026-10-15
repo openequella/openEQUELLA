@@ -99,12 +99,12 @@ const renderAdvancedSearchPage = async () => {
       >
         <AppContext.Provider
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <AdvancedSearchPage updateTemplate={jest.fn()} />
+          <AdvancedSearchPage updateTemplate={vi.fn()} />
         </AppContext.Provider>
       </MemoryRouter>
     </ThemeProvider>,
@@ -360,7 +360,7 @@ describe("Rendering of wizard", () => {
 
 describe("search with Advanced search criteria", () => {
   it("supports searching with Advanced search criteria", async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const defaultValue = ["hello world"];
     mockGetAdvancedSearchByUuid.mockResolvedValue(
       oneEditBoxWizard(false, defaultValue),

@@ -19,7 +19,7 @@ import { getCollectionsResp } from "../../../__mocks__/getCollectionsResp";
 import * as OEQ from "@openequella/rest-api-client";
 import * as CollectionModule from "../../../tsrc/modules/CollectionsModule";
 
-jest.mock("@openequella/rest-api-client");
+vi.mock("@openequella/rest-api-client");
 (
   OEQ.Collection.listCollections as jest.Mock<
     Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>

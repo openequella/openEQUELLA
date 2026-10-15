@@ -102,7 +102,7 @@ describe("<ACLExpressionBuilder/>", () => {
   it("should be able to delete recipient for ACLExpression", async () => {
     const expectedResult =
       "U:20483af2-fe56-4499-a54b-8d7452156895 R:TLE_GUEST_USER_ROLE OR";
-    const onFinish = jest.fn();
+    const onFinish = vi.fn();
     const { container, getByText } = renderACLExpressionBuilder({
       ...defaultACLExpressionBuilderProps,
       aclExpression: initialACLExpressionWithValidChildString,
@@ -137,7 +137,7 @@ describe("<ACLExpressionBuilder/>", () => {
   ])(
     "should be able to change the grouping method for the %s group",
     async (_, nodeIndex, operator, expectedResult) => {
-      const onFinish = jest.fn();
+      const onFinish = vi.fn();
       const { container, getByText } = renderACLExpressionBuilder({
         ...defaultACLExpressionBuilderProps,
         aclExpression: initialACLExpressionWithValidChildString,
@@ -157,7 +157,7 @@ describe("<ACLExpressionBuilder/>", () => {
   it("should be able to add a sub group for ACLExpression", async () => {
     const expectedResult =
       "U:20483af2-fe56-4499-a54b-8d7452156895 U:f9ec8b09-cf64-44ff-8a0a-08a8f2f9272a U:1c2ff1d0-9040-4985-a450-0ff6422ba5ef AND U:eb75a832-6533-4d72-93f4-2b7a1b108951 AND OR";
-    const onFinish = jest.fn();
+    const onFinish = vi.fn();
     const { getByLabelText, container } = renderACLExpressionBuilder({
       ...defaultACLExpressionBuilderProps,
       onFinish,
@@ -178,7 +178,7 @@ describe("<ACLExpressionBuilder/>", () => {
   });
 
   it("should be able to delete a sub group in ACLExpression", async () => {
-    const onFinish = jest.fn();
+    const onFinish = vi.fn();
     const { container, getByText } = renderACLExpressionBuilder({
       ...defaultACLExpressionBuilderProps,
       aclExpression: initialACLExpressionWithValidChildString,
@@ -195,7 +195,7 @@ describe("<ACLExpressionBuilder/>", () => {
   });
 
   it("should be able to return `Everyone` ACL string if users delete all recipients and children", async () => {
-    const onFinish = jest.fn();
+    const onFinish = vi.fn();
     const { container, getByText } = renderACLExpressionBuilder({
       ...defaultACLExpressionBuilderProps,
       aclExpression: initialACLExpressionString,
@@ -264,7 +264,7 @@ describe("<ACLExpressionBuilder/>", () => {
         ) => Promise<void>,
         expectedACLExpressionResult: string,
       ) => {
-        const onFinish = jest.fn();
+        const onFinish = vi.fn();
         const { getByText, container } = renderACLExpressionBuilder({
           ...defaultACLExpressionBuilderProps,
           onFinish,
@@ -327,7 +327,7 @@ describe("<ACLExpressionBuilder/>", () => {
         searchEntity,
         expectedACLExpressionResult,
       ) => {
-        const onFinish = jest.fn();
+        const onFinish = vi.fn();
         const { getByText, container } = renderACLExpressionBuilder({
           ...defaultACLExpressionBuilderProps,
           aclExpression: initialACLExpressionWithValidChildString,
@@ -383,7 +383,7 @@ describe("<ACLExpressionBuilder/>", () => {
         recipientName: string | undefined,
         expectedResult: string,
       ) => {
-        const onFinish = jest.fn();
+        const onFinish = vi.fn();
         const { findAllByText, getByText, container } =
           renderACLExpressionBuilder({
             ...defaultACLExpressionBuilderProps,
@@ -411,7 +411,7 @@ describe("<ACLExpressionBuilder/>", () => {
       const ipRecipient = ipRecipientWithName("192.168.1.1/24");
       const expectedResult = "I:192.168.1.1/24";
 
-      const onFinish = jest.fn();
+      const onFinish = vi.fn();
       const { findByText, getByText, container } = renderACLExpressionBuilder({
         ...defaultACLExpressionBuilderProps,
         onFinish: onFinish,
@@ -448,7 +448,7 @@ describe("<ACLExpressionBuilder/>", () => {
       async (_, httpReferrerType: ReferrerType, expectedReferrer) => {
         const httpReferrerRecipient = referRecipientWithName(expectedReferrer);
         const expectedResult = `F:${expectedReferrer}`;
-        const onFinish = jest.fn();
+        const onFinish = vi.fn();
         const renderResult = renderACLExpressionBuilder({
           ...defaultACLExpressionBuilderProps,
           onFinish: onFinish,
@@ -481,7 +481,7 @@ describe("<ACLExpressionBuilder/>", () => {
     );
 
     it("should be able to add a SSO token ID to the expression", async () => {
-      const onFinish = jest.fn();
+      const onFinish = vi.fn();
       const { findByText, getByText, container } = renderACLExpressionBuilder({
         ...defaultACLExpressionBuilderProps,
         onFinish: onFinish,

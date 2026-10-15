@@ -45,7 +45,7 @@ describe("LtiCustomRolesMapping", () => {
       SET.singleton(roles[0].id),
     );
     const selectedRoleName = roles[0].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderLtiCustomRolesMapping({
       ...commonLtiCustomRolesMappingProps,
       onChange,

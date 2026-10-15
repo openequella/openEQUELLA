@@ -80,11 +80,11 @@ initialiseEssentialMocks({
 });
 const searchPromise = mockSearch.mockResolvedValue(getSearchResult);
 
-const mockGetHierarchy = jest
+const mockGetHierarchy = vi
   .spyOn(HierarchyModule, "getHierarchyDetails")
   .mockImplementation(getHierarchyDetails);
 
-jest.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
+vi.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
 
 const renderHierarchyPage = async (
   compoundUuid: string,
@@ -109,7 +109,7 @@ const renderHierarchyPage = async (
                 ? `${NEW_HIERARCHY_PATH}:compoundUuid`
                 : OLD_HIERARCHY_PATH
             }
-            element={<RootHierarchyPage updateTemplate={jest.fn()} />}
+            element={<RootHierarchyPage updateTemplate={vi.fn()} />}
           />
         </Routes>
       </MemoryRouter>
@@ -291,7 +291,7 @@ describe("Share search", () => {
   });
 
   it("generates a link for sharing the current Hierarchy search", async () => {
-    const mockClipboard = jest
+    const mockClipboard = vi
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValueOnce();
 

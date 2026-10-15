@@ -32,7 +32,7 @@ import { queryMuiButtonByText } from "../../MuiQueries";
 
 describe("<CategorySelector />", () => {
   // Mocked callbacks
-  const onSelectedCategoriesChange = jest.fn();
+  const onSelectedCategoriesChange = vi.fn();
 
   // Mocked Classifications
   const CITY = "City";

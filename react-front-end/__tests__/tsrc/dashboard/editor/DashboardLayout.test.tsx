@@ -42,7 +42,7 @@ const { mockUpdateDashboardLayout, mockUpdatePortletPreference } =
 
 describe("<DashboardLayout />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows an error alert if dashboard details are not available", () => {

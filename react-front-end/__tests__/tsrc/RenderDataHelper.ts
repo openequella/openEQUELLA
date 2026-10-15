@@ -69,7 +69,7 @@ export const renderDataForSkinny: RenderData = {
   },
 };
 
-export const mockGetRenderData = jest.spyOn(AppConfig, "getRenderData");
+export const mockGetRenderData = vi.spyOn(AppConfig, "getRenderData");
 export const updateMockGetRenderData = (renderData?: RenderData) => {
   mockGetRenderData.mockReturnValue(renderData);
 };

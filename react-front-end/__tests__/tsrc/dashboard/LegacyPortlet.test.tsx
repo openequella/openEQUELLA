@@ -44,7 +44,7 @@ const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
   userUpdated: false,
 };
 
-jest.mock(
+vi.mock(
   "../../../tsrc/legacycontent/JQueryDiv",
   () =>
     ({ html, ...otherProps }: JQueryDivProps) => (
@@ -52,13 +52,13 @@ jest.mock(
     ),
 );
 
-jest.spyOn(LegacyContentModule, "updateStylesheets").mockResolvedValue({});
+vi.spyOn(LegacyContentModule, "updateStylesheets").mockResolvedValue({});
 
-jest
-  .spyOn(LegacyContentModule, "resolveUrl")
-  .mockImplementation((url: string) => url);
+vi.spyOn(LegacyContentModule, "resolveUrl").mockImplementation(
+  (url: string) => url,
+);
 
-const mockSubmitResponse = jest.spyOn(LegacyContentModule, "submitRequest");
+const mockSubmitResponse = vi.spyOn(LegacyContentModule, "submitRequest");
 mockSubmitResponse.mockResolvedValue(legacyContentResponse);
 
 describe("<LegacyPortlet />", () => {
@@ -108,7 +108,7 @@ describe("<LegacyPortlet />", () => {
   });
 
   it("loads additional JS and CSS files after portlet content is retrieved", async () => {
-    const mockUpdateExtraFiles = jest
+    const mockUpdateExtraFiles = vi
       .spyOn(LegacyPortletHelper, "updateExtraFiles")
       .mockResolvedValue();
     const jsFiles = ["file1.js", "file2.js"];
@@ -129,16 +129,15 @@ describe("<LegacyPortlet />", () => {
     const generalErrorMsg = `An error occurred while displaying portlet ${portletUuid}`;
     const legacyButtonText = "legacy button";
 
-    const mockConsole = jest
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
+    const mockConsole = vi.spyOn(console, "error").mockImplementation(() => {});
 
     it("displays an alert if the legacy content request fails", async () => {
       mockConsole.mockClear();
       const contentError = "No Section Tree for this portlet";
-      jest
-        .spyOn(LegacyPortletHelper, "getPortletLegacyContent")
-        .mockRejectedValueOnce(contentError);
+      vi.spyOn(
+        LegacyPortletHelper,
+        "getPortletLegacyContent",
+      ).mockRejectedValueOnce(contentError);
 
       const { getByText } = renderLegacyPortlet();
       await waitFor(() => {

@@ -63,7 +63,7 @@ const renderClosedPortletsList = async (element: React.ReactElement) => {
 
 describe("<RestorePortletsTab />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows an error text if `getClosedPortlets` API throws an error", async () => {

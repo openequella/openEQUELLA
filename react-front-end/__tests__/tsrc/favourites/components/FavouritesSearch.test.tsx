@@ -63,7 +63,7 @@ const { mockDeleteFavouriteSearch } = mockApisForFavouriteSearches();
 
 describe("<FavouriteSearch />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should display title", () => {

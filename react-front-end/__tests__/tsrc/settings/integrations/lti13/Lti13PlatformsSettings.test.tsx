@@ -48,7 +48,7 @@ describe("Lti13PlatformsSettings", () => {
   });
 
   it("Should be able to disable platforms", async () => {
-    const onUpdatePlatform = jest.fn();
+    const onUpdatePlatform = vi.fn();
     const expectedStatus = [
       {
         platformId: canvas.platformId,
@@ -69,7 +69,7 @@ describe("Lti13PlatformsSettings", () => {
   });
 
   it("Should be able to enable platforms", async () => {
-    const onUpdateEnabledPlatforms = jest.fn();
+    const onUpdateEnabledPlatforms = vi.fn();
     const expectedStatus = [
       {
         platformId: blackboard.platformId,
@@ -97,7 +97,7 @@ describe("Lti13PlatformsSettings", () => {
   });
 
   it("Should be able to delete platforms", async () => {
-    const onDeletePlatforms = jest.fn().mockResolvedValue([
+    const onDeletePlatforms = vi.fn().mockResolvedValue([
       {
         id: moodle.platformId,
         status: 200,
@@ -110,7 +110,7 @@ describe("Lti13PlatformsSettings", () => {
       },
     ]);
     const { container, getByText } = await renderLti13PlatformsSettings(
-      jest.fn(),
+      vi.fn(),
       onDeletePlatforms,
     );
 

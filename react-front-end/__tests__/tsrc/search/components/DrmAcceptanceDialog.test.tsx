@@ -28,9 +28,9 @@ describe("<DrmAcceptanceDialog />", () => {
     render(
       <DrmAcceptanceDialog
         termsProvider={termsProvider}
-        onAccept={jest.fn()}
-        onAcceptCallBack={jest.fn()}
-        onReject={jest.fn()}
+        onAccept={vi.fn()}
+        onAcceptCallBack={vi.fn()}
+        onReject={vi.fn()}
         open
       />,
     );

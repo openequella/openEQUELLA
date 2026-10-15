@@ -69,10 +69,10 @@ const renderKeyResource = (
 };
 
 describe("<KeyResource/>", () => {
-  jest
-    .spyOn(DrmModule, "listDrmViolations")
-    .mockResolvedValue({ violation: DRM_VIOLATION });
-  jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+  vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+    violation: DRM_VIOLATION,
+  });
+  vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
   it("displays title if item has name", async () => {
     const { findByText } = renderKeyResource(normalKeyResource);

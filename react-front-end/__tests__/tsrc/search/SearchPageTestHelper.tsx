@@ -70,92 +70,84 @@ export const SORTORDER_SELECT_ID = "#sort-order-select";
  * like the clipboard and the `window.scrollTo` functionality.
  */
 export const mockCollaborators = () => {
-  // Charlie (mrblippy) tried mocking this using window.navigator.clipboard.writeText = jest.fn(),
+  // Charlie (mrblippy) tried mocking this using window.navigator.clipboard.writeText = vi.fn(),
   // but the navigator object is undefined
   Object.assign(navigator, {
     clipboard: {
-      writeText: jest.fn(),
+      writeText: vi.fn(),
     },
   });
 
-  window.scrollTo = jest.fn();
+  window.scrollTo = vi.fn();
 
-  jest
-    .spyOn(DrmModule, "listDrmViolations")
-    .mockResolvedValue({ violation: DRM_VIOLATION });
+  vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+    violation: DRM_VIOLATION,
+  });
 
   // Mock out a collaborator of SearchResult
-  jest
-    .spyOn(MimeTypesModule, "getMimeTypeDefaultViewerDetails")
-    .mockResolvedValue({
-      viewerId: "fancy",
-    } as OEQ.MimeType.MimeTypeViewerDetail);
+  vi.spyOn(
+    MimeTypesModule,
+    "getMimeTypeDefaultViewerDetails",
+  ).mockResolvedValue({
+    viewerId: "fancy",
+  } as OEQ.MimeType.MimeTypeViewerDetail);
 
   // Mock out collaborator which populates the Remote Search selector
-  jest
-    .spyOn(RemoteSearchModule, "getRemoteSearchesFromServer")
-    .mockResolvedValue(getRemoteSearchesFromServerResult);
+  vi.spyOn(RemoteSearchModule, "getRemoteSearchesFromServer").mockResolvedValue(
+    getRemoteSearchesFromServerResult,
+  );
 
-  jest.spyOn(FavouriteModule, "addFavouriteItem").mockResolvedValue({
+  vi.spyOn(FavouriteModule, "addFavouriteItem").mockResolvedValue({
     itemID: "abc",
     keywords: ["a", "b"],
     isAlwaysLatest: true,
     bookmarkID: 456,
   });
 
-  jest.spyOn(FavouriteModule, "deleteFavouriteItem").mockResolvedValue();
+  vi.spyOn(FavouriteModule, "deleteFavouriteItem").mockResolvedValue();
 
   return {
-    mockGetAdvancedSearchesFromServer: jest
+    mockGetAdvancedSearchesFromServer: vi
       .spyOn(AdvancedSearchModule, "getAdvancedSearchesFromServer")
       .mockResolvedValue(getAdvancedSearchesFromServerResult),
-    mockCollections: jest.spyOn(CollectionsModule, "collectionListSummary"),
-    mockListUsers: jest.spyOn(UserModule, "listUsers"),
-    mockCurrentUser: jest.spyOn(UserModule, "getCurrentUserDetails"),
-    mockListClassification: jest.spyOn(
-      SearchFacetsModule,
-      "listClassifications",
-    ),
-    mockSearch: jest.spyOn(SearchModule, "searchItems"),
-    mockImageGallerySearch: jest.spyOn(
-      GallerySearchModule,
-      "imageGallerySearch",
-    ),
-    mockVideoGallerySearch: jest.spyOn(
-      GallerySearchModule,
-      "videoGallerySearch",
-    ),
-    mockListImageGalleryClassifications: jest.spyOn(
+    mockCollections: vi.spyOn(CollectionsModule, "collectionListSummary"),
+    mockListUsers: vi.spyOn(UserModule, "listUsers"),
+    mockCurrentUser: vi.spyOn(UserModule, "getCurrentUserDetails"),
+    mockListClassification: vi.spyOn(SearchFacetsModule, "listClassifications"),
+    mockSearch: vi.spyOn(SearchModule, "searchItems"),
+    mockImageGallerySearch: vi.spyOn(GallerySearchModule, "imageGallerySearch"),
+    mockVideoGallerySearch: vi.spyOn(GallerySearchModule, "videoGallerySearch"),
+    mockListImageGalleryClassifications: vi.spyOn(
       GallerySearchModule,
       "listImageGalleryClassifications",
     ),
-    mockListVideoGalleryClassifications: jest.spyOn(
+    mockListVideoGalleryClassifications: vi.spyOn(
       GallerySearchModule,
       "listVideoGalleryClassifications",
     ),
-    mockSearchSettings: jest.spyOn(
+    mockSearchSettings: vi.spyOn(
       SearchSettingsModule,
       "getSearchSettingsFromServer",
     ),
-    mockConvertParamsToSearchOptions: jest.spyOn(
+    mockConvertParamsToSearchOptions: vi.spyOn(
       SearchPageHelper,
       "generateSearchPageOptionsFromLocation",
     ),
-    mockMimeTypeFilters: jest
+    mockMimeTypeFilters: vi
       .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
       .mockResolvedValue(getMimeTypeFilters),
-    mockSaveDataToLocalStorage: jest
+    mockSaveDataToLocalStorage: vi
       .spyOn(BrowserStorageModule, "saveDataToStorage")
-      .mockImplementation(jest.fn),
-    mockReadDataFromLocalStorage: jest.spyOn(
+      .mockImplementation(vi.fn),
+    mockReadDataFromLocalStorage: vi.spyOn(
       BrowserStorageModule,
       "readDataFromStorage",
     ),
-    mockGetAdvancedSearchByUuid: jest.spyOn(
+    mockGetAdvancedSearchByUuid: vi.spyOn(
       AdvancedSearchModule,
       "getAdvancedSearchByUuid",
     ),
-    mockAddFavouriteSearch: jest
+    mockAddFavouriteSearch: vi
       .spyOn(FavouriteModule, "addFavouriteSearch")
       .mockResolvedValue({
         id: 123,
@@ -232,12 +224,12 @@ export const renderSearchPage = async (
       >
         <AppContext.Provider
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser,
           }}
         >
-          <SearchPage updateTemplate={jest.fn()} />
+          <SearchPage updateTemplate={vi.fn()} />
         </AppContext.Provider>
       </DataMemoryRouter>
     </ThemeProvider>,
@@ -462,7 +454,7 @@ export const changeQuery = async (
   wildcardMode: boolean = true,
 ) => {
   const fakeTimerUser = userEvent.setup({
-    advanceTimers: jest.advanceTimersByTime,
+    advanceTimers: vi.advanceTimersByTime,
   });
 
   if (!wildcardMode) {
@@ -477,7 +469,7 @@ export const changeQuery = async (
 
   await fakeTimerUser.type(queryBar, query);
   await act(async () => {
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
   });
 
   await waitFor(() => {

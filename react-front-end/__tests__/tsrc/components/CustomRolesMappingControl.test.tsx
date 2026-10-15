@@ -45,7 +45,7 @@ describe("CustomRolesMappingControl", () => {
     const guest = "Guest";
     const expectedResult = new Map().set(guest, SET.singleton(roles[0].id));
     const selectedRoleName = roles[0].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -62,7 +62,7 @@ describe("CustomRolesMappingControl", () => {
   });
 
   it("Should be able to remove the custom role row when user delete the last custom role", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -83,7 +83,7 @@ describe("CustomRolesMappingControl", () => {
       systemAdmin,
       SET.fromArray(S.Eq)([roles[0].id, roles[1].id]),
     );
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const renderResult = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -104,7 +104,7 @@ describe("CustomRolesMappingControl", () => {
 
   it("Should be able to add a oEQ role", async () => {
     const selectedRoleName = roles[0].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -126,7 +126,7 @@ describe("CustomRolesMappingControl", () => {
       SET.fromArray(S.Eq)([roles[0].id, roles[1].id]),
     );
     const selectedRoleName = roles[1].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,

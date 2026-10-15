@@ -42,12 +42,12 @@ import { buildLocation } from "../RouterTestHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
 describe("newSearchQueryToSearchOptions", () => {
-  const mockedResolvedUser = jest.spyOn(UserModule, "resolveUsers");
-  const mockedCollectionListSummary = jest.spyOn(
+  const mockedResolvedUser = vi.spyOn(UserModule, "resolveUsers");
+  const mockedCollectionListSummary = vi.spyOn(
     CollectionsModule,
     "collectionListSummary",
   );
-  const mockGetMimeTypeFiltersFromServer = jest.spyOn(
+  const mockGetMimeTypeFiltersFromServer = vi.spyOn(
     SearchFilterSettingsModule,
     "getMimeTypeFiltersFromServer",
   );
@@ -59,7 +59,7 @@ describe("newSearchQueryToSearchOptions", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should convert query string to searchOptions", async () => {
@@ -148,14 +148,15 @@ describe("convertParamsToSearchOptions", () => {
 });
 
 describe("legacyQueryStringToSearchOptions", () => {
-  const mockedResolvedUser = jest.spyOn(UserModule, "resolveUsers");
-  const mockedCollectionListSummary = jest.spyOn(
+  const mockedResolvedUser = vi.spyOn(UserModule, "resolveUsers");
+  const mockedCollectionListSummary = vi.spyOn(
     CollectionsModule,
     "collectionListSummary",
   );
-  jest
-    .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
-    .mockResolvedValue(getMimeTypeFilters);
+  vi.spyOn(
+    SearchFilterSettingsModule,
+    "getMimeTypeFiltersFromServer",
+  ).mockResolvedValue(getMimeTypeFilters);
   const defaultConvertedSearchOptions = {
     ...defaultSearchPageOptions,
     rawMode: true,
@@ -295,7 +296,7 @@ describe("generateQueryStringFromSearchPageOptions", () => {
 describe("builderOpenSummaryPageHandler", () => {
   const UUID = "369c92fa-ae59-4845-957d-8fcaa22c15e3";
   const VERSION = 1;
-  const navigate = jest.fn();
+  const navigate = vi.fn();
 
   it("build URLS and onClick handlers for normal pages", () => {
     const { url } = buildOpenSummaryPageHandler(UUID, VERSION, navigate);

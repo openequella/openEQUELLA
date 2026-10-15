@@ -58,7 +58,7 @@ const renderSearch = async ({
   const page = render(
     <MemoryRouter initialEntries={queryString ? [queryString] : undefined}>
       <Search
-        updateTemplate={jest.fn()}
+        updateTemplate={vi.fn()}
         listModeSearchProvider={listModeSearchProvider}
       >
         <div />
@@ -79,7 +79,7 @@ describe("performing general tasks", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("retrieves Search settings", () => {
@@ -101,7 +101,7 @@ describe("performing general tasks", () => {
 
 describe("conversion of parameters to SearchPageOptions", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   const searchPageOptions: SearchPageOptions = {
@@ -119,11 +119,11 @@ describe("conversion of parameters to SearchPageOptions", () => {
 
 describe("custom listModeSearchProvider", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("uses custom searchItemsProvider when provided", async () => {
-    const customSearch = jest.fn().mockResolvedValue(getSearchResult);
+    const customSearch = vi.fn().mockResolvedValue(getSearchResult);
 
     await renderSearch({ listModeSearchProvider: customSearch });
     expect(customSearch).toHaveBeenCalledTimes(1);

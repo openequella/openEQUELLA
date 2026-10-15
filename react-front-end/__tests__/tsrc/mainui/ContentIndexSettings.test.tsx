@@ -31,7 +31,7 @@ import { languageStrings } from "../../../tsrc/util/langstrings";
  * Mock NavigationGuard as there is no need to include it in this test.
  */
 
-jest.mock("../../../tsrc/components/NavigationGuard", () => ({
+vi.mock("../../../tsrc/components/NavigationGuard", () => ({
   NavigationGuard: (_: NavigationGuardProps) => {
     return <div />;
   },
@@ -41,15 +41,16 @@ describe("Content Index Settings Page", () => {
   const defaultVals = SearchSettingsModule.defaultSearchSettings;
   const contentIndexSettingsStrings =
     languageStrings.settings.searching.contentIndexSettings;
-  jest
-    .spyOn(SearchSettingsModule, "getSearchSettingsFromServer")
-    .mockImplementation(() =>
-      Promise.resolve(SearchSettingsModule.defaultSearchSettings),
-    );
+  vi.spyOn(
+    SearchSettingsModule,
+    "getSearchSettingsFromServer",
+  ).mockImplementation(() =>
+    Promise.resolve(SearchSettingsModule.defaultSearchSettings),
+  );
 
   let page: RenderResult;
   beforeEach(async () => {
-    page = render(<ContentIndexSettings updateTemplate={jest.fn()} />);
+    page = render(<ContentIndexSettings updateTemplate={vi.fn()} />);
   });
 
   it("Should fetch the search settings on page load", () => {

@@ -43,12 +43,12 @@ export const renderDashboardPage = async (
     <MemoryRouter>
       <AppContext.Provider
         value={{
-          appErrorHandler: jest.fn(),
-          refreshUser: jest.fn(),
+          appErrorHandler: vi.fn(),
+          refreshUser: vi.fn(),
           currentUser,
         }}
       >
-        <Dashboard updateTemplate={jest.fn()} />
+        <Dashboard updateTemplate={vi.fn()} />
       </AppContext.Provider>
     </MemoryRouter>,
   );
@@ -87,17 +87,17 @@ export interface MockDashboardApis {
  */
 export const mockDashboardPageApis = (): MockDashboardApis => {
   return {
-    mockGetDashboardDetails: jest.spyOn(DashboardModule, "getDashboardDetails"),
-    mockUpdatePortletPreference: jest
+    mockGetDashboardDetails: vi.spyOn(DashboardModule, "getDashboardDetails"),
+    mockUpdatePortletPreference: vi
       .spyOn(DashboardModule, "updatePortletPreference")
       .mockResolvedValue(undefined),
-    mockDeletePortlet: jest
+    mockDeletePortlet: vi
       .spyOn(DashboardModule, "deletePortlet")
       .mockResolvedValue(undefined),
-    mockGetCreatePortletAcl: jest
+    mockGetCreatePortletAcl: vi
       .spyOn(SecurityModule, "hasCreatePortletACL")
       .mockResolvedValue(E.right(true)),
-    mockGetCreatablePortlets: jest
+    mockGetCreatablePortlets: vi
       .spyOn(DashboardModule, "getCreatablePortlets")
       .mockResolvedValue(creatablePortletTypes),
   };

@@ -74,7 +74,7 @@ describe("<IPV4CIDRInput />", () => {
   });
 
   it("should be able to return the result if user complete all inputs", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const expectedResult = "192.168.1.1/24";
     const { container } = renderIPV4CIDRInput(onChange);
 
@@ -90,7 +90,7 @@ describe("<IPV4CIDRInput />", () => {
   });
 
   it("should still be able to return the result if netmask is empty", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const expectedResult = "193.169.2.2/32";
     const { container } = renderIPV4CIDRInput(onChange);
 

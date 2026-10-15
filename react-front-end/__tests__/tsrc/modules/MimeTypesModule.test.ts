@@ -24,7 +24,7 @@ import {
   splitMimeType,
 } from "../../../tsrc/modules/MimeTypesModule";
 
-jest.mock("@openequella/rest-api-client");
+vi.mock("@openequella/rest-api-client");
 const mockedGetViewersForMimeType = OEQ.MimeType
   .getViewersForMimeType as jest.Mock<
   Promise<OEQ.MimeType.MimeTypeViewerConfiguration>

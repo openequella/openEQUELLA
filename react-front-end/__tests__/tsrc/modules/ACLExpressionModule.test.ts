@@ -376,7 +376,7 @@ describe("ACLExpressionModule", () => {
         ...aclExpression,
         children: [child1, child2],
       };
-      const logWarning = jest.fn();
+      const logWarning = vi.fn();
       global.console.warn = logWarning;
 
       const find = pipe(newACLExpression, getACLExpressionById("test"));

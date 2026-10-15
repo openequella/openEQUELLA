@@ -25,16 +25,16 @@ import { languageStrings } from "../../../../tsrc/util/langstrings";
 describe("<WizardSimpleTermSelector/>", () => {
   // WizardSimpleTermSelector uses a debounce, so we need to be able to advanced
   // the timer to trigger a search.
-  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
   const label = languageStrings.termSelector.placeholder;
-  const termProvider = jest.fn().mockResolvedValue({
+  const termProvider = vi.fn().mockResolvedValue({
     start: 0,
     length: 6,
     available: 6,
     results: mockedTaxonomyTerms,
   });
-  const onSelect = jest.fn();
+  const onSelect = vi.fn();
 
   const renderWizardSimpleTermSelector = (
     isAllowMultiple: boolean = false,
@@ -57,17 +57,17 @@ describe("<WizardSimpleTermSelector/>", () => {
   const searchTerms = async (input: HTMLElement, query: string) =>
     await act(async () => {
       await user.type(input, query);
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
 
   beforeEach(() => {
     // WizardSimpleTermSelector uses a debounce, so we need to be able to advanced
     // the timer to trigger a search.
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it("debounces the search", async () => {

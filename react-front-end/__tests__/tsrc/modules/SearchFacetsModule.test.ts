@@ -50,11 +50,12 @@ const CATEGORIES_KEYWORD: OEQ.SearchFacets.Facet[] = [
   { term: "keyword3", count: 303 },
 ];
 
-jest
-  .spyOn(FacetedSearchSettingsModule, "getFacetsFromServer")
-  .mockResolvedValue([CLASSIFICATION_SUBJECT, CLASSIFICATION_KEYWORD]);
+vi.spyOn(FacetedSearchSettingsModule, "getFacetsFromServer").mockResolvedValue([
+  CLASSIFICATION_SUBJECT,
+  CLASSIFICATION_KEYWORD,
+]);
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", () => {
   // We only want to mock module 'Search' because mocking the whole module will break Runtypes.
   const restModule: typeof OEQ = jest.requireActual(
     "@openequella/rest-api-client",
@@ -62,7 +63,7 @@ jest.mock("@openequella/rest-api-client", () => {
   return {
     ...restModule,
     SearchFacets: {
-      searchFacets: jest.fn(),
+      searchFacets: vi.fn(),
     },
   };
 });

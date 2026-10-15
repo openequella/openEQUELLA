@@ -26,8 +26,8 @@ import { languageStrings } from "../../../../tsrc/util/langstrings";
 import { getMuiButtonByText, getMuiTextField } from "../../MuiQueries";
 
 describe("<FavouriteSearchDialog/>", () => {
-  const closeDialog = jest.fn();
-  const onConfirm = jest.fn().mockImplementation(() => Promise.resolve());
+  const closeDialog = vi.fn();
+  const onConfirm = vi.fn().mockImplementation(() => Promise.resolve());
   const commonProps: FavouriteSearchDialogProps = {
     open: true,
     closeDialog,

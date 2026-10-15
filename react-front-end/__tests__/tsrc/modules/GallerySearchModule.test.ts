@@ -39,8 +39,8 @@ import {
 } from "../../../tsrc/modules/SearchModule";
 import { expectRight } from "../FpTsMatchers";
 
-jest.mock("@openequella/rest-api-client");
-jest.mock("../../../tsrc/modules/SearchModule");
+vi.mock("@openequella/rest-api-client");
+vi.mock("../../../tsrc/modules/SearchModule");
 
 const mockListMimeTypes = OEQ.MimeType.listMimeTypes as jest.Mock<
   Promise<OEQ.MimeType.MimeTypeEntry[]>
@@ -265,7 +265,7 @@ describe("buildGallerySearchResultItem", () => {
   });
 
   it("will log and prune any problematic 'additional' attachments", () => {
-    const consoleSpy = jest.spyOn(global.console, "warn");
+    const consoleSpy = vi.spyOn(global.console, "warn");
     const [a1, a2, a3] = searchItem.attachments!;
     // The second attachment would be the first 'additional' item - so let's mess with it
     a2.mimeType = undefined;
@@ -324,7 +324,7 @@ describe("imageGallerySearch", () => {
     corruptResponse.results[2].attachments = undefined;
     mockSearchItems.mockResolvedValue(corruptResponse);
 
-    const consoleSpy = jest.spyOn(global.console, "error");
+    const consoleSpy = vi.spyOn(global.console, "error");
 
     const result = await imageGallerySearch(
       defaultSearchOptions,

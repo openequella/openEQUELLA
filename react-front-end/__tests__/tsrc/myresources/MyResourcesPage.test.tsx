@@ -134,12 +134,12 @@ describe("<MyResourcesPage/>", () => {
         <MemoryRouter initialEntries={[initialEntry]}>
           <AppContext.Provider
             value={{
-              refreshUser: jest.fn(),
-              appErrorHandler: jest.fn(),
+              refreshUser: vi.fn(),
+              appErrorHandler: vi.fn(),
               currentUser,
             }}
           >
-            <MyResourcesPage updateTemplate={jest.fn()} />
+            <MyResourcesPage updateTemplate={vi.fn()} />
           </AppContext.Provider>
         </MemoryRouter>
       </ThemeProvider>,
@@ -291,11 +291,12 @@ describe("<MyResourcesPage/>", () => {
     const renderWithViewerConfiguration = async (
       viewerConfig: ViewerConfig,
     ) => {
-      jest
-        .spyOn(MyResourcesPageHelper, "getScrapbookViewerConfig")
-        .mockReturnValueOnce(
-          TE.right<string, O.Option<ViewerConfig>>(O.of(viewerConfig)),
-        );
+      vi.spyOn(
+        MyResourcesPageHelper,
+        "getScrapbookViewerConfig",
+      ).mockReturnValueOnce(
+        TE.right<string, O.Option<ViewerConfig>>(O.of(viewerConfig)),
+      );
       searchPromise.mockResolvedValueOnce(getScrapbookItemSearchResult());
       return await renderMyResourcesPage("Scrapbook");
     };
@@ -328,7 +329,7 @@ describe("<MyResourcesPage/>", () => {
     );
 
     it("supports editing a Scrapbook", async () => {
-      const openLegacyFileEditingPage = jest
+      const openLegacyFileEditingPage = vi
         .spyOn(ScrapbookModule, "openLegacyFileEditingPage")
         .mockImplementationOnce(() => Promise.resolve());
 
@@ -343,7 +344,7 @@ describe("<MyResourcesPage/>", () => {
     });
 
     it("supports deleting a Scrapbook", async () => {
-      const deleteScrapbook = jest
+      const deleteScrapbook = vi
         .spyOn(ScrapbookModule, "deleteScrapbook")
         .mockImplementationOnce(() => Promise.resolve());
 
@@ -394,7 +395,7 @@ describe("<MyResourcesPage/>", () => {
     ])(
       "opens a new tab to view a %s Scrapbook",
       async (_: string, url: string, scrapbookTitle: string) => {
-        const mockWindowOpen = jest
+        const mockWindowOpen = vi
           .spyOn(window, "open")
           .mockReturnValueOnce(global.window);
 
@@ -575,8 +576,7 @@ describe("<MyResourcesPage/>", () => {
     });
 
     it("uses the sort order and statuses from searchOptions", async () => {
-      jest
-        .spyOn(UserModule, "resolveUsers")
+      vi.spyOn(UserModule, "resolveUsers")
         // UserModuleMock.users[0] matches the owner.id in the `searchOptions` below.
         .mockResolvedValue([UserModuleMock.users[0]]);
 

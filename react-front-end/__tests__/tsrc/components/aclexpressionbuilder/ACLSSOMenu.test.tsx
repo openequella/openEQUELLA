@@ -35,7 +35,7 @@ describe("<ACLSSOMenu />", () => {
 
   it("displays the SSO select", async () => {
     const { findByText } = renderACLSSOMenu({
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       getSSOTokens: getTokens,
     });
 
@@ -46,7 +46,7 @@ describe("<ACLSSOMenu />", () => {
 
   it("displays the not found error message if no SSO tokens can be found", async () => {
     const { queryByText, findByText } = renderACLSSOMenu({
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       getSSOTokens: () => Promise.resolve([]),
     });
 
@@ -60,7 +60,7 @@ describe("<ACLSSOMenu />", () => {
   it("displays the failed error message if failed to get SSO tokens", async () => {
     const failedMessage = "test failed message";
     const { queryByText, findByText } = renderACLSSOMenu({
-      onChange: jest.fn(),
+      onChange: vi.fn(),
       getSSOTokens: () => Promise.reject(failedMessage),
     });
 

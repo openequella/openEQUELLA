@@ -19,7 +19,7 @@ import { render } from "@testing-library/react";
 import * as NavigationGuardModule from "../../../tsrc/components/NavigationGuard";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
-const mockBlockNavigationWithBrowser = jest.spyOn(
+const mockBlockNavigationWithBrowser = vi.spyOn(
   NavigationGuardModule,
   "blockNavigationWithBrowser",
 );

@@ -17,14 +17,14 @@
  */
 import * as LegacySelectionSessionModule from "../../tsrc/modules/LegacySelectionSessionModule";
 
-export const mockGlobalCourseList = jest.spyOn(
+export const mockGlobalCourseList = vi.spyOn(
   LegacySelectionSessionModule,
   "getGlobalCourseList",
 );
 
 const basicCourseList = {
-  updateCourseList: jest.fn(),
-  prepareDraggableAndBind: jest.fn(),
+  updateCourseList: vi.fn(),
+  prepareDraggableAndBind: vi.fn(),
   newSearchPageItemClass: "SearchPage-Item",
   newSearchPageAttachmentClass: "SearchPage-Attachment",
 };

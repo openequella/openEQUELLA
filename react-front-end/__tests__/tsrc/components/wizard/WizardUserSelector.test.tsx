@@ -27,7 +27,7 @@ describe("<WizardUserSelector/>", () => {
       <WizardUserSelector
         groupFilter={new Set()}
         multiple
-        onChange={jest.fn()}
+        onChange={vi.fn()}
         users={new Set([testUser.id])}
         mandatory={false}
         resolveUsersProvider={UserModuleMock.resolveUsers}

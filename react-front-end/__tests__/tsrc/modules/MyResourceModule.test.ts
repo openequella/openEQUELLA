@@ -23,14 +23,14 @@ import {
 import { getMyResourceCategories } from "../../../tsrc/modules/MyResourceModule";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", () => {
   const restModule: typeof OEQ = jest.requireActual(
     "@openequella/rest-api-client",
   );
   return {
     ...restModule,
     MyResource: {
-      getMyResourceCategories: jest.fn(),
+      getMyResourceCategories: vi.fn(),
     },
   };
 });

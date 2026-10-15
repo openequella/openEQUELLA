@@ -118,7 +118,7 @@ const defaultCollectionPrivileges = [OEQ.Acl.ACL_SEARCH_COLLECTION];
 
 describe("<SearchPage/>", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("Add and remove favourite Item,", () => {
@@ -325,7 +325,7 @@ describe("<SearchPage/>", () => {
 
   describe("Copy and share search", () => {
     it("should copy a search link to clipboard, and show a snackbar", async () => {
-      const mockClipboard = jest
+      const mockClipboard = vi
         .spyOn(navigator.clipboard, "writeText")
         .mockResolvedValueOnce();
 
@@ -606,7 +606,7 @@ describe("<SearchPage/>", () => {
 
   describe("Refine search by Collections", () => {
     it("should retrieve collections when the page is opened", async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       await renderSearchPage();
       expect(mockCollections).toHaveBeenCalledTimes(1);
       expect(mockCollections).toHaveBeenCalledWith(defaultCollectionPrivileges);
@@ -824,12 +824,12 @@ describe("<SearchPage/>", () => {
 
   describe("Search query", () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.runOnlyPendingTimers();
-      jest.useRealTimers();
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
     });
 
     it("should support debounce query search and display search results", async () => {

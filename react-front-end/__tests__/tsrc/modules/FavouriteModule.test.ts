@@ -27,17 +27,17 @@ import {
 import { SearchOptions } from "../../../tsrc/modules/SearchModule";
 import { getFavouriteSearchesResp } from "../../../__mocks__/getFavouriteSearchesResp";
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", () => {
   const restModule: typeof OEQ = jest.requireActual(
     "@openequella/rest-api-client",
   );
   return {
     ...restModule,
     Search: {
-      search: jest.fn(),
+      search: vi.fn(),
     },
     Favourite: {
-      searchFavouriteSearches: jest.fn(),
+      searchFavouriteSearches: vi.fn(),
     },
   };
 });

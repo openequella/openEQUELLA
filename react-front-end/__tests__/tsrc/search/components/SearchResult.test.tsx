@@ -68,7 +68,7 @@ import {
   withIntegId,
 } from "../../RenderDataHelper";
 
-const defaultViewerPromise = jest
+const defaultViewerPromise = vi
   .spyOn(MimeTypesModule, "getMimeTypeDefaultViewerDetails")
   .mockResolvedValue({
     viewerId: "fancy",
@@ -335,7 +335,7 @@ describe("<SearchResult/>", () => {
   });
 
   it("supports custom handler for clicking the title", async () => {
-    const customHandler = jest.fn();
+    const customHandler = vi.fn();
     const item = mockData.basicSearchObj;
 
     const { getByText } = await renderSearchResultWithConfig({
@@ -394,22 +394,22 @@ describe("<SearchResult/>", () => {
     });
 
     afterEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
-    const mockSelectResourceForCourseList = jest.spyOn(
+    const mockSelectResourceForCourseList = vi.spyOn(
       LegacySelectionSessionModule,
       "selectResourceForCourseList",
     );
     mockSelectResourceForCourseList.mockResolvedValue();
 
-    const mockSelectResourceForSelectOrAdd = jest.spyOn(
+    const mockSelectResourceForSelectOrAdd = vi.spyOn(
       LegacySelectionSessionModule,
       "selectResourceForSelectOrAdd",
     );
     mockSelectResourceForSelectOrAdd.mockResolvedValue();
 
-    const mockSelectResourceForSkinny = jest.spyOn(
+    const mockSelectResourceForSkinny = vi.spyOn(
       LegacySelectionSessionModule,
       "selectResourceForSkinny",
     );
@@ -617,10 +617,10 @@ describe("<SearchResult/>", () => {
   });
 
   describe("DRM support", () => {
-    jest
-      .spyOn(DrmModule, "listDrmViolations")
-      .mockResolvedValue({ violation: DRM_VIOLATION });
-    jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+    vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+      violation: DRM_VIOLATION,
+    });
+    vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
     it.each([
       [

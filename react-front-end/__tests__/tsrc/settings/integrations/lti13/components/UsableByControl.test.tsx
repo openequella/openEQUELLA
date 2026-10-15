@@ -32,7 +32,7 @@ describe("<UsableControl />", () => {
     const { findByText } = renderUsableByControl({
       aclEntityResolversProvider: defaultACLEntityResolvers,
       value: aclEveryone,
-      onChange: jest.fn(),
+      onChange: vi.fn(),
     });
 
     const aclExpressionString = await findByText(aclEveryoneInfix);

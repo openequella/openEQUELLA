@@ -36,13 +36,13 @@ import { languageStrings } from "../../../../tsrc/util/langstrings";
 const { end: endLabel, start: startLabel } =
   languageStrings.favourites.favouritesSearch.searchCriteriaLabels;
 
-jest
-  .spyOn(HierarchyModule, "getHierarchyDetails")
-  .mockImplementation(getHierarchyDetails);
+vi.spyOn(HierarchyModule, "getHierarchyDetails").mockImplementation(
+  getHierarchyDetails,
+);
 
-jest
-  .spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid")
-  .mockResolvedValue(getAdvancedSearchDefinition);
+vi.spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid").mockResolvedValue(
+  getAdvancedSearchDefinition,
+);
 
 describe("stringifySearchOptions", () => {
   const { compoundUuid: hierarchyUuid, name: hierarchyName } =

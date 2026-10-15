@@ -57,13 +57,13 @@ export interface MockDashboardEditorApiSpies {
  * @returns An object containing spies for the mocked API calls.
  */
 export const mockDashboardEditorApis = (): MockDashboardEditorApiSpies => ({
-  mockUpdateDashboardLayout: jest
+  mockUpdateDashboardLayout: vi
     .spyOn(DashboardModule, "updateDashboardLayout")
     .mockResolvedValue(undefined),
-  mockUpdatePortletPreference: jest
+  mockUpdatePortletPreference: vi
     .spyOn(DashboardModule, "updatePortletPreference")
     .mockResolvedValue(undefined),
-  mockGetClosedPortlets: jest
+  mockGetClosedPortlets: vi
     .spyOn(DashboardModule, "getClosedPortlets")
     .mockResolvedValue(getClosedPortletsRes),
 });
@@ -79,22 +79,20 @@ const renderWithDashboardPageContext = (
   children: React.ReactNode,
   dashboardDetails?: OEQ.Dashboard.DashboardDetails,
 ) => {
-  const mockRefreshDashboard = jest
-    .fn()
-    .mockReturnValue(() => Promise.resolve());
+  const mockRefreshDashboard = vi.fn().mockReturnValue(() => Promise.resolve());
 
-  const mockRestorePortlet = jest.fn();
+  const mockRestorePortlet = vi.fn();
 
   const renderResult = render(
     <DashboardPageContext.Provider
       value={{
         dashboardDetails,
         refreshDashboard: mockRefreshDashboard,
-        minimisePortlet: jest.fn(),
-        closePortlet: jest.fn(),
-        deletePortlet: jest.fn(),
+        minimisePortlet: vi.fn(),
+        closePortlet: vi.fn(),
+        deletePortlet: vi.fn(),
         restorePortlet: mockRestorePortlet,
-        scrollToRestoredPortletAndReset: jest.fn(),
+        scrollToRestoredPortletAndReset: vi.fn(),
       }}
     >
       {children}
@@ -110,7 +108,7 @@ const renderWithDashboardPageContext = (
  * @returns An object containing render result, helper functions and the `userEvent` instance
  */
 export const renderDashboardEditor = () => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const defaultProps: DashboardEditorProps = {
     onClose,
     creatablePortletTypes,
@@ -171,7 +169,7 @@ export const renderDashboardLayout = (
 export const renderDashboardLayoutSelector = (
   value?: OEQ.Dashboard.DashboardLayout,
 ) => {
-  const onChange = jest.fn();
+  const onChange = vi.fn();
   const renderResult = render(
     <DashboardLayoutSelector value={value} onChange={onChange} />,
   );

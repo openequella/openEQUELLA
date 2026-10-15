@@ -26,7 +26,7 @@ import { mockedAdvancedSearchCriteria } from "../../../__mocks__/WizardHelper.mo
 import type { SelectedCategories } from "../../../tsrc/modules/SearchFacetsModule";
 import * as SearchModule from "../../../tsrc/modules/SearchModule";
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", () => {
   // We only want to mock module 'Search' because mocking the whole module
   // will break Runtypes.
   const restModule: typeof OEQ = jest.requireActual(
@@ -35,8 +35,8 @@ jest.mock("@openequella/rest-api-client", () => {
   return {
     ...restModule,
     Search: {
-      search: jest.fn(),
-      searchWithAdvancedParams: jest.fn(),
+      search: vi.fn(),
+      searchWithAdvancedParams: vi.fn(),
     },
   };
 });

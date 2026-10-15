@@ -48,7 +48,7 @@ mockRoleAndGroupApis();
 describe("EditLti13Platform", () => {
   it("loads the existing platform by platformID from URL", async () => {
     const expectedPlatform = platforms[2];
-    const updatePlatform = jest.fn();
+    const updatePlatform = vi.fn();
 
     const renderResult = await renderEditLti13Platform(
       {
@@ -124,7 +124,7 @@ describe("EditLti13Platform", () => {
   );
 
   it("execute rotateKeyPair function if user confirm the rotate key pair action", async () => {
-    const rotateKeyPair = jest.fn();
+    const rotateKeyPair = vi.fn();
 
     const { getByText, getByRole } = await renderEditLti13Platform(
       {
@@ -160,7 +160,7 @@ describe("EditLti13Platform", () => {
   ])(
     "decodes %s from the URL and renders the edit page",
     async (_, encodedPlatformId, expectedPlatformId) => {
-      const getPlatform = jest.fn().mockResolvedValue(platforms[0]);
+      const getPlatform = vi.fn().mockResolvedValue(platforms[0]);
 
       const { findByText } = await renderEditLti13Platform(
         {

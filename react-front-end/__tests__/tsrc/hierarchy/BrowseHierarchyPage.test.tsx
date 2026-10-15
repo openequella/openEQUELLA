@@ -31,15 +31,15 @@ import BrowseHierarchyPage from "../../../tsrc/hierarchy/BrowseHierarchyPage";
 import "@testing-library/jest-dom";
 import { selectHierarchy } from "./HierarchyTestHelper";
 
-jest.mock("../../../tsrc/modules/HierarchyModule", () => ({
-  getRootHierarchies: jest.fn(getRootHierarchies),
-  getSubHierarchies: jest.fn(getSubHierarchies),
+vi.mock("../../../tsrc/modules/HierarchyModule", () => ({
+  getRootHierarchies: vi.fn(getRootHierarchies),
+  getSubHierarchies: vi.fn(getSubHierarchies),
 }));
 
 const renderBrowseHierarchyPage = async (): Promise<RenderResult> => {
   const result = render(
     <MemoryRouter>
-      <BrowseHierarchyPage updateTemplate={jest.fn()} />
+      <BrowseHierarchyPage updateTemplate={vi.fn()} />
     </MemoryRouter>,
   );
   await result.findByText(rootHierarchies[0].name!);

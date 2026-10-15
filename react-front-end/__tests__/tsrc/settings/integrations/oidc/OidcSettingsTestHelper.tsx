@@ -63,7 +63,7 @@ export const renderOidcSettings = async (
     updateTemplate: () => {},
   };
 
-  const getOidcSettings = jest.spyOn(OidcModule, "getOidcSettings");
+  const getOidcSettings = vi.spyOn(OidcModule, "getOidcSettings");
   if (initialSettings) {
     getOidcSettings.mockResolvedValueOnce(initialSettings);
   } else {
