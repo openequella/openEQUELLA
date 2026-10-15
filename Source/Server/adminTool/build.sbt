@@ -30,7 +30,7 @@ libraryDependencies ++= Seq(
   "com.softwaremill.sttp.client3" %% "core"  % sttpVersion,
   "com.softwaremill.sttp.client3" %% "circe" % sttpVersion,
   // Circe generic for decoding REST JSON responses
-  "io.circe" %% "circe-generic" % "0.14.16"
+  "io.circe" %% "circe-generic" % "0.14.17"
 )
 
 (run / fork) := true
