@@ -27,10 +27,8 @@ import {
 import { SearchOptions } from "../../../tsrc/modules/SearchModule";
 import { getFavouriteSearchesResp } from "../../../__mocks__/getFavouriteSearchesResp";
 
-vi.mock("@openequella/rest-api-client", () => {
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     Search: {

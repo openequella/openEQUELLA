@@ -55,11 +55,9 @@ vi.spyOn(FacetedSearchSettingsModule, "getFacetsFromServer").mockResolvedValue([
   CLASSIFICATION_KEYWORD,
 ]);
 
-vi.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
   // We only want to mock module 'Search' because mocking the whole module will break Runtypes.
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     SearchFacets: {
