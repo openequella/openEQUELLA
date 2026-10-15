@@ -175,3 +175,16 @@ exports.getCollectionMap = [
   },
   exports.VIDEOS,
 ];
+
+/**
+ * Mock of `findCollectionsByUuids` which finds Collections in `getCollectionMap`.
+ *
+ * @param {string[]} collectionUuids UUIDs of the Collections to find.
+ * @returns The matching Collections, or `undefined` if none could be found.
+ */
+exports.findCollectionsByUuids = async (collectionUuids) => {
+  const found = exports.getCollectionMap.filter(({ uuid }) =>
+    collectionUuids.includes(uuid),
+  );
+  return found.length > 0 ? found : undefined;
+};

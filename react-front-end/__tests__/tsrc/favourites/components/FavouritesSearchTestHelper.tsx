@@ -33,17 +33,12 @@ import {
   render,
   RenderResult,
 } from "@testing-library/react";
-import { getCollectionMap } from "../../../../__mocks__/getCollectionsResp";
 import { getHierarchyDetails } from "../../../../__mocks__/Hierarchy.mock";
-import { getMimeTypeFilters } from "../../../../__mocks__/MimeTypeFilter.mock";
-import * as UserModuleMock from "../../../../__mocks__/UserModule.mock";
 import * as AdvancedSearchModule from "../../../../tsrc/modules/AdvancedSearchModule";
-import * as CollectionsModule from "../../../../tsrc/modules/CollectionsModule";
 import * as HierarchyModule from "../../../../tsrc/modules/HierarchyModule";
-import * as SearchFilterSettingsModule from "../../../../tsrc/modules/SearchFilterSettingsModule";
-import * as UserModule from "../../../../tsrc/modules/UserModule";
 import * as FavouriteModule from "../../../../tsrc/modules/FavouriteModule";
 import { updateMockGetBaseUrl } from "../../BaseUrlHelper";
+import { mockSearchOptionLookups } from "../../SearchOptionLookupsHelper";
 
 const {
   searchCriteria: searchCriteriaLabels,
@@ -68,16 +63,7 @@ export const mockApisForFavouriteSearches = (): {
   vi.spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid").mockResolvedValue(
     getAdvancedSearchDefinition,
   );
-  vi.spyOn(UserModule, "resolveUsers").mockResolvedValue([
-    UserModuleMock.users[0],
-  ]);
-  vi.spyOn(CollectionsModule, "collectionListSummary").mockResolvedValue(
-    getCollectionMap,
-  );
-  vi.spyOn(
-    SearchFilterSettingsModule,
-    "getMimeTypeFiltersFromServer",
-  ).mockResolvedValue(getMimeTypeFilters);
+  mockSearchOptionLookups();
   updateMockGetBaseUrl();
 
   return {

@@ -32,7 +32,6 @@ import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as S from "fp-ts/string";
-import * as TE from "fp-ts/TaskEither";
 import { InitialEntry, MemoryRouter } from "react-router";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
 import {
@@ -40,26 +39,26 @@ import {
   getScrapbookItemSearchResult,
   getSearchResult,
   IMAGE_SCRAPBOOK,
+  imageScrapbook,
   WEBPAGE_SCRAPBOOK,
   webpageScrapbook,
   ZIP_SCRAPBOOK,
 } from "../../../__mocks__/SearchResult.mock";
-import * as UserModuleMock from "../../../__mocks__/UserModule.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import { AppContext } from "../../../tsrc/mainui/App";
 import type { FavouriteURL } from "../../../tsrc/modules/FavouriteModule";
 import * as ScrapbookModule from "../../../tsrc/modules/ScrapbookModule";
+import * as SearchModule from "../../../tsrc/modules/SearchModule";
 import {
   nonDeletedStatuses,
   SearchOptions,
 } from "../../../tsrc/modules/SearchModule";
 import { defaultSearchSettings } from "../../../tsrc/modules/SearchSettingsModule";
-import * as UserModule from "../../../tsrc/modules/UserModule";
 import { guestUser } from "../../../tsrc/modules/UserModule";
+import * as ViewerModule from "../../../tsrc/modules/ViewerModule";
 import type { ViewerConfig } from "../../../tsrc/modules/ViewerModule";
 import MyResourcesPage from "../../../tsrc/myresources/MyResourcesPage";
 import type { MyResourcesType } from "../../../tsrc/myresources/MyResourcesPageHelper";
-import * as MyResourcesPageHelper from "../../../tsrc/myresources/MyResourcesPageHelper";
 import {
   defaultSortOrder,
   PARAM_MYRESOURCES_TYPE,
@@ -75,6 +74,7 @@ import {
   SORTORDER_SELECT_ID,
   waitForSearchCompleted,
 } from "../search/SearchPageTestHelper";
+import { mockSearchOptionLookups } from "../SearchOptionLookupsHelper";
 
 const { title: addKeyResourceText } = languageStrings.searchpage.addToHierarchy;
 
@@ -287,15 +287,28 @@ describe("<MyResourcesPage/>", () => {
   });
 
   describe("Support for Scrapbook", () => {
+    /**
+     * Make `getScrapbookViewerConfig` produce the given viewer configuration.
+     *
+     * It cannot be spied on directly: it is called by `viewScrapbook` from within
+     * MyResourcesPageHelper, and Vitest cannot mock calls made inside the same module. So the
+     * collaborators it uses from other modules are mocked instead.
+     */
+    const mockGetScrapbookViewerConfig = (viewerConfig: ViewerConfig) => {
+      const attachment = imageScrapbook.attachments![0];
+      vi.spyOn(SearchModule, "searchItemAttachments").mockResolvedValue([
+        attachment,
+      ]);
+      vi.spyOn(
+        ViewerModule,
+        "buildViewerConfigForAttachments",
+      ).mockResolvedValue([{ attachment, viewerConfig }]);
+    };
+
     const renderWithViewerConfiguration = async (
       viewerConfig: ViewerConfig,
     ) => {
-      vi.spyOn(
-        MyResourcesPageHelper,
-        "getScrapbookViewerConfig",
-      ).mockReturnValueOnce(
-        TE.right<string, O.Option<ViewerConfig>>(O.of(viewerConfig)),
-      );
+      mockGetScrapbookViewerConfig(viewerConfig);
       searchPromise.mockResolvedValueOnce(getScrapbookItemSearchResult());
       return await renderMyResourcesPage("Scrapbook");
     };
@@ -575,9 +588,8 @@ describe("<MyResourcesPage/>", () => {
     });
 
     it("uses the sort order and statuses from searchOptions", async () => {
-      vi.spyOn(UserModule, "resolveUsers")
-        // UserModuleMock.users[0] matches the owner.id in the `searchOptions` below.
-        .mockResolvedValue([UserModuleMock.users[0]]);
+      // The `searchOptions` below have an owner and Collections to look up.
+      mockSearchOptionLookups();
 
       await renderMyResourcesPageWithUser(
         getCurrentUserMock,
