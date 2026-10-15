@@ -561,11 +561,6 @@
     <parameter id="class" value="com.tle.common.mimetypes.RemoteMimetypeService" />
     <parameter id="bean" value="bean:com.tle.core.mimetypes.remote.RemoteMimetype" />
   </extension>
-  <extension plugin-id="com.tle.web.remoting.soap" point-id="interceptor" id="userInterceptors">
-    <parameter id="inBean" value="bean:com.tle.web.entity.services.soap.interceptor.TokenHeaderInInterceptor" />
-    <parameter id="inBean" value="bean:com.tle.web.entity.services.soap.interceptor.LegacyPythonClientInInterceptor" />
-    <parameter id="outBean" value="bean:com.tle.web.entity.services.soap.interceptor.TokenHeaderOutInterceptor" />
-  </extension>
   <extension plugin-id="com.tle.web.services" point-id="invoker" id="privilegeInvoker">
     <parameter id="class" value="com.tle.common.security.remoting.RemotePrivilegeTreeService" />
     <parameter id="bean" value="bean:remotePrivilegeTreeService" />

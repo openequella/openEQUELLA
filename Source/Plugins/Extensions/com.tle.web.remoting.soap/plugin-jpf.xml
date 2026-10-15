@@ -39,8 +39,4 @@
       </doc>
     </parameter-def>
   </extension-point>
-  <extension-point id="interceptor">
-    <parameter-def id="inBean" multiplicity="any" />
-    <parameter-def id="outBean" multiplicity="any" />
-  </extension-point>
 </plugin>
