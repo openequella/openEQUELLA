@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import { queryByText, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -114,7 +114,7 @@ describe("view previous/next attachment", () => {
     async (
       which: string,
       config: LightboxConfig,
-      handler: jest.Mock,
+      handler: Mock,
       buttonText: string,
       updatedTitle: string,
     ) => {

@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { RenderResult, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -232,7 +231,7 @@ describe("<BaseSearch/>", () => {
       // wait for search completed
       await waitFor(() => findByText("user100"));
 
-      expect(onChange.mock.lastCall[0]).toEqual(RSET.empty);
+      expect(onChange.mock.lastCall![0]).toEqual(RSET.empty);
     });
   });
 
@@ -516,7 +515,7 @@ describe("<BaseSearch/>", () => {
       // Wait for the results, and then click our entity of interest
       await selectEntitiesInOneClickMode(container, [clickedEntity.username]);
 
-      expect(onAdd.mock.lastCall[0]).toEqual(clickedEntity);
+      expect(onAdd.mock.lastCall![0]).toEqual(clickedEntity);
     });
   });
 });

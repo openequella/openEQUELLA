@@ -17,7 +17,6 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { render, type RenderResult } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import {

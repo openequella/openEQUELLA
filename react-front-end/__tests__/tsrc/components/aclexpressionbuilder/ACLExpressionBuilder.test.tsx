@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -117,7 +116,7 @@ describe("<ACLExpressionBuilder/>", () => {
     // click ok button to see if the result is what we want
     await userEvent.click(getByText(okLabel));
 
-    const result = onFinish.mock.lastCall[0];
+    const result = onFinish.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
@@ -149,7 +148,7 @@ describe("<ACLExpressionBuilder/>", () => {
       // click ok to see if the result is what we want
       await userEvent.click(getByText(okLabel));
 
-      const result = onFinish.mock.lastCall[0];
+      const result = onFinish.mock.lastCall![0];
       expect(result).toEqual(expectedResult);
     },
   );
@@ -190,7 +189,7 @@ describe("<ACLExpressionBuilder/>", () => {
     // click ok button to see if the result is what we want
     await userEvent.click(getByText(okLabel));
 
-    const result = onFinish.mock.lastCall[0];
+    const result = onFinish.mock.lastCall![0];
     expect(result).toEqual(initialACLExpressionString);
   });
 
@@ -209,7 +208,7 @@ describe("<ACLExpressionBuilder/>", () => {
     // click ok button to see if the result is what we want
     await userEvent.click(getByText(okLabel));
 
-    const result = onFinish.mock.lastCall[0];
+    const result = onFinish.mock.lastCall![0];
     expect(result).toEqual(everyoneRecipientRawExpression);
   });
 
@@ -283,7 +282,7 @@ describe("<ACLExpressionBuilder/>", () => {
         // click ok button to get the result
         await userEvent.click(getByText(okLabel));
 
-        const result = onFinish.mock.lastCall[0];
+        const result = onFinish.mock.lastCall![0];
         expect(result).toEqual(expectedACLExpressionResult);
       },
     );
@@ -402,7 +401,7 @@ describe("<ACLExpressionBuilder/>", () => {
         // click ok button to check the result
         await userEvent.click(getByText(okLabel));
 
-        const result = onFinish.mock.lastCall[0];
+        const result = onFinish.mock.lastCall![0];
         expect(result).toEqual(expectedResult);
       },
     );
@@ -435,7 +434,7 @@ describe("<ACLExpressionBuilder/>", () => {
 
       // click ok button to check the result
       await userEvent.click(getByText(okLabel));
-      const result = onFinish.mock.lastCall[0];
+      const result = onFinish.mock.lastCall![0];
 
       expect(result).toEqual(expectedResult);
     });
@@ -475,7 +474,7 @@ describe("<ACLExpressionBuilder/>", () => {
 
         // click ok button to check the result
         await userEvent.click(getByText(okLabel));
-        const result = onFinish.mock.lastCall[0];
+        const result = onFinish.mock.lastCall![0];
         expect(result).toEqual(expectedResult);
       },
     );
@@ -507,7 +506,7 @@ describe("<ACLExpressionBuilder/>", () => {
       // click ok button to check the result
       await userEvent.click(getByText(okLabel));
 
-      const result = onFinish.mock.lastCall[0];
+      const result = onFinish.mock.lastCall![0];
       expect(result).toEqual(ssoMoodleRecipientRawExpression);
     });
 

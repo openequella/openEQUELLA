@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, type RenderResult, waitFor } from "@testing-library/react";
@@ -22,7 +23,6 @@ import userEvent from "@testing-library/user-event";
 import * as E from "fp-ts/Either";
 import { creatablePortletTypes } from "../../../__mocks__/Dashboard.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
-import "@testing-library/jest-dom";
 import Dashboard from "../../../tsrc/dashboard/Dashboard";
 import { AppContext } from "../../../tsrc/mainui/App";
 import * as DashboardModule from "../../../tsrc/modules/DashboardModule";
@@ -69,15 +69,15 @@ export const renderDashboardPage = async (
  */
 export interface MockDashboardApis {
   /** Spy for the `getDashboardDetails` API. */
-  mockGetDashboardDetails: jest.SpyInstance;
+  mockGetDashboardDetails: MockInstance;
   /** Spy for the `updatePortletPreference` API. */
-  mockUpdatePortletPreference: jest.SpyInstance;
+  mockUpdatePortletPreference: MockInstance;
   /** Spy for the `deletePortlet` API. */
-  mockDeletePortlet: jest.SpyInstance;
+  mockDeletePortlet: MockInstance;
   /** Spy for the `hasCreatePortletACL` API. */
-  mockGetCreatePortletAcl: jest.SpyInstance;
+  mockGetCreatePortletAcl: MockInstance;
   /** Spy for the `getCreatablePortlets` API. */
-  mockGetCreatablePortlets: jest.SpyInstance;
+  mockGetCreatablePortlets: MockInstance;
 }
 
 /**

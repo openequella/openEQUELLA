@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import * as SET from "fp-ts/Set";
 import { groups } from "../../../../__mocks__/GroupModule.mock";
 import {
@@ -45,13 +45,13 @@ describe("SelectGroupDialog", () => {
     await searchAndSelectGroup(dialog, selectedGroupName, selectedGroupName);
     await clickOkButton(dialog);
 
-    const result = onClose.mock.lastCall[0];
+    const result = onClose.mock.lastCall![0];
     expect(result).toEqual(SET.singleton(groups[0]));
   });
 
   it("Should be able to remove selected group", async () => {
     const result = await testRemoveEntity(
-      (onClose: jest.Mock) =>
+      (onClose: Mock) =>
         renderSelectGroupDialog({
           ...commonSelectGroupDialogProps,
           value: SET.singleton(groups[0]),
@@ -78,12 +78,12 @@ describe("SelectGroupDialog", () => {
 
     await clickCancelButton(dialog);
 
-    const result = onClose.mock.lastCall[0];
+    const result = onClose.mock.lastCall![0];
     expect(result).toBeUndefined();
   });
 
   it("Should be able to remove all selections by clicking the remove all button", async () => {
-    const result = await testRemoveAll((onClose: jest.Mock) =>
+    const result = await testRemoveAll((onClose: Mock) =>
       renderSelectGroupDialog({
         ...commonSelectGroupDialogProps,
         value: new Set(groups),

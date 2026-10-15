@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render } from "@testing-library/react";
@@ -44,11 +45,11 @@ const {
 /** The spies for the mocked API calls related to the Dashboard Editor. */
 export interface MockDashboardEditorApiSpies {
   /** A spy for the `updateDashboardLayout` API call. */
-  mockUpdateDashboardLayout: jest.SpyInstance;
+  mockUpdateDashboardLayout: MockInstance;
   /** A spy for the `updatePortletPreference` API call. */
-  mockUpdatePortletPreference: jest.SpyInstance;
+  mockUpdatePortletPreference: MockInstance;
   /** Spy for the `getClosedPortlets` API. */
-  mockGetClosedPortlets: jest.SpyInstance;
+  mockGetClosedPortlets: MockInstance;
 }
 
 /**

@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 
-import "@testing-library/jest-dom";
 import { pipe } from "fp-ts/function";
 import { getAdvancedSearchDefinition } from "../../../../__mocks__/AdvancedSearchModule.mock";
 import {

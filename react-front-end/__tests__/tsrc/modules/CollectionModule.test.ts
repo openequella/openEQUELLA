@@ -20,11 +20,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as CollectionModule from "../../../tsrc/modules/CollectionsModule";
 
 vi.mock("@openequella/rest-api-client");
-(
-  OEQ.Collection.listCollections as jest.Mock<
-    Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>
-  >
-).mockResolvedValue(getCollectionsResp);
+vi.mocked(OEQ.Collection.listCollections).mockResolvedValue(getCollectionsResp);
 
 describe("CollectionModule", () => {
   it("should be able to get a list of collections", async () => {

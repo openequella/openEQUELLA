@@ -43,7 +43,6 @@ import {
 } from "../../../__mocks__/SearchResult.mock";
 import * as HierarchyModule from "../../../tsrc//modules/HierarchyModule";
 import RootHierarchyPage from "../../../tsrc/hierarchy/RootHierarchyPage";
-import "@testing-library/jest-dom";
 import { languageStrings } from "../../../tsrc/util/langstrings";
 import {
   initialiseEssentialMocks,

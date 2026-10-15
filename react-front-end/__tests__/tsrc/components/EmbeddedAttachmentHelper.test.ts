@@ -25,7 +25,6 @@ import {
 import { CustomMimeTypes } from "../../../tsrc/modules/MimeTypesModule";
 import { buildViewUrl } from "../../../tsrc/modules/YouTubeModule";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import "@testing-library/jest-dom";
 import * as React from "react";
 import "../FpTsMatchers";
 import "html-validate/jest";

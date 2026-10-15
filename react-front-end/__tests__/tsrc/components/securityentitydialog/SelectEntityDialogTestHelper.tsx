@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { Mock } from "vitest";
 import {
   getByText,
   RenderResult,
@@ -153,7 +154,7 @@ export const clickRemoveAllButton = (dialog: HTMLElement) =>
  * @param entityName The name of the entity users want to remove.
  */
 export const testRemoveEntity = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
   entityName: string,
 ) => {
   const onClose = vi.fn();
@@ -164,7 +165,7 @@ export const testRemoveEntity = async (
   await clickDeleteIconForEntity(dialog, entityName);
   await clickOkButton(dialog);
 
-  return onClose.mock.lastCall[0];
+  return onClose.mock.lastCall![0];
 };
 
 /**
@@ -174,7 +175,7 @@ export const testRemoveEntity = async (
  *               The mock function is used to get the final result when dialog is closed.
  */
 export const testRemoveAllAsync = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
 ) => {
   const onClose = vi.fn();
   const { getByRole } = await render(onClose);
@@ -183,7 +184,7 @@ export const testRemoveAllAsync = async (
   await clickRemoveAllButton(dialog);
   await clickOkButton(dialog);
 
-  return onClose.mock.lastCall[0];
+  return onClose.mock.lastCall![0];
 };
 
 /**
@@ -193,5 +194,5 @@ export const testRemoveAllAsync = async (
  * @param render An async render function which takes a mock function to render the dialog.
  */
 export const testRemoveAll = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
 ) => await testRemoveAllAsync((onClose) => render(onClose));

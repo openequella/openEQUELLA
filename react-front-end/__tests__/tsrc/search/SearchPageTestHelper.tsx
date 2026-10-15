@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 
 import { DataMemoryRouter } from "../RouterTestHelper";
 import { ThemeProvider } from "@mui/material";
@@ -168,10 +169,10 @@ export const initialiseEssentialMocks = ({
   mockListClassification,
   mockSearchSettings,
 }: {
-  mockCollections: jest.SpyInstance;
-  mockCurrentUser: jest.SpyInstance;
-  mockListClassification: jest.SpyInstance;
-  mockSearchSettings: jest.SpyInstance;
+  mockCollections: MockInstance;
+  mockCurrentUser: MockInstance;
+  mockListClassification: MockInstance;
+  mockSearchSettings: MockInstance;
 }) => {
   mockCollections.mockResolvedValue(getCollectionMap);
   mockCurrentUser.mockResolvedValue(getCurrentUserMock);
@@ -182,14 +183,6 @@ export const initialiseEssentialMocks = ({
     SearchSettingsModule.defaultSearchSettings,
   );
 };
-
-/**
- * A mock specifically for the Promise for when searches are executed to be able to watch for when
- * a search etc. has occurred.
- */
-export type MockedSearchPromise = jest.SpyInstance<
-  Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
->;
 
 /**
  * Helper function to wrap the process of waiting for the completion of a search which is indicated

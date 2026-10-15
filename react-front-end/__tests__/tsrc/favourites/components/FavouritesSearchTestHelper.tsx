@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { getAdvancedSearchDefinition } from "../../../../__mocks__/AdvancedSearchModule.mock";
@@ -58,8 +59,8 @@ const { ok: okButtonLabel, cancel: cancelButtonLabel } =
  * @returns an object containing spy for `deleteFavouriteSearch` for use in tests.
  */
 export const mockApisForFavouriteSearches = (): {
-  mockFavSearchesSearch: jest.SpyInstance;
-  mockDeleteFavouriteSearch: jest.SpyInstance;
+  mockFavSearchesSearch: MockInstance;
+  mockDeleteFavouriteSearch: MockInstance;
 } => {
   vi.spyOn(HierarchyModule, "getHierarchyDetails").mockImplementation(
     getHierarchyDetails,

@@ -22,7 +22,6 @@ import {
   queryByDisplayValue,
 } from "@testing-library/react";
 import ContentIndexSettings from "../../../tsrc/settings/Search/ContentIndexSettings";
-import "@testing-library/jest-dom";
 import * as SearchSettingsModule from "../../../tsrc/modules/SearchSettingsModule";
 import { NavigationGuardProps } from "../../../tsrc/components/NavigationGuard";
 import { languageStrings } from "../../../tsrc/util/langstrings";

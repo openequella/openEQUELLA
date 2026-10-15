@@ -42,12 +42,8 @@ import { expectRight } from "../FpTsMatchers";
 vi.mock("@openequella/rest-api-client");
 vi.mock("../../../tsrc/modules/SearchModule");
 
-const mockListMimeTypes = OEQ.MimeType.listMimeTypes as jest.Mock<
-  Promise<OEQ.MimeType.MimeTypeEntry[]>
->;
-const mockSearchItems = searchItems as jest.Mock<
-  Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
->;
+const mockListMimeTypes = vi.mocked(OEQ.MimeType.listMimeTypes);
+const mockSearchItems = vi.mocked(searchItems);
 
 describe("buildGalleryEntry", () => {
   const itemUuid = "1eeb3df5-3809-4655-925b-24d994e42ff6";

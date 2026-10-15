@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { render } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import FavouriteItemDialog from "../../../../tsrc/search/components/FavouriteItemDialog";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
 

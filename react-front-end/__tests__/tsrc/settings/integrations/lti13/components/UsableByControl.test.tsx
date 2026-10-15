@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, RenderResult } from "@testing-library/react";
 import { defaultACLEntityResolvers } from "../../../../../../__mocks__/ACLExpressionBuilder.mock";
 import { aclEveryone } from "../../../../../../__mocks__/ACLExpressionModule.mock";

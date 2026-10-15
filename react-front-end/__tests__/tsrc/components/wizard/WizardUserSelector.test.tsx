@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, waitFor } from "@testing-library/react";
 import * as UserModuleMock from "../../../../__mocks__/UserModule.mock";
 import { WizardUserSelector } from "../../../../tsrc/components/wizard/WizardUserSelector";

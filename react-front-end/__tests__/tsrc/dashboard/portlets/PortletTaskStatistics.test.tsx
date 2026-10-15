@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import { allManageableWorkflows } from "../../../../__mocks__/WorkflowModule.mock";
 import * as stories from "../../../../__stories__/dashboard/portlets/TaskStatistics.stories";

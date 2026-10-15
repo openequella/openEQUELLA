@@ -232,7 +232,7 @@ export const searchAndSelect = async <T,>(
   );
   await userEvent.click(entityName);
 
-  return onChange.mock.lastCall[0];
+  return onChange.mock.lastCall![0];
 };
 
 /**

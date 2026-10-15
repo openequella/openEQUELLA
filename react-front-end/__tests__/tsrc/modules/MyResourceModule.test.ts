@@ -32,11 +32,9 @@ vi.mock("@openequella/rest-api-client", async (importOriginal) => {
     },
   };
 });
-(
-  OEQ.MyResource.getMyResourceCategories as jest.Mock<
-    Promise<OEQ.MyResource.MyResourcesCategory[]>
-  >
-).mockResolvedValue(mockGetMyResourceCategoriesResp);
+vi.mocked(OEQ.MyResource.getMyResourceCategories).mockResolvedValue(
+  mockGetMyResourceCategoriesResp,
+);
 
 // Mock getBaseUrl() function
 updateMockGetBaseUrl();

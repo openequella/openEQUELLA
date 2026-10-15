@@ -42,7 +42,6 @@ import {
 import KeyResource from "../../../tsrc/hierarchy/components/KeyResource";
 import * as DrmModule from "../../../tsrc/modules/DrmModule";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import "@testing-library/jest-dom";
 
 const { removeKeyResource: removeKeyResourceText } = languageStrings.hierarchy;
 

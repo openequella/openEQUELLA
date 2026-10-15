@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import * as SET from "fp-ts/Set";
 import { LOGGED_IN_USER_ROLE_NAME } from "../../../../__mocks__/ACLRecipientModule.mock";
 import { roles } from "../../../../__mocks__/RoleModule.mock";
@@ -46,13 +46,13 @@ describe("SelectRoleDialog", () => {
     await searchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onClose.mock.lastCall[0];
+    const result = onClose.mock.lastCall![0];
     expect(result).toEqual(SET.singleton(roles[0]));
   });
 
   it("Should be able to remove selected role", async () => {
     const result = await testRemoveEntity(
-      (onClose: jest.Mock) =>
+      (onClose: Mock) =>
         renderSelectRoleDialog({
           ...commonSelectRoleDialogProps,
           value: SET.singleton(roles[0]),
@@ -79,12 +79,12 @@ describe("SelectRoleDialog", () => {
 
     await clickCancelButton(dialog);
 
-    const result = onClose.mock.lastCall[0];
+    const result = onClose.mock.lastCall![0];
     expect(result).toBeUndefined();
   });
 
   it("Should be able to remove all selections by clicking the remove all button", async () => {
-    const result = await testRemoveAll((onClose: jest.Mock) =>
+    const result = await testRemoveAll((onClose: Mock) =>
       renderSelectRoleDialog({
         ...commonSelectRoleDialogProps,
         value: new Set(roles),

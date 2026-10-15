@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import * as SET from "fp-ts/Set";
 import { roles } from "../../../__mocks__/RoleModule.mock";
 import { generateWarnMsgForMissingIds } from "../../../tsrc/components/securityentitydialog/SecurityEntityHelper";
@@ -57,7 +57,7 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
@@ -74,7 +74,7 @@ describe("CustomRolesMappingControl", () => {
     await clickDeleteIconForEntity(dialog, roles[0].name);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(new Map());
   });
 
@@ -98,7 +98,7 @@ describe("CustomRolesMappingControl", () => {
     await clickDeleteIconForEntity(dialog, roles[1].name);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(sharedRoleMapping);
   });
 
@@ -116,7 +116,7 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(sharedRoleMapping);
   });
 
@@ -139,12 +139,12 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
   it("Should be able to remove all selections by clicking the remove all button", async () => {
-    const result = await testRemoveAllAsync(async (onChange: jest.Mock) => {
+    const result = await testRemoveAllAsync(async (onChange: Mock) => {
       const renderResult = renderCustomRolesMappingControl({
         ...commonCustomRolesMappingControlProps,
         onChange,

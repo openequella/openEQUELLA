@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { queryByText, render, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { drmTerms, drmTermsResolved } from "../../../../__mocks__/Drm.mock";
 import { DrmAcceptanceDialog } from "../../../../tsrc/drm/DrmAcceptanceDialog";
 import * as OEQ from "@openequella/rest-api-client";

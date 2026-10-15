@@ -85,7 +85,7 @@ export const selectAndFinished = async (
 ): Promise<string> => {
   await selectAllAndConfirm(container);
   // get the result of ACLExpression
-  return onFinish.mock.lastCall[0];
+  return onFinish.mock.lastCall![0];
 };
 
 /**

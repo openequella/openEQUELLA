@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import {
   queryIpInput,
   queryNetmaskInput,
@@ -85,7 +84,7 @@ describe("<IPV4CIDRInput />", () => {
 
     await typeInNetmaskInput(container, "24");
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
@@ -99,7 +98,7 @@ describe("<IPV4CIDRInput />", () => {
     await typeInIpInput(container, "2", 2);
     await typeInIpInput(container, "2", 3);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 });

@@ -39,17 +39,13 @@ vi.mock("@openequella/rest-api-client", async (importOriginal) => {
   };
 });
 
-const mockedSearch = (
-  OEQ.Search.search as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
-  >
-).mockResolvedValue(getSearchResult);
+const mockedSearch = vi
+  .mocked(OEQ.Search.search)
+  .mockResolvedValue(getSearchResult);
 
-const mockedSearchWithAdvancedParams = (
-  OEQ.Search.searchWithAdvancedParams as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
-  >
-).mockResolvedValue(getSearchResult);
+const mockedSearchWithAdvancedParams = vi
+  .mocked(OEQ.Search.searchWithAdvancedParams)
+  .mockResolvedValue(getSearchResult);
 
 describe("searchItems", () => {
   beforeEach(() => {

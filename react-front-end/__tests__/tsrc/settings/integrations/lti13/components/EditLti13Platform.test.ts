@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { findByText } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -92,7 +91,7 @@ describe("EditLti13Platform", () => {
     // click save button to see if it can still generate the correct result from initial platform
     await savePlatform(container);
 
-    const result = updatePlatform.mock.lastCall[0];
+    const result = updatePlatform.mock.lastCall![0];
 
     expect(result).toEqual(expectedPlatform);
   });

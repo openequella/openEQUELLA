@@ -66,27 +66,25 @@ vi.mock("@openequella/rest-api-client", async (importOriginal) => {
   };
 });
 
-const mockedSearchFacets = (
-  OEQ.SearchFacets.searchFacets as jest.Mock<
-    Promise<OEQ.SearchFacets.SearchFacetsResult>
-  >
-).mockImplementation(
-  (
-    _: string,
-    params?: OEQ.SearchFacets.SearchFacetsParams,
-  ): Promise<OEQ.SearchFacets.SearchFacetsResult> => {
-    const mockData = new Map<string, OEQ.SearchFacets.Facet[]>([
-      [CLASSIFICATION_SUBJECT.schemaNode, CATEGORIES_SUBJECT],
-      [CLASSIFICATION_KEYWORD.schemaNode, CATEGORIES_KEYWORD],
-    ]);
-    if (!params?.nodes[0]) {
-      throw new Error("Issue with test data, no schema node provided!");
-    }
-    return Promise.resolve({
-      results: mockData.get(params.nodes[0]),
-    } as OEQ.SearchFacets.SearchFacetsResult);
-  },
-);
+const mockedSearchFacets = vi
+  .mocked(OEQ.SearchFacets.searchFacets)
+  .mockImplementation(
+    (
+      _: string,
+      params?: OEQ.SearchFacets.SearchFacetsParams,
+    ): Promise<OEQ.SearchFacets.SearchFacetsResult> => {
+      const mockData = new Map<string, OEQ.SearchFacets.Facet[]>([
+        [CLASSIFICATION_SUBJECT.schemaNode, CATEGORIES_SUBJECT],
+        [CLASSIFICATION_KEYWORD.schemaNode, CATEGORIES_KEYWORD],
+      ]);
+      if (!params?.nodes[0]) {
+        throw new Error("Issue with test data, no schema node provided!");
+      }
+      return Promise.resolve({
+        results: mockData.get(params.nodes[0]),
+      } as OEQ.SearchFacets.SearchFacetsResult);
+    },
+  );
 
 const allStatuses: ItemStatus[] = OEQ.Codec.Common.ItemStatusCodec.types.map(
   ({ value }) => value,

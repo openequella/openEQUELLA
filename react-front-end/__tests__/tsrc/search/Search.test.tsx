@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { Mock } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { getSearchResult } from "../../../__mocks__/SearchResult.mock";
@@ -48,7 +49,7 @@ mockSearch.mockResolvedValue(getSearchResult);
 
 type RenderSearchOptions = {
   queryString?: string;
-  listModeSearchProvider?: jest.Mock;
+  listModeSearchProvider?: Mock;
 };
 
 const renderSearch = async ({

@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import * as SET from "fp-ts/Set";
 import { roles } from "../../../../../../__mocks__/RoleModule.mock";
 import { languageStrings } from "../../../../../../tsrc/util/langstrings";
@@ -57,7 +56,7 @@ describe("LtiCustomRolesMapping", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 });

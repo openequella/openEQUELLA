@@ -31,7 +31,6 @@ import {
   getByText,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
 import FacetedSearchSettingsPage from "../../../tsrc/settings/Search/facetedsearch/FacetedSearchSettingsPage";
 import * as FacetedSearchSettingsModule from "../../../tsrc/modules/FacetedSearchSettingsModule";
 import { FacetedSearchClassificationWithFlags } from "../../../tsrc/modules/FacetedSearchSettingsModule";
@@ -67,14 +66,8 @@ const mockFacets: OEQ.FacetedSearchSettings.FacetedSearchClassification[] = [
 ];
 
 vi.mock("@openequella/rest-api-client");
-(
-  OEQ.Schema.listSchemas as jest.Mock<
-    Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>
-  >
-).mockResolvedValue(getSchemasResp);
-(
-  OEQ.Schema.getSchema as jest.Mock<Promise<OEQ.Schema.EquellaSchema>>
-).mockResolvedValue(getSchemaUuidResp);
+vi.mocked(OEQ.Schema.listSchemas).mockResolvedValue(getSchemasResp);
+vi.mocked(OEQ.Schema.getSchema).mockResolvedValue(getSchemaUuidResp);
 
 const mockFacetsWithFlags: FacetedSearchClassificationWithFlags[] =
   mockFacets.map((f) => {

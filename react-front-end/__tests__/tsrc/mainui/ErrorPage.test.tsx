@@ -18,7 +18,6 @@
 import type { ErrorResponse } from "../../../tsrc/api/errors";
 import ErrorPage from "../../../tsrc/mainui/ErrorPage";
 import { render } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 describe("<ErrorPage />", () => {
   const renderErrorPage = (error: ErrorResponse) =>

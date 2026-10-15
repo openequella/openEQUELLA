@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { getAllByRole } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {
   blackboard,
@@ -64,7 +63,7 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const updatedStatus = onUpdatePlatform?.mock.lastCall[0];
+    const updatedStatus = onUpdatePlatform?.mock.lastCall![0];
     expect(updatedStatus).toEqual(expectedStatus);
   });
 
@@ -84,7 +83,7 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const updatedStatus = onUpdateEnabledPlatforms.mock.lastCall[0];
+    const updatedStatus = onUpdateEnabledPlatforms.mock.lastCall![0];
     expect(updatedStatus).toEqual(expectedStatus);
   });
 
@@ -119,7 +118,7 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const deletePlatforms = onDeletePlatforms.mock.lastCall[0];
+    const deletePlatforms = onDeletePlatforms.mock.lastCall![0];
     expect(onDeletePlatforms.mock.calls).toHaveLength(1);
     expect(deletePlatforms).toEqual([canvas.platformId, moodle.platformId]);
   });

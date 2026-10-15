@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { MemoryRouter } from "react-router";
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

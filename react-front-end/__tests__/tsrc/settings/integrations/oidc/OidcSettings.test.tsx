@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { MockInstance } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { pipe } from "fp-ts/function";
 import { languageStrings } from "../../../../../tsrc/util/langstrings";
@@ -197,7 +197,7 @@ describe("Save button", () => {
    * Mocks the save with a promise that never settles, so the page stays in its saving state for as
    * long as the test needs. Use it when asserting on UI that is only present mid-save.
    */
-  const mockNeverCompletingSave = (): jest.SpyInstance =>
+  const mockNeverCompletingSave = (): MockInstance =>
     vi
       .spyOn(OidcModule, "updateOidcSettings")
       .mockReturnValue(new Promise<void>(() => {}));

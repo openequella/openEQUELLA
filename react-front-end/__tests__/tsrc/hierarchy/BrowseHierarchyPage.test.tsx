@@ -28,7 +28,6 @@ import {
   virtualTopics,
 } from "../../../__mocks__/Hierarchy.mock";
 import BrowseHierarchyPage from "../../../tsrc/hierarchy/BrowseHierarchyPage";
-import "@testing-library/jest-dom";
 import { selectHierarchy } from "./HierarchyTestHelper";
 
 vi.mock("../../../tsrc/modules/HierarchyModule", () => ({
