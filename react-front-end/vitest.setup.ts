@@ -15,8 +15,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
-import "@html-validate/jest-config";
+import type { Window as HappyDOMWindow } from "happy-dom";
+import type { RenderData } from "./tsrc/AppConfig";
+
+// The server-side global read by `getRenderData`. Tests needing others mock that instead.
+Object.assign(globalThis, {
+  renderData: {
+    baseResources: "p/r/2020.2.0/com.equella.core/",
+    newUI: true,
+    autotestMode: false,
+  } satisfies Partial<RenderData>,
+});
+
+// Happy DOM really sends `fetch` and XHR (so axios) requests. Fail unmocked ones rather than hang.
+const failUnmockedRequest = ({ request }: { request: { url: string } }) => {
+  throw new Error(`Unmocked request to ${request.url}`);
+};
+const { happyDOM } = window as unknown as Partial<HappyDOMWindow>;
+if (happyDOM) {
+  happyDOM.settings.fetch.interceptor = {
+    beforeAsyncRequest: async (context) => failUnmockedRequest(context),
+    beforeSyncRequest: failUnmockedRequest,
+  };
+}
 
 // testing-library defaults `asyncUtilTimeout` to 1s, which every `waitFor`, `findBy*` and
 // `waitForElementToBeRemoved` in the suite inherits. That is too tight for CI runners roughly 3x
