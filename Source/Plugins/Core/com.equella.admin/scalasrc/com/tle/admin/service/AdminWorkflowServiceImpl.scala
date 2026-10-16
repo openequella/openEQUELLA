@@ -19,10 +19,12 @@
 package com.tle.admin.service
 
 import com.tle.admin.graphql.conversion.Converter
+import com.tle.admin.graphql.conversion.WorkflowEditViewConverter.toEntityPack
 import com.tle.admin.graphql.conversion.WorkflowViewConverter.toWorkflow
 import com.tle.admin.helper.GraphQLQueryHelper.getEntityOrNotFound
 import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.BaseEntityLabel
+import com.tle.common.EntityPack
 import com.tle.common.workflow.Workflow
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.WorkflowApi
@@ -53,4 +55,7 @@ class AdminWorkflowServiceImpl @Inject() (implicit
       id,
       withSecurity
     )
+
+  override def importEntity(zip: Array[Byte]): EntityPack[Workflow] =
+    importWith(WorkflowApi.importWorkflow)(_ convert toEntityPack)(zip)
 }
