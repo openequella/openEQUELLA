@@ -44,6 +44,13 @@ object Queries {
   ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
     _root_.caliban.client.SelectionBuilder.Field("collection", Obj(innerSelection))
 
+  /** Queries for Dynamic Collections
+    */
+  def dynaCollection[A](
+      innerSelection: SelectionBuilder[DynaCollectionQueries, A]
+  ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
+    _root_.caliban.client.SelectionBuilder.Field("dynaCollection", Obj(innerSelection))
+
   /** Queries for JavaScript
     */
   def javaScript[A](
