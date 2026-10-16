@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { mockGetBaseUrl, updateMockGetBaseUrl } from "./BaseUrlHelper";
+import { restoreBaseUrl, updateMockGetBaseUrl } from "./BaseUrlHelper";
 import {
   restoreGlobalCourseList,
   updateMockGlobalCourseList,
@@ -33,7 +33,7 @@ export const prepareSelectionSession = () => {
 };
 
 export const closeSelectionSession = () => {
-  mockGetBaseUrl.mockRestore();
+  restoreBaseUrl();
   restoreGlobalCourseList();
   mockGetRenderData.mockRestore();
 };
