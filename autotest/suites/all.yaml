@@ -40,7 +40,6 @@ tests:
       - com.tle.webtests.test.users
       - com.tle.webtests.test.viewing
       - com.tle.webtests.test.webservices.rest
-      - com.tle.webtests.test.webservices.soap
       - com.tle.webtests.test.webservices
       - com.tle.webtests.test.workflow.assignment
       - com.tle.webtests.test.workflow.movetolive

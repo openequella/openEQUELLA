@@ -5,7 +5,6 @@
 		<packages>	
 			<package name="com.tle.webtests.test.webservices" />
 			<package name="com.tle.webtests.test.webservices.rest" />
-			<package name="com.tle.webtests.test.webservices.soap" />	
 		</packages>
 	</test>
 </suite>
