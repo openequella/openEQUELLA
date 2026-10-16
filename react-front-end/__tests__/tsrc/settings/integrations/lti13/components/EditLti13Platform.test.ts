@@ -112,13 +112,14 @@ describe("EditLti13Platform", () => {
         // http://localhost:8100
         "aHR0cDovL2xvY2FsaG9zdDo4MTAw",
       );
-      const { getByText } = renderResult;
+      const { findByText } = renderResult;
       const expectedWarnMsg = generateWarnMsgForMissingIds(
         missingIds,
         entityType,
       );
 
-      expect(getByText(expectedWarnMsg)).toBeInTheDocument();
+      // The warning only appears once the selected entities have been looked up, so wait for it.
+      expect(await findByText(expectedWarnMsg)).toBeInTheDocument();
     },
   );
 
