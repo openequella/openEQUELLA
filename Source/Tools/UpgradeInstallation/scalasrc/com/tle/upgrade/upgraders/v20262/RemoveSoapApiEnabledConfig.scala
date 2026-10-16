@@ -34,7 +34,7 @@ import scala.util.{Failure, Success, Try, Using}
   */
 class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
 
-  private val DocBlock =
+  private val DOC_BLOCK =
     """###################################################################################################
       |# SOAP API (Deprecated)
       |###################################################################################################
@@ -43,9 +43,11 @@ class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
       |# by default. Set to true only if you still rely on the legacy SOAP API and have not
       |# yet migrated to the REST API.""".stripMargin
 
-  private val DocBlockPattern = s"(?s)${Pattern.quote(DocBlock)}\\n?".r
+  // The leading \n? absorbs the blank line that always separates the doc block from the
+  // preceding property in the shipped file, so removal doesn't leave a double blank line behind.
+  private val DOC_BLOCK_PATTERN = s"(?s)\\n?${Pattern.quote(DOC_BLOCK)}\\n?".r
 
-  private val PropertyLinePattern = "(?m)^#?soapapi\\.enabled\\s*=.*\\n?".r
+  private val PROPERTY_LINE_PATTERN = "(?m)^#?soapapi\\.enabled\\s*=.*\\n?".r
 
   override def getId: String = "RemoveSoapApiEnabledConfig"
 
@@ -93,8 +95,8 @@ class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
     val update = Using.resource(Source.fromFile(configFile, StandardCharsets.UTF_8.name)) {
       source =>
         val original        = source.mkString
-        val withoutDocBlock = DocBlockPattern.replaceFirstIn(original, "")
-        val updated         = PropertyLinePattern.replaceFirstIn(withoutDocBlock, "")
+        val withoutDocBlock = DOC_BLOCK_PATTERN.replaceFirstIn(original, "")
+        val updated         = PROPERTY_LINE_PATTERN.replaceFirstIn(withoutDocBlock, "")
 
         Option.when(original != updated)(updated)
     }
