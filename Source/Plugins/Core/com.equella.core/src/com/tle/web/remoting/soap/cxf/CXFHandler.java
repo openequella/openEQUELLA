@@ -43,13 +43,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * TODO: should probably extends AbstractRemoteHandler
- *
- * @author jolz
+ * A CXF-based servlet that publishes SOAP/WSDL web services. Since 2026.2, the solely remaining
+ * SOAP service is {@link SoapHarvesterService}.
  */
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class CXFHandler extends CXFNonSpringServlet {
   private static final long serialVersionUID = 1L;
 
