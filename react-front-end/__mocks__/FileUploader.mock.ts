@@ -17,6 +17,7 @@
  */
 import type {
   AjaxFileEntry,
+  NewUploadResponse,
   UpdateEntry,
   UploadFailed,
 } from "../tsrc/modules/FileUploaderModule";
@@ -48,3 +49,29 @@ export const files = [
   new File(["test1"], "test1.png"),
   new File(["test2"], "test2.png"),
 ];
+
+/** Response to a `newupload` command, giving where to send the file. */
+export const newUploadResponse: NewUploadResponse = {
+  response: "newuploadresponse",
+  uploadUrl: "https://localhost:8080/test/upload/file",
+  id: "upload-id",
+  name: "upload-name",
+};
+
+/** Whether the body of an upload request is a `newupload` command, rather than a file. */
+export const isNewUploadCommand = (data: unknown): boolean =>
+  (data as { command?: string }).command === "newupload";
+
+/**
+ * Mock of the server's side of an upload, for `Axios.post`. An upload is two requests: a
+ * `newupload` command which returns where to send the file, and then the file itself. Both
+ * succeed, and each uploaded file gets its own ID.
+ */
+export const respondToUploadRequest = async (_url: string, data: unknown) => ({
+  data: isNewUploadCommand(data)
+    ? newUploadResponse
+    : {
+        ...successfulUploadResponse,
+        entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
+      },
+});

@@ -16,11 +16,12 @@
  * limitations under the License.
  */
 import { fireEvent, render, RenderResult, act } from "@testing-library/react";
+import Axios from "axios";
 import {
   failedUploadResponse,
   files,
-  successfulUploadResponse,
-  uploadedFileEntry,
+  isNewUploadCommand,
+  respondToUploadRequest,
 } from "../../../__mocks__/FileUploader.mock";
 import {
   InlineFileUploader,
@@ -28,13 +29,11 @@ import {
 } from "../../../tsrc/fileuploader/InlineFileUploader";
 import * as FileUploaderModule from "../../../tsrc/modules/FileUploaderModule";
 
-const mockNewUpload = vi.spyOn(FileUploaderModule, "newUpload");
-mockNewUpload.mockImplementation(() =>
-  Promise.resolve({
-    ...successfulUploadResponse,
-    entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
-  }),
-);
+// FileUploaderModule makes the upload requests from within itself, where a spy on `newUpload`
+// cannot reach, so the requests are intercepted instead.
+const mockUploadRequest = vi
+  .spyOn(Axios, "post")
+  .mockImplementation(respondToUploadRequest);
 const mockUpdateDuplicateMessage = vi.spyOn(
   FileUploaderModule,
   "updateDuplicateMessage",
@@ -107,9 +106,13 @@ describe("<InlineFileUploader />", () => {
   it("supports drag and drop", async () => {
     const { container, queryByText } = component;
     // Make the first upload fail.
-    mockNewUpload.mockResolvedValueOnce(failedUploadResponse);
+    mockUploadRequest.mockResolvedValueOnce({ data: failedUploadResponse });
     await dropFiles(container, files);
-    expect(mockNewUpload).toHaveBeenCalledTimes(2);
+    expect(
+      mockUploadRequest.mock.calls.filter(([, data]) =>
+        isNewUploadCommand(data),
+      ),
+    ).toHaveLength(2);
     // The first upload fails so show the file name in a 'div' and failure reason in a 'p'.
     expect(queryByText("test1.png", { selector: "div" })).toBeInTheDocument();
     expect(
