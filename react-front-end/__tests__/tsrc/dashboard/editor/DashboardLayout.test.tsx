@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
@@ -23,6 +24,7 @@ import {
   emptyDashboardDetails,
   singleColLayoutDashboardDetails,
 } from "../../../../__mocks__/Dashboard.mock";
+import { API_BASE_URL } from "../../../../tsrc/AppConfig";
 import {
   isSecondColumnPortlet,
   TwoColumnLayout,
@@ -36,8 +38,24 @@ import {
 
 const { dashboardLayout: strings } = languageStrings.dashboard.editor;
 
-const { mockUpdateDashboardLayout, mockUpdatePortletPreference } =
-  mockDashboardEditorApis();
+// The layout updates portlet preferences through `batchUpdatePortletPreferences`, which calls
+// `updatePortletPreference` from within DashboardModule, where a spy cannot reach. So the REST call
+// they end in is mocked instead.
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
+  const restModule = await importOriginal<typeof OEQ>();
+  return {
+    ...restModule,
+    Dashboard: {
+      ...restModule.Dashboard,
+      updatePortletPreferences: vi.fn().mockResolvedValue(undefined),
+    },
+  };
+});
+const mockUpdatePortletPreference = vi.mocked(
+  OEQ.Dashboard.updatePortletPreferences,
+);
+
+const { mockUpdateDashboardLayout } = mockDashboardEditorApis();
 
 describe("<DashboardLayout />", () => {
   beforeEach(() => {
@@ -117,12 +135,16 @@ describe("<DashboardLayout />", () => {
 
     // There is one portlet in the second column in the mock data.
     expect(mockUpdatePortletPreference).toHaveBeenCalledTimes(1);
-    expect(mockUpdatePortletPreference).toHaveBeenCalledWith(uuid, {
-      column: 0,
-      isMinimised,
-      isClosed,
-      order,
-    });
+    expect(mockUpdatePortletPreference).toHaveBeenCalledWith(
+      API_BASE_URL,
+      uuid,
+      {
+        column: 0,
+        isMinimised,
+        isClosed,
+        order,
+      },
+    );
     expect(mockRefreshDashboard).toHaveBeenCalled();
   });
 });
