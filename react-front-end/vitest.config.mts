@@ -53,10 +53,11 @@ export default defineConfig((env) =>
       // tripping this.
       testTimeout: 30000,
       // The defaults for every `vi.useFakeTimers()`.
-      // Testing Library uses setTimeout(0) after each interaction to flush pending updates.
-      // Unlike Jest, Vitest does not automatically advance fake timers for this timeout,
-      // which can cause tests to hang. Enabling shouldAdvanceTime keeps fake timers
-      // progressing with real time.
+      // Testing Library only advances fake timers itself when it finds Jest's global, so under
+      // Vitest its waits never see time pass and tests hang. Keeping fake timers progressing with
+      // real time works around that, at the cost of making timing-sensitive tests depend on how
+      // fast they run. Revisit once Testing Library supports Vitest's fake timers:
+      // https://github.com/testing-library/user-event/issues/1115
       fakeTimers: { shouldAdvanceTime: true },
     },
   }),
