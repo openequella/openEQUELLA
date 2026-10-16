@@ -120,22 +120,15 @@ declare const CourseList: {
  * @param forItem True if prepare draggables for Items
  */
 export const prepareDraggable = (id: string, forItem = true) => {
-  getGlobalCourseList().prepareDraggableAndBind(`#${id}`, forItem);
+  CourseList.prepareDraggableAndBind(`#${id}`, forItem);
 };
-
-/**
- * Return the `CourseList` global, which the legacy Selection Session page defines.
- */
-export const getGlobalCourseList = () => CourseList;
 
 /**
  * When Selection Session is open, provide access to the CSS class 'newSearchPageItemClass'
  * defined in 'couselist.js'.
  */
 export const getSearchPageItemClass = (): string =>
-  isSelectionSessionInStructured()
-    ? getGlobalCourseList().newSearchPageItemClass
-    : "";
+  isSelectionSessionInStructured() ? CourseList.newSearchPageItemClass : "";
 
 /**
  * When Selection Session is open, provide access to the CSS class 'newSearchPageAttachmentClass'
@@ -143,7 +136,7 @@ export const getSearchPageItemClass = (): string =>
  */
 export const getSearchPageAttachmentClass = (): string =>
   isSelectionSessionInStructured()
-    ? getGlobalCourseList().newSearchPageAttachmentClass
+    ? CourseList.newSearchPageAttachmentClass
     : "";
 
 /**
@@ -527,7 +520,7 @@ export const selectResourceForCourseList = (
   return submitSelection<unknown>(
     `${submitBaseUrl}/access/course/searching.do`,
     postData,
-    getGlobalCourseList().updateCourseList,
+    CourseList.updateCourseList,
   );
 };
 

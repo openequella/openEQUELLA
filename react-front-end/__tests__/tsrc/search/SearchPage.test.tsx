@@ -37,7 +37,6 @@ import { getSearchResult } from "../../../__mocks__/SearchResult.mock";
 import * as UserModuleMock from "../../../__mocks__/UserModule.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import type { Collection } from "../../../tsrc/modules/CollectionsModule";
-import { getGlobalCourseList } from "../../../tsrc/modules/LegacySelectionSessionModule";
 import type { SelectedCategories } from "../../../tsrc/modules/SearchFacetsModule";
 import * as SearchModule from "../../../tsrc/modules/SearchModule";
 import type { SearchOptions } from "../../../tsrc/modules/SearchModule";
@@ -46,7 +45,10 @@ import { SearchPageOptions } from "../../../tsrc/search/SearchPageHelper";
 import { languageStrings } from "../../../tsrc/util/langstrings";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { queryPaginatorControls } from "../components/SearchPaginationTestHelper";
-import { updateMockGlobalCourseList } from "../CourseListHelper";
+import {
+  mockCourseList,
+  updateMockGlobalCourseList,
+} from "../CourseListHelper";
 import {
   clickSelect,
   getSelectOption,
@@ -520,9 +522,10 @@ describe("<SearchPage/>", () => {
       expect(searchResults.length).toBeGreaterThan(0);
 
       searchResults.filter(SearchModule.isLiveItem).forEach(({ uuid }) => {
-        expect(
-          getGlobalCourseList().prepareDraggableAndBind,
-        ).toHaveBeenCalledWith(`#${uuid}`, true);
+        expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+          `#${uuid}`,
+          true,
+        );
       });
     });
 

@@ -47,15 +47,15 @@ import {
 import type { RenderData } from "../../../../tsrc/AppConfig";
 import { TooltipIconButton } from "../../../../tsrc/components/TooltipIconButton";
 import * as DrmModule from "../../../../tsrc/modules/DrmModule";
-import {
-  buildPostDataForStructured,
-  getGlobalCourseList,
-} from "../../../../tsrc/modules/LegacySelectionSessionModule";
+import { buildPostDataForStructured } from "../../../../tsrc/modules/LegacySelectionSessionModule";
 import * as MimeTypesModule from "../../../../tsrc/modules/MimeTypesModule";
 import SearchResult from "../../../../tsrc/search/components/SearchResult";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
 import { defaultBaseUrl, updateMockGetBaseUrl } from "../../BaseUrlHelper";
-import { updateMockGlobalCourseList } from "../../CourseListHelper";
+import {
+  mockCourseList,
+  updateMockGlobalCourseList,
+} from "../../CourseListHelper";
 import {
   basicRenderData,
   renderDataForSelectOrAdd,
@@ -505,9 +505,10 @@ describe("<SearchResult/>", () => {
       expect(attachments.length).toBeGreaterThan(0);
 
       attachments.forEach((attachment) => {
-        expect(
-          getGlobalCourseList().prepareDraggableAndBind,
-        ).toHaveBeenCalledWith(`#${attachment.id}`, false);
+        expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+          `#${attachment.id}`,
+          false,
+        );
       });
     });
 
@@ -515,9 +516,7 @@ describe("<SearchResult/>", () => {
       updateMockGetRenderData(basicRenderData);
       await renderSearchResult(mockData.nonLiveObj);
 
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).not.toHaveBeenCalled();
+      expect(mockCourseList.prepareDraggableAndBind).not.toHaveBeenCalled();
     });
 
     it("should not make broken attachments draggable", async () => {
@@ -529,14 +528,16 @@ describe("<SearchResult/>", () => {
         mockData.oneDeadOneAliveAttachObj.attachments![1];
 
       //expect intact attachment to be draggable
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).toHaveBeenCalledWith(`#${intactAttachment.id}`, false);
+      expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+        `#${intactAttachment.id}`,
+        false,
+      );
 
       //expect dead attachment not to be draggable
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).not.toHaveBeenCalledWith(`#${deadAttachment.id}`, false);
+      expect(mockCourseList.prepareDraggableAndBind).not.toHaveBeenCalledWith(
+        `#${deadAttachment.id}`,
+        false,
+      );
     });
 
     it("should hide All attachment button in Skinny", async () => {

@@ -15,7 +15,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-const basicCourseList = {
+/**
+ * Name of the global which the legacy Selection Session page defines.
+ */
+const courseListGlobal = "CourseList";
+
+/**
+ * The `CourseList` provided by `updateMockGlobalCourseList` by default, whose functions are mocks.
+ */
+export const mockCourseList = {
   updateCourseList: vi.fn(),
   prepareDraggableAndBind: vi.fn(),
   newSearchPageItemClass: "SearchPage-Item",
@@ -23,14 +31,16 @@ const basicCourseList = {
 };
 
 /**
- * Provide the `CourseList` global which the legacy Selection Session page defines. It is stubbed as a
- * global rather than by spying on `getGlobalCourseList`, because `LegacySelectionSessionModule` also
- * calls that from within itself, where a spy cannot reach.
+ * Provide the `CourseList` global which the legacy Selection Session page defines.
  */
-export const updateMockGlobalCourseList = (courseList = basicCourseList) =>
-  vi.stubGlobal("CourseList", courseList);
+export const updateMockGlobalCourseList = (courseList = mockCourseList) =>
+  Object.assign(globalThis, { [courseListGlobal]: courseList });
 
 /**
- * Remove the `CourseList` global provided by `updateMockGlobalCourseList`.
+ * Remove the `CourseList` global provided by `updateMockGlobalCourseList`. Only that global is
+ * removed - unlike `vi.unstubAllGlobals`, which would also undo any other global a test has stubbed.
+ * Tests have no `CourseList` of their own, so there is nothing to put back.
  */
-export const restoreGlobalCourseList = () => vi.unstubAllGlobals();
+export const restoreGlobalCourseList = () => {
+  Reflect.deleteProperty(globalThis, courseListGlobal);
+};
