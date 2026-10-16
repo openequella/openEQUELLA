@@ -16,24 +16,23 @@
  * limitations under the License.
  */
 import { fireEvent, render, RenderResult, act } from "@testing-library/react";
-import Axios from "axios";
 import {
   failedUploadResponse,
   files,
-  isNewUploadCommand,
-  respondToUploadRequest,
+  uploadHandlers,
 } from "../../../__mocks__/FileUploader.mock";
 import {
   InlineFileUploader,
   InlineFileUploaderProps,
 } from "../../../tsrc/fileuploader/InlineFileUploader";
 import * as FileUploaderModule from "../../../tsrc/modules/FileUploaderModule";
+import { mockAxiosPost, postedTo } from "../AxiosPostHelper";
+
+const commandUrl = "https://localhost:8080/test/upload";
 
 // FileUploaderModule makes the upload requests from within itself, where a spy on `newUpload`
 // cannot reach, so the requests are intercepted instead.
-const mockUploadRequest = vi
-  .spyOn(Axios, "post")
-  .mockImplementation(respondToUploadRequest);
+const mockUploadRequest = mockAxiosPost(uploadHandlers(commandUrl));
 const mockUpdateDuplicateMessage = vi.spyOn(
   FileUploaderModule,
   "updateDuplicateMessage",
@@ -53,7 +52,7 @@ const props: InlineFileUploaderProps = {
   canUpload: true,
   dialog: vi.fn(),
   editable: true,
-  commandUrl: "https://localhost:8080/test/upload",
+  commandUrl,
   strings: {
     edit: "edit",
     replace: "replace",
@@ -108,11 +107,8 @@ describe("<InlineFileUploader />", () => {
     // Make the first upload fail.
     mockUploadRequest.mockResolvedValueOnce({ data: failedUploadResponse });
     await dropFiles(container, files);
-    expect(
-      mockUploadRequest.mock.calls.filter(([, data]) =>
-        isNewUploadCommand(data),
-      ),
-    ).toHaveLength(2);
+    // Each file starts its upload with a `newupload` command.
+    expect(postedTo(mockUploadRequest, commandUrl)).toHaveLength(2);
     // The first upload fails so show the file name in a 'div' and failure reason in a 'p'.
     expect(queryByText("test1.png", { selector: "div" })).toBeInTheDocument();
     expect(

@@ -58,20 +58,17 @@ export const newUploadResponse: NewUploadResponse = {
   name: "upload-name",
 };
 
-/** Whether the body of an upload request is a `newupload` command, rather than a file. */
-export const isNewUploadCommand = (data: unknown): boolean =>
-  (data as { command?: string }).command === "newupload";
-
 /**
- * Mock of the server's side of an upload, for `Axios.post`. An upload is two requests: a
- * `newupload` command which returns where to send the file, and then the file itself. Both
- * succeed, and each uploaded file gets its own ID.
+ * Mock of the server's side of an upload, as handlers for `mockAxiosPost`. An upload is two
+ * requests: a `newupload` command to the command URL, which returns where to send the file, and
+ * then the file itself. Both succeed, and each uploaded file gets its own ID.
+ *
+ * @param commandUrl The URL the uploader sends its commands to.
  */
-export const respondToUploadRequest = async (_url: string, data: unknown) => ({
-  data: isNewUploadCommand(data)
-    ? newUploadResponse
-    : {
-        ...successfulUploadResponse,
-        entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
-      },
+export const uploadHandlers = (commandUrl: string) => ({
+  [commandUrl]: () => newUploadResponse,
+  [newUploadResponse.uploadUrl]: (): UpdateEntry => ({
+    ...successfulUploadResponse,
+    entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
+  }),
 });

@@ -28,7 +28,6 @@ import {
   act,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import Axios from "axios";
 import * as React from "react";
 import { BrowserRouter } from "react-router";
 import { sprintf } from "sprintf-js";
@@ -51,6 +50,7 @@ import { buildPostDataForStructured } from "../../../../tsrc/modules/LegacySelec
 import * as MimeTypesModule from "../../../../tsrc/modules/MimeTypesModule";
 import SearchResult from "../../../../tsrc/search/components/SearchResult";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
+import { mockAxiosPost } from "../../AxiosPostHelper";
 import { defaultBaseUrl, updateMockGetBaseUrl } from "../../BaseUrlHelper";
 import {
   mockCourseList,
@@ -394,19 +394,22 @@ describe("<SearchResult/>", () => {
       vi.clearAllMocks();
     });
 
-    // Each Selection Session layout submits a selection to its own endpoint, so these confirm the
-    // right one was chosen. The request is intercepted rather than the function choosing it, as
-    // LegacySelectionSessionModule makes that choice internally, where a spy cannot reach.
-    const mockSubmitSelection = vi
-      .spyOn(Axios, "post")
-      .mockResolvedValue({ data: {} });
-
     const STRUCTURED = "structured";
     const SELECT_OR_ADD = "selectOrAdd";
     const SKINNY = "skinny";
     const courseListEndpoint = "/content/submit/access/course/searching.do";
     const selectOrAddEndpoint = "/content/submit/selectoradd/searching.do";
     const skinnyEndpoint = "/content/submit/access/skinny/searching.do";
+
+    const emptyResponse = () => ({});
+    // Each Selection Session layout submits a selection to its own endpoint, so these confirm the
+    // right one was chosen. The request is intercepted rather than the function choosing it, as
+    // LegacySelectionSessionModule makes that choice internally, where a spy cannot reach.
+    const mockSubmitSelection = mockAxiosPost({
+      [`${API_BASE_URL}${courseListEndpoint}`]: emptyResponse,
+      [`${API_BASE_URL}${selectOrAddEndpoint}`]: emptyResponse,
+      [`${API_BASE_URL}${skinnyEndpoint}`]: emptyResponse,
+    });
 
     const makeSelection = async (findSelector: () => HTMLElement | null) => {
       const selectorControl = findSelector();
