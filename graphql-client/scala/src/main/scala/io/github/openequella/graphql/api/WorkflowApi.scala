@@ -18,19 +18,27 @@
 
 package io.github.openequella.graphql.api
 
-import caliban.client.Operations.RootQuery
+import caliban.client.Operations.{RootMutation, RootQuery}
 import caliban.client.SelectionBuilder
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowView}
-import io.github.openequella.graphql.client.{Queries, WorkflowQueries}
+import io.github.openequella.graphql.api.views.{
+  BaseEntityReferenceView,
+  WorkflowEditView,
+  WorkflowView
+}
+import io.github.openequella.graphql.client.{Mutations, Queries, WorkflowMutations, WorkflowQueries}
 
 /** Provides access to the openEQUELLA workflow API.
   */
-object WorkflowApi extends ZipExportApi[WorkflowQueries] {
+object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations] {
 
   override protected def queryWrapper[A]
       : SelectionBuilder[WorkflowQueries, A] => SelectionBuilder[RootQuery, A] =
     Queries.workflow
+
+  override protected def mutationWrapper[A]
+      : SelectionBuilder[WorkflowMutations, A] => SelectionBuilder[RootMutation, A] =
+    Mutations.workflow
 
   /** Lists all workflows the current user can edit.
     *
@@ -117,4 +125,21 @@ object WorkflowApi extends ZipExportApi[WorkflowQueries] {
       cfg: ClientConfiguration
   ): Either[List[ApiError], Array[Byte]] =
     exportZip(WorkflowQueries.export(id, withSecurity = true))
+
+  /** Imports a workflow from a ZIP file.
+    *
+    * This is the inverse of [[exportWorkflow]]. The entity is prepared from the zip file but is NOT
+    * yet persisted.
+    *
+    * @param zip
+    *   The ZIP file bytes to import.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or a WorkflowEditView ready for editing.
+    */
+  def importWorkflow(zip: Array[Byte])(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowEditView] =
+    importZip(zip)(WorkflowMutations.`import`(_) { WorkflowEditView.selector })
 }
