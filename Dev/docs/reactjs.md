@@ -19,7 +19,6 @@ All the front end code lives in `react-front-end/`, which contains:
 - `__tests__/` - Vitest tests
 - `__stories__/` - Storybook stories
 - `build-tools/` - Supporting build scripts, e.g. the language bundle generator
-- `patches/` - `patch-package` patches applied to `node_modules/` by the `postinstall` script
 - `target/` - Build output, which the SBT task `buildReactFrontEnd` copies into the
   openEQUELLA server as web accessible resources
 - `vite.config.mts` - Bundler configuration; the comments there explain the less obvious parts
