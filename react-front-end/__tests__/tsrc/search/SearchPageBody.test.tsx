@@ -20,8 +20,7 @@ import { createTheme } from "@mui/material/styles";
 import "@testing-library/jest-dom";
 import { act, render, type RenderResult, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { classifications } from "../../../__mocks__/CategorySelector.mock";
 import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
@@ -50,6 +49,7 @@ import {
   State,
 } from "../../../tsrc/search/SearchPageReducer";
 import { languageStrings } from "../../../tsrc/util/langstrings";
+import { newLocationTracker, TrackLocation } from "../RouterTestHelper";
 import {
   queryCollectionSelector,
   queryRefineSearchComponent,
@@ -68,7 +68,7 @@ const defaultSearchPageBodyProps: SearchPageBodyProps = {
 };
 
 const mockSearch = jest.fn();
-const mockHistory = createMemoryHistory();
+const locationTracker = newLocationTracker();
 
 const {
   showAdvancedSearchFilter: advancedSearchButtonLabel,
@@ -96,7 +96,8 @@ describe("<SearchPageBody />", () => {
     window.matchMedia = createMatchMedia(1280);
 
     const page = render(
-      <Router history={mockHistory}>
+      <MemoryRouter>
+        <TrackLocation tracker={locationTracker} />
         <SearchContext.Provider
           value={{
             search: mockSearch,
@@ -113,7 +114,7 @@ describe("<SearchPageBody />", () => {
             <SearchPageBody {...props} />
           </ThemeProvider>
         </SearchContext.Provider>
-      </Router>,
+      </MemoryRouter>,
     );
 
     await act(async () => {
@@ -229,7 +230,7 @@ describe("<SearchPageBody />", () => {
     // The first parameter should be the custom new search criteria and the new path
     // should have been pushed the history.
     expect(mockSearch.mock.calls[0][0]).toStrictEqual(criteria);
-    expect(mockHistory.location.pathname).toBe(path);
+    expect(locationTracker.location?.pathname).toBe(path);
     expect(callback).toHaveBeenCalledTimes(1);
   });
 

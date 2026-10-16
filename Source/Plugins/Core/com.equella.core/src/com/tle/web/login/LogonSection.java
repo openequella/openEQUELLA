@@ -36,6 +36,7 @@ import com.tle.core.settings.loginnotice.impl.PreLoginNotice;
 import com.tle.exceptions.AccountExpiredException;
 import com.tle.exceptions.AuthenticationException;
 import com.tle.exceptions.BadCredentialsException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.exceptions.UsernameNotFoundException;
 import com.tle.integration.oidc.idp.CommonDetails;
 import com.tle.integration.oidc.service.OidcAuthService;
@@ -202,6 +203,10 @@ public class LogonSection extends AbstractPrototypeSection<LogonSection.LogonMod
     try {
       userService.login(usernameText, passwordText, wad, true);
       redirectToLogonnotice(info);
+    } catch (TooManyAttemptsException ex) {
+      // The attempts leading up to the throttle are already recorded, so auditing
+      // every subsequent rejection would flood the log without adding information.
+      setLoginError(info, model, RESOURCE_HELPER.key("logon.throttled"));
     } catch (AuthenticationException ex) {
       String failedMessage;
       if (ex instanceof BadCredentialsException) {
@@ -212,9 +217,14 @@ public class LogonSection extends AbstractPrototypeSection<LogonSection.LogonMod
         failedMessage = RESOURCE_HELPER.key("logon.problems");
       }
       auditLogService.logUserFailedAuthentication(usernameText, wad);
-      model.setFailed(failedMessage);
-      info.preventGET();
+      setLoginError(info, model, failedMessage);
     }
+  }
+
+  /** Re-renders the login form showing the given failure message. */
+  private void setLoginError(SectionInfo info, LogonModel model, String failedMessage) {
+    model.setFailed(failedMessage);
+    info.preventGET();
   }
 
   /**

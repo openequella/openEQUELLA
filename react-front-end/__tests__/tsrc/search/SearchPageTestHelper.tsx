@@ -16,6 +16,7 @@
  * limitations under the License.
  */
 
+import { DataMemoryRouter } from "../RouterTestHelper";
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
@@ -29,8 +30,6 @@ import {
   waitForElementToBeRemoved,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
 import { getAdvancedSearchesFromServerResult } from "../../../__mocks__/AdvancedSearchModule.mock";
 import * as CategorySelectorMock from "../../../__mocks__/CategorySelector.mock";
 import { DRM_VIOLATION } from "../../../__mocks__/Drm.mock";
@@ -226,13 +225,11 @@ export const renderSearchPage = async (
 ): Promise<RenderResult> => {
   window.matchMedia = createMatchMedia(screenWidth);
 
-  const history = createMemoryHistory();
-  if (queryString) history.push(queryString);
-  history.push({});
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
+      <DataMemoryRouter
+        initialEntries={queryString ? [queryString] : undefined}
+      >
         <AppContext.Provider
           value={{
             appErrorHandler: jest.fn(),
@@ -242,7 +239,7 @@ export const renderSearchPage = async (
         >
           <SearchPage updateTemplate={jest.fn()} />
         </AppContext.Provider>
-      </Router>
+      </DataMemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search

@@ -17,17 +17,7 @@
  */
 import { render } from "@testing-library/react";
 import * as NavigationGuardModule from "../../../tsrc/components/NavigationGuard";
-import { Router } from "react-router";
-import { createMemoryHistory } from "history";
-
-/**
- * Need to mock the react-router context and function 'push'.
- */
-jest.mock("react-router-dom", () => ({
-  useHistory: () => ({
-    push: jest.fn(),
-  }),
-}));
+import { createMemoryRouter, RouterProvider } from "react-router";
 
 const mockBlockNavigationWithBrowser = jest.spyOn(
   NavigationGuardModule,
@@ -35,13 +25,21 @@ const mockBlockNavigationWithBrowser = jest.spyOn(
 );
 
 describe("<NavigationGuard />", () => {
+  // The guard now restores whatever handler it found, so each test needs a known starting point.
+  afterEach(() => {
+    window.onbeforeunload = null;
+  });
+
+  // 'useBlocker' only works inside a data router, so the guard is rendered within one.
   const renderComponent = (when: boolean) => {
-    const history = createMemoryHistory();
-    return render(
-      <Router history={history}>
-        <NavigationGuardModule.NavigationGuard when={when} />
-      </Router>,
-    );
+    const router = createMemoryRouter([
+      {
+        path: "*",
+        element: <NavigationGuardModule.NavigationGuard when={when} />,
+      },
+    ]);
+
+    return render(<RouterProvider router={router} />);
   };
 
   it("should call blockNavigationWithBrowser once when the component first mounts", () => {

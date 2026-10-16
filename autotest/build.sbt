@@ -1,5 +1,5 @@
 import com.typesafe.config.{Config, ConfigFactory}
-import de.johoop.testngplugin.TestNGPlugin
+import com.github.sbt.testngplugin.TestNGPlugin
 import org.jacoco.core.tools.ExecFileLoader
 import org.jdom2.input.SAXBuilder
 import org.jdom2.input.sax.XMLReaders
@@ -50,7 +50,7 @@ libraryDependencies ++= Seq(
   "org.apache.commons"        % "commons-lang3"        % "3.20.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
   "org.seleniumhq.selenium"   % "selenium-java"        % "4.49.0",
-  "com.codeborne"             % "selenide"             % "7.18.1",
+  "com.codeborne"             % "selenide"             % "7.18.2",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
@@ -96,9 +96,7 @@ Global / excludeLintKeys += ScalaTest / configuration
 
 // sbt-testng-plugin appends to testFrameworks, so without these both configs would otherwise
 // discover both frameworks.
-val testNGFramework = TestFramework("de.johoop.testnginterface.TestNGFramework")
-
-Test / testFrameworks      := Seq(testNGFramework)
+Test / testFrameworks      := Seq(TestNGPlugin.TestNGFrameworkID)
 ScalaTest / testFrameworks := Seq(TestFrameworks.ScalaTest)
 
 testNGOutputDirectory := (target.value / "testng").absolutePath

@@ -1,5 +1,5 @@
 val guiceVersion = "5.1.0"
-val slf4jVersion = "2.0.19"
+val slf4jVersion = "2.0.20"
 val sttpVersion  = "3.11.0"
 
 libraryDependencies ++= Seq(
@@ -12,7 +12,7 @@ libraryDependencies ++= Seq(
   jacksonDataFormatYaml,
   // General dependencies
   "com.github.equella.jpf" % "jpf"   % "1.0.7",
-  "com.google.guava"       % "guava" % "33.7.1-jre",
+  "com.google.guava"       % "guava" % "33.7.2-jre",
   springWeb,
   springAop,
   springContext,
@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
   "com.softwaremill.sttp.client3" %% "core"  % sttpVersion,
   "com.softwaremill.sttp.client3" %% "circe" % sttpVersion,
   // Circe generic for decoding REST JSON responses
-  "io.circe" %% "circe-generic" % "0.14.16"
+  "io.circe" %% "circe-generic" % "0.14.17"
 )
 
 excludeDependencies ++= Seq(

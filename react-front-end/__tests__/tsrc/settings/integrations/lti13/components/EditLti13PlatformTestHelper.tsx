@@ -15,9 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../../RouterTestHelper";
 import { render, RenderResult } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import { Route, Router } from "react-router-dom";
 import {
   defaultACLEntityResolversMulti,
   defaultACLEntityResolvers,
@@ -52,15 +51,14 @@ export const renderEditLti13Platform = async (
   encodedPlatformId: string,
 ): Promise<RenderResult> => {
   const urlPrefix = `${EDIT_LTI13_PLATFORM_PATH}/`;
-  const history = createMemoryHistory();
-  history.push(`${urlPrefix}${encodedPlatformId}`);
 
   const renderResult = render(
-    <Router history={history}>
-      <Route path={`${urlPrefix}:platformIdBase64`}>
-        <EditLti13Platform {...props} />
-      </Route>
-    </Router>,
+    <DataMemoryRouter
+      path={`${urlPrefix}:platformIdBase64`}
+      initialEntries={[`${urlPrefix}${encodedPlatformId}`]}
+    >
+      <EditLti13Platform {...props} />
+    </DataMemoryRouter>,
   );
 
   await renderResult.findByText(cancelLabel);

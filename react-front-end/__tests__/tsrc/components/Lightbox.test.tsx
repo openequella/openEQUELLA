@@ -27,22 +27,34 @@ import Lightbox, {
   LightboxConfig,
 } from "../../../tsrc/components/Lightbox";
 import { CustomMimeTypes } from "../../../tsrc/modules/MimeTypesModule";
+import { MemoryRouter } from "react-router";
 import { languageStrings } from "../../../tsrc/util/langstrings";
+import {
+  LocationTracker,
+  newLocationTracker,
+  TrackLocation,
+} from "../RouterTestHelper";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
-const mockUseHistoryPush = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
-  useHistory: () => ({
-    push: mockUseHistoryPush,
-  }),
-}));
-
 const mockWindowOpen = jest.spyOn(window, "open").mockImplementation(jest.fn());
 
-const renderLightbox = (config: LightboxConfig) =>
-  render(<Lightbox onClose={jest.fn()} open config={config} />);
+// The Lightbox offers a link through to an Item Summary page, so it needs a Router around it.
+
+// A tracker per render, so an assertion cannot pass on a previous test's navigation.
+const renderLightbox = (config: LightboxConfig) => {
+  const locationTracker = newLocationTracker();
+
+  return {
+    locationTracker,
+    ...render(
+      <MemoryRouter>
+        <TrackLocation tracker={locationTracker} />
+        <Lightbox onClose={jest.fn()} open config={config} />
+      </MemoryRouter>,
+    ),
+  };
+};
 
 describe("isLightboxSupportedMimeType", () => {
   it.each<[string, boolean]>([
@@ -136,22 +148,30 @@ describe("Support for YouTube videos", () => {
 });
 
 describe("supports viewing Item Summary page", () => {
-  it.each([
-    ["normal page", false, mockUseHistoryPush],
-    ["Selection Session", true, mockWindowOpen],
+  it.each<[string, boolean, (tracker: LocationTracker) => void]>([
+    [
+      "normal page",
+      false,
+      (tracker) => expect(tracker.location?.pathname).toContain("/items/"),
+    ],
+    [
+      "Selection Session",
+      true,
+      () => expect(mockWindowOpen).toHaveBeenCalledTimes(1),
+    ],
   ])(
     "shows an icon button which is clicked to open the Summary page in %s",
     async (
       _: string,
       inSelectionSession: boolean,
-      onClick: jest.Mock | jest.SpyInstance,
+      expectSummaryPageOpened: (tracker: LocationTracker) => void,
     ) => {
       if (inSelectionSession) {
         updateMockGetBaseUrl();
         updateMockGetRenderData(basicRenderData);
       }
 
-      const { queryByLabelText } = renderLightbox({
+      const { queryByLabelText, locationTracker } = renderLightbox({
         ...displayImage.args!.config!,
         item: {
           uuid: "369c92fa-ae59-4845-957d-8fcaa22c15e3",
@@ -163,7 +183,7 @@ describe("supports viewing Item Summary page", () => {
       );
       expect(viewSummaryPageButton).toBeInTheDocument();
       await userEvent.click(viewSummaryPageButton!);
-      expect(onClick).toHaveBeenCalledTimes(1);
+      expectSummaryPageOpened(locationTracker);
     },
   );
 

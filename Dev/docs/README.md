@@ -55,6 +55,7 @@ The [module map](architecture.md#6-module-map) covers the rest of the tree.
 - [REST endpoint creation](restendpoint.md) - adding a JAX-RS resource and its typed client
 - [GraphQL](graphql.md) - the Caliban schema, the Scala client, and regenerating it
 - [Using security](security.md) - institutions, the current user, and privilege checks
+- [Persistence](persistence.md) - Hibernate sessions, institution filtering, and DAO helpers
 - [React based web pages](reactjs.md) - the `react-front-end` module and its build
 - [The Main UI](mainui.md) - the SPA shell, the template contract, and adding a page
 - [Unexpected errors and notifications](clienterrors.md) - how errors reach the user

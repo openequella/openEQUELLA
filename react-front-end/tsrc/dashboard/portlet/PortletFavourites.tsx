@@ -23,7 +23,7 @@ import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import * as React from "react";
 import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { AppContext } from "../../mainui/App";
 import { routes } from "../../mainui/routes";
 import {

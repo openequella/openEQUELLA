@@ -17,7 +17,7 @@
  */
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
-import { LocationDescriptor } from "history";
+import { To } from "react-router";
 import * as React from "react";
 import { getRelativeUrl } from "../AppConfig";
 import {
@@ -84,10 +84,16 @@ const RootHierarchyPage = React.lazy(
 const Dashboard = React.lazy(() => import("../dashboard/Dashboard"));
 const FavouritesPage = React.lazy(() => import("../favourites/FavouritesPage"));
 
+/**
+ * Navigates to `to`, pushing it onto the browser history. Satisfied by both the `push` of a
+ * History object and the function returned by React Router's `useNavigate`, so that code needing
+ * only to navigate does not have to depend on either.
+ */
+export type NavigateTo = (to: string) => void;
+
 export interface BaseOEQRouteComponentProps {
   updateTemplate: (edit: TemplateUpdate) => void;
-  redirect: (to: LocationDescriptor) => void;
-  setPreventNavigation: (b: boolean) => void;
+  redirect: (to: To) => void;
   isReloadNeeded: boolean;
 }
 
@@ -196,6 +202,10 @@ export const NEW_DASHBOARD_PATH = "/page/home";
 export const OLD_DASHBOARD_PATH = "/home.do";
 
 export const EDIT_LTI13_PLATFORM_PATH = "/page/editLti13Platform";
+
+export const NEW_SETTINGS_PATH = "/page/settings";
+// Legacy alias for the Settings page, which is still linked to from the Legacy UI.
+export const OLD_SETTINGS_PATH = "/access/settings.do";
 
 export const routes: Routes = {
   BrowseHierarchy: {
@@ -323,8 +333,8 @@ export const routes: Routes = {
     permissionChecks: [isEditSystemSettingsGranted("searching")],
   },
   Settings: {
-    path: "(/access/settings.do|/page/settings)",
-    to: "/page/settings",
+    path: NEW_SETTINGS_PATH,
+    to: NEW_SETTINGS_PATH,
     component: SettingsPage,
   },
   TaskList: {

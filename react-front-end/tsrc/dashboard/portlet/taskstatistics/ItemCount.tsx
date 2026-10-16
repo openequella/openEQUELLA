@@ -17,7 +17,7 @@
  */
 
 import { Link as MuiLink } from "@mui/material";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import { UuidString } from "../../../../../oeq-ts-rest-api/src/Common";
 import {
@@ -55,10 +55,10 @@ export const ItemCount = ({
   itemCount,
   isClickable,
 }: ItemCountProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const onClick = (workflowId: string) =>
-    buildLegacyLinkOnClickHandler(history, () =>
+    buildLegacyLinkOnClickHandler(navigate, () =>
       getLegacyManagePageRoute(workflowId),
     );
 

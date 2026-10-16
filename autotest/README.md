@@ -131,6 +131,19 @@ Name one or more institutions to import just those. If you need to *change* a fi
 load it, read [institutions/README.md](institutions/README.md) first: an export cannot simply be copied
 over one, and that document explains what to copy and why.
 
+When an institution being imported already exists, `setupForTests` deletes it first, which asks
+for confirmation in a browser dialog. Run the server in autotest mode (`-Dequella.autotest=true`)
+and those dialogs are answered automatically. `./sbt equellaserver/run` sets it, as does the
+`EQUELLAServer (autotest mode)` IntelliJ run configuration - but not the plain `EQUELLAServer` one.
+Without it the dialog is left open, and the next browser command fails with an
+`UnhandledAlertException` that looks like flake but happens every time.
+
+To reimport a single institution quickly:
+
+```bash
+./sbt -Dtests.insts=rest "project autotest" setupForTests
+```
+
 ## Running the tests
 
 There are two kinds of test here, split into one sbt configuration per framework:

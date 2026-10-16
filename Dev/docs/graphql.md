@@ -82,6 +82,21 @@ Providers use the legacy AOP annotations rather than explicit checks - `@SecureE
 and `@RequiresPrivilege` on each method, enforced by `MethodSecurityInterceptor`. See
 `provider/CollectionProvider.scala`, and [Using security](security.md) for the privilege model.
 
+Every provider method is explicitly secured: `EDIT_VIRTUAL_BASE` for reads of an entity,
+`CREATE_VIRTUAL_BASE` for creation paths. Two consequences of how the annotations work, both
+explained in [what the annotations don't do](security.md#the-aop-annotations-and-what-they-dont-do):
+
+- **A provider cannot filter by ACL.** Per-entity filtering is `@SecureOnReturn` on the service
+  method the provider calls. When a new field calls a different service method from an existing one
+  - a listing variant, say - check that both carry the same `@SecureOnReturn`. If the one you need
+  lacks it, add a correctly secured sibling to the service rather than wiring it through as is.
+  `AbstractEntityService.listEditableIncludingSystem` exists for exactly this reason.
+- **An entity type agnostic provider** (one serving every entity type, as on `baseEntities`) cannot
+  have a class-level `@SecureEntity`, so it cannot use the `*_VIRTUAL_BASE` privileges. It uses
+  `@RequiresLogin` and relies on the concrete service it delegates to for the ACL checks.
+  `BaseEntityProvider.securityById` is the example, and its ScalaDoc says why - keep that
+  explanation with any such method, so nobody "fixes" it.
+
 ### Errors
 
 Providers either return a value and throw, or return `Either[ProviderError, T]`. Schema fields
@@ -98,10 +113,71 @@ Two conventions for what a field should do when it finds nothing:
 - **A field returning a collection returns an empty collection**, not an error. An empty result set
   is a successful result. This already holds everywhere - every list field in the schema is
   non-nullable (`[X!]!`).
-- **A lookup for a single entity returns `NOT_FOUND`** when it does not exist. Write new fields this
-  way, using `errorIfNotFound` in the provider and `ResultWithErrors[T]` on the schema field. Most
-  of the schema now does this; the stragglers are `baseEntities.nameById` and `javaScript.modules`,
-  which still return `null`. Standardising the last of them is OEQ-3021.
+- **A lookup for a single entity returns `NOT_FOUND`** when it does not exist, rather than `null`.
+  Use `errorIfNotFound` in the provider and `ResultWithErrors[T]` on the schema field.
+
+The not-found convention runs through every layer:
+
+| Layer                                | What to write                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Provider                             | `errorIfNotFound("<Thing> with id of <id> not found") { ... }`, giving `Either[ProviderError, T]`        |
+| Schema field                         | `ResultWithErrors[T]`                                                                                    |
+| Client API (`graphql-client/scala`)  | `flatQuery` / `flatMutate`, with no `Option` in the signature                                            |
+| Client test                          | `assertNotFoundError`                                                                                    |
+| Admin Console (`GraphQLQueryHelper`) | `getEntityOrNotFound` to throw `NotFoundException`, `getEntityOrNoneOnNotFound` for an `Optional` result |
+
+`errorIfNotFound` is built on `noneIfNotFound`, which copes with both legacy service shapes: a
+`get(id)` that throws `NotFoundException`, and a `getByUuid(uuid)` that returns `null`. Reach for
+`noneIfNotFound` directly only when you need the `Option` for something other than the return
+value. `idForUuid` does the same for the legacy "`0L` means missing" convention.
+
+Two distinctions to hold on to:
+
+- **An empty result is not a miss.** An entity that exists but has, say, no ACL entries returns a
+  successful empty collection. Reporting that as not-found would read, for security data, as "no
+  restrictions". If the entity exists but the answer cannot be determined, that is an
+  `INTERNAL_ERROR`.
+- **A value that is optional on success is still an `Option`.** `userDirectory.parentGroup` returns
+  `Either[ProviderError, Option[Group]]`: an unknown group is `NOT_FOUND`, but a known group with no
+  parent is a successful `None`. A collection's `schemaId` is the same, which is why
+  `getOptionalEntityOrNotFound` exists alongside `getEntityOrNotFound`.
+
+The return type is invisible in the SDL - `ResultWithErrors[T]` renders as a nullable field exactly
+as `Option[T]` does - but `@GQLDescription` text is not. It lands in both the committed SDL and the
+ScalaDoc of the generated client, so rewording a description means regenerating the client. After a
+change that only touches descriptions, every line of the regeneration diff should be a description;
+anything structural means something else has changed.
+
+Write descriptions at the level of the API contract. "System type collections, _such as_ the My
+Content collection" documents a flag; "the only such collection is..." states a server detail that
+consumers cannot verify and a later release could make false.
+
+### Arguments
+
+**Boolean flags live in the schema, not in the client's public API.** The SDL and the provider carry
+the flag; the hand-written client unwraps it into two named methods over one private helper, so
+callers never pass a bare `true`:
+
+| Layer              | Example                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| SDL                | `usersInGroup(groupId, recursive: Boolean!)`, `list(includeSystem: Boolean)`                              |
+| Provider           | `listCollections(includeSystem: Boolean)`                                                                 |
+| Client API         | `usersInGroup` / `usersInGroupRecursively`, `listCollections` / `listCollectionsIncludingSystem`          |
+| Admin Console      | dispatches the Java boolean to one of the two client methods, as `AdminEntityService.exportWith` does     |
+
+`UserDirectoryApi.usersInGroup` is the cleanest example of the client half. Don't add two SDL fields
+that differ only by a flag; nothing in the schema does that.
+
+**A flag must change exactly one thing, and its name must say what.** If honouring a flag means
+switching to a service method that differs in more than that one respect - different security, say
+- either add the service method that differs only in that respect, or use a separate field. A flag
+whose name understates what it changes hides a behaviour change from every reviewer.
+
+**An argument added to an existing field is optional, with a default.** A required one breaks every
+existing query document that uses the field. Declare it as `Option[Boolean] = Some(false)` in the
+arguments case class and unwrap it with `getOrElse(false)` in the wiring; it renders as a nullable
+argument, and the generated client method defaults it to `None`. Required arguments are for new
+fields. Check the result by running the query with the argument left out.
 
 ### Pagination
 
@@ -133,6 +209,14 @@ back to inlining, which reintroduces the problem. If you add a nested input type
 `CollectionDefinition`, add its instances above its parent's. The file's own Scaladoc explains this
 at length; read it before editing.
 
+If that error appears when you have not added a type, **check that `CollectionSchema.scala` still
+has its `CollectionGraphQLInstances._` import** before debugging anything else. It is a wildcard
+import of implicits with no explicit reference in the file, so an IDE's "optimise imports" -
+including the one IntelliJ runs as part of Reformat Code - removes it as unused. The diff looks
+innocent, and the error names a method you did not touch. The project's IntelliJ code style lists
+it as an always-used import, as it does `caliban.schema.ArgBuilder.auto._`; if you use your own
+scheme, add both.
+
 ## The Scala client
 
 `graphql-client/scala/` is a **separate SBT build** with its own launcher, consumed from source by
@@ -163,6 +247,27 @@ easy to half-finish:
 Nothing currently fails a build when the committed schema drifts from the server code, so step 5 is
 discipline rather than something CI will catch for you.
 
+### The Admin Console facade
+
+The Admin Console reaches the client through service implementations in
+`com.equella.admin/scalasrc/com/tle/admin/service/`, which implement the same `Remote*Service`
+interfaces the HTTP Invoker layer used. `AdminEntityService` is their shared base, and
+`GraphQLQueryHelper` turns client results into what those interfaces promise.
+
+- **Add shared service methods to the core `AbstractEntityService`, not
+  `RemoteAbstractEntityService`.** The latter lives in `com.equella.base` and the facade implements
+  it too, so an addition there needs a stub in `AdminEntityService`. Only `AbstractEntityServiceImpl`
+  implements the core interface, so an addition there is inherited by every entity type.
+- **Not every facade method can pass a `NOT_FOUND` straight through.** Some interfaces promise a
+  legacy answer that is not an exception: `AdminEntityService.idByUuid` must return `0L` for an
+  unknown UUID, and `exportWith` must throw `NotFoundException`. Both fold the error back by hand,
+  because the generic `handleEither` turns _any_ error into a `ClientRequestException`. Check the
+  contract of the interface method before delegating.
+- **When a client API method changes shape, let the compiler find the consumers.** Removing an
+  `Option` from a client signature breaks every facade call site at compile time, and the client
+  build's `-Werror -Wunused` catches stale `case None` matches in its own tests - so start from the
+  provider and follow the errors down.
+
 ### GraphiQL
 
 `Source/Plugins/Core/com.equella.core/graphiql/` is a small Vite + React app. It is built by an SBT
@@ -178,8 +283,23 @@ resources` rebuilds it - an IntelliJ-only compile will not.
 - **Integration tests, server required** - `graphql-client/scala/src/test/scala/`, run with `sbt
 test` **from `graphql-client/scala`**, against a running instance on `localhost:8080` by default.
   They need the `rest` and `vanilla` institutions imported. Note that `graphql-client` is not part of
-  the root SBT aggregate, so a root `sbt test` does not run them.
+  the root SBT aggregate, so a root `sbt test` does not run them. The suites run concurrently against
+  shared data, which shapes how they have to be written - see
+  [Writing tests](../../graphql-client/scala/README.md#writing-tests) in the client README.
 - There is no GraphQL coverage in `autotest/` or `oeq-ts-rest-api/`.
 
+A few things that catch out the unit tests:
+
+- **Don't leave a `mockStatic` open.** Mockito's static mocks are registered per thread, and sbt
+  reuses threads across concurrently running suites, so an unclosed one breaks whichever suite runs
+  on that thread next. For `CurrentInstitution` no mock is needed at all: it is a plain
+  `ThreadLocal`, so `set` it in `beforeAll` and `remove` it in `afterAll`.
+- **Stub wildcard return types with `doReturn`.** `when(...).thenReturn(...)` does not typecheck
+  against a Scala existential such as `AbstractEntityService[_, BaseEntity]`; use
+  `doReturn(x, Nil: _*).when(mock).method(...)`.
+- **`new TargetList(Collections.emptyList())` is ambiguous** against the varargs constructor, and
+  needs an explicit type argument.
+
 For poking at the API by hand, there is an `oeq-graphql` skill under `.agents/skills/` which handles
-login, schema fetch and running operations.
+login, schema fetch and running operations. For adding or changing an operation end to end, the
+`oeq-graphql-operation` skill walks through the whole sequence.

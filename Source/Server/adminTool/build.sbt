@@ -1,5 +1,5 @@
 val guiceVersion = "5.1.0"
-val slf4jVersion = "2.0.19"
+val slf4jVersion = "2.0.20"
 val sttpVersion  = "3.11.0"
 
 libraryDependencies ++= Seq(
@@ -11,7 +11,7 @@ libraryDependencies ++= Seq(
   jacksonDataBind,
   jacksonDataFormatYaml,
   // General dependencies
-  "com.google.guava"       % "guava"           % "33.7.1-jre",
+  "com.google.guava"       % "guava"           % "33.7.2-jre",
   "com.github.equella.jpf" % "jpf"             % "1.0.7",
   "com.fifesoft"           % "rsyntaxtextarea" % "4.0.1",
   "com.miglayout"          % "miglayout-swing" % "11.4.3",
@@ -30,7 +30,7 @@ libraryDependencies ++= Seq(
   "com.softwaremill.sttp.client3" %% "core"  % sttpVersion,
   "com.softwaremill.sttp.client3" %% "circe" % sttpVersion,
   // Circe generic for decoding REST JSON responses
-  "io.circe" %% "circe-generic" % "0.14.16"
+  "io.circe" %% "circe-generic" % "0.14.17"
 )
 
 (run / fork) := true
