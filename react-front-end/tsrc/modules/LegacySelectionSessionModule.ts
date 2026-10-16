@@ -124,7 +124,7 @@ export const prepareDraggable = (id: string, forItem = true) => {
 };
 
 /**
- * The intention of having this function is to help Jest test mock CourseList.
+ * Return the `CourseList` global, which the legacy Selection Session page defines.
  */
 export const getGlobalCourseList = () => CourseList;
 

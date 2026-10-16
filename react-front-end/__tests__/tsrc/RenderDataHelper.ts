@@ -19,7 +19,7 @@ import * as AppConfig from "../../tsrc/AppConfig";
 import { RenderData, SelectionSessionInfo } from "../../tsrc/AppConfig";
 
 /**
- * The intention of creating this helper is to help Jest tests mock the global
+ * The intention of creating this helper is to help tests mock the global
  * object 'renderData' more easily.
  *
  * This helper provides objects of 'RenderData' and 'SelectionSessionInfo',

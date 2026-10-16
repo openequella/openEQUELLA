@@ -520,7 +520,7 @@ npm run storybook
 
 Once built, it will launch the endpoint for Storybook into your browser.
 
-Lastly, to run the Jest tests, you can go into either of the modules directories and run:
+Lastly, to run the Vitest tests, you can go into either of the modules directories and run:
 
 ```bash
 npm run test

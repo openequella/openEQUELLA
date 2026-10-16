@@ -227,7 +227,7 @@ describe("buildGallerySearchResultItem", () => {
     );
     const { mainEntry, additionalEntries } = expectRight(result)!;
     expect(mainEntry.directUrl).toBe(
-      // Based on the fact there is no base URL set in Jest tests
+      // Based on the fact there is no base URL set in tests
       "file/535e4e9b-4836-4011-8857-eb29260bf155/1/content.zip/images/ima_3166d0f.jpeg",
     );
     expect(additionalEntries).toHaveLength(2);
