@@ -44,7 +44,7 @@ import {
   DRM_ITEM_NAME,
   basicSearchObj,
 } from "../../../../__mocks__/searchresult_mock_data";
-import type { RenderData } from "../../../../tsrc/AppConfig";
+import { API_BASE_URL, type RenderData } from "../../../../tsrc/AppConfig";
 import { TooltipIconButton } from "../../../../tsrc/components/TooltipIconButton";
 import * as DrmModule from "../../../../tsrc/modules/DrmModule";
 import { buildPostDataForStructured } from "../../../../tsrc/modules/LegacySelectionSessionModule";
@@ -466,7 +466,7 @@ describe("<SearchResult/>", () => {
         );
         await makeSelection(() => queryByLabelText(resourceType));
         expect(mockSubmitSelection).toHaveBeenCalledWith(
-          expect.stringMatching(new RegExp(`${endpoint}$`)),
+          `${API_BASE_URL}${endpoint}`,
           expect.anything(),
         );
       },
@@ -590,7 +590,7 @@ describe("<SearchResult/>", () => {
         // Only the attachment 78883eff-7cf6-4b14-ab76-2b7f84dbe833, the intact one, should have
         // been submitted.
         expect(mockSubmitSelection).toHaveBeenCalledWith(
-          expect.stringMatching(new RegExp(`${courseListEndpoint}$`)),
+          `${API_BASE_URL}${courseListEndpoint}`,
           buildPostDataForStructured("72558c1d-8788-4515-86c8-b24a28cc451e/1", [
             "78883eff-7cf6-4b14-ab76-2b7f84dbe833",
           ]),
