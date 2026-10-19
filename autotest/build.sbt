@@ -21,7 +21,7 @@ Test / unmanagedResourceDirectories += baseDirectory.value / "config" / "resourc
 lazy val IntegTester = project in file("IntegTester")
 
 val circeVersion  = "0.14.12"
-val http4sVersion = "0.23.37"
+val http4sVersion = "0.23.38"
 val catsVersion   = "2.13.0"
 
 libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.15" classifier "runtime"
