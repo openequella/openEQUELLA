@@ -2,17 +2,14 @@ package io.github.openequella.rest
 
 import io.github.openequella.Utils.{assertForbidden, buildUrl}
 import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
-import org.testng.annotations.{AfterMethod, BeforeMethod, DataProvider, Test}
+import org.testng.annotations.{BeforeClass, DataProvider, Test}
 
 /** Checks that the `userquery` endpoints are protected by the `LIST_USERS` privilege. */
 class UserQueryApiPrivilegeTest extends AbstractRestApiTest {
   private val USERQUERY_ENDPOINT = s"${getTestConfig.getInstitutionUrl}api/userquery"
 
-  @BeforeMethod
+  @BeforeClass
   def switchToLowPrivilegeUser(): Unit = loginAsLowPrivilegeUser()
-
-  @AfterMethod(alwaysRun = true)
-  def switchBackToUser(): Unit = login()
 
   @DataProvider(name = "searchEndpoints")
   def searchEndpoints: Array[String] = Array("search", "filtered", "filtered-groups")
