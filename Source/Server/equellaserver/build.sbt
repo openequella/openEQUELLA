@@ -17,11 +17,11 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
-val TomcatVersion             = "9.0.122"
+val TomcatVersion             = "9.0.123"
 val axis2Version              = "2.0.1"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
-val cxfVersion                = "3.6.12"
+val cxfVersion                = "3.6.13"
 val fs2Version                = "3.14.0"
 val guiceVersion              = "6.0.0"
 val jsassVersion              = "5.11.1"
@@ -83,12 +83,12 @@ libraryDependencies ++= Seq(
   "com.flickr4java"                % "flickr4java" % "3.0.11" excludeAll (
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
-  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
+  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.0",
   "com.google.api-client"         % "google-api-client"           % "2.9.1",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260902-2.0.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261001-2.0.0",
   "com.google.code.gson"          % "gson"                        % "2.14.0",
-  "com.google.guava"              % "guava"                       % "33.7.1-jre",
+  "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
@@ -232,8 +232,8 @@ libraryDependencies ++= Seq(
   xstreamDep,
   postgresDep,
   "org.scannotation" % "scannotation"   % "1.0.3",
-  "org.slf4j"        % "jcl-over-slf4j" % "2.0.19",
-  "org.slf4j"        % "slf4j-api"      % "2.0.19",
+  "org.slf4j"        % "jcl-over-slf4j" % "2.0.20",
+  "org.slf4j"        % "slf4j-api"      % "2.0.20",
   springAop,
   springWeb,
   springContext,
@@ -250,11 +250,11 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.2",
+  "org.scala-sbt"                %% "io"                       % "1.13.5",
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.195",
+  "io.github.classgraph"          % "classgraph"               % "4.8.197",
   "com.fasterxml"                 % "classmate"                % "1.7.3",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",

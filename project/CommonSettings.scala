@@ -1,6 +1,6 @@
 import com.typesafe.config.Config
-import de.heikoseeberger.sbtheader.HeaderPlugin
-import de.heikoseeberger.sbtheader.HeaderPlugin.autoImport._
+import sbtheader.HeaderPlugin
+import sbtheader.HeaderPlugin.autoImport._
 import com.github.sbt.junit.jupiter.sbt.Import.JupiterKeys
 import sbt.Keys._
 import sbt._
@@ -46,7 +46,7 @@ object CommonSettings extends AutoPlugin {
     // published artefact - see graphql-client/scala/README.md.
     lazy val graphqlClient = RootProject(file("graphql-client/scala"))
 
-    lazy val postgresDep  = "org.postgresql"          % "postgresql" % "42.7.13"
+    lazy val postgresDep  = "org.postgresql"          % "postgresql" % "42.7.14"
     lazy val sqlServerDep = "com.microsoft.sqlserver" % "mssql-jdbc" % "13.6.0.jre11"
 
     lazy val log4jVersion   = "2.26.1"
@@ -62,7 +62,7 @@ object CommonSettings extends AutoPlugin {
     lazy val xstreamVersion = "1.4.21"
     lazy val xstreamDep     = "com.thoughtworks.xstream" % "xstream" % xstreamVersion
 
-    lazy val jacksonVersion = "2.22.2"
+    lazy val jacksonVersion = "2.22.3"
     // Jackson Annotations has chosen to split for sync versions.
     // See https://github.com/FasterXML/jackson-annotations/issues/294
     lazy val jacksonAnnotationsVersion = "2.20"

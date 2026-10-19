@@ -116,10 +116,9 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
   }
 
   /**
-   * Load XML Script Objects from Attachments
-   * http://dtec.equella.com/DTEC/test/editTest.aspx?testId=14766 Gets the XML contents of the
-   * attachment (if it ends in .XML) and into an XmlScriptType object and selects a specific node
-   * that equals "tns:addUserToGroupResponse"
+   * Load XML Script Objects from Attachments, gets the XML contents of the attachment (if it ends
+   * in .XML) and into an XmlScriptType object and selects a specific node that equals
+   * "testLoadXMLFromAttachment"
    */
   @Test
   public void testLoadXMLFromAttachment() {
@@ -133,10 +132,10 @@ public class AdvancedScriptControlTests extends AbstractCleanupTest {
     assertEquals(getAscMessage().trim(), "I told you to upload and XML document, so do it!");
 
     wizard.editbox(1, itemName);
-    wizard.addSingleFile(3, Attachments.get("complex.xml"));
+    wizard.addSingleFile(3, Attachments.get("sampleXmlAttachment.xml"));
 
-    // assert text == 'tns:addUserToGroupResponse'
-    assertEquals(getAscMessage().trim(), "tns:addUserToGroupResponse");
+    // assert text == 'testLoadXMLFromAttachment'
+    assertEquals(getAscMessage().trim(), "testLoadXMLFromAttachment");
 
     wizard.save().publish();
   }

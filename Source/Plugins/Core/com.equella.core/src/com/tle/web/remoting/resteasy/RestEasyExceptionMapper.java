@@ -29,6 +29,7 @@ import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.tle.beans.item.ItemEditingException;
 import com.tle.common.beans.exception.InvalidDataException;
 import com.tle.exceptions.AccessDeniedException;
+import com.tle.exceptions.TooManyAttemptsException;
 import java.util.Optional;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
@@ -91,6 +92,8 @@ public class RestEasyExceptionMapper implements ExceptionMapper<Throwable> {
       webAppException = new WebApplicationException(t, Status.BAD_REQUEST);
     } else if (t instanceof AccessDeniedException) {
       webAppException = new WebApplicationException(t, Status.FORBIDDEN);
+    } else if (t instanceof TooManyAttemptsException) {
+      webAppException = new WebApplicationException(t, Status.TOO_MANY_REQUESTS);
     } else if (t instanceof LockedException) {
       webAppException = new WebApplicationException(t, Status.CONFLICT);
     } else if (t instanceof NotFoundException

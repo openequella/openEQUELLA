@@ -1,5 +1,5 @@
 import Path.rebase
-import com.typesafe.sbt.license.LicenseReport
+import sbtlicensereport.license.LicenseReport
 import sbt.io.Using
 
 import java.time.Instant

@@ -54,6 +54,7 @@ import com.tle.core.services.item.FreetextSearchResults;
 import com.tle.core.services.user.UserService;
 import com.tle.core.settings.service.ConfigurationService;
 import com.tle.exceptions.AuthenticationException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.web.itemlist.item.ItemList;
 import com.tle.web.itemlist.item.ItemListEntry;
 import com.tle.web.login.LogonSection;
@@ -94,6 +95,9 @@ public class FeedServlet extends HttpServlet {
 
   public static final String AUTH_BASIC = "basic";
   private static final String SERVLET_PATH = "feed";
+
+  private static final int SC_TOO_MANY_REQUESTS = 429;
+
   private static final String PARAM_FEED = "feed";
   private static final String PARAM_PATH = "path";
   private static final String PARAM_LENGTH = "length";
@@ -180,6 +184,9 @@ public class FeedServlet extends HttpServlet {
                     username, password, userService.getWebAuthenticationDetails(req));
             CurrentUser.setUserState(authenticated);
             return false;
+          } catch (TooManyAttemptsException tmae) {
+            resp.sendError(SC_TOO_MANY_REQUESTS);
+            return true;
           } catch (AuthenticationException ae) {
             // fall through
           }

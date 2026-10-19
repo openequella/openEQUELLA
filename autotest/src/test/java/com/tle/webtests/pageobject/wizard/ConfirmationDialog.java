@@ -2,6 +2,8 @@ package com.tle.webtests.pageobject.wizard;
 
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.AbstractPage;
+import com.tle.webtests.pageobject.ExpectWaiter;
+import com.tle.webtests.pageobject.ExpectedConditions2;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import org.openqa.selenium.By;
@@ -11,6 +13,8 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class ConfirmationDialog extends AbstractPage<ConfirmationDialog> {
+  private static final By WIZARD_LAYOUT = By.className("wizard-layout");
+
   public static enum ConfirmButton {
     COMPLETE("1_complete"),
     PUBLISH("1_publish"),
@@ -34,13 +38,21 @@ public class ConfirmationDialog extends AbstractPage<ConfirmationDialog> {
   }
 
   public <T extends AbstractPage<T>> T finishInvalid(WaitingPageObject<T> page) {
-    confirm(ConfirmButton.COMPLETE);
-    return page.get();
+    return confirmAndWaitForReload(ConfirmButton.COMPLETE, page);
   }
 
   public <T extends AbstractPage<T>> T publishInvalid(WaitingPageObject<T> page) {
-    confirm(ConfirmButton.PUBLISH);
-    return page.get();
+    return confirmAndWaitForReload(ConfirmButton.PUBLISH, page);
+  }
+
+  /** Confirms and waits for the wizard being left to go stale before returning {@code page}. */
+  private <T extends AbstractPage<T>> T confirmAndWaitForReload(
+      ConfirmButton cb, WaitingPageObject<T> page) {
+    WebElement wizard = driver.findElement(WIZARD_LAYOUT);
+    WaitingPageObject<T> reloaded =
+        ExpectWaiter.waiter(ExpectedConditions2.updateOfElement(wizard), page);
+    confirm(cb);
+    return reloaded.get();
   }
 
   public WizardErrorPage publishErrorPage(WizardErrorPage page) {
