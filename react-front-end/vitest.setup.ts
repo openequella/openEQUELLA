@@ -23,7 +23,7 @@ import type { RenderData } from "./tsrc/AppConfig";
 // The server-side global read by `getRenderData`. Tests needing others mock that instead.
 Object.assign(globalThis, {
   renderData: {
-    baseResources: "p/r/2020.2.0/com.equella.core/",
+    baseResources: "p/r/2026.2.0/com.equella.core/",
     newUI: true,
     autotestMode: false,
   } satisfies Partial<RenderData>,
