@@ -40,7 +40,7 @@ class RestApiSession(val institutionUrl: String) {
         s"Failed to check authentication status, HTTP response code: $status"
       )
     }
-    !method.getResponseBodyAsString.contains("\"id\":\"guest\"")
+    !mapper.readTree(method.getResponseBodyAsStream).required("guest").asBoolean
   }
 }
 
