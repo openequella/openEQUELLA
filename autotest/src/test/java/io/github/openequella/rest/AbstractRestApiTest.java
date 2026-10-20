@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tle.webtests.framework.TestConfig;
 import com.tle.webtests.framework.TestInstitution;
+import io.github.openequella.AutoTestUsers;
 import java.io.IOException;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
@@ -17,10 +18,10 @@ import org.testng.annotations.BeforeClass;
  */
 @TestInstitution("rest")
 public class AbstractRestApiTest {
-  protected static final String USERNAME = RestApiSession.Username();
-  protected static final String USER_UUID = RestApiSession.UserUuid();
-  protected static final String LOW_PRIVILEGE_USERNAME = RestApiSession.LowPrivilegeUsername();
-  protected static final String PASSWORD = RestApiSession.Password();
+  protected static final String USERNAME = AutoTestUsers.USERNAME();
+  protected static final String USER_UUID = AutoTestUsers.USER_UUID();
+  protected static final String LOW_PRIVILEGE_USERNAME = AutoTestUsers.LOW_PRIVILEGE_USERNAME();
+  protected static final String PASSWORD = AutoTestUsers.PASSWORD();
 
   protected TestConfig testConfig = null;
 

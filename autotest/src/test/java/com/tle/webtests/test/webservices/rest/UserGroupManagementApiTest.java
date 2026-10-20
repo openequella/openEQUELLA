@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
+import io.github.openequella.AutoTestUsers;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
@@ -34,8 +35,6 @@ public class UserGroupManagementApiTest extends AbstractRestApiTest {
   private static final int NUM_USERS = 9;
   private static final int NUM_GROUPS = 5;
 
-  private static final String AUTOTEST_LOGON = "AutoTest";
-  private static final String AUTOTEST_USER_UUID = "adfcaf58-241b-4eca-9740-6a26d1c3dd58";
   private static final String TOKENUSER_LOGON = "tokenuser";
   private static final String TOKENUSER_UUID = "7e296f6f-8880-43a7-b00b-e42c6b816a1d";
   private static final String FLATGROUP = "SelectGroup0";
@@ -55,8 +54,8 @@ public class UserGroupManagementApiTest extends AbstractRestApiTest {
 
     // search for known user
     JsonNode userResult =
-        getEntity(context.getBaseUrl() + API_PATH_USER + AUTOTEST_USER_UUID, token);
-    assertEquals(userResult.get("username").asText(), AUTOTEST_LOGON);
+        getEntity(context.getBaseUrl() + API_PATH_USER + AutoTestUsers.USER_UUID(), token);
+    assertEquals(userResult.get("username").asText(), AutoTestUsers.USERNAME());
 
     // Dredge up a user and edit them
     JsonNode userNode = getEntity(context.getBaseUrl() + API_PATH_USER + TOKENUSER_UUID, token);

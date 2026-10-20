@@ -3,6 +3,7 @@ package io.github.openequella.rest
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import io.github.openequella.Asserts.{assertForbidden, assertNotFound}
+import io.github.openequella.AutoTestUsers
 import io.github.openequella.Utils.buildUrl
 import org.apache.commons.httpclient.HttpStatus
 import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
@@ -101,7 +102,7 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     it("includes users, groups and roles by default") {
       val result = search(COMMON_QUERY)
 
-      idsOf(result.get(ENTITY_TYPE_USERS)) should contain(RestApiSession.UserUuid)
+      idsOf(result.get(ENTITY_TYPE_USERS)) should contain(AutoTestUsers.USER_UUID)
       idsOf(result.get(ENTITY_TYPE_GROUPS)) should contain(SELECT_GROUP_1_ID)
       idsOf(result.get(ENTITY_TYPE_ROLES)) should contain(TEST_ROLE_1_ID)
     }
@@ -109,7 +110,7 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     it("includes only the requested type when the others are excluded") {
       val singleTypeSearches = Table(
         ("entityType", "q", "expectedIds"),
-        (ENTITY_TYPE_USERS, "AutoTest", Set(RestApiSession.UserUuid)),
+        (ENTITY_TYPE_USERS, "AutoTest", Set(AutoTestUsers.USER_UUID)),
         (
           ENTITY_TYPE_GROUPS,
           "Select",
@@ -146,12 +147,12 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     }
 
     it("limits results to members of a single group") {
-      filteredUserIds(COMMON_QUERY, AUTO_GROUP_ID) shouldBe Set(RestApiSession.UserUuid)
+      filteredUserIds(COMMON_QUERY, AUTO_GROUP_ID) shouldBe Set(AutoTestUsers.USER_UUID)
     }
 
     it("limits results to members of any of several groups") {
       filteredUserIds(COMMON_QUERY, AUTO_GROUP_ID, OUT_GROUP_ID) shouldBe
-        Set(RestApiSession.UserUuid, DO_NOT_USE_USER_ID)
+        Set(AutoTestUsers.USER_UUID, DO_NOT_USE_USER_ID)
     }
 
     it("returns 404 when no user matches") {
@@ -193,14 +194,14 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     it("returns the details of the requested users, groups and roles") {
       val result = lookup(
         lookupQuery(
-          users = Seq(RestApiSession.UserUuid),
+          users = Seq(AutoTestUsers.USER_UUID),
           groups = Seq(AUTO_GROUP_ID),
           roles = Seq(TEST_ROLE_1_ID)
         )
       )
 
-      idsOf(result.get(ENTITY_TYPE_USERS)) shouldBe Set(RestApiSession.UserUuid)
-      valuesOf(result.get(ENTITY_TYPE_USERS), "username") shouldBe Set(RestApiSession.Username)
+      idsOf(result.get(ENTITY_TYPE_USERS)) shouldBe Set(AutoTestUsers.USER_UUID)
+      valuesOf(result.get(ENTITY_TYPE_USERS), "username") shouldBe Set(AutoTestUsers.USERNAME)
       idsOf(result.get(ENTITY_TYPE_GROUPS)) shouldBe Set(AUTO_GROUP_ID)
       valuesOf(result.get(ENTITY_TYPE_GROUPS), "name") shouldBe Set("AutoGroup1")
       idsOf(result.get(ENTITY_TYPE_ROLES)) shouldBe Set(TEST_ROLE_1_ID)
@@ -217,7 +218,7 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     }
 
     it("is forbidden without the LIST_USERS privilege") {
-      val query = lookupQuery(users = Seq(RestApiSession.UserUuid))
+      val query = lookupQuery(users = Seq(AutoTestUsers.USER_UUID))
 
       withLowPrivilegeUser {
         assertForbidden(

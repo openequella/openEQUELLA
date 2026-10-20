@@ -43,11 +43,3 @@ class RestApiSession(val institutionUrl: String) {
     !mapper.readTree(method.getResponseBodyAsStream).required("guest").asBoolean
   }
 }
-
-object RestApiSession {
-  val Username = "AutoTest"
-  val UserUuid = "adfcaf58-241b-4eca-9740-6a26d1c3dd58"
-  // The low privileged user shares AutoTest's password.
-  val LowPrivilegeUsername = "AutoTest_Low_Privileged"
-  val Password             = "automated"
-}

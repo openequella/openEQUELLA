@@ -1,6 +1,7 @@
 package io.github.openequella.rest
 
 import equellatests.GlobalConfig
+import io.github.openequella.AutoTestUsers
 import org.apache.commons.httpclient.HttpStatus
 import org.scalatest.{BeforeAndAfterAll, TestSuite}
 
@@ -22,10 +23,10 @@ trait RestApiTestSuite extends TestSuite with BeforeAndAfterAll {
   )
 
   /** Logs in as the default test user, who holds every privilege the tests need. */
-  protected def login(): Unit = loginAs(RestApiSession.Username)
+  protected def login(): Unit = loginAs(AutoTestUsers.USERNAME)
 
   /** Logs in as a user lacking most privileges, for checking that endpoints are protected. */
-  protected def loginAsLowPrivilegeUser(): Unit = loginAs(RestApiSession.LowPrivilegeUsername)
+  protected def loginAsLowPrivilegeUser(): Unit = loginAs(AutoTestUsers.LOW_PRIVILEGE_USERNAME)
 
   protected def logout(): Unit = session.logout()
 
@@ -39,7 +40,7 @@ trait RestApiTestSuite extends TestSuite with BeforeAndAfterAll {
   }
 
   private def loginAs(username: String): Unit = {
-    val status = session.login(username, RestApiSession.Password)
+    val status = session.login(username, AutoTestUsers.PASSWORD)
     assert(status == HttpStatus.SC_OK, s"Failed to log in as $username")
   }
 
