@@ -1,0 +1,17 @@
+package io.github.openequella
+
+import org.apache.commons.httpclient.HttpStatus
+import org.scalatest.Assertion
+import org.scalatest.Assertions.assertResult
+
+/** Assertions shared across test suites. */
+object Asserts {
+
+  /** Asserts that a request was refused with 403 Forbidden.
+    *
+    * @param status
+    *   The HTTP status the request returned.
+    */
+  def assertForbidden(status: Int): Assertion =
+    assertResult(HttpStatus.SC_FORBIDDEN, "Expected the request to be forbidden")(status)
+}

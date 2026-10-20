@@ -18,9 +18,7 @@
 
 package io.github.openequella
 
-import org.apache.commons.httpclient.HttpStatus
 import org.apache.http.client.utils.URIBuilder
-import org.testng.Assert.assertEquals
 
 /** Contains utility methods for testing.
   */
@@ -33,12 +31,4 @@ object Utils {
     queryParams.foreach { case (key, value) => uriBuilder.addParameter(key, value) }
     uriBuilder.build().toString
   }
-
-  /** Asserts that a request was denied with 403 Forbidden.
-    *
-    * @param statusCode
-    *   The status code returned by the request.
-    */
-  def assertForbidden(statusCode: Int): Unit =
-    assertEquals(statusCode, HttpStatus.SC_FORBIDDEN, "Expected the request to be forbidden")
 }
