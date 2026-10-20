@@ -8,8 +8,9 @@ import org.scalatest.{BeforeAndAfterAll, TestSuite}
   * logged in as the default test user before the first test and logged out after the last.
   *
   * Mix into a suite style, e.g. `class MyApiTest extends AnyFunSuite with RestApiTestSuite`. To run
-  * as the low privileged user instead, override `beforeAll` and call [[loginAsLowPrivilegeUser]]
-  * after `super.beforeAll()`.
+  * individual tests as the low privileged user, wrap them in [[withLowPrivilegeUser]]; to run the
+  * whole suite as that user, override `beforeAll` and call [[loginAsLowPrivilegeUser]] after
+  * `super.beforeAll()`.
   */
 trait RestApiTestSuite extends TestSuite with BeforeAndAfterAll {
 
@@ -27,6 +28,15 @@ trait RestApiTestSuite extends TestSuite with BeforeAndAfterAll {
   protected def loginAsLowPrivilegeUser(): Unit = loginAs(RestApiSession.LowPrivilegeUsername)
 
   protected def logout(): Unit = session.logout()
+
+  /** Runs `f` as the low privileged user, then logs back in as the default test user, so that
+    * suites mixing privileged and unprivileged tests stay independent of test order.
+    */
+  protected def withLowPrivilegeUser[T](f: => T): T = {
+    loginAsLowPrivilegeUser()
+    try f
+    finally login()
+  }
 
   private def loginAs(username: String): Unit = {
     val status = session.login(username, RestApiSession.Password)

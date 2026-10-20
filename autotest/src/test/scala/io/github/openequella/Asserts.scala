@@ -14,4 +14,12 @@ object Asserts {
     */
   def assertForbidden(status: Int): Assertion =
     assertResult(HttpStatus.SC_FORBIDDEN, "Expected the request to be forbidden")(status)
+
+  /** Asserts that a request was answered with 404 Not Found.
+    *
+    * @param status
+    *   The HTTP status the request returned.
+    */
+  def assertNotFound(status: Int): Assertion =
+    assertResult(HttpStatus.SC_NOT_FOUND, "Expected nothing to be found")(status)
 }
