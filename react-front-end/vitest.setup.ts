@@ -17,7 +17,7 @@
  */
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
-import type { Window as HappyDOMWindow } from "happy-dom";
+import { hasHappyDOM } from "./__tests__/tsrc/HappyDOMHelper";
 import type { RenderData } from "./tsrc/AppConfig";
 
 // The server-side global read by `getRenderData`. Tests needing others mock that instead.
@@ -33,9 +33,10 @@ Object.assign(globalThis, {
 const failUnmockedRequest = ({ request }: { request: { url: string } }) => {
   throw new Error(`Unmocked request to ${request.url}`);
 };
-const { happyDOM } = window as unknown as Partial<HappyDOMWindow>;
-if (happyDOM) {
-  happyDOM.settings.fetch.interceptor = {
+// Tests can opt into another environment with a `@vitest-environment` docblock, where there is no
+// Happy DOM to configure.
+if (hasHappyDOM(window)) {
+  window.happyDOM.settings.fetch.interceptor = {
     beforeAsyncRequest: async (context) => failUnmockedRequest(context),
     beforeSyncRequest: failUnmockedRequest,
   };

@@ -19,10 +19,7 @@ import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  BrowserErrorCaptureEnum,
-  type Window as HappyDOMWindow,
-} from "happy-dom";
+import { BrowserErrorCaptureEnum } from "happy-dom";
 import { privateSearchPortlet } from "../../../__mocks__/Dashboard.mock";
 import { LegacyPortlet } from "../../../tsrc/dashboard/portlet/LegacyPortlet";
 import * as LegacyPortletHelper from "../../../tsrc/dashboard/portlet/LegacyPortletHelper";
@@ -30,6 +27,7 @@ import type { PortletBasicProps } from "../../../tsrc/dashboard/portlet/PortletH
 import type { JQueryDivProps } from "../../../tsrc/legacycontent/JQueryDiv";
 import { legacyFormId } from "../../../tsrc/legacycontent/LegacyForm";
 import * as LegacyContentModule from "../../../tsrc/modules/LegacyContentModule";
+import { getHappyDOM } from "../HappyDOMHelper";
 
 const portletContent = "This is a testing portlet";
 const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
@@ -141,12 +139,14 @@ describe("<LegacyPortlet />", () => {
     // Happy DOM captures only when both settings allow it. Vitest sets the deprecated
     // `disableErrorCapturing`, so `errorCapture` alone is not enough; setting both keeps this
     // working should Vitest move to `errorCapture`.
-    const { settings } = (window as unknown as HappyDOMWindow).happyDOM;
+    const { settings } = getHappyDOM();
     const { disableErrorCapturing, errorCapture } = settings;
+
     beforeAll(() => {
       settings.disableErrorCapturing = false;
       settings.errorCapture = BrowserErrorCaptureEnum.tryAndCatch;
     });
+
     afterAll(() => {
       Object.assign(settings, { disableErrorCapturing, errorCapture });
     });
