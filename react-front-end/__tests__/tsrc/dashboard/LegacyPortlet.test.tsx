@@ -15,14 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// @vitest-environment jsdom
-/// <reference types="vitest/jsdom" />
-// Under Vitest, Happy DOM does not report errors thrown by inline event handlers to `window` as
-// 'error' events, which is how LegacyPortlet catches failures in legacy scripts.
 import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import {
+  BrowserErrorCaptureEnum,
+  type Window as HappyDOMWindow,
+} from "happy-dom";
 import { privateSearchPortlet } from "../../../__mocks__/Dashboard.mock";
 import { LegacyPortlet } from "../../../tsrc/dashboard/portlet/LegacyPortlet";
 import * as LegacyPortletHelper from "../../../tsrc/dashboard/portlet/LegacyPortletHelper";
@@ -132,14 +132,23 @@ describe("<LegacyPortlet />", () => {
 
     const mockConsole = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    // The legacy scripts below run in jsdom's own window, but under Vitest the `window` the
-    // component registers its legacy functions on is the global jsdom was copied onto - a different
-    // object. Let the scripts find those functions where the component put them.
+    // Vitest turns off Happy DOM's error capturing, so that an error thrown by a native event
+    // listener or script reaches the test rather than being swallowed. But LegacyPortlet relies on
+    // the browser behaviour that disables: an error thrown by an inline event handler is reported to
+    // `window` as an 'error' event, which is how it catches failures in legacy scripts. Vitest
+    // forces the setting over any config, so restore it here, for these tests only.
+    //
+    // Happy DOM captures only when both settings allow it. Vitest sets the deprecated
+    // `disableErrorCapturing`, so `errorCapture` alone is not enough; setting both keeps this
+    // working should Vitest move to `errorCapture`.
+    const { settings } = (window as unknown as HappyDOMWindow).happyDOM;
+    const { disableErrorCapturing, errorCapture } = settings;
     beforeAll(() => {
-      const legacyFunctions = `EQ-${portletUuid}`;
-      Object.defineProperty(jsdom.window, legacyFunctions, {
-        get: () => Reflect.get(window, legacyFunctions),
-      });
+      settings.disableErrorCapturing = false;
+      settings.errorCapture = BrowserErrorCaptureEnum.tryAndCatch;
+    });
+    afterAll(() => {
+      Object.assign(settings, { disableErrorCapturing, errorCapture });
     });
 
     it("displays an alert if the legacy content request fails", async () => {

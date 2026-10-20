@@ -34,8 +34,14 @@ export default defineConfig((env) =>
       environment: "happy-dom",
       environmentOptions: {
         happyDOM: {
-          // jsdom's default, which the tests were written against.
           url: "http://localhost/",
+          settings: {
+            // LegacyPortlet's tests need inline event handlers in legacy content to run, which
+            // Happy DOM only does when asked.
+            enableJavaScriptEvaluation: true,
+            // The warning is about running untrusted code, and the tests run only our own.
+            suppressInsecureJavaScriptEnvironmentWarning: true,
+          },
         },
       },
       include: ["__tests__/**/*.test.{ts,tsx}"],
