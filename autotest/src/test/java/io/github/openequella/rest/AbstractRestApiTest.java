@@ -6,6 +6,7 @@ import com.tle.webtests.framework.TestConfig;
 import com.tle.webtests.framework.TestInstitution;
 import java.io.IOException;
 import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 
@@ -52,7 +53,7 @@ public class AbstractRestApiTest {
     return session.execute(method);
   }
 
-  protected int makeClientRequestWithEntity(HttpMethod method, ObjectNode entity)
+  protected int makeClientRequestWithEntity(EntityEnclosingMethod method, ObjectNode entity)
       throws IOException {
     return session.executeWithEntity(method, entity);
   }

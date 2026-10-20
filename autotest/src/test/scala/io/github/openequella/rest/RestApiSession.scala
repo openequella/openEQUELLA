@@ -25,15 +25,9 @@ class RestApiSession(val institutionUrl: String) {
   /** Executes a request within this session, returning the HTTP status. */
   def execute(method: HttpMethod): Int = httpClient.executeMethod(method)
 
-  /** Executes a request with a JSON body, returning the HTTP status. The body is only attached to
-    * methods that can carry one, such as POST and PUT.
-    */
-  def executeWithEntity(method: HttpMethod, entity: ObjectNode): Int = {
-    method match {
-      case m: EntityEnclosingMethod =>
-        m.setRequestEntity(new StringRequestEntity(entity.toString, "application/json", "UTF-8"))
-      case _ =>
-    }
+  /** Executes a request with a JSON body, returning the HTTP status. */
+  def executeWithEntity(method: EntityEnclosingMethod, entity: ObjectNode): Int = {
+    method.setRequestEntity(new StringRequestEntity(entity.toString, "application/json", "UTF-8"))
     execute(method)
   }
 

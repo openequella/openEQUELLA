@@ -134,21 +134,21 @@ class DashboardApiTest extends AbstractRestApiTest {
     val deleteRequest = new DeleteMethod(
       s"$DASHBOARD_API_ENDPOINT/portlet/$FORMATTED_TEXT_PORTLET_UUID"
     )
-    val statusCode = makeClientRequestWithEntity(deleteRequest, mapper.createObjectNode)
+    val statusCode = makeClientRequest(deleteRequest)
     assertEquals(HttpStatus.SC_NO_CONTENT, statusCode)
   }
 
   @Test(description = "Delete a portlet belonging to another user")
   def deleteOtherUserPortlet(): Unit = {
     val deleteRequest = new DeleteMethod(s"$DASHBOARD_API_ENDPOINT/portlet/$ADMIN_PORTLET_UUID")
-    val statusCode    = makeClientRequestWithEntity(deleteRequest, mapper.createObjectNode)
+    val statusCode    = makeClientRequest(deleteRequest)
     assertEquals(HttpStatus.SC_FORBIDDEN, statusCode)
   }
 
   @Test(description = "Delete a portlet by a unknown UUID")
   def deleteNonExistingPortlet(): Unit = {
     val deleteRequest = new DeleteMethod(s"$DASHBOARD_API_ENDPOINT/portlet/unknown")
-    val statusCode    = makeClientRequestWithEntity(deleteRequest, mapper.createObjectNode)
+    val statusCode    = makeClientRequest(deleteRequest)
     assertEquals(HttpStatus.SC_NOT_FOUND, statusCode)
   }
 
