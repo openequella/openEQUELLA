@@ -1,37 +1,32 @@
 package io.github.openequella.rest
 
-import io.github.openequella.Utils.{assertForbidden, buildUrl}
+import io.github.openequella.Asserts.assertForbidden
+import io.github.openequella.Utils.buildUrl
 import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
-import org.testng.annotations.{BeforeClass, DataProvider, Test}
+import org.scalatest.funsuite.AnyFunSuite
 
 /** Checks that the `userquery` endpoints are protected by the `LIST_USERS` privilege. */
-class UserQueryApiPrivilegeTest extends AbstractRestApiTest {
-  private val USERQUERY_ENDPOINT = s"${getTestConfig.getInstitutionUrl}api/userquery"
-
-  @BeforeClass
-  def switchToLowPrivilegeUser(): Unit = loginAsLowPrivilegeUser()
-
-  @DataProvider(name = "searchEndpoints")
-  def searchEndpoints: Array[String] = Array("search", "filtered", "filtered-groups")
-
-  @Test(
-    dataProvider = "searchEndpoints",
-    description = "Search users, groups or roles without the LIST_USERS privilege"
-  )
-  def searchEndpointsRequireListUsers(endpoint: String): Unit = {
-    val url = buildUrl(s"$USERQUERY_ENDPOINT/$endpoint", Seq("q" -> "*"))
-    assertForbidden(makeClientRequest(new GetMethod(url)))
+class UserQueryApiPrivilegeTest extends AnyFunSuite with RestApiTestSuite {
+  override protected def beforeAll(): Unit = {
+    super.beforeAll()
+    loginAsLowPrivilegeUser()
   }
 
-  @Test(description = "Look up users, groups and roles without the LIST_USERS privilege")
-  def lookupRequiresListUsers(): Unit = {
-    val query = mapper.createObjectNode()
-    query.putArray("users").add(AbstractRestApiTest.USER_UUID)
+  private lazy val userQueryEndpoint = s"${session.institutionUrl}api/userquery"
+
+  Seq("search", "filtered", "filtered-groups").foreach { endpoint =>
+    test(s"$endpoint is forbidden without the LIST_USERS privilege") {
+      val url = buildUrl(s"$userQueryEndpoint/$endpoint", Seq("q" -> "*"))
+      assertForbidden(session.execute(new GetMethod(url)))
+    }
+  }
+
+  test("lookup is forbidden without the LIST_USERS privilege") {
+    val query = session.mapper.createObjectNode()
+    query.putArray("users").add(RestApiSession.UserUuid)
     query.putArray("groups")
     query.putArray("roles")
 
-    assertForbidden(
-      makeClientRequestWithEntity(new PostMethod(s"$USERQUERY_ENDPOINT/lookup"), query)
-    )
+    assertForbidden(session.executeWithEntity(new PostMethod(s"$userQueryEndpoint/lookup"), query))
   }
 }
