@@ -36,7 +36,7 @@ public class InstallPage extends AbstractPage<InstallPage> {
 
   @Override
   protected void loadUrl() {
-    driver.get(context.getBaseUrl() + "institutions.do?old=true");
+    driver.get(context.getBaseUrl() + "institutions.do");
   }
 
   public void setEmails(String emails) {

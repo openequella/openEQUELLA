@@ -21,7 +21,7 @@ public class ServerAdminLogonPage extends AbstractPage<ServerAdminLogonPage> {
 
   @Override
   protected void loadUrl() {
-    driver.get(context.getTestConfig().getAdminUrl() + "institutions.do?method=admin&old=true");
+    driver.get(context.getTestConfig().getAdminUrl() + "institutions.do?method=admin");
   }
 
   @Override
