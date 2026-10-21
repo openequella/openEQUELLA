@@ -10,7 +10,7 @@ trait BulkOperationDialog extends WaitingBrowserPage {
 
   def pageBy = By.id("bss_bulkDialog")
 
-  type Parent <: WaitingBrowserPage
+  type Parent <: WaitingBrowserPage with ResultsUpdatable
 
   def parent: Parent
 
@@ -26,7 +26,7 @@ trait BulkOperationDialog extends WaitingBrowserPage {
   }
 
   def cancel(): Parent = {
-    val expect = parent.updatedExpectation()
+    val expect = parent.resultsUpdateExpectation
     findElementById("bss_bulkDialog_close").click()
     waitFor(expect)
     parent

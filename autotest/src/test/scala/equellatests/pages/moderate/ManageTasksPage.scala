@@ -1,5 +1,7 @@
 package equellatests.pages.moderate
 
+import com.codeborne.selenide.Selectors.byValue
+import com.tle.webtests.framework.Interactions.scrollToCentreAndClick
 import com.tle.webtests.framework.PageContext
 import equellatests.browserpage.{CommonXPath, LoadablePage, TitledPage}
 import equellatests.sections.search._
@@ -16,7 +18,7 @@ case class ManageTasksPage(ctx: PageContext)
   }
 
   def performOperation(): BulkOperationDialog = {
-    findElement(By.xpath("//input[@value = 'Perform an action']")).click()
+    scrollToCentreAndClick(byValue("Perform an action"))
     ManageTasksBulkOps(this).get()
   }
 
