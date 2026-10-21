@@ -51,8 +51,7 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
 
   private def idsOf(entities: JsonNode): Set[String] = valuesOf(entities, "id")
 
-  /** Builds a GET request for `endpoint` with the given query parameters. A new one is needed for
-    * each call, as a method can only be executed once.
+  /** Builds a GET request for `endpoint` with the given query parameters.
     */
   private def getRequest(endpoint: String, params: Seq[(String, String)] = Seq.empty): GetMethod =
     new GetMethod(buildUrl(s"$userQueryEndpoint/$endpoint", params))
@@ -80,7 +79,8 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
   private def filteredGroupsRequest(q: String, byGroups: String*): GetMethod =
     filteredRequest(ENDPOINT_FILTERED_GROUPS, q, byGroups: _*)
 
-  private val tokensRequest = getRequest(ENDPOINT_TOKENS)
+  /** Builds a request for `tokens`. */
+  private def tokensRequest: GetMethod = getRequest(ENDPOINT_TOKENS)
 
   /** Returns the IDs from a successful filtered request. */
   private def filteredIds(request: GetMethod): Set[String] = {
