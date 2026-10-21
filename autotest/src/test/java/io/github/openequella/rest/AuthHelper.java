@@ -18,7 +18,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
 public class AuthHelper {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  private String institutionUrl;
+  private final String institutionUrl;
 
   public AuthHelper(String institutionUrl) {
     this.institutionUrl = institutionUrl;

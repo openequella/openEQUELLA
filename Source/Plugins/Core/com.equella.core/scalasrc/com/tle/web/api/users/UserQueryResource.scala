@@ -135,6 +135,7 @@ class UserQueryResource {
         "A list of group UUIDs to filter the search by"
       ) groups: Array[String]
   ): Response = {
+    hasAclOrThrow(SecurityConstants.LIST_USERS)
     val us = LegacyGuice.userService
 
     Option

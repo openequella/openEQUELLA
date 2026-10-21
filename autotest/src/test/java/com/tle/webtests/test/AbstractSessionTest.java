@@ -3,12 +3,13 @@ package com.tle.webtests.test;
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.HomePage;
 import com.tle.webtests.pageobject.LoginPage;
+import io.github.openequella.AutoTestUsers;
 
 public class AbstractSessionTest extends AbstractTest {
   public static String GENERIC_TESTING_COLLECTION = "Generic Testing Collection";
-  public static final String AUTOTEST_LOGON = "AutoTest";
-  public static final String AUTOTEST_LOW_PRIVILEGE_LOGON = "AutoTest_Low_Privileged";
-  public static final String AUTOTEST_PASSWD = "automated";
+  public static final String AUTOTEST_LOGON = AutoTestUsers.USERNAME();
+  public static final String AUTOTEST_LOW_PRIVILEGE_LOGON = AutoTestUsers.LOW_PRIVILEGE_USERNAME();
+  public static final String AUTOTEST_PASSWD = AutoTestUsers.PASSWORD();
 
   protected String lastUsername;
   protected String lastPassword;
