@@ -23,9 +23,8 @@ import com.tle.common.institution.CurrentInstitution
 import io.circe.syntax._
 import com.tle.legacy.LegacyGuice
 import io.circe.generic.auto._
-import io.circe.parser.parse
 
-case class NewUISettings(enabled: Boolean, newSearch: Boolean = false)
+case class NewUISettings(enabled: Boolean, newSearch: Boolean)
 
 case class UISettings(newUI: NewUISettings) {
   @JsonIgnore
@@ -36,18 +35,15 @@ object UISettings {
 
   private val UIPropName = "ui"
 
-  val defaultSettings = UISettings(NewUISettings(enabled = false))
-
   def getUISettings: UISettings = {
-    Option(CurrentInstitution.get()) match {
+    val newUISettings = Option(CurrentInstitution.get()) match {
       case Some(_) =>
-        // `Circe parse` returns a Either where left is ParsingFailure and right is Json.
-        // So we decode the value of right to UISettings by `Circe as`.
-        parse(LegacyGuice.configService.getProperty(UIPropName))
-          .flatMap(_.as[UISettings])
-          .getOrElse(defaultSettings)
-      case None => defaultSettings
+        // The stored setting is ignored in 2026.2, and will be removed in 2027.1.
+        NewUISettings(enabled = true, newSearch = true)
+      case None => NewUISettings(enabled = false, newSearch = false)
     }
+
+    UISettings(newUISettings)
   }
 
   def setUISettings(settings: UISettings): Unit = {

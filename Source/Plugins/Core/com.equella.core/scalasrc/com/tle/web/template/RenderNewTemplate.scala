@@ -138,23 +138,17 @@ object RenderNewTemplate {
     UISettings.getUISettings.isNewSearchActive
   }
 
-  // Check if New UI is being used, but there is no guarantee that New UI is enabled.
-  // An example is when Old UI is turned on, users will see New UI if they open pages
-  // that are only available in New UI such as the Facet settings page.
-  def isNewLayout(info: SectionInfo): Boolean = {
+  /** Check if the New UI layout is used for this rendering. Note that since 2026.2, the result
+    * should be:
+    *   - `false` for the server admin pages, which have no institution;
+    *   - `true` for all other pages.
+    */
+  def isNewLayout(info: SectionInfo): Boolean =
     Option(info.getAttribute(NewLayoutKey)).getOrElse {
-      val paramOverride   = Option(info.getRequest.getParameter("old")).map(!_.toBoolean)
-      val sessionOverride = paramOverride.fold(
-        Option(LegacyGuice.userSessionService.getAttribute[Boolean](NewLayoutKey))
-      ) { newUI =>
-        LegacyGuice.userSessionService.setAttribute(NewLayoutKey, newUI)
-        Some(newUI)
-      }
-      val newLayout = sessionOverride.getOrElse(isNewUIEnabled)
+      val newLayout = isNewUIEnabled
       info.setAttribute(NewLayoutKey, newLayout)
       newLayout
     }
-  }
 
   case object HeaderSection
       extends ScalaSectionRenderable({ writer =>
