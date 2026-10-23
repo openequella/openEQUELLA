@@ -1,5 +1,7 @@
 package com.tle.webtests.pageobject.searching;
 
+import static com.codeborne.selenide.Selenide.$;
+
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.ExpectWaiter;
 import com.tle.webtests.pageobject.ReceiptPage;
@@ -15,9 +17,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class SearchPage
     extends AbstractQueryableSearchPage<SearchPage, ItemListPage, ItemSearchResult> {
-  @FindBy(id = "searchform-in")
-  private WebElement inElem;
-
   @FindBy(id = "cfsa_fd_opener")
   private WebElement favouriteSearch;
 
@@ -31,7 +30,7 @@ public class SearchPage
   private WebElement clearUser;
 
   private SearchTabsPage searchTabs;
-  private QuerySection realQuerySection;
+  private NewUiQuerySection realQuerySection;
 
   @FindBy(xpath = "//button[normalize-space(text())='Select summary page']")
   private WebElement selectSummaryPageButton;
@@ -66,14 +65,18 @@ public class SearchPage
     searchTabs = new SearchTabsPage(context);
   }
 
+  // searching.do is served by the New UI search page, so this page object drives it through the
+  // New UI search bar and result list. The page is only loaded once its initial search has filled
+  // the result list, with results or a "No results found" entry, as anything done before then is
+  // overwritten by that search.
   @Override
   protected WebElement findLoadedElement() {
-    return inElem;
+    return $(NewUiItemListPage.SEARCH_RESULT_LIST + " > *").toWebElement();
   }
 
   @Override
   protected AbstractQuerySection<?> createQuerySection() {
-    realQuerySection = new QuerySection(context);
+    realQuerySection = new NewUiQuerySection(context);
     return realQuerySection;
   }
 
@@ -81,7 +84,7 @@ public class SearchPage
     return isVisible(selectSummaryPageButton);
   }
 
-  public QuerySection query() {
+  public NewUiQuerySection query() {
     return realQuerySection;
   }
 
@@ -269,7 +272,7 @@ public class SearchPage
 
   @Override
   public ItemListPage resultsPageObject() {
-    return new ItemListPage(context);
+    return new NewUiItemListPage(context);
   }
 
   public boolean hasFavouriteSearchOption() {
