@@ -17,8 +17,13 @@ public class DRMPrivilegeTest extends AbstractTest {
   private static final String VPITEM_URL = "items/e98420d8-f010-513b-9aa5-74ece19fc0ec/1/";
   private static final String PAGE_HTML = "page.html";
 
-  // Note that this method actually checks the error displayed in the legacy error page.
-  private void assertDenied() {
+  // An item summary renders in the New UI, so access is denied with the New UI error page.
+  private void assertSummaryDenied() {
+    assertEquals(new ErrorPage(context).get().getSubErrorMessage(true), "403 : Forbidden");
+  }
+
+  // An attachment renders outside the New UI, so access is denied with the legacy error page.
+  private void assertAttachmentDenied() {
     assertEquals(new ErrorPage(context, true).get().getMainErrorMessage(false), "Access denied");
   }
 
@@ -41,7 +46,7 @@ public class DRMPrivilegeTest extends AbstractTest {
     openPage(DITEM_URL);
     assertAgreement();
     openPage(DITEM_URL + PAGE_HTML);
-    assertDenied();
+    assertAttachmentDenied();
     loginPage.logout();
     openPage(DITEM_URL);
     assertAgreement();
@@ -56,7 +61,7 @@ public class DRMPrivilegeTest extends AbstractTest {
     openPage(DPITEM_URL);
     assertAgreement();
     openPage(DPITEM_URL + PAGE_HTML);
-    assertDenied();
+    assertAttachmentDenied();
     loginPage.logout();
     openPage(DPITEM_URL);
     assertLogin();
@@ -99,11 +104,8 @@ public class DRMPrivilegeTest extends AbstractTest {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMNoPriv", "``````");
     openPage(VITEM_URL);
-
-    String errorMessage = new ErrorPage(context).get().getSubErrorMessage(true);
-    assertEquals(errorMessage, "403 : Forbidden");
-
+    assertSummaryDenied();
     openPage(VITEM_URL + PAGE_HTML);
-    assertDenied();
+    assertAttachmentDenied();
   }
 }
