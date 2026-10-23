@@ -47,7 +47,9 @@ describe('UI Settings', () => {
   describe('updateUiSettings', () => {
     jest.retryTimes(3, { logErrorsBeforeRetry: true });
 
-    it('Should be possible to change the settings', async () => {
+    // The UI setting is pinned to New UI (OEQ-3143), so it can no longer be changed.
+    // OEQ-3145 removes this API and its tests.
+    it.skip('Should be possible to change the settings', async () => {
       await OEQ.Settings.updateUiSettings(TC.API_PATH, {
         newUI: {
           ...settingsAtStart.newUI,
