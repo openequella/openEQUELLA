@@ -45,18 +45,25 @@ public abstract class AbstractResultList<
   }
   ;
 
-  protected static String getXPathForTitle(String title) {
+  // The result locators below are instance methods so that a result list can override them for a
+  // different page, such as the New UI search page.
+  protected String getXPathForTitle(String title) {
     return "//div/div[contains(@class,'itemresult-wrapper') and .//h3/a[normalize-space(string())="
         + quoteXPath(normaliseSpace(title))
         + "]]";
   }
 
-  protected static By getByForResult(String title, int index) {
+  protected By getByForResult(String title, int index) {
     return By.xpath(getXPathForTitle(title) + "[" + index + "]");
   }
 
-  protected static By getByForResult(int index) {
+  protected By getByForResult(int index) {
     return By.xpath("//div/div[contains(@class,'itemresult-wrapper')][" + index + "]");
+  }
+
+  /** Locates every result item in the list. */
+  protected By getResultItemBy() {
+    return By.xpath("//div[@class='itemresult-wrapper']");
   }
 
   public SR getResultForTitle(PrefixedName title, int index) {
@@ -89,7 +96,7 @@ public abstract class AbstractResultList<
     List<SR> results = new ArrayList<SR>();
 
     if (isResultsAvailable()) {
-      By items = By.xpath("//div[@class='itemresult-wrapper']");
+      By items = getResultItemBy();
       waiter.until(ExpectedConditions.presenceOfAllElementsLocatedBy(items));
       int count = getResultsDiv().findElements(items).size();
 

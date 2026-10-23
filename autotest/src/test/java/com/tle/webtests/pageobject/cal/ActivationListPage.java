@@ -2,7 +2,6 @@ package com.tle.webtests.pageobject.cal;
 
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.searching.AbstractItemList;
-import com.tle.webtests.pageobject.searching.ItemListPage;
 import com.tle.webtests.pageobject.searching.SearchResult;
 import org.openqa.selenium.By;
 import org.openqa.selenium.SearchContext;
@@ -31,10 +30,7 @@ public class ActivationListPage
 
   private By getActivationBy(String title, String course) {
     String xpath =
-        ItemListPage.getXPathForTitle(title)
-            + "[."
-            + SearchResult.getDetailMatcherXPath("Course", course)
-            + ']';
+        getXPathForTitle(title) + "[." + SearchResult.getDetailMatcherXPath("Course", course) + ']';
     return By.xpath(xpath);
   }
 
