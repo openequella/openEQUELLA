@@ -161,8 +161,10 @@ object LegacyContentController extends AbstractSectionsController with SectionFi
 
   import LegacyGuice.urlService
 
+  // Regex for a UUID, such as that of an item or an attachment.
+  val UUID = "[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
+
   def isClientPath(relUrl: RelativeUrl): Boolean = {
-    val UUID = "[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
     // This regex matches the relative url of Item Summary page
     // For example 'items/95075bdd-4049-46ab-a1aa-043902e239a3/3/'
     // The last forward slash does not exist in some cases
@@ -326,10 +328,19 @@ class LegacyContentApi {
       // Examples:
       // For normal content: ef1c6d7d-7aec-4743-9126-f847913de3f2/1/viewcontent/42eead4b-cfac-46df-8927-f8e58f4cd491
       // For IMS package: 677a4bbc-defc-4dc1-b68e-4e2473b66a6a/1/viewims.jsp?viewMethod=download
-      val viewContentPattern = "(.+)/(\\d)/(viewcontent/.+|viewims.jsp)(.*)".r
+      val viewContentPattern =
+        s"(${LegacyContentController.UUID})/(\\d+)/(viewcontent/.+|viewims.jsp)(.*)".r
+
+      // Regex for the URL of a file attachment at the top of an item, with the same 4 groups. It is
+      // reached when a viewer, such as the DRM licence agreement, is rendered in New UI for the URL.
+      // For example: 63810b7d-2534-d4ff-1d2f-ddae660f596d/1/page.html
+      val attachmentFilePattern =
+        s"(${LegacyContentController.UUID})/(\\d+)/([^/?]+\\.[^/?]+)(.*)".r
 
       p match {
         case viewContentPattern(itemUUID, itemVersion, fileName, _) =>
+          (new ItemId(itemUUID, itemVersion.toInt), Option(fileName))
+        case attachmentFilePattern(itemUUID, itemVersion, fileName, _) =>
           (new ItemId(itemUUID, itemVersion.toInt), Option(fileName))
         case _ => (ItemTaskId.parse(p), None)
       }
