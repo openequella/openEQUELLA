@@ -17,18 +17,9 @@ public class DRMPrivilegeTest extends AbstractTest {
   private static final String VPITEM_URL = "items/e98420d8-f010-513b-9aa5-74ece19fc0ec/1/";
   private static final String PAGE_HTML = "page.html";
 
-  // Attachment requests render outside the New UI, so their error page is the legacy one.
+  // Note that this method actually checks the error displayed in the legacy error page.
   private void assertDenied() {
-    assertEquals(
-        new ErrorPage(context, new ErrorPage(context).usingNewUI())
-            .get()
-            .getMainErrorMessage(false),
-        "Access denied");
-  }
-
-  // The item summary page renders in the New UI, so it denies access with the New UI error page.
-  private void assertSummaryDenied() {
-    assertEquals(new ErrorPage(context).get().getSubErrorMessage(true), "403 : Forbidden");
+    assertEquals(new ErrorPage(context, true).get().getMainErrorMessage(false), "Access denied");
   }
 
   private void assertAgreement() {
@@ -108,7 +99,10 @@ public class DRMPrivilegeTest extends AbstractTest {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMNoPriv", "``````");
     openPage(VITEM_URL);
-    assertSummaryDenied();
+
+    String errorMessage = new ErrorPage(context).get().getSubErrorMessage(true);
+    assertEquals(errorMessage, "403 : Forbidden");
+
     openPage(VITEM_URL + PAGE_HTML);
     assertDenied();
   }
