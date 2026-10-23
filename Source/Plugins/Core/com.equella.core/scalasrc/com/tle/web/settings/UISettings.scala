@@ -36,17 +36,19 @@ object UISettings {
   private val UIPropName = "ui"
 
   def getUISettings: UISettings = {
-    val newUISettings = Option(CurrentInstitution.get()) match {
-      case Some(_) =>
-        // The stored setting is ignored in 2026.2, and will be removed in 2027.1.
-        NewUISettings(enabled = true, newSearch = true)
-      case None => NewUISettings(enabled = false, newSearch = false)
-    }
+    val newUiSetting =
+      if (isServerAdminPage)
+        NewUISettings(enabled = false, newSearch = false)
+      // The stored setting is ignored in 2026.2, and will be removed in 2027.1.
+      // TODO: OEQ-3153
+      else NewUISettings(enabled = true, newSearch = true)
 
-    UISettings(newUISettings)
+    UISettings(newUiSetting)
   }
 
   def setUISettings(settings: UISettings): Unit = {
     LegacyGuice.configService.setProperty(UIPropName, settings.asJson.noSpaces)
   }
+
+  private def isServerAdminPage: Boolean = Option(CurrentInstitution.get()).isEmpty
 }
