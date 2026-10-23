@@ -1,8 +1,8 @@
 package equellatests
 
-import com.tle.webtests.framework.{PageContext, TestConfig}
+import com.tle.webtests.framework.TestConfig
 import com.tle.webtests.pageobject.institution._
-import com.tle.webtests.pageobject.{LoginPage, SettingsPage, UndeterminedPage}
+import com.tle.webtests.pageobject.UndeterminedPage
 import equellatests.GlobalConfig._
 import org.slf4j.LoggerFactory
 
@@ -78,14 +78,6 @@ class ImportInsts(allowed: String => Boolean) {
               )
               .waitForFinish
           )
-          if (testConfig.isNewUI) {
-            val instCtx = new PageContext(context, institutionUrl)
-            // Currently the homepage is still in old UI, set newUI to false.
-            new LoginPage(instCtx).load
-              .login("TLE_ADMINISTRATOR", testConfig.getAdminPassword, false)
-            val sp = new SettingsPage(instCtx).load()
-            sp.setNewUI(true)
-          }
         }
       }
     )
