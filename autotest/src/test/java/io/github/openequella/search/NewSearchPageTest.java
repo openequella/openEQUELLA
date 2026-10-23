@@ -5,7 +5,6 @@ import static org.testng.Assert.assertTrue;
 
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.IntegrationTesterPage;
-import com.tle.webtests.pageobject.SettingsPage;
 import com.tle.webtests.pageobject.selection.SelectionSession;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import com.tle.webtests.test.AbstractIntegrationTest;
@@ -155,7 +154,6 @@ public class NewSearchPageTest extends AbstractIntegrationTest {
   @NewUIOnly
   public void testSelection() {
     logon("TLE_ADMINISTRATOR", testConfig.getAdminPassword());
-    new SettingsPage(context).load().setNewSearchUI(true);
 
     IntegrationTesterPage itp = new IntegrationTesterPage(context, "test", "test").load();
     itp.getSignonUrl("searchResources", "AutoTest", "", "", true);
@@ -163,7 +161,6 @@ public class NewSearchPageTest extends AbstractIntegrationTest {
 
     // make sure we can see the new search page
     assertTrue(session.isNewSearchPresent(), "search Page is not loaded");
-    new SettingsPage(context).load().setNewSearchUI(false);
   }
 
   @Override

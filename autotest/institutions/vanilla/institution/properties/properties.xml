@@ -428,10 +428,6 @@
     <string>icons/image.gif</string>
   </entry>
   <entry>
-    <string>ui</string>
-    <string>{&quot;newUI&quot;:{&quot;enabled&quot;:false,&quot;newSearch&quot;:false}}</string>
-  </entry>
-  <entry>
     <string>harvester.skipdrm</string>
     <string>false</string>
   </entry>
