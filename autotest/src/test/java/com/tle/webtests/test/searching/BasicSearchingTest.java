@@ -75,11 +75,6 @@ public class BasicSearchingTest extends AbstractCleanupTest {
       {"Horse or Searching", allHorseAndSearch, null},
       {"horse or searching", allHorseAndSearch, null},
       {"hor*", new String[] {"Horsey 3", "Horge 4", "Horse 3", "Search Item Horse 1"}, null},
-      {
-        "hor?e",
-        new String[] {"Horse 3", "Horge 4", "Horse 1", "Search Item Horse 1"},
-        new String[] {"Horsey 3"}
-      },
       {"hor?e*", new String[] {"Horsey 3", "Horge 4", "Horse 3", "Search Item Horse 1"}, null},
       {"horse AND search", new String[] {"Search Item Horse 1"}, null},
       {"horse +search", new String[] {"Search Item Horse 1"}, ALL_HORSE_ITEMS},
@@ -127,6 +122,21 @@ public class BasicSearchingTest extends AbstractCleanupTest {
             results.doesResultExist(itemName, 1),
             "Not expecting '" + itemName + "' for query:" + query);
       }
+    }
+  }
+
+  // Wildcard mode, on by default in the New UI, appends a wildcard to the query, which would turn
+  // this single character wildcard into a prefix search that also finds "Horsey".
+  @Test(dependsOnMethods = "contribute")
+  public void searchWithSingleCharacterWildcard() {
+    new SearchPage(context).load().setWildcardMode(false);
+    try {
+      search(
+          "hor?e",
+          new String[] {"Horse 3", "Horge 4", "Horse 1", "Search Item Horse 1"},
+          new String[] {"Horsey 3"});
+    } finally {
+      new SearchPage(context).load().setWildcardMode(true);
     }
   }
 }

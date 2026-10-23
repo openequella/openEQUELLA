@@ -18,7 +18,8 @@ import org.openqa.selenium.WebElement;
  * clicked to re-run an unchanged query.
  *
  * <p>{@link #debouncedSearchPending} records that a typed query's search is still due. {@link
- * #setQuery} sets it, and {@link #search} waits for that search and clears it.
+ * #setQuery} sets it, and the next of {@link #search} or {@link #applyPendingQuery} waits for that
+ * search and clears it.
  */
 public class NewUiQuerySection extends AbstractQuerySection<NewUiQuerySection> {
   private static final String SEARCH_BAR = "#searchBar";
@@ -56,6 +57,24 @@ public class NewUiQuerySection extends AbstractQuerySection<NewUiQuerySection> {
     clearText(searchBar());
     searchBar().sendKeys(query);
     debouncedSearchPending = true;
+  }
+
+  /**
+   * Waits for a typed query's debounced search, if it is still due, so that the query has been
+   * searched before a filter changes.
+   *
+   * <p>The debounced search uses the search options from when the query was typed. If a filter
+   * changed before it ran, it would run afterwards with the old options and undo the change. {@link
+   * SearchPage} calls this before every action that starts a search.
+   *
+   * <p>If the debounced search has already run by the time this is called, the wait sees no spinner
+   * and only ends after the result list's search start timeout.
+   */
+  void applyPendingQuery() {
+    if (debouncedSearchPending) {
+      waiter.until(new NewUiItemListPage.SearchSettled());
+      debouncedSearchPending = false;
+    }
   }
 
   // A typed query is searched by its debounced search, so the button only re-runs an unchanged one.

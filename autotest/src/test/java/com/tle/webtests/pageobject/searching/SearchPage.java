@@ -1,33 +1,40 @@
 package com.tle.webtests.pageobject.searching;
 
+import static com.codeborne.selenide.Condition.exist;
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.ExpectWaiter;
 import com.tle.webtests.pageobject.ReceiptPage;
 import com.tle.webtests.pageobject.WaitingPageObject;
-import com.tle.webtests.pageobject.generic.component.SelectUserDialog;
 import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
+import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class SearchPage
     extends AbstractQueryableSearchPage<SearchPage, ItemListPage, ItemSearchResult> {
+  // The legacy "within" dropdown maps to the New UI collection selector, where selecting no
+  // collection searches all resources.
+  private static final String WITHIN_ALL = "Within all resources";
+
+  // The legacy per page values, mapped to the New UI's items per page options.
+  private static final Map<String, Integer> PER_PAGE = Map.of("min", 10, "middle", 25, "max", 50);
+
   @FindBy(id = "cfsa_fd_opener")
   private WebElement favouriteSearch;
 
   @FindBy(id = "rrsa_b")
   private WebElement searchOtherRepos;
-
-  @FindBy(id = "fbo_so_opener")
-  private WebElement selectUser;
-
-  @FindBy(id = "fbo_r")
-  private WebElement clearUser;
 
   private SearchTabsPage searchTabs;
   private NewUiQuerySection realQuerySection;
@@ -116,9 +123,45 @@ public class SearchPage
     return querySection.search(resultsPageObject.getUpdateWaiter());
   }
 
+  // The legacy non-live option maps to the New UI status selector: "All" includes non-live items.
   public SearchPage setIncludeNonLive(boolean b) {
-    openScreenOptions().setNonLiveOption(b);
-    return this;
+    return inRefineControl("StatusSelector", status -> runSearch(() -> newUi().selectStatus(b)));
+  }
+
+  // The legacy sort values are the New UI sort order values.
+  @Override
+  public SearchPage setSort(String sort) {
+    return runSearch(
+        () -> {
+          $("#sort-order-select").click();
+          $("li[data-value='" + sort + "']").click();
+        });
+  }
+
+  @Override
+  public boolean ensureSortSelected(String sortOption) {
+    return sortOption.equalsIgnoreCase($("#sort-order-select ~ input").getValue());
+  }
+
+  // The New UI's wildcard mode, on by default, appends a wildcard to the query, which the legacy
+  // search page never did. The browser remembers the mode, so a test that changes it should restore
+  // it.
+  public SearchPage setWildcardMode(boolean on) {
+    SelenideElement wildcardMode = $("#wildcardSearch");
+    if (wildcardMode.isSelected() == on) {
+      return this;
+    }
+    // The checkbox is a transparent overlay, so click its label.
+    return runSearch(() -> wildcardMode.closest("label").click());
+  }
+
+  @Override
+  public SearchPage setPerPage(String perPage) {
+    return runSearch(
+        () -> {
+          $(".MuiTablePagination-select").click();
+          $("li[data-value='" + PER_PAGE.get(perPage) + "']").click();
+        });
   }
 
   protected void setWithin(String name) {
@@ -129,15 +172,38 @@ public class SearchPage
   }
 
   public SearchPage setWithinCollection(String collection) {
-    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
-    setWithin(collection);
-    return waitForResultsReload(waiter);
+    return inRefineControl(
+        "CollectionSelector",
+        selector -> {
+          setWithinAll();
+          return WITHIN_ALL.equals(collection)
+              ? this
+              : runSearch(() -> newUi().selectCollection(collection));
+        });
   }
 
+  // The selector's Clear button removes every collection with a single search. It only shows while
+  // the selector is focused or hovered, and hovering does not work on every browser, so focus its
+  // text field, then move the focus on to close the list of collections that opens.
   public SearchPage setWithinAll() {
-    return setWithinCollection("Within all resources");
+    return inRefineControl(
+        "CollectionSelector",
+        selector -> {
+          if (selector.$$("[id^='collectionChip-']").isEmpty()) {
+            return this;
+          }
+          SelenideElement input = selector.$("input");
+          return runSearch(
+              () -> {
+                input.click();
+                selector.$("button[aria-label='Clear']").click();
+                input.sendKeys(Keys.TAB);
+              });
+        });
   }
 
+  // TODO: OEQ-3150 - Port the callers to NewAdvancedSearchPage, or drop those that
+  // AdvancedSearchPageTest already covers.
   public PowerSearchPage setWithinPowerSearch(String powersearch) {
     SearchPage sp = this;
     if (getSelectedWithin().equals(powersearch)) {
@@ -156,7 +222,10 @@ public class SearchPage
   }
 
   public String getSelectedWithin() {
-    return getSelectedContainer().findElement(By.className("selectedtext")).getText();
+    List<String> collections =
+        inRefineControl(
+            "CollectionSelector", selector -> selector.$$("[id^='collectionChip-']").texts());
+    return collections.isEmpty() ? WITHIN_ALL : String.join(", ", collections);
   }
 
   public SearchPage saveSearchToFavourites(String searchName) {
@@ -201,24 +270,20 @@ public class SearchPage
   }
 
   public SearchPage setOwnerFilter(String owner) {
-    openFilters();
-    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
-    selectUser.click();
-    SelectUserDialog dialog = new SelectUserDialog(context, "fbo_so").get();
-    dialog.search(owner).selectAndFinish(owner, waiter);
-    return this;
+    return inRefineControl(
+        "OwnerSelector", selector -> runSearch(() -> newUi().selectOwner(owner)));
   }
 
   public SearchPage clearOwnerFilter() {
-    openFilters();
-    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
-    clearUser.click();
-    waiter.get();
-    return this;
+    return inRefineControl(
+        "OwnerSelector",
+        selector ->
+            runSearch(() -> selector.$("button[aria-label='Clear owner selector']").click()));
   }
 
+  // The New UI owner selector shows the selected owner's username.
   public boolean isOwnerSelected(String owner) {
-    return isPresent(By.xpath("id('owner')/p/span[@title=" + quoteXPath(owner) + "]"));
+    return inRefineControl("OwnerSelector", selector -> selector.getText().contains(owner));
   }
 
   public boolean hasResourceTypeFilter(String filterName) {
@@ -280,8 +345,7 @@ public class SearchPage
   }
 
   public String totalItemFound() {
-    String searchResults = driver.findElement(By.id("searchresults-stats")).getText();
-    return searchResults.split("\\s+")[4];
+    return String.valueOf(resultsPageObject.getTotalAvailable());
   }
 
   public boolean isResultType(String type) {
@@ -313,5 +377,64 @@ public class SearchPage
       resultWaiter.get();
     }
     return ret;
+  }
+
+  // Legacy controls that have a New UI equivalent are driven through the New UI page object.
+  private NewSearchPage newUi() {
+    return new NewSearchPage(context);
+  }
+
+  // Uses a Refine panel control, opening the panel first if it is in a drawer, and closing the
+  // drawer again afterwards.
+  private <T> T inRefineControl(String id, Function<SelenideElement, T> use) {
+    boolean drawerOpened = openRefinePanel();
+    try {
+      return use.apply(refineControl(id));
+    } finally {
+      if (drawerOpened) {
+        closeRefineDrawer();
+      }
+    }
+  }
+
+  // The panel's "Show more" button, which is only in the page while the panel is.
+  private SelenideElement refinePanelExpandButton() {
+    return $("#collapsibleRefinePanelButton");
+  }
+
+  // The Refine panel sits beside the results on a wide page, but on a narrow one it is in a drawer
+  // opened from the result list. Returns whether the drawer had to be opened.
+  private boolean openRefinePanel() {
+    if (refinePanelExpandButton().exists()) {
+      return false;
+    }
+    $("button[aria-label='Refine search']").click();
+    return true;
+  }
+
+  // Some controls start in the panel's collapsed part, and its button toggles, so it is only
+  // clicked while the control is hidden.
+  private SelenideElement refineControl(String id) {
+    SelenideElement control = $("#RefineSearchPanel-" + id);
+    if (!control.isDisplayed()) {
+      refinePanelExpandButton().click();
+    }
+    return control.shouldBe(visible);
+  }
+
+  // The drawer's backdrop covers the page, so it is closed after use. It stays in the page while it
+  // slides away, so wait for it to go.
+  private void closeRefineDrawer() {
+    SelenideElement expandButton = refinePanelExpandButton();
+    expandButton.closest("[role=presentation]").$("button[aria-label='Close']").click();
+    expandButton.shouldNot(exist);
+  }
+
+  // Runs an action that starts a search, then waits for its results.
+  private SearchPage runSearch(Runnable action) {
+    realQuerySection.applyPendingQuery();
+    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
+    action.run();
+    return waitForResultsReload(waiter);
   }
 }
