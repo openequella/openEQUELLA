@@ -1,13 +1,12 @@
 package com.tle.webtests.pageobject.searching;
 
 import static com.codeborne.selenide.Condition.exist;
+import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 
 import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.PageContext;
-import com.tle.webtests.pageobject.ExpectWaiter;
-import com.tle.webtests.pageobject.ReceiptPage;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
@@ -15,11 +14,9 @@ import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class SearchPage
     extends AbstractQueryableSearchPage<SearchPage, ItemListPage, ItemSearchResult> {
@@ -29,9 +26,6 @@ public class SearchPage
 
   // The legacy per page values, mapped to the New UI's items per page options.
   private static final Map<String, Integer> PER_PAGE = Map.of("min", 10, "middle", 25, "max", 50);
-
-  @FindBy(id = "cfsa_fd_opener")
-  private WebElement favouriteSearch;
 
   @FindBy(id = "rrsa_b")
   private WebElement searchOtherRepos;
@@ -47,24 +41,6 @@ public class SearchPage
 
   @FindBy(id = "sra_share")
   private WebElement shareSearchOpener;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/a[normalize-space(@title) = 'Standard']")
-  private WebElement standardLink;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/a[normalize-space(@title) = 'Images']")
-  private WebElement imagesLink;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/a[normalize-space(@title) = 'Videos']")
-  private WebElement videosLink;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/strong[normalize-space(text()) = 'Standard']")
-  private WebElement standardTypeSelected;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/strong[normalize-space(text()) = 'Images']")
-  private WebElement imagesTypeSelected;
-
-  @FindBy(xpath = "//div[@id='result-type-select']/strong[normalize-space(text()) = 'Videos']")
-  private WebElement videosTypeSelected;
 
   public SearchPage(PageContext context) {
     super(context);
@@ -99,19 +75,22 @@ public class SearchPage
     return searchTabs;
   }
 
+  // Legacy features whose callers drive legacy page objects that have no New UI version yet. They
+  // fail fast, rather than time out looking for elements that no longer exist.
+  private static UnsupportedOperationException notMapped(String feature) {
+    return new UnsupportedOperationException(
+        feature + " is not mapped to the New UI search page, see OEQ-3150");
+  }
+
+  // TODO: OEQ-3150 - The New UI has no screen options; port SearchSettingsTest without them.
   @Override
   public SearchScreenOptions openScreenOptions() {
-    return new SearchScreenOptions(resultsPageObject()).open();
+    throw notMapped("Screen options");
   }
 
   @Override
   public void checkLoaded() throws Error {
     super.checkLoaded();
-  }
-
-  public WebElement getSelectedContainer() {
-    return driver.findElement(
-        By.xpath("id('searchform')//div[contains(@class, 'selectedcontainer')]"));
   }
 
   @Override
@@ -164,13 +143,6 @@ public class SearchPage
         });
   }
 
-  protected void setWithin(String name) {
-    getSelectedContainer().click();
-    WebElement richDropdown =
-        waitForElement(By.xpath("//div[contains(@class,'richdropdown active')]"));
-    richDropdown.findElement(By.xpath("ul/li/a[text()=" + quoteXPath(name) + "]")).click();
-  }
-
   public SearchPage setWithinCollection(String collection) {
     return inRefineControl(
         "CollectionSelector",
@@ -205,20 +177,12 @@ public class SearchPage
   // TODO: OEQ-3150 - Port the callers to NewAdvancedSearchPage, or drop those that
   // AdvancedSearchPageTest already covers.
   public PowerSearchPage setWithinPowerSearch(String powersearch) {
-    SearchPage sp = this;
-    if (getSelectedWithin().equals(powersearch)) {
-      setWithinAll();
-      sp = new SearchPage(context).get();
-    }
-    sp.setWithin(powersearch);
-    return new PowerSearchPage(this).get();
+    throw notMapped("Power search");
   }
 
   public boolean isImagesLinkAvailable() {
-    return driver
-            .findElements(By.xpath("//div[@id='result-type-select']/a[@title = 'Images']"))
-            .size()
-        > 0;
+    return inRefineControl(
+        "DisplayModeSelector", modes -> modes.$("button[aria-label='Image gallery']").exists());
   }
 
   public String getSelectedWithin() {
@@ -244,14 +208,13 @@ public class SearchPage
   }
 
   public void saveSearch(String searchName) {
-    FavouriteSearchDialog dialog = new FavouriteSearchDialog(context, "cfsa").open();
-    ReceiptPage.waiter(
-            "Successfully added this search to your favourites", dialog.favourite(searchName, this))
-        .get();
+    newUi().addToFavouriteSearch(searchName);
+    $("#client-snackbar").shouldHave(text("Search added to favourites"));
   }
 
+  // TODO: OEQ-3150 - Port SearchSettingsTest to the New UI share search button.
   public ShareSearchQuerySection shareSearch() {
-    return new ShareSearchQuerySection(context).open();
+    throw notMapped("The share search section");
   }
 
   public RemoteRepoPage searchOtherRepositories() {
@@ -286,53 +249,14 @@ public class SearchPage
     return inRefineControl("OwnerSelector", selector -> selector.getText().contains(owner));
   }
 
-  public boolean hasResourceTypeFilter(String filterName) {
-    openFilters();
-    return isPresent(getByForResourceTypeFilter(filterName));
-  }
-
-  private By getByForResourceTypeFilter(String filterName) {
-    return By.xpath("//ul[@id='mt']//label[text()=" + quoteXPath(filterName) + "]/../input");
-  }
-
-  public SearchPage clearResourceTypeFilters() {
-    List<WebElement> webElements = driver.findElements(By.xpath("//ul[@id='mt']//input"));
-    webElements.forEach(
-        webElement -> {
-          if (webElement.isSelected()) {
-            webElement.click();
-            waiter.until(ExpectedConditions.elementSelectionStateToBe(webElement, false));
-          }
-        });
-    return get();
-  }
-
-  public SearchPage checkResourceTypeFilter(String filterName, boolean check) {
-    WebElement element = driver.findElement(getByForResourceTypeFilter(filterName));
-    if (element.isSelected() != check) {
-      element.click();
-      waiter.until(ExpectedConditions.elementSelectionStateToBe(element, check));
-    }
-    return get();
-  }
-
-  public boolean isPowerSearch() {
-    return isPresent(By.id("searchform-editquery"));
-  }
-
+  // TODO: OEQ-3150 - Only PowerSearchTest uses this; remove it with that test.
   public PowerSearchPage editQuery() {
-    driver.findElement(By.id("searchform-editquery")).click();
-    return new PowerSearchPage(this).get();
+    throw notMapped("Power search");
   }
 
+  // TODO: OEQ-3150 - Only PowerSearchTest uses this; remove it with that test.
   public SearchPage clearQuery() {
-    if (isPresent(By.id("sq_clearQueryButton"))) {
-      WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
-      driver.findElement(By.id("sq_clearQueryButton")).click();
-      return waitForResultsReload(waiter);
-    } else {
-      return get();
-    }
+    throw notMapped("The clear query button");
   }
 
   @Override
@@ -341,42 +265,21 @@ public class SearchPage
   }
 
   public boolean hasFavouriteSearchOption() {
-    return isVisible(favouriteSearch);
+    return $("button[aria-label='Add search to favourites']").exists();
   }
 
   public String totalItemFound() {
     return String.valueOf(resultsPageObject.getTotalAvailable());
   }
 
+  // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
   public boolean isResultType(String type) {
-    return isPresent(By.xpath("id('result-type-select')/input[@value = '" + type + "']"));
+    throw notMapped("The result type selector");
   }
 
-  /**
-   * @param type
-   * @return
-   */
+  // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
   public SearchPage setResultType(String type) {
-    WaitingPageObject<SearchPage> pageWaiter = this;
-    WaitingPageObject<ItemListPage> resultWaiter = null;
-    if (type.toLowerCase().equals("standard") && !isResultType("standard")) {
-      resultWaiter = resultsPageObject.getUpdateWaiter();
-      pageWaiter = ExpectWaiter.waiter(ExpectedConditions.visibilityOf(standardTypeSelected), this);
-      standardLink.click();
-    } else if (type.toLowerCase().equals("images") && !isResultType("gallery")) {
-      resultWaiter = resultsPageObject.getUpdateWaiter();
-      pageWaiter = ExpectWaiter.waiter(ExpectedConditions.visibilityOf(imagesTypeSelected), this);
-      imagesLink.click();
-    } else if (type.toLowerCase().equals("videos") && !isResultType("video")) {
-      resultWaiter = resultsPageObject.getUpdateWaiter();
-      pageWaiter = ExpectWaiter.waiter(ExpectedConditions.visibilityOf(videosTypeSelected), this);
-      videosLink.click();
-    }
-    SearchPage ret = pageWaiter.get();
-    if (resultWaiter != null) {
-      resultWaiter.get();
-    }
-    return ret;
+    throw notMapped("The result type selector");
   }
 
   // Legacy controls that have a New UI equivalent are driven through the New UI page object.
