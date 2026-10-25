@@ -679,6 +679,20 @@ type EditableEntitySkeleton {
   stagingId: String!
 }
 
+"The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
+type EditableEntityWorkflow {
+  "Base entity being edited"
+  entity: Workflow!
+  "The ID of the staging area for this entity. This is used to store files before they are committed."
+  stagingId: String!
+  "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
+  version: String
+  "A list of access control entries, each specifying a privilege granted to a user or group, along with whether it is overridden or granted."
+  targetList: [TargetListEntry!]!
+  "Sub-entity access control lists, keyed by target type (e.g. per item status, per metadata rule, per workflow task). Empty for entity types that do not have sub-entity ACLs."
+  otherTargetLists: [OtherTargetList!]!
+}
+
 "Common details for entities, including identifiers, ownership, timestamps, and additional attributes."
 type EntityDetails {
   "Unique identifier for this entity."
@@ -943,6 +957,8 @@ type Mutations {
   internalUsers: InternalUserMutations!
   "Mutations for user management plugin configuration"
   userDirectoryConfig: UserDirectoryConfigMutations!
+  "Operations for managing Workflows"
+  workflow: WorkflowMutations!
 }
 
 "A simple name/value pair."
@@ -1163,6 +1179,11 @@ type WorkflowDecision {
   collectionUuid: String
 }
 
+type WorkflowMutations {
+  "Import a workflow from a base64-encoded zip file."
+  import("Base64-encoded zip file of the workflow to import" zipBase64: String!): EditableEntityWorkflow
+}
+
 "A single step, or grouping of steps, within a workflow."
 type WorkflowNode {
   "Unique identifier for this node."
@@ -1190,6 +1211,8 @@ type WorkflowNode {
 type WorkflowQueries {
   "List all workflows the current user can edit"
   list: [BaseEntityReference!]!
+  "Export a workflow, returning a base64 encoded zip file. Returns NOT_FOUND if no workflow has that ID."
+  export("ID of the workflow to export" id: Long!, "Whether to include security information in the export" withSecurity: Boolean!): String
   "Get the workflow ID for a given UUID. Returns NOT_FOUND if no workflow has that UUID."
   idForUuid("UUID of the workflow" value: String!): Long
   "Get a workflow by ID. Returns NOT_FOUND if no workflow has that ID."

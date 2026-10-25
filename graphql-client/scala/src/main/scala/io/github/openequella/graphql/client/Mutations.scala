@@ -57,4 +57,11 @@ object Mutations {
       innerSelection: SelectionBuilder[UserDirectoryConfigMutations, A]
   ): SelectionBuilder[_root_.caliban.client.Operations.RootMutation, A] =
     _root_.caliban.client.SelectionBuilder.Field("userDirectoryConfig", Obj(innerSelection))
+
+  /** Operations for managing Workflows
+    */
+  def workflow[A](
+      innerSelection: SelectionBuilder[WorkflowMutations, A]
+  ): SelectionBuilder[_root_.caliban.client.Operations.RootMutation, A] =
+    _root_.caliban.client.SelectionBuilder.Field("workflow", Obj(innerSelection))
 }

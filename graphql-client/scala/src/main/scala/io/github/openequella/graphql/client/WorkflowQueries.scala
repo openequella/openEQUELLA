@@ -30,6 +30,20 @@ object WorkflowQueries {
   ): SelectionBuilder[WorkflowQueries, List[A]] =
     _root_.caliban.client.SelectionBuilder.Field("list", ListOf(Obj(innerSelection)))
 
+  /** Export a workflow, returning a base64 encoded zip file. Returns NOT_FOUND if no workflow has
+    * that ID.
+    */
+  def `export`(id: Long, withSecurity: Boolean)(implicit
+      encoder0: ArgEncoder[Long],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[WorkflowQueries, scala.Option[String]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "export",
+      OptionOf(Scalar()),
+      arguments =
+        List(Argument("id", id, "Long!"), Argument("withSecurity", withSecurity, "Boolean!"))
+    )
+
   /** Get the workflow ID for a given UUID. Returns NOT_FOUND if no workflow has that UUID.
     */
   def idForUuid(value: String)(implicit

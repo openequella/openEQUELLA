@@ -18,19 +18,27 @@
 
 package io.github.openequella.graphql.api
 
-import caliban.client.Operations.RootQuery
+import caliban.client.Operations.{RootMutation, RootQuery}
 import caliban.client.SelectionBuilder
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowView}
-import io.github.openequella.graphql.client.{Queries, WorkflowQueries}
+import io.github.openequella.graphql.api.views.{
+  BaseEntityReferenceView,
+  WorkflowEditView,
+  WorkflowView
+}
+import io.github.openequella.graphql.client.{Mutations, Queries, WorkflowMutations, WorkflowQueries}
 
 /** Provides access to the openEQUELLA workflow API.
   */
-object WorkflowApi extends NestedQueryApi[WorkflowQueries] {
+object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations] {
 
   override protected def queryWrapper[A]
       : SelectionBuilder[WorkflowQueries, A] => SelectionBuilder[RootQuery, A] =
     Queries.workflow
+
+  override protected def mutationWrapper[A]
+      : SelectionBuilder[WorkflowMutations, A] => SelectionBuilder[RootMutation, A] =
+    Mutations.workflow
 
   /** Lists all workflows the current user can edit.
     *
@@ -85,4 +93,53 @@ object WorkflowApi extends NestedQueryApi[WorkflowQueries] {
 
     flatQuery(q)
   }
+
+  /** Exports a workflow as a ZIP file, without security information.
+    *
+    * @param id
+    *   The ID of the workflow to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported workflow as a zip file.
+    * @see
+    *   [[exportWorkflowWithSecurity]] to include security ACLs in the export.
+    */
+  def exportWorkflow(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(WorkflowQueries.export(id, withSecurity = false))
+
+  /** Exports a workflow as a ZIP file, including security ACL information.
+    *
+    * @param id
+    *   The ID of the workflow to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported workflow as a zip file.
+    * @see
+    *   [[exportWorkflow]] to export without security ACLs.
+    */
+  def exportWorkflowWithSecurity(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(WorkflowQueries.export(id, withSecurity = true))
+
+  /** Imports a workflow from a ZIP file.
+    *
+    * This is the inverse of [[exportWorkflow]]. The entity is prepared from the zip file but is NOT
+    * yet persisted.
+    *
+    * @param zip
+    *   The ZIP file bytes to import.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or a WorkflowEditView ready for editing.
+    */
+  def importWorkflow(zip: Array[Byte])(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowEditView] =
+    importZip(zip)(WorkflowMutations.`import`(_) { WorkflowEditView.selector })
 }

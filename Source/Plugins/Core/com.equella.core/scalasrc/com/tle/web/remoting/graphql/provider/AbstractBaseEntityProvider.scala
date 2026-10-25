@@ -23,7 +23,7 @@ import com.tle.common.security.SecurityConstants
 import com.tle.core.entity.service.AbstractEntityService
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.web.remoting.graphql.ErrorCode
-import com.tle.web.remoting.graphql.schema.types.BaseEntityReference
+import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity}
 import org.slf4j.LoggerFactory
 
 import java.util.Base64
@@ -119,5 +119,20 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     errorIfNotFound(notFoundById(id)) {
       service.exportEntity(id, withSecurity)
     }.map(Base64.getEncoder.encodeToString)
+  }
+
+  /** Import an entity from a base64-encoded zip file. This is the inverse of [[export]]. The entity
+    * is extracted into a staging area and prepared for editing but is NOT yet persisted.
+    *
+    * @param zipBase64
+    *   a base64-encoded string representing the zip file to import.
+    * @return
+    *   Either a ProviderError if the operation fails, or an EditableEntity containing the imported
+    *   entity ready for editing.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.CREATE_VIRTUAL_BASE)
+  def importEntity(zipBase64: String): Either[ProviderError, EditableEntity[T]] = {
+    LOGGER.debug(s"Importing $entityName from base64 zip")
+    importBaseEntity(entityName, zipBase64, service.importEntity)(toGraphQL)
   }
 }

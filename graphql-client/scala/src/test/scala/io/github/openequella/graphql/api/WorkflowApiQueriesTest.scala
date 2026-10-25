@@ -23,16 +23,20 @@ import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, Workflo
 import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
+import org.scalatest.prop.TableDrivenPropertyChecks
+import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the WorkflowApi.
   */
 class WorkflowApiQueriesTest
     extends AnyFunSpec
+    with ExportTestBehaviours
     with CrossInstitutionTestBehaviours
     with Matchers
     with GivenWhenThen
-    with EitherValues {
+    with EitherValues
+    with OptionValues
+    with TableDrivenPropertyChecks {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   private def aWorkflow: BaseEntityReferenceView =
@@ -123,6 +127,18 @@ class WorkflowApiQueriesTest
         lookup = (id, session) => WorkflowApi.getById(id)(session),
         assertFound = _.value.details.id should be > 0L,
         assertNotFound = assertNotFoundError
+      )
+    )
+  }
+
+  describe("exportWorkflow") {
+    exportBehavior(
+      ExportBehaviorConfig(
+        entityName = "workflow",
+        getFirstIdFn = () => aWorkflow.id,
+        exportFn = WorkflowApi.exportWorkflow(_)(_),
+        exportWithSecurityFn = WorkflowApi.exportWorkflowWithSecurity(_)(_),
+        expectedEntityClass = "com.tle.common.workflow.Workflow"
       )
     )
   }

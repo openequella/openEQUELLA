@@ -44,6 +44,7 @@ package object client {
   type EditableEntityCollectionDefinition
   type EditableEntityMetadataSchema
   type EditableEntitySkeleton
+  type EditableEntityWorkflow
   type EntityDetails
   type EntityScript
   type Group
@@ -88,6 +89,7 @@ package object client {
   type UserWithId
   type Workflow
   type WorkflowDecision
+  type WorkflowMutations
   type WorkflowNode
   type WorkflowQueries
   type WorkflowScript

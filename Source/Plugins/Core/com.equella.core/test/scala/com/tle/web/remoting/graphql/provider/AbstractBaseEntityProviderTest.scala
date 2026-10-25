@@ -19,6 +19,7 @@
 package com.tle.web.remoting.graphql.provider
 
 import com.tle.beans.entity.{BaseEntity, BaseEntityLabel}
+import com.tle.common.EntityPack
 import com.tle.common.beans.exception.NotFoundException
 import com.tle.core.entity.service.AbstractEntityService
 import com.tle.web.remoting.graphql.ErrorCode
@@ -38,11 +39,15 @@ class AbstractBaseEntityProviderTest
     extends AnyFunSpec
     with Matchers
     with GivenWhenThen
-    with EitherValues {
+    with EitherValues
+    with ImportBase64ZipValidationTests {
 
   private val EntityName = "TestEntity"
   private val EntityId   = 123L
   private val EntityUuid = "a1b2c3d4-0000-0000-0000-000000000000"
+
+  // Just the ZIP signature ("PK\3\4") - the service is mocked, so it is never actually unzipped.
+  private val ZipBytes = Array[Byte](0x50, 0x4b, 0x03, 0x04)
 
   private val EditableId     = 1L
   private val EditableUuid   = "uuid-1"
@@ -86,6 +91,9 @@ class AbstractBaseEntityProviderTest
     error.message should include(EntityName)
     error.message should include(expectedValue)
   }
+
+  private def entityPack(stagingId: String): EntityPack[BaseEntity] =
+    new EntityPack(entity(), stagingId)
 
   private lazy val providerWithOneOfTwoEditable =
     providerFor { service =>
@@ -182,16 +190,15 @@ class AbstractBaseEntityProviderTest
 
     it("returns the exported zip encoded as base64") {
       Given("a service which exports the entity")
-      val zip      = Array[Byte](0x50, 0x4b, 0x03, 0x04)
       val provider = providerFor { service =>
-        when(service.exportEntity(EntityId, true)).thenReturn(zip)
+        when(service.exportEntity(EntityId, true)).thenReturn(ZipBytes)
       }
 
       When("the entity is exported")
       val result = provider.export(EntityId, withSecurity = true)
 
       Then("the zip is returned base64 encoded")
-      Base64.getDecoder.decode(result.value) shouldBe zip
+      Base64.getDecoder.decode(result.value) shouldBe ZipBytes
     }
 
     it("passes the security flag to the export service") {
@@ -222,6 +229,34 @@ class AbstractBaseEntityProviderTest
 
       Then("a NOT_FOUND error identifies the entity type and ID")
       assertNotFound(result, EntityId.toString)
+    }
+  }
+
+  describe("AbstractBaseEntityProvider.importEntity") {
+
+    val service  = mock(classOf[AbstractEntityService[_, BaseEntity]])
+    val provider = new TestProvider(service)
+
+    validatesBase64ZipInput(
+      provider.importEntity,
+      EntityName,
+      testData => when(service.importEntity(testData)).thenReturn(entityPack("staging-id"))
+    )
+
+    it("returns the imported entity converted and ready for editing") {
+      Given("a service which imports the zip into a staging area")
+      val stagingId = "imported-staging-id"
+      val provider  = providerFor { service =>
+        when(service.importEntity(ZipBytes)).thenReturn(entityPack(stagingId))
+      }
+
+      When("the zip is imported")
+      val result = provider.importEntity(Base64.getEncoder.encodeToString(ZipBytes))
+
+      Then("the entity is converted to its GraphQL representation along with its staging area")
+      val imported = result.value
+      imported.entity shouldBe EntityUuid
+      imported.stagingId shouldBe stagingId
     }
   }
 }

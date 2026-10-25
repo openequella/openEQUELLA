@@ -24,7 +24,7 @@ import caliban.schema.ArgBuilder.auto._
 import caliban.schema.Schema.auto._
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.provider.WorkflowProvider
-import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, Workflow}
+import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity, Workflow}
 
 import javax.inject.{Inject, Singleton}
 
@@ -32,7 +32,12 @@ import javax.inject.{Inject, Singleton}
 @Singleton
 class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends SchemaProvider {
 
-  override def getApi: GraphQL[Any] = graphQL(RootResolver(queries))
+  override def getApi: GraphQL[Any] = graphQL(
+    RootResolver(
+      queries,
+      mutations
+    )
+  )
 
   private val queries = Queries(
     workflow = WorkflowQueryOps(
@@ -40,6 +45,12 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
       export = args => workflowProvider.export(args.id, args.withSecurity),
       idForUuid = args => workflowProvider.getIdForUuid(args.value),
       byId = args => workflowProvider.byId(args.id)
+    )
+  )
+
+  private val mutations = Mutations(
+    workflow = WorkflowMutationOps(
+      importWorkflow = args => workflowProvider.importEntity(args.zipBase64)
     )
   )
 
@@ -80,5 +91,24 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
   case class WorkflowByIdArgs(
       @GQLDescription("ID of the workflow")
       id: Long
+  )
+
+  case class Mutations(
+      @GQLDescription("Operations for managing Workflows")
+      workflow: WorkflowMutationOps
+  )
+
+  @GQLName("WorkflowMutations")
+  case class WorkflowMutationOps(
+      @GQLName("import")
+      @GQLDescription(
+        "Import a workflow from a base64-encoded zip file."
+      )
+      importWorkflow: WorkflowImportArgs => ResultWithErrors[EditableEntity[Workflow]]
+  )
+
+  case class WorkflowImportArgs(
+      @GQLDescription("Base64-encoded zip file of the workflow to import")
+      zipBase64: String
   )
 }

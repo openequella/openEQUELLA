@@ -18,32 +18,44 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.graphql.conversion.BaseEntityReferenceViewConverter.toBaseEntityLabel
 import com.tle.admin.graphql.conversion.Converter
+import com.tle.admin.graphql.conversion.WorkflowEditViewConverter.toEntityPack
 import com.tle.admin.graphql.conversion.WorkflowViewConverter.toWorkflow
-import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNotFound}
+import com.tle.admin.helper.GraphQLQueryHelper.getEntityOrNotFound
+import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.BaseEntityLabel
+import com.tle.common.EntityPack
 import com.tle.common.workflow.Workflow
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.WorkflowApi
 import org.slf4j.{Logger, LoggerFactory}
 
+import java.util
 import javax.inject.{Inject, Singleton}
-import scala.jdk.CollectionConverters._
 
 @Singleton
 class AdminWorkflowServiceImpl @Inject() (implicit
-    val cfg: ClientConfiguration
-) extends AdminWorkflowService {
+    val cfg: ClientConfiguration,
+    val restCfg: RestConfiguration
+) extends AdminEntityService[Workflow]
+    with AdminWorkflowService {
 
   private implicit val LOGGER: Logger = LoggerFactory.getLogger(classOf[AdminWorkflowServiceImpl])
 
-  override def listAll: java.util.List[BaseEntityLabel] =
-    executeOrThrow("listing workflows")(WorkflowApi.listWorkflows())
-      .map(toBaseEntityLabel)
-      .asJava
+  override def entityDescription: String = "workflow"
+
+  override def listAll(): util.List[BaseEntityLabel] =
+    listAllFrom(WorkflowApi.listWorkflows())
 
   override def get(id: Long): Workflow =
-    getEntityOrNotFound("Workflow [by id]", id, WorkflowApi.getById) convert
-      toWorkflow
+    getEntityOrNotFound("Workflow [by id]", id, WorkflowApi.getById) convert toWorkflow
+
+  override def exportEntity(id: Long, withSecurity: Boolean): Array[Byte] =
+    exportWith(WorkflowApi.exportWorkflow, WorkflowApi.exportWorkflowWithSecurity)(
+      id,
+      withSecurity
+    )
+
+  override def importEntity(zip: Array[Byte]): EntityPack[Workflow] =
+    importWith(WorkflowApi.importWorkflow)(_ convert toEntityPack)(zip)
 }
