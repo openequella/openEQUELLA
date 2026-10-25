@@ -96,7 +96,9 @@ public class SelectionSession extends AbstractPage<SelectionSession> {
     }
     getQuickSearchField().sendKeys(query);
     getQuickSearchButton().click();
-    return new ItemListPage(context).get();
+    // The quick search opens the New UI search page, whose results are only ready once its
+    // initial search has run.
+    return new SearchPage(context).get().results();
   }
 
   public ItemListPage homeExactSearch(String query) {

@@ -34,9 +34,6 @@ public class SearchPage
 
   private NewUiQuerySection realQuerySection;
 
-  @FindBy(xpath = "//button[normalize-space(text())='Select summary page']")
-  private WebElement selectSummaryPageButton;
-
   @FindBy(className = "add-to-favourites")
   private WebElement saveSearchOpener;
 
@@ -181,8 +178,10 @@ public class SearchPage
         RefineControl.DISPLAY_MODE, modes -> modes.$(byAriaLabel("Image gallery")).exists());
   }
 
+  // In a selection session, each live result has a "Select summary page" button unless the
+  // selection session settings disable it.
   public boolean isSelectButtonExist() {
-    return isVisible(selectSummaryPageButton);
+    return $(NewUiItemSearchResult.SELECT_SUMMARY_PAGE_BUTTON).exists();
   }
 
   public void saveSearch(String searchName) {

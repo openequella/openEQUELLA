@@ -9,6 +9,9 @@ import org.openqa.selenium.SearchContext;
 
 /** A search result on the New UI search page, for the legacy search page objects. */
 public class NewUiItemSearchResult extends ItemSearchResult {
+  // The button that selects a result in a selection session, shown on each live result.
+  static final String SELECT_SUMMARY_PAGE_BUTTON = "button[aria-label='Select summary page']";
+
   public NewUiItemSearchResult(AbstractResultList<?, ?> page, SearchContext relativeTo, By by) {
     super(page, relativeTo, by);
   }
