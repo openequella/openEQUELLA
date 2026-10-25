@@ -90,7 +90,11 @@ declare const renderData: RenderData | undefined;
 export const getRenderData = (): RenderData | undefined =>
   typeof renderData !== "undefined" ? renderData : undefined;
 
-const AppConfig: Config = {
+/**
+ * Configuration of the application, read from the page as it loads. Exported for tests, which
+ * replace the base URL to suit.
+ */
+export const AppConfig: Config = {
   baseUrl: document?.getElementsByTagName("base")[0]?.href ?? "",
 };
 

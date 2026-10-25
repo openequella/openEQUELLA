@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Jest: All Tests (react-front-end)" type="JavaScriptTestRunnerJest">
+  <configuration default="false" name="Vitest: All Tests (react-front-end)" type="JavaScriptTestRunnerVitest">
     <node-interpreter value="project" />
-    <jest-package value="$PROJECT_DIR$/react-front-end/node_modules/jest" />
+    <vitest-package value="$PROJECT_DIR$/react-front-end/node_modules/vitest" />
     <working-dir value="$PROJECT_DIR$/react-front-end" />
     <envs />
     <scope-kind value="ALL" />

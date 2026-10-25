@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { RenderResult, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -76,7 +75,7 @@ describe("<BaseSearch/>", () => {
     renderResult: RenderResult,
     searchFor: string,
     selectEntityName: string,
-    onChange = jest.fn(),
+    onChange = vi.fn(),
   ) =>
     searchAndSelect(
       renderResult,
@@ -140,7 +139,7 @@ describe("<BaseSearch/>", () => {
       // The expected result for the first arg of the first call of onChange function.
       const expectedSelections = new Set([selectEntity]);
 
-      const onChange = jest.fn();
+      const onChange = vi.fn();
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
         mode: {
@@ -167,7 +166,7 @@ describe("<BaseSearch/>", () => {
         RSET.fromReadonlyArray(eqUserById),
       );
 
-      const onSelectAll = jest.fn();
+      const onSelectAll = vi.fn();
 
       const expectedResult = pipe(
         UserModuleMock.users,
@@ -200,7 +199,7 @@ describe("<BaseSearch/>", () => {
     });
 
     it("should return an empty set when users click the `clear all` (select none) button", async () => {
-      const onClearAll = jest.fn();
+      const onClearAll = vi.fn();
 
       const { container, findByText } = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -220,7 +219,7 @@ describe("<BaseSearch/>", () => {
     });
 
     it("should return an empty set when search action is triggered", async () => {
-      const onChange = jest.fn();
+      const onChange = vi.fn();
 
       const { container, findByText } = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -232,7 +231,7 @@ describe("<BaseSearch/>", () => {
       // wait for search completed
       await waitFor(() => findByText("user100"));
 
-      expect(onChange.mock.lastCall[0]).toEqual(RSET.empty);
+      expect(onChange.mock.lastCall![0]).toEqual(RSET.empty);
     });
   });
 
@@ -300,7 +299,7 @@ describe("<BaseSearch/>", () => {
         RSET.empty,
       ],
     ])("%s", async (_, clickActionButton, expectedResult) => {
-      const search = jest.fn().mockResolvedValue("test");
+      const search = vi.fn().mockResolvedValue("test");
 
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -354,7 +353,7 @@ describe("<BaseSearch/>", () => {
     });
 
     it("should clear all group filter when users click clear button", async () => {
-      const search = jest.fn().mockResolvedValue("test");
+      const search = vi.fn().mockResolvedValue("test");
 
       const { container, findByText } = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -389,7 +388,7 @@ describe("<BaseSearch/>", () => {
       const selectEntity = findUserFromMockData("user100");
       const initialSelections = new Set([findUserFromMockData("admin999")]);
       const expectedSelections = new Set([selectEntity]);
-      const onChange = jest.fn();
+      const onChange = vi.fn();
 
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -421,7 +420,7 @@ describe("<BaseSearch/>", () => {
     it("returns the single selection when there are no previous selections", async () => {
       const clickedEntity = findUserFromMockData("user200");
       const expectedSelections = new Set([clickedEntity]);
-      const onChange = jest.fn();
+      const onChange = vi.fn();
 
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -448,7 +447,7 @@ describe("<BaseSearch/>", () => {
         initialSelections,
         RSET.insert(eqUserById)(selectUser),
       );
-      const onChange = jest.fn();
+      const onChange = vi.fn();
 
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -476,7 +475,7 @@ describe("<BaseSearch/>", () => {
         initialSelections,
         RSET.remove(eqUserById)(selectEntity),
       );
-      const onChange = jest.fn();
+      const onChange = vi.fn();
 
       const renderResult = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -502,7 +501,7 @@ describe("<BaseSearch/>", () => {
   describe("one click mode", () => {
     it("returns the result when users click add icon", async () => {
       const clickedEntity = findUserFromMockData("user200");
-      const onAdd = jest.fn();
+      const onAdd = vi.fn();
 
       const { container } = await renderBaseSearch({
         ...defaultBaseSearchProps,
@@ -516,7 +515,7 @@ describe("<BaseSearch/>", () => {
       // Wait for the results, and then click our entity of interest
       await selectEntitiesInOneClickMode(container, [clickedEntity.username]);
 
-      expect(onAdd.mock.lastCall[0]).toEqual(clickedEntity);
+      expect(onAdd.mock.lastCall![0]).toEqual(clickedEntity);
     });
   });
 });

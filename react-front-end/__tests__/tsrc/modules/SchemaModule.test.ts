@@ -20,15 +20,9 @@ import { getSchemasResp } from "../../../__mocks__/getSchemasResp";
 import { getSchemaUuidResp } from "../../../__mocks__/getSchemaUuidResp";
 import * as OEQ from "@openequella/rest-api-client";
 
-jest.mock("@openequella/rest-api-client");
-(
-  OEQ.Schema.listSchemas as jest.Mock<
-    Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>
-  >
-).mockResolvedValue(getSchemasResp);
-(
-  OEQ.Schema.getSchema as jest.Mock<Promise<OEQ.Schema.EquellaSchema>>
-).mockResolvedValue(getSchemaUuidResp);
+vi.mock("@openequella/rest-api-client");
+vi.mocked(OEQ.Schema.listSchemas).mockResolvedValue(getSchemasResp);
+vi.mocked(OEQ.Schema.getSchema).mockResolvedValue(getSchemaUuidResp);
 
 describe("SchemaModule", () => {
   it("should be able to provide a list of schemas", () =>

@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as UserModuleMock from "../../../../__mocks__/UserModule.mock";
@@ -34,7 +33,7 @@ describe("<OwnerSelector/>", () => {
 
   it("should show the select button when no user selected", () => {
     const { container } = render(
-      <OwnerSelector onClearSelect={jest.fn()} onSelect={jest.fn()} />,
+      <OwnerSelector onClearSelect={vi.fn()} onSelect={vi.fn()} />,
     );
     expect(getSelectButton(container)).toBeInTheDocument();
   });
@@ -42,8 +41,8 @@ describe("<OwnerSelector/>", () => {
   it("should not show the select button when a user has been selected, but instead show the user details", () => {
     const { container, queryByText } = render(
       <OwnerSelector
-        onClearSelect={jest.fn()}
-        onSelect={jest.fn()}
+        onClearSelect={vi.fn()}
+        onSelect={vi.fn()}
         value={testUser}
       />,
     );
@@ -52,11 +51,11 @@ describe("<OwnerSelector/>", () => {
   });
 
   it("should trigger the clear callback when the clear user button is clicked", async () => {
-    const clearCallback = jest.fn();
+    const clearCallback = vi.fn();
     render(
       <OwnerSelector
         onClearSelect={clearCallback}
-        onSelect={jest.fn()}
+        onSelect={vi.fn()}
         value={testUser}
       />,
     );
@@ -68,7 +67,7 @@ describe("<OwnerSelector/>", () => {
 
   it("should display the select user dialog when select is clicked", async () => {
     const { container, queryByText } = render(
-      <OwnerSelector onClearSelect={jest.fn()} onSelect={jest.fn()} />,
+      <OwnerSelector onClearSelect={vi.fn()} onSelect={vi.fn()} />,
     );
 
     await clickSelect(container);
@@ -79,10 +78,10 @@ describe("<OwnerSelector/>", () => {
   });
 
   it("should trigger the callback with the correct details of the selected user", async () => {
-    const onSelectCallback = jest.fn();
+    const onSelectCallback = vi.fn();
     const { container } = render(
       <OwnerSelector
-        onClearSelect={jest.fn()}
+        onClearSelect={vi.fn()}
         onSelect={onSelectCallback}
         userListProvider={UserModuleMock.listUsers}
       />,
@@ -95,9 +94,9 @@ describe("<OwnerSelector/>", () => {
   });
 
   it("should not call the onSelect callback if cancel is clicked", async () => {
-    const onSelectCallback = jest.fn();
+    const onSelectCallback = vi.fn();
     const { container, getByRole } = render(
-      <OwnerSelector onClearSelect={jest.fn()} onSelect={onSelectCallback} />,
+      <OwnerSelector onClearSelect={vi.fn()} onSelect={onSelectCallback} />,
     );
 
     await clickSelect(container);

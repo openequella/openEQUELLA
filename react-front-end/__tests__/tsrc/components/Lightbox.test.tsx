@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import { queryByText, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -37,7 +37,7 @@ import {
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
 
-const mockWindowOpen = jest.spyOn(window, "open").mockImplementation(jest.fn());
+const mockWindowOpen = vi.spyOn(window, "open").mockImplementation(vi.fn());
 
 // The Lightbox offers a link through to an Item Summary page, so it needs a Router around it.
 
@@ -50,7 +50,7 @@ const renderLightbox = (config: LightboxConfig) => {
     ...render(
       <MemoryRouter>
         <TrackLocation tracker={locationTracker} />
-        <Lightbox onClose={jest.fn()} open config={config} />
+        <Lightbox onClose={vi.fn()} open config={config} />
       </MemoryRouter>,
     ),
   };
@@ -74,13 +74,13 @@ describe("isLightboxSupportedMimeType", () => {
 describe("view previous/next attachment", () => {
   const nextImageTitle = "Next image";
   const previousImageTitle = "Previous image";
-  const onPrevious = jest.fn().mockReturnValue({
+  const onPrevious = vi.fn().mockReturnValue({
     title: previousImageTitle,
     src: "./thumb.jpg",
     mimeType: "image/jpeg",
   });
 
-  const onNext = jest.fn().mockReturnValue({
+  const onNext = vi.fn().mockReturnValue({
     title: nextImageTitle,
     src: "./placeholder-500x500.png",
     mimeType: "image/png",
@@ -114,7 +114,7 @@ describe("view previous/next attachment", () => {
     async (
       which: string,
       config: LightboxConfig,
-      handler: jest.Mock,
+      handler: Mock,
       buttonText: string,
       updatedTitle: string,
     ) => {

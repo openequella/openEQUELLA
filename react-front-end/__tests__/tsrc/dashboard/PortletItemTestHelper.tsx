@@ -21,7 +21,6 @@ import { basicPortlet } from "../../../__mocks__/Dashboard.mock";
 import PortletItem, {
   PortletItemProps,
 } from "../../../tsrc/dashboard/components/PortletItem";
-import "@testing-library/jest-dom";
 
 export const portletContent = "Portlet content";
 

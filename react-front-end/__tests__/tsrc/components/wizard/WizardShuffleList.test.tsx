@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { pipe } from "fp-ts/function";
@@ -37,7 +36,7 @@ describe("<WizardShuffleList/>", () => {
     const { queryByText } = render(
       <WizardShuffleList
         values={new Set(values)}
-        onChange={jest.fn()}
+        onChange={vi.fn()}
         mandatory={false}
       />,
     );
@@ -51,7 +50,7 @@ describe("<WizardShuffleList/>", () => {
   ])(
     "supports the adding of a value by %s",
     async (_: string, pressEnterKey: boolean) => {
-      const onChange = jest.fn();
+      const onChange = vi.fn();
       const { getByLabelText } = render(
         <WizardShuffleList
           values={new Set()}
@@ -77,7 +76,7 @@ describe("<WizardShuffleList/>", () => {
   );
 
   it("supports removing a value", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const deleteMe = "Please delete me";
     const testValues: ReadonlySet<string> = new Set<string>([
       "Keep me",

@@ -60,5 +60,5 @@ export const typeInNetmaskInput = async (
 };
 
 export const renderIPV4CIDRInput = (
-  onChange: (ipAddress: string) => void = jest.fn(),
+  onChange: (ipAddress: string) => void = vi.fn(),
 ) => render(<IPV4CIDRInput onChange={onChange} />);

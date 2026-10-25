@@ -21,7 +21,7 @@ import { TextField } from "@mui/material";
 import { render, RenderResult } from "@testing-library/react";
 
 describe("SearchSettingFormControl.tsx", () => {
-  const onChange = jest.fn();
+  const onChange = vi.fn();
   let page: RenderResult;
   beforeEach(() => {
     page = render(

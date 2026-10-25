@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { composeStories } from "@storybook/react";
 import { DateTime } from "luxon";
@@ -65,7 +64,7 @@ const setupWithMocks = async (
   portletConfig: OEQ.Dashboard.RecentContributionsPortlet = publicRecentContributionsPortlet,
 ) => {
   // Create mock search provider
-  const mockSearchProvider = jest.fn().mockResolvedValue(searchResponse);
+  const mockSearchProvider = vi.fn().mockResolvedValue(searchResponse);
   const locationTracker = newLocationTracker();
 
   const context = await setupStoryComponent(

@@ -26,32 +26,26 @@ import { mockedAdvancedSearchCriteria } from "../../../__mocks__/WizardHelper.mo
 import type { SelectedCategories } from "../../../tsrc/modules/SearchFacetsModule";
 import * as SearchModule from "../../../tsrc/modules/SearchModule";
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
   // We only want to mock module 'Search' because mocking the whole module
   // will break Runtypes.
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     Search: {
-      search: jest.fn(),
-      searchWithAdvancedParams: jest.fn(),
+      search: vi.fn(),
+      searchWithAdvancedParams: vi.fn(),
     },
   };
 });
 
-const mockedSearch = (
-  OEQ.Search.search as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
-  >
-).mockResolvedValue(getSearchResult);
+const mockedSearch = vi
+  .mocked(OEQ.Search.search)
+  .mockResolvedValue(getSearchResult);
 
-const mockedSearchWithAdvancedParams = (
-  OEQ.Search.searchWithAdvancedParams as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
-  >
-).mockResolvedValue(getSearchResult);
+const mockedSearchWithAdvancedParams = vi
+  .mocked(OEQ.Search.searchWithAdvancedParams)
+  .mockResolvedValue(getSearchResult);
 
 describe("searchItems", () => {
   beforeEach(() => {
@@ -68,7 +62,7 @@ describe("searchItems", () => {
 
   const expectSearchQueryToBeValid = (expectedQuery?: string) => {
     const calls = mockedSearch.mock.calls;
-    const params = calls[0][1]; // Second parameter of the call is the 'params'
+    const params = calls[0][1]!; // Second parameter of the call is the 'params'
     expect(params.query).toEqual(expectedQuery);
   };
 
@@ -170,7 +164,7 @@ describe("search with configured Collections", () => {
 
   const expectCollections = (expectedCollections: string[]) => {
     const calls = mockedSearch.mock.calls;
-    const params = calls[0][1];
+    const params = calls[0][1]!;
     expect(params.collections).toEqual(expectedCollections);
   };
 

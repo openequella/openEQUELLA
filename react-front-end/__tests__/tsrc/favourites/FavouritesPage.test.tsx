@@ -17,7 +17,6 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { render, type RenderResult } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import {
@@ -82,7 +81,7 @@ mockSearchSettings.mockResolvedValue({
   searchingShowNonLiveCheckbox: true,
 });
 
-const mockFavResourcesSearch = jest
+const mockFavResourcesSearch = vi
   .spyOn(FavouriteModule, "searchFavouriteItems")
   .mockResolvedValue(getFavouriteResourcesResp);
 const { mockFavSearchesSearch } = mockApisForFavouriteSearches();
@@ -97,12 +96,12 @@ const renderFavouritesPage = async (
       <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
         <AppContext.Provider
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <FavouritesPage updateTemplate={jest.fn()} />
+          <FavouritesPage updateTemplate={vi.fn()} />
         </AppContext.Provider>
       </MemoryRouter>
     </ThemeProvider>,
@@ -115,7 +114,7 @@ const renderFavouritesPage = async (
 
 describe("<FavouritesPage/>", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows Favourites resources in list mode when we first land on the page", async () => {

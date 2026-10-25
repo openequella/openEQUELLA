@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { waitForElementToBeRemoved } from "@testing-library/react";
 import * as E from "fp-ts/Either";
@@ -69,7 +68,7 @@ const {
 
 describe("<DashboardPage/>", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows a special welcome message for system user", async () => {

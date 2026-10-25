@@ -26,7 +26,7 @@ describe("<WizardCalendar/>", () => {
   const yearStart = "2023-01-01";
   const monthStart = "2023-05-01";
 
-  const onChange = jest.fn();
+  const onChange = vi.fn();
 
   it("displays the date range initially provided", () => {
     const providedDateRange = [today, tomorrow];

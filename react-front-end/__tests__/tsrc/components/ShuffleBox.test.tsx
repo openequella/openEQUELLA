@@ -46,7 +46,7 @@ describe("<ShuffleBox/>", () => {
         id={id}
         options={optionsMap}
         values={new Set<string>([selectedOption])}
-        onSelect={jest.fn()}
+        onSelect={vi.fn()}
       />,
     );
 
@@ -61,7 +61,7 @@ describe("<ShuffleBox/>", () => {
   });
 
   it("calls onSelect with the existing selections as well as the new ones when the Add Selected button is clicked", async () => {
-    const onSelect = jest.fn();
+    const onSelect = vi.fn();
     const existingSelection = optionKey("one");
     const { getByLabelText, getByText } = render(
       <ShuffleBox
@@ -82,7 +82,7 @@ describe("<ShuffleBox/>", () => {
   it("calls onSelect with the selected selections removed from existing selections when the Removed Selected button is clicked", async () => {
     const selectedOption = optionKey("one");
     const remainingOption = optionKey("three");
-    const onSelect = jest.fn();
+    const onSelect = vi.fn();
     const { getByLabelText, getByText } = render(
       <ShuffleBox
         options={optionsMap}
@@ -98,7 +98,7 @@ describe("<ShuffleBox/>", () => {
   });
 
   it("calls onSelect with all possible options when the Select All button is clicked", async () => {
-    const onSelect = jest.fn();
+    const onSelect = vi.fn();
     const { getByLabelText } = render(
       <ShuffleBox
         options={optionsMap}
@@ -112,7 +112,7 @@ describe("<ShuffleBox/>", () => {
   });
 
   it("calls onSelect with an empty collection when Remove All button is clicked", async () => {
-    const onSelect = jest.fn();
+    const onSelect = vi.fn();
     const { getByLabelText } = render(
       <ShuffleBox
         options={optionsMap}

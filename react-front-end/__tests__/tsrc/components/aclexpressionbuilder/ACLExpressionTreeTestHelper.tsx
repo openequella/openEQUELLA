@@ -39,9 +39,9 @@ export const renderACLExpressionTree = (
   render(
     <ACLExpressionTree
       aclExpression={aclExpression}
-      onSelect={jest.fn()}
-      onDelete={jest.fn()}
-      onChange={jest.fn()}
+      onSelect={vi.fn()}
+      onDelete={vi.fn()}
+      onChange={vi.fn()}
     />,
   );
 

@@ -18,7 +18,6 @@
 import { getByLabelText, getByText, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import "@testing-library/jest-dom";
 
 const { addKeyResource: addKeyResourceText } = languageStrings.hierarchy;
 

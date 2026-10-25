@@ -21,17 +21,17 @@ import {
   saveDataToStorage,
 } from "../../../tsrc/modules/BrowserStorageModule";
 
-const mockGetItem = jest.spyOn(Storage.prototype, "getItem");
-const mockSetItem = jest
+const mockGetItem = vi.spyOn(Storage.prototype, "getItem");
+const mockSetItem = vi
   .spyOn(Storage.prototype, "setItem")
-  .mockImplementation(jest.fn);
+  .mockImplementation(() => {});
 const booleanValidator = t.boolean.is;
-const mockConsoleError = jest.spyOn(console, "error");
+const mockConsoleError = vi.spyOn(console, "error");
 const KEY = "test";
 
 describe("readDataFromLocalStorage", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("returns undefined when failed to parse value", () => {
@@ -54,7 +54,7 @@ describe("readDataFromLocalStorage", () => {
 
 describe("saveDataToLocalStorage", function () {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("outputs errors when fails to stringify the value", () => {

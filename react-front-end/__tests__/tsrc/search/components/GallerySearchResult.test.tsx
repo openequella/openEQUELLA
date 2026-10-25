@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { queryByText, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
@@ -121,10 +120,10 @@ describe("<GallerySearchResult />", () => {
   });
 
   describe("DRM support", () => {
-    jest
-      .spyOn(DrmModule, "listDrmViolations")
-      .mockResolvedValue({ violation: DRM_VIOLATION });
-    jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+    vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+      violation: DRM_VIOLATION,
+    });
+    vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
     it.each([
       [

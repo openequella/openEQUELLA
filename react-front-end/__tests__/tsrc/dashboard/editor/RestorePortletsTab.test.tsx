@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import { waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -63,7 +62,7 @@ const renderClosedPortletsList = async (element: React.ReactElement) => {
 
 describe("<RestorePortletsTab />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows an error text if `getClosedPortlets` API throws an error", async () => {

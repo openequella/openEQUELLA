@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { MockInstance } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { pipe } from "fp-ts/function";
 import { languageStrings } from "../../../../../tsrc/util/langstrings";
@@ -197,8 +197,8 @@ describe("Save button", () => {
    * Mocks the save with a promise that never settles, so the page stays in its saving state for as
    * long as the test needs. Use it when asserting on UI that is only present mid-save.
    */
-  const mockNeverCompletingSave = (): jest.SpyInstance =>
-    jest
+  const mockNeverCompletingSave = (): MockInstance =>
+    vi
       .spyOn(OidcModule, "updateOidcSettings")
       .mockReturnValue(new Promise<void>(() => {}));
 
@@ -257,9 +257,9 @@ describe("Save button", () => {
   });
 
   it("Re-enable save button if saving fails", async () => {
-    jest
-      .spyOn(OidcModule, "updateOidcSettings")
-      .mockRejectedValue(new Error("Server said no"));
+    vi.spyOn(OidcModule, "updateOidcSettings").mockRejectedValue(
+      new Error("Server said no"),
+    );
     const { container } = await renderOidcSettings();
 
     await fillAllRequiredFields(container);
@@ -340,7 +340,7 @@ describe("Oidc settings page", () => {
 
   it("Should be able to save the settings after filling all the required fields", async () => {
     // Not `mockImplementationOnce`, which would let a second call through to the real function.
-    const save = jest
+    const save = vi
       .spyOn(OidcModule, "updateOidcSettings")
       .mockResolvedValue(undefined);
 

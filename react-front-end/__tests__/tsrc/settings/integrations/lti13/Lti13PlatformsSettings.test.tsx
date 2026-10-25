@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { getAllByRole } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {
   blackboard,
@@ -48,7 +47,7 @@ describe("Lti13PlatformsSettings", () => {
   });
 
   it("Should be able to disable platforms", async () => {
-    const onUpdatePlatform = jest.fn();
+    const onUpdatePlatform = vi.fn();
     const expectedStatus = [
       {
         platformId: canvas.platformId,
@@ -64,12 +63,12 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const updatedStatus = onUpdatePlatform?.mock.lastCall[0];
+    const updatedStatus = onUpdatePlatform?.mock.lastCall![0];
     expect(updatedStatus).toEqual(expectedStatus);
   });
 
   it("Should be able to enable platforms", async () => {
-    const onUpdateEnabledPlatforms = jest.fn();
+    const onUpdateEnabledPlatforms = vi.fn();
     const expectedStatus = [
       {
         platformId: blackboard.platformId,
@@ -84,7 +83,7 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const updatedStatus = onUpdateEnabledPlatforms.mock.lastCall[0];
+    const updatedStatus = onUpdateEnabledPlatforms.mock.lastCall![0];
     expect(updatedStatus).toEqual(expectedStatus);
   });
 
@@ -97,7 +96,7 @@ describe("Lti13PlatformsSettings", () => {
   });
 
   it("Should be able to delete platforms", async () => {
-    const onDeletePlatforms = jest.fn().mockResolvedValue([
+    const onDeletePlatforms = vi.fn().mockResolvedValue([
       {
         id: moodle.platformId,
         status: 200,
@@ -110,7 +109,7 @@ describe("Lti13PlatformsSettings", () => {
       },
     ]);
     const { container, getByText } = await renderLti13PlatformsSettings(
-      jest.fn(),
+      vi.fn(),
       onDeletePlatforms,
     );
 
@@ -119,7 +118,7 @@ describe("Lti13PlatformsSettings", () => {
     // click save button
     await userEvent.click(getByText(saveLabel));
 
-    const deletePlatforms = onDeletePlatforms.mock.lastCall[0];
+    const deletePlatforms = onDeletePlatforms.mock.lastCall![0];
     expect(onDeletePlatforms.mock.calls).toHaveLength(1);
     expect(deletePlatforms).toEqual([canvas.platformId, moodle.platformId]);
   });

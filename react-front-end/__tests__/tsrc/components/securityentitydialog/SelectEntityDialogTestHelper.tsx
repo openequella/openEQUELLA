@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { Mock } from "vitest";
 import {
   getByText,
   RenderResult,
@@ -47,12 +48,10 @@ const {
  * Provides a centralised place to mock all roles and groups API functions.
  */
 export const mockRoleAndGroupApis = () => {
-  jest
-    .spyOn(GroupModule, "findGroupsByIds")
-    .mockImplementation(findGroupsByIds);
-  jest.spyOn(GroupModule, "searchGroups").mockImplementation(searchGroups);
-  jest.spyOn(RoleModule, "findRolesByIds").mockImplementation(findRolesByIds);
-  jest.spyOn(RoleModule, "searchRoles").mockImplementation(searchRoles);
+  vi.spyOn(GroupModule, "findGroupsByIds").mockImplementation(findGroupsByIds);
+  vi.spyOn(GroupModule, "searchGroups").mockImplementation(searchGroups);
+  vi.spyOn(RoleModule, "findRolesByIds").mockImplementation(findRolesByIds);
+  vi.spyOn(RoleModule, "searchRoles").mockImplementation(searchRoles);
 };
 
 /**
@@ -155,10 +154,10 @@ export const clickRemoveAllButton = (dialog: HTMLElement) =>
  * @param entityName The name of the entity users want to remove.
  */
 export const testRemoveEntity = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
   entityName: string,
 ) => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByRole } = await render(onClose);
 
   const dialog = getByRole("dialog");
@@ -166,7 +165,7 @@ export const testRemoveEntity = async (
   await clickDeleteIconForEntity(dialog, entityName);
   await clickOkButton(dialog);
 
-  return onClose.mock.lastCall[0];
+  return onClose.mock.lastCall![0];
 };
 
 /**
@@ -176,16 +175,16 @@ export const testRemoveEntity = async (
  *               The mock function is used to get the final result when dialog is closed.
  */
 export const testRemoveAllAsync = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
 ) => {
-  const onClose = jest.fn();
+  const onClose = vi.fn();
   const { getByRole } = await render(onClose);
 
   const dialog = getByRole("dialog");
   await clickRemoveAllButton(dialog);
   await clickOkButton(dialog);
 
-  return onClose.mock.lastCall[0];
+  return onClose.mock.lastCall![0];
 };
 
 /**
@@ -195,5 +194,5 @@ export const testRemoveAllAsync = async (
  * @param render An async render function which takes a mock function to render the dialog.
  */
 export const testRemoveAll = async (
-  render: (onClose: jest.Mock) => Promise<RenderResult>,
+  render: (onClose: Mock) => Promise<RenderResult>,
 ) => await testRemoveAllAsync((onClose) => render(onClose));

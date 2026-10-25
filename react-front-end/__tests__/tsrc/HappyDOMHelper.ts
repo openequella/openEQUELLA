@@ -15,5 +15,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Mocking static files as per the jest documentation: https://jestjs.io/docs/webpack#handling-static-assets
-export default "test-file-stub";
+import type { Window as HappyDOMWindow } from "happy-dom";
+
+/**
+ * Whether the given window comes from Happy DOM, and so exposes its `happyDOM` API. Tests can opt
+ * into another environment with a `@vitest-environment` docblock, where it does not.
+ */
+export const hasHappyDOM = (
+  w: Window,
+): w is Window & Pick<HappyDOMWindow, "happyDOM"> => "happyDOM" in w;
+
+/**
+ * The Happy DOM API of the current window, for tests that depend on Happy DOM's behaviour.
+ *
+ * @throws Error if the test is not running under Happy DOM.
+ */
+export const getHappyDOM = (): HappyDOMWindow["happyDOM"] => {
+  if (!hasHappyDOM(window)) {
+    throw new Error("This test should run under Happy DOM");
+  }
+  return window.happyDOM;
+};

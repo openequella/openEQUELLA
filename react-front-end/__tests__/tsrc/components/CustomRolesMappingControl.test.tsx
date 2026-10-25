@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { Mock } from "vitest";
 import * as SET from "fp-ts/Set";
 import { roles } from "../../../__mocks__/RoleModule.mock";
 import { generateWarnMsgForMissingIds } from "../../../tsrc/components/securityentitydialog/SecurityEntityHelper";
@@ -45,7 +45,7 @@ describe("CustomRolesMappingControl", () => {
     const guest = "Guest";
     const expectedResult = new Map().set(guest, SET.singleton(roles[0].id));
     const selectedRoleName = roles[0].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -57,12 +57,12 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
   it("Should be able to remove the custom role row when user delete the last custom role", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -74,7 +74,7 @@ describe("CustomRolesMappingControl", () => {
     await clickDeleteIconForEntity(dialog, roles[0].name);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(new Map());
   });
 
@@ -83,7 +83,7 @@ describe("CustomRolesMappingControl", () => {
       systemAdmin,
       SET.fromArray(S.Eq)([roles[0].id, roles[1].id]),
     );
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const renderResult = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -98,13 +98,13 @@ describe("CustomRolesMappingControl", () => {
     await clickDeleteIconForEntity(dialog, roles[1].name);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(sharedRoleMapping);
   });
 
   it("Should be able to add a oEQ role", async () => {
     const selectedRoleName = roles[0].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -116,7 +116,7 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(sharedRoleMapping);
   });
 
@@ -126,7 +126,7 @@ describe("CustomRolesMappingControl", () => {
       SET.fromArray(S.Eq)([roles[0].id, roles[1].id]),
     );
     const selectedRoleName = roles[1].name;
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const { container, getByRole } = renderCustomRolesMappingControl({
       ...commonCustomRolesMappingControlProps,
       onChange,
@@ -139,12 +139,12 @@ describe("CustomRolesMappingControl", () => {
     await doSearchAndSelectRole(dialog, selectedRoleName, selectedRoleName);
     await clickOkButton(dialog);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
   it("Should be able to remove all selections by clicking the remove all button", async () => {
-    const result = await testRemoveAllAsync(async (onChange: jest.Mock) => {
+    const result = await testRemoveAllAsync(async (onChange: Mock) => {
       const renderResult = renderCustomRolesMappingControl({
         ...commonCustomRolesMappingControlProps,
         onChange,

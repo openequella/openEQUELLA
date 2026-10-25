@@ -15,7 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+// @vitest-environment jsdom
+// Happy DOM mishandles a complex selector inside `:not()`, which MUI's tree view uses to find an
+// item's children - the tree then loops on itself.
 import type { ACLExpression } from "../../../../tsrc/modules/ACLExpressionModule";
 import { ACLRecipientTypes } from "../../../../tsrc/modules/ACLRecipientModule";
 import { renderACLExpressionTree } from "./ACLExpressionTreeTestHelper";

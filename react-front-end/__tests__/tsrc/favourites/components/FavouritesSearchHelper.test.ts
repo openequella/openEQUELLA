@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 
-import "@testing-library/jest-dom";
 import { pipe } from "fp-ts/function";
 import { getAdvancedSearchDefinition } from "../../../../__mocks__/AdvancedSearchModule.mock";
 import {
@@ -36,13 +35,13 @@ import { languageStrings } from "../../../../tsrc/util/langstrings";
 const { end: endLabel, start: startLabel } =
   languageStrings.favourites.favouritesSearch.searchCriteriaLabels;
 
-jest
-  .spyOn(HierarchyModule, "getHierarchyDetails")
-  .mockImplementation(getHierarchyDetails);
+vi.spyOn(HierarchyModule, "getHierarchyDetails").mockImplementation(
+  getHierarchyDetails,
+);
 
-jest
-  .spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid")
-  .mockResolvedValue(getAdvancedSearchDefinition);
+vi.spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid").mockResolvedValue(
+  getAdvancedSearchDefinition,
+);
 
 describe("stringifySearchOptions", () => {
   const { compoundUuid: hierarchyUuid, name: hierarchyName } =
