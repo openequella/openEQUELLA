@@ -42,9 +42,11 @@ public class NewUiItemListPage extends ItemListPage {
     return ExpectWaiter.waiter(new SearchSettled(), this);
   }
 
+  // In a selection session the title link is wrapped together with the result's select button, so
+  // it is not a direct child of the title heading.
   @Override
   protected String getXPathForTitle(String title) {
-    return "//li[.//h6/a[normalize-space()=" + quoteXPath(normaliseSpace(title)) + "]]";
+    return "//li[.//h6//a[normalize-space()=" + quoteXPath(normaliseSpace(title)) + "]]";
   }
 
   // Each result item is wrapped in its own div, so it is the wrapper that is counted.
