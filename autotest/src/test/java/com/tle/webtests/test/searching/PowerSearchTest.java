@@ -25,7 +25,9 @@ public class PowerSearchTest extends AbstractCleanupAutoTest {
     // dont clean anything
   }
 
-  @Test
+  // Disabled until OEQ-3159: AdvancedSearchPageTest only covers the first calendar control,
+  // and the legacy power search page is gone.
+  @Test(enabled = false)
   public void dates() throws Exception {
     DateFormat dfm = new SimpleDateFormat("yyyy-MM-dd");
     dfm.setTimeZone(TimeZone.getTimeZone("Etc/UTC"));
@@ -79,7 +81,9 @@ public class PowerSearchTest extends AbstractCleanupAutoTest {
     assertResults(FIRST);
   }
 
-  @Test
+  // Disabled until OEQ-3159: the legacy power search page is gone, and AdvancedSearchPageTest
+  // does not yet cover editing and clearing a search.
+  @Test(enabled = false)
   public void editAndClear() {
     PowerSearchPage power = power();
     power.editbox(4, "An Edit box");

@@ -68,7 +68,9 @@ public class DRMTest extends AbstractSessionTest {
     testItem2(pack, name, allowComp);
   }
 
-  @Test(dataProvider = "items")
+  // Disabled until OEQ-3159: the New UI search page shows the DRM agreement as a dialog, not
+  // the legacy agreement page.
+  @Test(enabled = false, dataProvider = "items")
   public void drmWithSummaryAcceptance(String name, boolean allowComp, boolean summary) {
     logon("AutoTest", "automated");
 

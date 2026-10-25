@@ -17,7 +17,9 @@ import org.testng.annotations.Test;
 
 @TestInstitution("fiveo")
 public class DRMTestWithCleanup extends AbstractCleanupTest {
-  @Test
+  // Disabled until OEQ-3159: the New UI search page shows the DRM agreement as a dialog, not
+  // the legacy agreement page.
+  @Test(enabled = false)
   public void termsOfUse() {
     // DTEC 14603
     final String terms = "You must view this item with your eyes closed";
