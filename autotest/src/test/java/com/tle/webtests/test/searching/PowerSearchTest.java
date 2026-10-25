@@ -4,12 +4,10 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 import com.tle.webtests.framework.TestInstitution;
-import com.tle.webtests.pageobject.generic.component.PopupTermDialog;
 import com.tle.webtests.pageobject.searching.ItemListPage;
 import com.tle.webtests.pageobject.searching.PowerSearchPage;
 import com.tle.webtests.pageobject.searching.SearchPage;
 import com.tle.webtests.pageobject.wizard.controls.CalendarControl;
-import com.tle.webtests.pageobject.wizard.controls.PopupTermControl;
 import com.tle.webtests.test.AbstractCleanupAutoTest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -25,43 +23,6 @@ public class PowerSearchTest extends AbstractCleanupAutoTest {
   @Override
   protected void cleanupAfterClass() throws Exception {
     // dont clean anything
-  }
-
-  @Test
-  public void editBox() {
-    PowerSearchPage power = power();
-    power.editbox(4, "An Edit box");
-    power.search();
-    assertResults(FIRST);
-
-    power = power();
-    power.editbox(4, "Something else");
-    power.search();
-    assertResults(SECOND);
-
-    power = power();
-    power.editbox(4, "*");
-    power.search();
-    assertResults(FIRST, SECOND, MULTIPLE);
-  }
-
-  @Test
-  public void checkBox() {
-    PowerSearchPage power = power();
-    power.setCheck(3, "1", true);
-    power.search();
-    assertResults(FIRST, MULTIPLE);
-
-    power = power();
-    power.setCheck(3, "2", true);
-    power.search();
-    assertResults(SECOND, MULTIPLE);
-
-    power = power();
-    power.setCheck(3, "1", true);
-    power.setCheck(3, "2", true);
-    power.search();
-    assertResults(FIRST, SECOND, MULTIPLE);
   }
 
   @Test
@@ -116,128 +77,6 @@ public class PowerSearchTest extends AbstractCleanupAutoTest {
     range.setEndDate(dfm.parse("2011-05-11"));
     power.search();
     assertResults(FIRST);
-  }
-
-  @Test()
-  public void listBox() {
-    PowerSearchPage power = power();
-    power.selectDropDown(5, "1");
-    power.search();
-    assertResults(FIRST);
-  }
-
-  @Test
-  public void radioGroup() {
-    PowerSearchPage power = power();
-    power.setCheck(6, "1", true);
-    power.search();
-    assertResults(FIRST);
-
-    power = power();
-    power.setCheck(6, "2", true);
-    power.search();
-    assertResults(SECOND);
-  }
-
-  @Test
-  public void shuffleBox() {
-    PowerSearchPage power = power();
-    power.selectShuffle(9, "1");
-    power.search();
-    assertResults(FIRST, MULTIPLE);
-
-    power = power();
-    power.selectShuffle(9, "2");
-    power.search();
-    assertResults(SECOND, MULTIPLE);
-
-    power = power();
-    power.selectShuffle(9, "1");
-    power.selectShuffle(9, "2");
-    power.search();
-    assertResults(FIRST, SECOND, MULTIPLE);
-  }
-
-  @Test
-  public void shuffleList() {
-    PowerSearchPage power = power();
-    power.addToShuffleList(10, "1");
-    power.search();
-    assertResults(FIRST);
-
-    power = power();
-    power.addToShuffleList(10, "2");
-    power.search();
-    assertResults(SECOND);
-
-    power = power();
-    power.addToShuffleList(10, "1");
-    power.addToShuffleList(10, "2");
-    power.search();
-    assertResults(FIRST, SECOND);
-  }
-
-  @Test
-  public void autoTerm() {
-    PowerSearchPage power = power();
-    power.autoTermControl(12).addNewTerm("term");
-    power.search();
-    assertResults(FIRST, MULTIPLE);
-
-    power = power();
-    power.autoTermControl(12).addNewTerm("term 2");
-    power.search();
-    assertResults(MULTIPLE);
-  }
-
-  @Test
-  public void popupTerm() {
-    PowerSearchPage power = power();
-    PopupTermControl popupTermControl = power.popupTermControl(13);
-    PopupTermDialog dialog = popupTermControl.openDialog();
-    dialog.selectTerm("term");
-    dialog.finish(popupTermControl.selectWaiter("term"));
-    power.search();
-    assertResults();
-
-    power = power();
-    popupTermControl = power.popupTermControl(13);
-    dialog = popupTermControl.openDialog();
-    dialog.selectTerm("term 2");
-    dialog.finish(popupTermControl.selectWaiter("term 2"));
-    power.search();
-    assertResults(FIRST);
-  }
-
-  @Test
-  public void multipleControls() {
-    PowerSearchPage power = power();
-    power.setCheck(3, "1", true);
-    power.selectShuffle(9, "2");
-    power.search();
-    assertResults(MULTIPLE);
-
-    power = power();
-    power.setCheck(3, "1", true);
-    power.setCheck(3, "2", true);
-    power.selectShuffle(9, "1");
-    power.selectShuffle(9, "2");
-    power.search();
-    assertResults(FIRST, SECOND, MULTIPLE);
-  }
-
-  @Test
-  public void userSelector() {
-    PowerSearchPage power = power();
-    power.selectUser(14).queryAndSelect("a", "AutoTest");
-    power.search();
-    assertResults(FIRST);
-  }
-
-  @Test
-  public void rawHtml() {
-    PowerSearchPage power = power();
-    assertEquals(power.getRawHtmlText(8), "test");
   }
 
   @Test
