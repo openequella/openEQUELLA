@@ -24,7 +24,11 @@ import caliban.schema.ArgBuilder.auto._
 import caliban.schema.Schema.auto._
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.provider.DynaCollectionProvider
-import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, DynaCollection}
+import com.tle.web.remoting.graphql.schema.types.{
+  BaseEntityReference,
+  DynaCollection,
+  EditableEntity
+}
 
 import javax.inject.{Inject, Singleton}
 
@@ -33,13 +37,25 @@ import javax.inject.{Inject, Singleton}
 class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProvider)
     extends SchemaProvider {
 
-  override def getApi: GraphQL[Any] = graphQL(RootResolver(queries))
+  override def getApi: GraphQL[Any] = graphQL(
+    RootResolver(
+      queries,
+      mutations
+    )
+  )
 
   private val queries = Queries(
     dynaCollection = DynaCollectionQueryOps(
       list = () => dynaCollectionProvider.list(),
+      export = args => dynaCollectionProvider.export(args.id, args.withSecurity),
       idForUuid = args => dynaCollectionProvider.getIdForUuid(args.uuid),
       byId = args => dynaCollectionProvider.byId(args.id)
+    )
+  )
+
+  private val mutations = Mutations(
+    dynaCollection = DynaCollectionMutationOps(
+      importDynaCollection = args => dynaCollectionProvider.importEntity(args.zipBase64)
     )
   )
 
@@ -53,6 +69,11 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
       @GQLDescription("List all dynamic collections the current user can edit")
       list: () => List[BaseEntityReference],
       @GQLDescription(
+        "Export a dynamic collection, returning a base64 encoded zip file. Returns NOT_FOUND if " +
+          "no dynamic collection has that ID."
+      )
+      export: DynaCollectionExportArgs => ResultWithErrors[String],
+      @GQLDescription(
         "Get the dynamic collection ID for a given UUID. Returns NOT_FOUND if no dynamic " +
           "collection has that UUID."
       )
@@ -63,6 +84,13 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
       byId: DynaCollectionByIdArgs => ResultWithErrors[DynaCollection]
   )
 
+  case class DynaCollectionExportArgs(
+      @GQLDescription("ID of the dynamic collection to export")
+      id: Long,
+      @GQLDescription("Whether to include security information in the export")
+      withSecurity: Boolean
+  )
+
   case class DynaCollectionIdForUuidArgs(
       @GQLDescription("UUID of the dynamic collection")
       uuid: String
@@ -71,5 +99,24 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
   case class DynaCollectionByIdArgs(
       @GQLDescription("ID of the dynamic collection")
       id: Long
+  )
+
+  case class Mutations(
+      @GQLDescription("Operations for managing Dynamic Collections")
+      dynaCollection: DynaCollectionMutationOps
+  )
+
+  @GQLName("DynaCollectionMutations")
+  case class DynaCollectionMutationOps(
+      @GQLName("import")
+      @GQLDescription("Import a dynamic collection from a base64-encoded zip file.")
+      importDynaCollection: DynaCollectionImportArgs => ResultWithErrors[
+        EditableEntity[DynaCollection]
+      ]
+  )
+
+  case class DynaCollectionImportArgs(
+      @GQLDescription("Base64-encoded zip file of the dynamic collection to import")
+      zipBase64: String
   )
 }
