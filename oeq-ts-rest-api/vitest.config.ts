@@ -15,14 +15,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Axios from 'axios';
-import { CookieJar } from 'tough-cookie';
-import { wrapper as axiosCookieJarSupport } from 'axios-cookiejar-support';
-import * as AI from './src/AxiosInstance';
+import { defineConfig } from 'vitest/config';
 
-// So that cookies work when used in non-browser (i.e. Node/Jest) type environments. And seeing
-// the oEQ security is based on JSESSIONID cookies currently this is key.
-const mockedAxios = axiosCookieJarSupport(
-  Axios.create({ jar: new CookieJar() })
-);
-jest.spyOn(AI, 'axiosInstance').mockImplementation(() => mockedAxios);
+export default defineConfig({
+  test: {
+    // Provides `describe`, `it`, `expect` and `vi` without importing them, matching react-front-end.
+    globals: true,
+    environment: 'node',
+    clearMocks: true,
+    include: ['test/**/*.test.ts'],
+    setupFiles: ['./vitest.setup.ts'],
+  },
+});

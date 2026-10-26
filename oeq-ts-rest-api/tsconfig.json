@@ -17,7 +17,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "moduleResolution": "bundler",
-    "types": ["node", "jest"],
+    "types": ["node", "vitest/globals"],
     "jsx": "react",
   }
 }
