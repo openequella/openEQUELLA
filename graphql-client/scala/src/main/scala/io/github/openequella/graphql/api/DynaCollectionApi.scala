@@ -18,19 +18,33 @@
 
 package io.github.openequella.graphql.api
 
-import caliban.client.Operations.RootQuery
+import caliban.client.Operations.{RootMutation, RootQuery}
 import caliban.client.SelectionBuilder
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, DynaCollectionView}
-import io.github.openequella.graphql.client.{DynaCollectionQueries, Queries}
+import io.github.openequella.graphql.api.views.{
+  BaseEntityReferenceView,
+  DynaCollectionEditView,
+  DynaCollectionView
+}
+import io.github.openequella.graphql.client.{
+  DynaCollectionMutations,
+  DynaCollectionQueries,
+  Mutations,
+  Queries
+}
 
 /** Provides access to the openEQUELLA dynamic collection API.
   */
-object DynaCollectionApi extends NestedQueryApi[DynaCollectionQueries] {
+object DynaCollectionApi
+    extends ZipImportExportApi[DynaCollectionQueries, DynaCollectionMutations] {
 
   override protected def queryWrapper[A]
       : SelectionBuilder[DynaCollectionQueries, A] => SelectionBuilder[RootQuery, A] =
     Queries.dynaCollection
+
+  override protected def mutationWrapper[A]
+      : SelectionBuilder[DynaCollectionMutations, A] => SelectionBuilder[RootMutation, A] =
+    Mutations.dynaCollection
 
   /** Lists all dynamic collections the current user can edit.
     *
@@ -87,4 +101,55 @@ object DynaCollectionApi extends NestedQueryApi[DynaCollectionQueries] {
 
     flatQuery(q)
   }
+
+  /** Exports a dynamic collection as a ZIP file, without security information.
+    *
+    * @param id
+    *   The ID of the dynamic collection to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported dynamic collection as a
+    *   zip file.
+    * @see
+    *   [[exportDynaCollectionWithSecurity]] to include security ACLs in the export.
+    */
+  def exportDynaCollection(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(DynaCollectionQueries.export(id, withSecurity = false))
+
+  /** Exports a dynamic collection as a ZIP file, including security ACL information.
+    *
+    * @param id
+    *   The ID of the dynamic collection to export.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or an Array[Byte] containing the exported dynamic collection as a
+    *   zip file.
+    * @see
+    *   [[exportDynaCollection]] to export without security ACLs.
+    */
+  def exportDynaCollectionWithSecurity(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Array[Byte]] =
+    exportZip(DynaCollectionQueries.export(id, withSecurity = true))
+
+  /** Imports a dynamic collection from a ZIP file.
+    *
+    * This is the inverse of [[exportDynaCollection]]. The entity is prepared from the zip file but
+    * is NOT yet persisted.
+    *
+    * @param zip
+    *   The ZIP file bytes to import.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of errors or a DynaCollectionEditView ready for editing.
+    */
+  def importDynaCollection(zip: Array[Byte])(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], DynaCollectionEditView] =
+    importZip(zip)(DynaCollectionMutations.`import`(_) { DynaCollectionEditView.selector })
 }

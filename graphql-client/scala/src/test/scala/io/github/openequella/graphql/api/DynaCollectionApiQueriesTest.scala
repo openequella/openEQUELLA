@@ -20,20 +20,24 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, DynaCollectionView}
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
 import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
+import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the DynaCollectionApi.
   */
 class DynaCollectionApiQueriesTest
     extends AnyFunSpec
+    with ExportTestBehaviours
     with CrossInstitutionTestBehaviours
     with Matchers
     with GivenWhenThen
     with EitherValues
-    with OptionValues {
+    with OptionValues
+    with TableDrivenPropertyChecks {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   // 'SearchApiTestClientDynamic' in the rest institution, virtualised by a manual list.
@@ -41,11 +45,7 @@ class DynaCollectionApiQueriesTest
   private val MANUAL_LIST_VIRTUALISER_ID       = "manualListVirtualiser"
 
   private def aDynaCollection: BaseEntityReferenceView =
-    DynaCollectionApi
-      .listDynaCollections()
-      .value
-      .minByOption(_.id)
-      .getOrElse(fail("This institution has no dynamic collections"))
+    aStableEntity("dynamic collections")(DynaCollectionApi.listDynaCollections _)
 
   describe("listDynaCollections") {
     it("returns the dynamic collections of the institution") {
@@ -148,6 +148,18 @@ class DynaCollectionApiQueriesTest
         lookup = (id, session) => DynaCollectionApi.getById(id)(session),
         assertFound = _.value.details.id should be > 0L,
         assertNotFound = assertNotFoundError
+      )
+    )
+  }
+
+  describe("exportDynaCollection") {
+    exportBehavior(
+      ExportBehaviorConfig(
+        entityName = "dynamic collection",
+        getFirstIdFn = () => aDynaCollection.id,
+        exportFn = DynaCollectionApi.exportDynaCollection(_)(_),
+        exportWithSecurityFn = DynaCollectionApi.exportDynaCollectionWithSecurity(_)(_),
+        expectedEntityClass = "com.tle.beans.entity.DynaCollection"
       )
     )
   }

@@ -20,6 +20,7 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowView}
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
 import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -40,11 +41,7 @@ class WorkflowApiQueriesTest
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   private def aWorkflow: BaseEntityReferenceView =
-    WorkflowApi
-      .listWorkflows()
-      .value
-      .minByOption(_.id)
-      .getOrElse(fail("This institution has no workflows"))
+    aStableEntity("workflows")(WorkflowApi.listWorkflows _)
 
   describe("listWorkflows") {
     it("returns the workflows of the institution") {

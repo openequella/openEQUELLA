@@ -161,6 +161,26 @@ object BaseEntityApiTestHelper {
         fail(s"Failed to retrieve entities: ${errors.mkString(", ")}")
     }
 
+  /** Returns the entity with the lowest ID, or fails the test if there is none.
+    *
+    * Entity IDs increase, so the lowest belongs to an entity imported with the institution rather
+    * than created by a test, and the concurrently running mutation suites will not delete it.
+    *
+    * @param entityName
+    *   Human-readable plural entity name used in the failure message (e.g. `"workflows"`).
+    * @param listFn
+    *   Function that lists entities, returning a reference view for each. The ClientConfiguration
+    *   should be captured in the function value at the call site.
+    * @return
+    *   A reference to the entity with the lowest ID.
+    */
+  def aStableEntity(entityName: String)(
+      listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]]
+  ): BaseEntityReferenceView =
+    listFn().value
+      .minByOption(_.id)
+      .getOrElse(fail(s"This institution has no $entityName"))
+
   /** Loan-pattern helper that clones an entity, runs the test body, and guarantees cleanup by
     * deleting the clone.
     *
