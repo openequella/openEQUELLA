@@ -7,6 +7,14 @@ import org.scalatest.Assertions.assertResult
 /** Assertions shared across test suites. */
 object Asserts {
 
+  /** Asserts that a request succeeded with 200 OK.
+    *
+    * @param status
+    *   The HTTP status the request returned.
+    */
+  def assertOk(status: Int): Assertion =
+    assertResult(HttpStatus.SC_OK, "Expected the request to succeed")(status)
+
   /** Asserts that a request was refused with 403 Forbidden.
     *
     * @param status

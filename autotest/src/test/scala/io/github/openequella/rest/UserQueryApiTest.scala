@@ -2,10 +2,9 @@ package io.github.openequella.rest
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
-import io.github.openequella.Asserts.{assertForbidden, assertNotFound}
+import io.github.openequella.Asserts.{assertForbidden, assertNotFound, assertOk}
 import io.github.openequella.AutoTestUsers
 import io.github.openequella.Utils.buildUrl
-import org.apache.commons.httpclient.HttpStatus
 import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -37,6 +36,13 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
   private val ENTITY_TYPE_ROLES  = "roles"
   private val ENTITY_TYPES       = Seq(ENTITY_TYPE_USERS, ENTITY_TYPE_GROUPS, ENTITY_TYPE_ROLES)
 
+  // The endpoints under test, relative to `userQueryEndpoint`.
+  private val ENDPOINT_SEARCH          = "search"
+  private val ENDPOINT_FILTERED        = "filtered"
+  private val ENDPOINT_FILTERED_GROUPS = "filtered-groups"
+  private val ENDPOINT_LOOKUP          = "lookup"
+  private val ENDPOINT_TOKENS          = "tokens"
+
   private lazy val userQueryEndpoint = s"${session.institutionUrl}api/userquery"
 
   /** The values of `field` across an array of entities. */
@@ -45,31 +51,49 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
 
   private def idsOf(entities: JsonNode): Set[String] = valuesOf(entities, "id")
 
-  /** Executes a request expecting success, returning the parsed response body. */
-  private def executeForJson(method: GetMethod): JsonNode = {
-    session.execute(method) shouldBe HttpStatus.SC_OK
-    session.mapper.readTree(method.getResponseBodyAsStream)
-  }
+  /** Builds a GET request for `endpoint` with the given query parameters.
+    */
+  private def getRequest(endpoint: String, params: Seq[(String, String)] = Seq.empty): GetMethod =
+    new GetMethod(buildUrl(s"$userQueryEndpoint/$endpoint", params))
+
+  /** Builds a request for `lookup`, to be executed with a body from [[lookupQuery]]. */
+  private def lookupRequest: PostMethod = new PostMethod(s"$userQueryEndpoint/$ENDPOINT_LOOKUP")
 
   /** Searches the `search` endpoint for `q`, including only the given entity types. */
   private def search(q: String, types: Seq[String] = ENTITY_TYPES): JsonNode = {
     val excluded = ENTITY_TYPES.diff(types).map(_ -> "false")
-    executeForJson(new GetMethod(buildUrl(s"$userQueryEndpoint/search", ("q" -> q) +: excluded)))
+    val result   = get(getRequest(ENDPOINT_SEARCH, ("q" -> q) +: excluded))
+    assertOk(result.getStatusCode)
+    toJsonNode(result)
   }
 
-  /** Searches one of the filtered endpoints (`filtered` for users, `filtered-groups` for groups)
-    * for entities matching `q`, limited by `byGroups` if any are given.
-    */
-  private def searchFiltered(endpoint: String, q: String, byGroups: String*): GetMethod = {
-    val params = ("q" -> q) +: byGroups.map("byGroups" -> _)
-    new GetMethod(buildUrl(s"$userQueryEndpoint/$endpoint", params))
+  /** Builds a filtered request with an optional group restriction. */
+  private def filteredRequest(endpoint: String, q: String, byGroups: String*): GetMethod =
+    getRequest(endpoint, ("q" -> q) +: byGroups.map("byGroups" -> _))
+
+  /** Builds a request for `filtered`, searching for users matching `q`. */
+  private def filteredUsersRequest(q: String, byGroups: String*): GetMethod =
+    filteredRequest(ENDPOINT_FILTERED, q, byGroups: _*)
+
+  /** Builds a request for `filtered-groups`, searching for groups matching `q`. */
+  private def filteredGroupsRequest(q: String, byGroups: String*): GetMethod =
+    filteredRequest(ENDPOINT_FILTERED_GROUPS, q, byGroups: _*)
+
+  /** Builds a request for `tokens`. */
+  private def tokensRequest: GetMethod = getRequest(ENDPOINT_TOKENS)
+
+  /** Returns the IDs from a successful filtered request. */
+  private def filteredIds(request: GetMethod): Set[String] = {
+    val result = get(request)
+    assertOk(result.getStatusCode)
+    idsOf(toJsonNode(result))
   }
 
   private def filteredUserIds(q: String, byGroups: String*): Set[String] =
-    idsOf(executeForJson(searchFiltered("filtered", q, byGroups: _*)))
+    filteredIds(filteredUsersRequest(q, byGroups: _*))
 
   private def filteredGroupIds(q: String, byGroups: String*): Set[String] =
-    idsOf(executeForJson(searchFiltered("filtered-groups", q, byGroups: _*)))
+    filteredIds(filteredGroupsRequest(q, byGroups: _*))
 
   /** Builds the body for `lookup`. */
   private def lookupQuery(
@@ -87,15 +111,15 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
 
   /** Looks up entities by ID, expecting success and returning the parsed response body. */
   private def lookup(query: ObjectNode): JsonNode = {
-    val method = new PostMethod(s"$userQueryEndpoint/lookup")
-    session.executeWithEntity(method, query) shouldBe HttpStatus.SC_OK
-    session.mapper.readTree(method.getResponseBodyAsStream)
+    val result = post(lookupRequest, query)
+    assertOk(result.getStatusCode)
+    toJsonNode(result)
   }
 
   /** Queries a search endpoint as the low privileged user, returning the HTTP status. */
   private def searchAsLowPrivilegeUser(endpoint: String): Int =
     withLowPrivilegeUser {
-      session.execute(new GetMethod(buildUrl(s"$userQueryEndpoint/$endpoint", Seq("q" -> "*"))))
+      get(getRequest(endpoint, Seq("q" -> "*"))).getStatusCode
     }
 
   describe("search") {
@@ -137,7 +161,7 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     }
 
     it("is forbidden without the LIST_USERS privilege") {
-      assertForbidden(searchAsLowPrivilegeUser("search"))
+      assertForbidden(searchAsLowPrivilegeUser(ENDPOINT_SEARCH))
     }
   }
 
@@ -156,13 +180,13 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     }
 
     it("returns 404 when no user matches") {
-      assertNotFound(
-        session.execute(searchFiltered("filtered", "This user could never possibly exist"))
-      )
+      val result = get(filteredUsersRequest("This user could never possibly exist"))
+
+      assertNotFound(result.getStatusCode)
     }
 
     it("is forbidden without the LIST_USERS privilege") {
-      assertForbidden(searchAsLowPrivilegeUser("filtered"))
+      assertForbidden(searchAsLowPrivilegeUser(ENDPOINT_FILTERED))
     }
   }
 
@@ -180,13 +204,13 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
     }
 
     it("returns 404 when no group matches") {
-      assertNotFound(
-        session.execute(searchFiltered("filtered-groups", "This group could never possibly exist"))
-      )
+      val result = get(filteredGroupsRequest("This group could never possibly exist"))
+
+      assertNotFound(result.getStatusCode)
     }
 
     it("is forbidden without the LIST_USERS privilege") {
-      assertForbidden(searchAsLowPrivilegeUser("filtered-groups"))
+      assertForbidden(searchAsLowPrivilegeUser(ENDPOINT_FILTERED_GROUPS))
     }
   }
 
@@ -221,9 +245,20 @@ class UserQueryApiTest extends AnyFunSpec with RestApiTestSuite with Matchers {
       val query = lookupQuery(users = Seq(AutoTestUsers.USER_UUID))
 
       withLowPrivilegeUser {
-        assertForbidden(
-          session.executeWithEntity(new PostMethod(s"$userQueryEndpoint/lookup"), query)
-        )
+        assertForbidden(post(lookupRequest, query).getStatusCode)
+      }
+    }
+  }
+
+  describe("tokens") {
+    it("returns the IDs of the institution's shared secrets") {
+      val result = get(tokensRequest)
+      toJsonNode(result).elements().asScala.map(_.asText).toList shouldBe List("token", "moodle")
+    }
+
+    it("is forbidden without the LIST_USERS privilege") {
+      withLowPrivilegeUser {
+        assertForbidden(get(tokensRequest).getStatusCode)
       }
     }
   }
