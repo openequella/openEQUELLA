@@ -73,7 +73,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.test.ts'],
-    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` turns on `globals`, so
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.ts` turns on `globals`, so
     // tests use `describe`, `expect` and `vi` unimported.
     extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
