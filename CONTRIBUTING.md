@@ -520,8 +520,8 @@ npm run storybook
 
 Once built, it will launch the endpoint for Storybook into your browser.
 
-Lastly, to run the tests - Vitest for the React App, Jest for the REST module - you can go into
-either of the modules directories and run:
+Lastly, to run the tests - both modules use Vitest - you can go into either of the modules
+directories and run:
 
 ```bash
 npm run test
