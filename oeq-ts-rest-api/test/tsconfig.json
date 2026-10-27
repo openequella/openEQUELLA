@@ -5,5 +5,5 @@
     "rootDir": "..",
     "types": ["node", "vitest/globals"]
   },
-  "include": [".", "../src", "../vitest.setup.ts", "../vitest.config.ts"]
+  "include": [".", "../src", "../vitest.setup.ts", "../vitest.config.mts"]
 }
