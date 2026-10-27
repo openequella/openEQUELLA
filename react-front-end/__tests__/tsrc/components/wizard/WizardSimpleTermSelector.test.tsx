@@ -36,7 +36,7 @@ describe("<WizardSimpleTermSelector/>", () => {
   const onSelect = vi.fn();
 
   const renderWizardSimpleTermSelector = (
-    isAllowMultiple: boolean = false,
+    isAllowMultiple = false,
     values = new Set<string>(),
   ) =>
     render(

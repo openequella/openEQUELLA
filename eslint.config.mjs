@@ -27,6 +27,7 @@ import js from "@eslint/js";
 import { FlatCompat } from "@eslint/eslintrc";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import vitest from "@vitest/eslint-plugin";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,8 +47,6 @@ export default defineConfig([
       // Matches tsconfig's `"jsx": "react-jsx"` - the automatic runtime injects
       // the JSX factory itself, so React no longer needs to be in scope.
       "plugin:react/jsx-runtime",
-      "plugin:jest/recommended",
-      "plugin:jest/style",
       "plugin:jsx-a11y/recommended",
       "plugin:prettier/recommended",
     ),
@@ -75,9 +74,6 @@ export default defineConfig([
     },
 
     settings: {
-      jest: {
-        version: 29,
-      },
       react: {
         version: "19",
       },
@@ -85,8 +81,6 @@ export default defineConfig([
 
     rules: {
       "no-eval": "error",
-      // Disable this rule since we import a lot of variables and functions from mock file and pass it to the render function.
-      "jest/no-mocks-import": "off",
       // Some legacy code uses require() to import modules.
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/no-unused-vars": [
@@ -99,12 +93,6 @@ export default defineConfig([
       ],
       "@typescript-eslint/no-unused-expressions": "off",
       "jsx-a11y/no-autofocus": "off",
-      "jest/expect-expect": [
-        "warn",
-        {
-          assertFunctionNames: ["expect*"],
-        },
-      ],
       "notice/notice": [
         "error",
         {
@@ -135,7 +123,7 @@ export default defineConfig([
   {
     files: [
       "react-front-end/tsrc/**/*.{ts,tsx}",
-      "react-front-end/__test__/**/*.{ts,tsx}",
+      "react-front-end/__tests__/**/*.{ts,tsx}",
       "react-front-end/__stories__/**/*.{ts,tsx}",
       "react-front-end/__mocks__/**/*.{ts,tsx}",
     ],
@@ -155,13 +143,53 @@ export default defineConfig([
       "@typescript-eslint/prefer-optional-chain": "error",
     },
   },
+  // The New UI's tests run under Vitest.
   {
-    files: ["**/*.test.ts"],
-
+    files: [
+      "react-front-end/__tests__/**/*.{ts,tsx}",
+      "react-front-end/vitest.setup.ts",
+    ],
+    extends: [vitest.configs.recommended],
+    // `vitest.config.mts` turns on `globals`, so tests use `describe`, `expect` and `vi` unimported.
+    languageOptions: vitest.configs.env.languageOptions,
     rules: {
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       "@typescript-eslint/no-non-null-assertion": "off",
+      // Disable this rule since we import a lot of variables and functions from mock file and pass it to the render function.
+      "vitest/no-mocks-import": "off",
+      "vitest/expect-expect": [
+        "warn",
+        {
+          assertFunctionNames: ["expect*"],
+        },
+      ],
+    },
+  },
+  // The legacy JavaScript tests and the REST client's tests still run under Jest. The REST client
+  // lints with its own config, but lint-staged runs from the root and ESLint 9 looks up the config
+  // from the working directory, so applies this one. ESLint 10 looks it up from each file instead,
+  // after which the REST client entries here can go.
+  {
+    files: [
+      "Source/Plugins/Core/com.equella.core/test/javascript/**/*.{js,ts}",
+      "oeq-ts-rest-api/test/**/*.ts",
+      "oeq-ts-rest-api/jest.setup.ts",
+    ],
+    extends: compat.extends("plugin:jest/recommended", "plugin:jest/style"),
+    settings: {
+      jest: {
+        version: 29,
+      },
+    },
+    rules: {
+      "jest/no-mocks-import": "off",
+      "jest/expect-expect": [
+        "warn",
+        {
+          assertFunctionNames: ["expect*"],
+        },
+      ],
     },
   },
   {

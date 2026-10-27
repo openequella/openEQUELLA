@@ -152,6 +152,6 @@ describe("SearchFacetsModule", () => {
       owner: ownerUuid,
       status: allStatuses,
       mimeTypes: mimeTypes,
-    } as OEQ.SearchFacets.SearchFacetsParams);
+    });
   });
 });

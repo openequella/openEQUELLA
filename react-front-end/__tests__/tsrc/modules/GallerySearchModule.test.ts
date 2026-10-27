@@ -281,8 +281,6 @@ const expectValidGalleryResult = (
   expectLength: number,
   mimeTypesValidator: (s: string) => boolean,
 ) => {
-  // The below is validating a variable, not the length of an array
-  // eslint-disable-next-line jest/prefer-to-have-length
   expect(result.length).toEqual(expectLength);
   expect(result.results).toHaveLength(result.length);
 

@@ -40,7 +40,7 @@ const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
   noForm: false,
   preventUnload: false,
   script: "",
-  state: {} as LegacyContentModule.StateData,
+  state: {},
   title: "",
   userUpdated: false,
 };

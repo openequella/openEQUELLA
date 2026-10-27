@@ -47,10 +47,10 @@ initialiseEssentialMocks({
 });
 mockSearch.mockResolvedValue(getSearchResult);
 
-type RenderSearchOptions = {
+interface RenderSearchOptions {
   queryString?: string;
   listModeSearchProvider?: Mock;
-};
+}
 
 const renderSearch = async ({
   queryString,
