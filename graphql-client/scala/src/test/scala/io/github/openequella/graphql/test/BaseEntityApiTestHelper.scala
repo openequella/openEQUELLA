@@ -177,9 +177,12 @@ object BaseEntityApiTestHelper {
   def aStableEntity(entityName: String)(
       listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]]
   ): BaseEntityReferenceView =
-    listFn().value
-      .minByOption(_.id)
-      .getOrElse(fail(s"This institution has no $entityName"))
+    listFn() match {
+      case Right(entities) =>
+        entities.minByOption(_.id).getOrElse(fail(s"This institution has no $entityName"))
+      case Left(errors) =>
+        fail(s"Failed to retrieve $entityName: ${errors.mkString(", ")}")
+    }
 
   /** Loan-pattern helper that clones an entity, runs the test body, and guarantees cleanup by
     * deleting the clone.
