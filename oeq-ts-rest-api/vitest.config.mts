@@ -22,7 +22,6 @@ export default defineConfig({
     // Provides `describe`, `it`, `expect` and `vi` without importing them, matching react-front-end.
     globals: true,
     environment: 'node',
-    clearMocks: true,
     include: ['test/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
   },
