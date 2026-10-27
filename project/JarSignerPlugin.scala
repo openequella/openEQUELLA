@@ -72,7 +72,7 @@ object JarSignerPlugin extends AutoPlugin {
           "-dname",
           "CN=equella"
         )
-        cmd !
+        cmd.!
       }
       outJar.getParentFile.mkdirs()
       val ops = Seq(
@@ -94,7 +94,7 @@ object JarSignerPlugin extends AutoPlugin {
       }
       lastSignTime = Some(Instant.now())
       log.info(s"Signing jar ${inJar.absolutePath} to ${outJar.absolutePath}")
-      val exResult = (ops !)
+      val exResult = ops.!
       if (exResult != 0) {
         sys.error(s"jarsigner exited with code $exResult")
       }
