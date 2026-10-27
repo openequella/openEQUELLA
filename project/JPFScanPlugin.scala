@@ -109,7 +109,7 @@ object JPFScanPlugin extends AutoPlugin {
               val (a, l)  = convertAll(already + pId, processed, deps)
               val prjDeps = deps.toSeq.flatMap(classpathDep)
               val prj     = Project(toSbtPrj(pId), baseDir)
-                .dependsOn(prjDeps: _*)
+                .dependsOn(prjDeps*)
                 .settings(
                   (Compile / managedClasspath) ++= (parentForPlugin(
                     pjpf
@@ -118,7 +118,7 @@ object JPFScanPlugin extends AutoPlugin {
                     jpfLibraryJars
                       .all(
                         ScopeFilter(
-                          inProjects(depsWithExports(deps, Set.empty).map(toLocalProject).toSeq: _*)
+                          inProjects(depsWithExports(deps, Set.empty).map(toLocalProject).toSeq*)
                         )
                       )
                       .value
@@ -148,7 +148,7 @@ object JPFScanPlugin extends AutoPlugin {
 
   override def trigger = noTrigger
 
-  override def derivedProjects(proj: ProjectDefinition[_]): Seq[Project] = {
+  override def derivedProjects(proj: ProjectDefinition[?]): Seq[Project] = {
     val baseDir      = proj.base
     val allManifests = (baseDir / "Source/Plugins" * "*" * "*" / "plugin-jpf.xml").get ++
       (baseDir / "Platform/Plugins" * "*" / "plugin-jpf.xml").get ++
@@ -162,7 +162,7 @@ object JPFScanPlugin extends AutoPlugin {
                       else manifestMap.keySet) ++ minimumPlugins
     val projects   = convertAllPlugins(manifestMap, pluginList)
     val allPlugins = Project("allPlugins", baseDir / "Source/Plugins")
-      .aggregate(projects.map(Project.projectToRef): _*)
+      .aggregate(projects.map(Project.projectToRef)*)
     allPlugins +: projects
   }
 
