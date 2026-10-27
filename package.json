@@ -21,7 +21,8 @@
     "check:scss": "npm run _prettier:scss -- --check",
     "check:ts": "npm run _eslint:ts --",
     "check:ts-types-source": "tsc --noEmit --project react-front-end/tsconfig.json",
-    "check:ts-types-autotest": "tsc --noEmit --project \"autotest/IntegTester/front-end/tsconfig.json\"",
+    "check:ts-types-autotest": "tsc --noEmit --project autotest/IntegTester/front-end/tsconfig.json",
+    "check:ts-types-rest-api-tests": "tsc --noEmit --project oeq-ts-rest-api/test/tsconfig.json",
     "check": "run-s check:*",
     "format": "run-s format:*",
     "prepare": "husky"
