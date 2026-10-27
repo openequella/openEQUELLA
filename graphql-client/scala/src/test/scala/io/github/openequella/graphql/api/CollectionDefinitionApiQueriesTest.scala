@@ -23,7 +23,6 @@ import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, Collect
 import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the CollectionDefinitionApi.
@@ -40,8 +39,7 @@ class CollectionDefinitionApiQueriesTest
     with Matchers
     with GivenWhenThen
     with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks {
+    with OptionValues {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** Fetch the full definition of every collection in the institution. Collections which vanish
