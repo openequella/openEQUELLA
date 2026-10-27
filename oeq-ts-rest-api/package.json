@@ -44,6 +44,7 @@
     "@types/tough-cookie": "4.0.0",
     "@typescript-eslint/eslint-plugin": "8.71.2",
     "@typescript-eslint/parser": "8.71.2",
+    "@vitest/eslint-plugin": "1.6.28",
     "axios-cookiejar-support": "7.0.0",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.8",

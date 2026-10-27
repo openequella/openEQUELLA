@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* eslint jest/expect-expect: ["warn", { "assertFunctionNames": ["expect*"] }] */
 
 import type { Assertion } from 'vitest';
 import * as OEQ from '../src';
@@ -49,7 +48,7 @@ describe('Search for facets', () => {
     results: OEQ.SearchFacets.SearchFacetsResult,
     term: string
   ): Assertion<void, OEQ.SearchFacets.Facet | undefined> =>
-    // eslint-disable-next-line jest/valid-expect
+    // eslint-disable-next-line vitest/valid-expect
     expect(results.results.find(termPredicate(term)));
 
   const expectTermPresent = (

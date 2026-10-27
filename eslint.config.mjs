@@ -149,9 +149,9 @@ export default defineConfig([
       "react-front-end/__tests__/**/*.{ts,tsx}",
       "react-front-end/vitest.setup.ts",
     ],
-    extends: [vitest.configs.recommended],
-    // `vitest.config.mts` turns on `globals`, so tests use `describe`, `expect` and `vi` unimported.
-    languageOptions: vitest.configs.env.languageOptions,
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` turns on `globals`, so
+    // tests use `describe`, `expect` and `vi` unimported.
+    extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
@@ -166,15 +166,25 @@ export default defineConfig([
       ],
     },
   },
-  // The legacy JavaScript tests and the REST client's tests still run under Jest. The REST client
-  // lints with its own config, but lint-staged runs from the root and ESLint 9 looks up the config
-  // from the working directory, so applies this one. ESLint 10 looks it up from each file instead,
-  // after which the REST client entries here can go.
+  // The REST client's tests run under Vitest. The REST client lints with its own config, but
+  // lint-staged runs from the root and ESLint 9 looks up the config from the working directory, so
+  // applies this one. This block mirrors the test rules in oeq-ts-rest-api/eslint.config.mjs.
+  // ESLint 10 looks the config up from each file instead, after which this block can go.
+  {
+    files: ["oeq-ts-rest-api/test/**/*.test.ts"],
+    extends: [vitest.configs.recommended, vitest.configs.env],
+    rules: {
+      // Several tests assert through helpers named `expect...`, such as `expectResultHasSearch`.
+      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect*"] }],
+      // It is useful in tests to be able to use non-null-assertions - especially for values
+      // which will then be checked with expect matchers.
+      "@typescript-eslint/no-non-null-assertion": "off",
+    },
+  },
+  // The legacy JavaScript tests still run under Jest.
   {
     files: [
       "Source/Plugins/Core/com.equella.core/test/javascript/**/*.{js,ts}",
-      "oeq-ts-rest-api/test/**/*.ts",
-      "oeq-ts-rest-api/jest.setup.ts",
     ],
     extends: compat.extends("plugin:jest/recommended", "plugin:jest/style"),
     settings: {

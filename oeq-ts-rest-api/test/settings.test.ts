@@ -44,7 +44,6 @@ describe('UI Settings', () => {
   // This test is known to be flaky in CI. Multiple attempts have been made to
   // stabilise it but the root cause has not been resolved.
   // It is wrapped in its own describe so that the retry only applies here.
-  // eslint-disable-next-line jest/valid-describe-callback
   describe('updateUiSettings', { retry: 3 }, () => {
     it('Should be possible to change the settings', async () => {
       await OEQ.Settings.updateUiSettings(TC.API_PATH, {
