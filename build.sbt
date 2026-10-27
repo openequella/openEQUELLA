@@ -269,8 +269,8 @@ val userBeans: FileFilter = ("GroupBean.java" || "UserBean.java" || "RoleBean.ja
 // Globs came from the original ant scripts
 
 def javadocSources(base: File): PathFinder = {
-  (base / "src") ** ("package-info.java" || "*ScriptType.java"
-    || "*ScriptObject.java" || userBeans)
+  (base / "src") ** ("package-info.java" || "*ScriptType.java" ||
+    "*ScriptObject.java" || userBeans)
 }
 
 (Compile / doc / aggregate) := false
