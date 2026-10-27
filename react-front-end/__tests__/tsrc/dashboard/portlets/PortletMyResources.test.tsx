@@ -58,7 +58,7 @@ describe("<PortletMyResources />", () => {
     // Check that all my resources types are displayed from mock data
     const allTypesArePresent = pipe(
       getMyResourceCategoriesTransformedResp,
-      A.every((type) => !!getByText(type.name!)),
+      A.every((type) => !!getByText(type.name)),
     );
 
     expect(allTypesArePresent).toBe(true);
