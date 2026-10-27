@@ -17,11 +17,11 @@
  */
 /* eslint jest/expect-expect: ["warn", { "assertFunctionNames": ["expect*"] }] */
 
+import type { Assertion } from 'vitest';
 import * as OEQ from '../src';
 import { ItemStatus } from '../src/Common';
 import * as TC from './TestConfig';
 import { logout } from './TestUtils';
-import JestMatchers = jest.JestMatchers;
 
 const API_PATH = TC.API_PATH_FACET;
 const defaultStatus: ItemStatus[] = ['LIVE'];
@@ -48,7 +48,7 @@ describe('Search for facets', () => {
   const expectTerm = (
     results: OEQ.SearchFacets.SearchFacetsResult,
     term: string
-  ): JestMatchers<OEQ.SearchFacets.Facet> =>
+  ): Assertion<void, OEQ.SearchFacets.Facet | undefined> =>
     // eslint-disable-next-line jest/valid-expect
     expect(results.results.find(termPredicate(term)));
 
