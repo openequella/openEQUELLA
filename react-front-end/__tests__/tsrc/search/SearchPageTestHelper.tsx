@@ -83,7 +83,7 @@ export const mockCollaborators = () => {
     "getMimeTypeDefaultViewerDetails",
   ).mockResolvedValue({
     viewerId: "fancy",
-  } as OEQ.MimeType.MimeTypeViewerDetail);
+  });
 
   // Mock out collaborator which populates the Remote Search selector
   vi.spyOn(RemoteSearchModule, "getRemoteSearchesFromServer").mockResolvedValue(
@@ -197,7 +197,7 @@ export const waitForSearchCompleted = async () =>
  */
 export const renderSearchPage = async (
   queryString?: string,
-  screenWidth: number = 1280,
+  screenWidth = 1280,
   currentUser: OEQ.LegacyContent.CurrentUserDetails = getCurrentUserMock,
 ): Promise<RenderResult> => {
   window.matchMedia = createMatchMedia(screenWidth);
@@ -257,13 +257,13 @@ export const getRefineSearchPanel = (container: Element): HTMLDivElement => {
 export const getRefineSearchComponent = (
   container: Element,
   componentSuffix: string,
-) => {
+): HTMLElement => {
   const e = queryRefineSearchComponent(container, componentSuffix);
   if (!e) {
     throw new Error(`Failed to find ${componentSuffix}`);
   }
 
-  return e as HTMLElement;
+  return e;
 };
 
 /**
@@ -436,7 +436,7 @@ export const queryWildcardSearchSwitch = (container: HTMLElement) =>
 export const changeQuery = async (
   container: HTMLElement,
   query: string,
-  wildcardMode: boolean = true,
+  wildcardMode = true,
 ) => {
   const fakeTimerUser = userEvent.setup({
     advanceTimers: vi.advanceTimersByTime,

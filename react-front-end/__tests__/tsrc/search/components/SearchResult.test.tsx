@@ -69,7 +69,7 @@ const defaultViewerPromise = vi
   .spyOn(MimeTypesModule, "getMimeTypeDefaultViewerDetails")
   .mockResolvedValue({
     viewerId: "fancy",
-  } as OEQ.MimeType.MimeTypeViewerDetail);
+  });
 
 const {
   summaryPage: selectSummaryPageString,

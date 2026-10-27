@@ -514,7 +514,7 @@ export const updateControlValue = async (
       const selectCheckBox =
         (label: string, value: string): T.Task<void> =>
         async () => {
-          const checkbox = getByLabelText(container, label) as HTMLInputElement;
+          const checkbox = getByLabelText<HTMLInputElement>(container, label);
           await pipe(
             value,
             E.fromPredicate<string, string>(
@@ -645,10 +645,10 @@ export const getControlValue = (
   container: HTMLElement,
   labels: string[],
   controlType: OEQ.WizardControl.ControlType,
-  useOptionStatus: boolean = false,
+  useOptionStatus = false,
 ): WizardControlLabelValue | undefined => {
   const getInput = (label: string) =>
-    getByLabelText(container, label) as HTMLInputElement;
+    getByLabelText<HTMLInputElement>(container, label);
   const buildMap = (label: string, value: string) => new Map([[label, value]]);
 
   const inputValueIfChecked = (

@@ -214,7 +214,7 @@ describe("Rendering of wizard", () => {
   // Function to build mocked Wizard controls. The parameter determines whether to use
   // each control's default values or the values specified in `controlValues`.
   const buildMockedControls = (
-    useDefaultValues: boolean = false,
+    useDefaultValues = false,
   ): MockedControlValue[] => generateMockedControls(useDefaultValues);
 
   it("shows an explanatory caption for mandatory fields", async () => {

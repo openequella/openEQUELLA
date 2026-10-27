@@ -736,7 +736,7 @@ export const legacyQueryStringToSearchPageOptions = async (
     ) ?? defaultSearchOptions.lastModifiedDateRange;
 
   const mimeTypeFilters = await getMimeTypeFiltersById(params.getAll("mt"));
-  const mimeTypes = mimeTypeFilters?.flatMap(({ mimeTypes }) => mimeTypes);
+  const mimeTypes = mimeTypeFilters.flatMap(({ mimeTypes }) => mimeTypes);
   const externalMimeTypes = pipe(
     params.getAll("_int.mimeTypes"),
     O.fromPredicate(A.isNonEmpty),
