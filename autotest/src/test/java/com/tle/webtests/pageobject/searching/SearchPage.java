@@ -27,6 +27,10 @@ public class SearchPage
   // The legacy per page values, mapped to the New UI's items per page options.
   private static final Map<String, Integer> PER_PAGE = Map.of("min", 10, "middle", 25, "max", 50);
 
+  private static final String SORT_ORDER_SELECT = "#sort-order-select";
+  private static final String ITEMS_PER_PAGE_SELECT = ".MuiTablePagination-select";
+  private static final String COLLECTION_CHIP = "[id^='collectionChip-']";
+
   @FindBy(id = "rrsa_b")
   private WebElement searchOtherRepos;
 
@@ -112,19 +116,29 @@ public class SearchPage
   public SearchPage setSort(String sort) {
     return runSearch(
         () -> {
-          $("#sort-order-select").click();
-          $("li[data-value='" + sort + "']").click();
+          $(SORT_ORDER_SELECT).click();
+          selectOption(sort).click();
         });
   }
 
   @Override
   public boolean ensureSortSelected(String sortOption) {
-    return sortOption.equalsIgnoreCase($("#sort-order-select ~ input").getValue());
+    return sortOption.equalsIgnoreCase($(SORT_ORDER_SELECT + " ~ input").getValue());
   }
 
-  // The New UI's wildcard mode, on by default, appends a wildcard to the query, which the legacy
-  // search page never did. The browser remembers the mode, so a test that changes it should restore
-  // it.
+  /**
+   * Turns the New UI search page's wildcard mode on or off.
+   *
+   * <p>Wildcard mode, on by default, appends a wildcard to the query, which the legacy search page
+   * never did. A test that relies on a query being searched as typed, such as one checking query
+   * syntax, turns it off.
+   *
+   * <p>The browser remembers the mode across page loads, so a test that turns it off should turn it
+   * back on afterwards, even if it fails.
+   *
+   * @param on true to turn wildcard mode on, false to turn it off
+   * @return this page, once the search that changing the mode starts has settled
+   */
   public SearchPage setWildcardMode(boolean on) {
     SelenideElement wildcardMode = $("#wildcardSearch");
     if (wildcardMode.isSelected() == on) {
@@ -136,10 +150,15 @@ public class SearchPage
 
   @Override
   public SearchPage setPerPage(String perPage) {
+    Integer itemsPerPage = PER_PAGE.get(perPage);
+    if (itemsPerPage == null) {
+      throw new IllegalArgumentException(
+          "Unknown per page option '" + perPage + "', expected one of " + PER_PAGE.keySet());
+    }
     return runSearch(
         () -> {
-          $(".MuiTablePagination-select").click();
-          $("li[data-value='" + PER_PAGE.get(perPage) + "']").click();
+          $(ITEMS_PER_PAGE_SELECT).click();
+          selectOption(itemsPerPage).click();
         });
   }
 
@@ -161,7 +180,7 @@ public class SearchPage
     return inRefineControl(
         "CollectionSelector",
         selector -> {
-          if (selector.$$("[id^='collectionChip-']").isEmpty()) {
+          if (selector.$$(COLLECTION_CHIP).isEmpty()) {
             return this;
           }
           SelenideElement input = selector.$("input");
@@ -187,8 +206,7 @@ public class SearchPage
 
   public String getSelectedWithin() {
     List<String> collections =
-        inRefineControl(
-            "CollectionSelector", selector -> selector.$$("[id^='collectionChip-']").texts());
+        inRefineControl("CollectionSelector", selector -> selector.$$(COLLECTION_CHIP).texts());
     return collections.isEmpty() ? WITHIN_ALL : String.join(", ", collections);
   }
 
@@ -280,6 +298,11 @@ public class SearchPage
   // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
   public SearchPage setResultType(String type) {
     throw notMapped("The result type selector");
+  }
+
+  // An option in the open menu of a New UI select, such as the sort order or items per page.
+  private SelenideElement selectOption(Object value) {
+    return $("li[data-value='" + value + "']");
   }
 
   // Legacy controls that have a New UI equivalent are driven through the New UI page object.

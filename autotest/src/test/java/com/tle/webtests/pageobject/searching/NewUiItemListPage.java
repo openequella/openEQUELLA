@@ -47,6 +47,9 @@ public class NewUiItemListPage extends ItemListPage {
   // checks, or the action may not start a search at all. Either way there is nothing left to wait
   // for, so the wait also ends if the spinner has not been seen within SEARCH_START_TIMEOUT.
   static final class SearchSettled implements ExpectedCondition<Boolean> {
+    // Set at the first check, not when the condition is created: a waiter is created before the
+    // action that starts the search, and the action's own time must not count towards
+    // SEARCH_START_TIMEOUT.
     private Instant waitStartedAt;
     private boolean spinnerSeen;
 
