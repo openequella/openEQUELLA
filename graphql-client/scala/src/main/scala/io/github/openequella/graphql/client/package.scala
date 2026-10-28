@@ -40,8 +40,10 @@ package object client {
   type CollectionSummarySectionConfig
   type CollectionWizard
   type DynaCollection
+  type DynaCollectionMutations
   type DynaCollectionQueries
   type EditableEntityCollectionDefinition
+  type EditableEntityDynaCollection
   type EditableEntityMetadataSchema
   type EditableEntitySkeleton
   type EditableEntityWorkflow

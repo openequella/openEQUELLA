@@ -19,11 +19,9 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.test.TestHelper.{
-  assertAccessDeniedError,
-  checkApiError,
-  loginToRestInstitution
-}
+import io.github.openequella.graphql.api.views.WorkflowEditView
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.{EitherValues, GivenWhenThen}
@@ -32,48 +30,22 @@ import org.scalatest.{EitherValues, GivenWhenThen}
   */
 class WorkflowApiMutationsTest
     extends AnyFunSpec
+    with ImportTestBehaviours
     with Matchers
     with GivenWhenThen
     with EitherValues {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   describe("importWorkflow") {
-    it("imports a workflow from a zip file, returning an editable entity") {
-      Given("a valid workflow export")
-      val workflow = WorkflowApi
-        .listWorkflows()
-        .value
-        .minByOption(_.id)
-        .getOrElse(fail("This institution has no workflows"))
-      val exportBytes = WorkflowApi.exportWorkflow(workflow.id).value
-
-      When("calling importWorkflow with the exported bytes")
-      val result = WorkflowApi.importWorkflow(exportBytes)
-
-      Then("returns the exported workflow ready for editing in a staging area")
-      val editView = result.value
-      editView.workflow.details.uuid shouldBe workflow.uuid
-      editView.workflow.nodes should not be empty
-      editView.stagingId should not be empty
-
-      // TODO: Once workflows support stopEdit, complete the import by persisting it and then
-      // deleting it, as the import tests for the other entity types do.
-    }
-
-    it("returns an error for invalid (non-zip) bytes") {
-      Given("invalid bytes that are not a zip file")
-      val invalidBytes = "this is not a zip file".getBytes("UTF-8")
-
-      When("calling importWorkflow with the invalid bytes")
-      val result = WorkflowApi.importWorkflow(invalidBytes)
-
-      Then("returns an InternalError indicating the import failed")
-      checkApiError(result) shouldBe a[InternalError]
-    }
-
-    it("denies access when not authenticated") {
-      val dummyBytes = Array[Byte](0, 1, 2, 3)
-      assertAccessDeniedError(WorkflowApi.importWorkflow(dummyBytes)(_))
-    }
+    importBehavior(
+      ImportBehaviorConfig[WorkflowEditView](
+        entityName = "workflow",
+        getFirstEntityFn = () => aStableEntity("workflows")(WorkflowApi.listWorkflows _),
+        exportFn = WorkflowApi.exportWorkflow(_)(_),
+        importFn = WorkflowApi.importWorkflow(_)(_),
+        importedUuid = _.workflow.details.uuid,
+        importedStagingId = _.stagingId
+      )
+    )
   }
 }

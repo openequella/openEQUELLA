@@ -27,7 +27,6 @@ import io.github.openequella.graphql.test.TestHelper.{
 import io.github.openequella.graphql.test.ZipTestHelper
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 import java.util.zip.ZipInputStream
@@ -71,8 +70,7 @@ case class ExportBehaviorConfig(
   *     with Matchers
   *     with GivenWhenThen
   *     with EitherValues
-  *     with OptionValues
-  *     with TableDrivenPropertyChecks {
+  *     with OptionValues {
   *
   *   implicit val cfg: ClientConfiguration = TestHelper.loginToRestInstitution()
   *
@@ -89,12 +87,7 @@ case class ExportBehaviorConfig(
   * }}}
   */
 trait ExportTestBehaviours {
-  self: AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks =>
+  self: AnyFunSpec with Matchers with GivenWhenThen with EitherValues with OptionValues =>
 
   /** Registers four `it` blocks covering the standard export scenarios.
     *

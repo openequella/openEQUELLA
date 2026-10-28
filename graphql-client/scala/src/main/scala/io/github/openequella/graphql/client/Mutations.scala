@@ -30,6 +30,13 @@ object Mutations {
   ): SelectionBuilder[_root_.caliban.client.Operations.RootMutation, A] =
     _root_.caliban.client.SelectionBuilder.Field("collection", Obj(innerSelection))
 
+  /** Operations for managing Dynamic Collections
+    */
+  def dynaCollection[A](
+      innerSelection: SelectionBuilder[DynaCollectionMutations, A]
+  ): SelectionBuilder[_root_.caliban.client.Operations.RootMutation, A] =
+    _root_.caliban.client.SelectionBuilder.Field("dynaCollection", Obj(innerSelection))
+
   /** Operations for managing Metadata Schemas
     */
   def metadataSchema[A](

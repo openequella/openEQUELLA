@@ -632,9 +632,16 @@ type DynaCollection {
   virtualisationPath: String
 }
 
+type DynaCollectionMutations {
+  "Import a dynamic collection from a base64-encoded zip file."
+  import("Base64-encoded zip file of the dynamic collection to import" zipBase64: String!): EditableEntityDynaCollection
+}
+
 type DynaCollectionQueries {
   "List all dynamic collections the current user can edit"
   list: [BaseEntityReference!]!
+  "Export a dynamic collection, returning a base64 encoded zip file. Returns NOT_FOUND if no dynamic collection has that ID."
+  export("ID of the dynamic collection to export" id: Long!, "Whether to include security information in the export" withSecurity: Boolean!): String
   "Get the dynamic collection ID for a given UUID. Returns NOT_FOUND if no dynamic collection has that UUID."
   idForUuid("UUID of the dynamic collection" uuid: String!): Long
   "Get a dynamic collection by ID. Returns NOT_FOUND if no dynamic collection has that ID."
@@ -645,6 +652,20 @@ type DynaCollectionQueries {
 type EditableEntityCollectionDefinition {
   "Base entity being edited"
   entity: CollectionDefinition!
+  "The ID of the staging area for this entity. This is used to store files before they are committed."
+  stagingId: String!
+  "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
+  version: String
+  "A list of access control entries, each specifying a privilege granted to a user or group, along with whether it is overridden or granted."
+  targetList: [TargetListEntry!]!
+  "Sub-entity access control lists, keyed by target type (e.g. per item status, per metadata rule, per workflow task). Empty for entity types that do not have sub-entity ACLs."
+  otherTargetLists: [OtherTargetList!]!
+}
+
+"The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
+type EditableEntityDynaCollection {
+  "Base entity being edited"
+  entity: DynaCollection!
   "The ID of the staging area for this entity. This is used to store files before they are committed."
   stagingId: String!
   "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
@@ -949,6 +970,8 @@ type MetadataSchemaTransform {
 type Mutations {
   "Operations for managing Collections"
   collection: CollectionMutations!
+  "Operations for managing Dynamic Collections"
+  dynaCollection: DynaCollectionMutations!
   "Operations for managing Metadata Schemas"
   metadataSchema: MetadataSchemaMutations!
   "Operations for managing internal groups"

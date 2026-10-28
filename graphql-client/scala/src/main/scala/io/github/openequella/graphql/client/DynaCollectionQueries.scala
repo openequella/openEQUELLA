@@ -30,6 +30,20 @@ object DynaCollectionQueries {
   ): SelectionBuilder[DynaCollectionQueries, List[A]] =
     _root_.caliban.client.SelectionBuilder.Field("list", ListOf(Obj(innerSelection)))
 
+  /** Export a dynamic collection, returning a base64 encoded zip file. Returns NOT_FOUND if no
+    * dynamic collection has that ID.
+    */
+  def `export`(id: Long, withSecurity: Boolean)(implicit
+      encoder0: ArgEncoder[Long],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[DynaCollectionQueries, scala.Option[String]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "export",
+      OptionOf(Scalar()),
+      arguments =
+        List(Argument("id", id, "Long!"), Argument("withSecurity", withSecurity, "Boolean!"))
+    )
+
   /** Get the dynamic collection ID for a given UUID. Returns NOT_FOUND if no dynamic collection has
     * that UUID.
     */

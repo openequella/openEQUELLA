@@ -23,7 +23,6 @@ import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, Metadat
 import io.github.openequella.graphql.test.TestHelper._
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the MetadataSchemaApi.
@@ -40,8 +39,7 @@ class MetadataSchemaApiQueriesTest
     with Matchers
     with GivenWhenThen
     with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks {
+    with OptionValues {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** The ID of a schema the concurrently running mutation suites will not delete, for tests which
