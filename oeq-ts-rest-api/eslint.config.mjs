@@ -19,6 +19,7 @@ import { defineConfig } from 'eslint/config';
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
 import notice from 'eslint-plugin-notice';
 import unusedImports from 'eslint-plugin-unused-imports';
+import vitest from '@vitest/eslint-plugin';
 import globals from 'globals';
 import tsParser from '@typescript-eslint/parser';
 import path from 'node:path';
@@ -40,8 +41,6 @@ export default defineConfig([
       'eslint:recommended',
       'plugin:@typescript-eslint/eslint-recommended',
       'plugin:@typescript-eslint/recommended',
-      'plugin:jest/recommended',
-      'plugin:jest/style',
       'plugin:prettier/recommended'
     ),
 
@@ -62,12 +61,6 @@ export default defineConfig([
       sourceType: 'module',
     },
 
-    settings: {
-      jest: {
-        version: 29,
-      },
-    },
-
     rules: {
       'unused-imports/no-unused-imports': 'error',
       'notice/notice': [
@@ -80,8 +73,12 @@ export default defineConfig([
   },
   {
     files: ['**/*.test.ts'],
-
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` turns on `globals`, so
+    // tests use `describe`, `expect` and `vi` unimported.
+    extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
+      // Several tests assert through helpers named `expect...`, such as `expectResultHasSearch`.
+      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect*'] }],
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       '@typescript-eslint/no-non-null-assertion': 'off',

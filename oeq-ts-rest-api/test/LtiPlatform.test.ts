@@ -43,11 +43,6 @@ const platform: LtiPlatformModule.LtiPlatform = {
   unknownUserHandling: 'ERROR',
 };
 
-const mockConvertToRawLtiPlatform = jest.spyOn(
-  LtiPlatformModule,
-  'convertToRawLtiPlatform'
-);
-
 beforeAll(() => OEQ.Auth.login(TC.API_PATH, TC.USERNAME, TC.PASSWORD));
 
 afterAll(() => logout(TC.API_PATH));
@@ -74,7 +69,11 @@ describe('createPlatform', () => {
     await expect(
       LtiPlatformModule.createPlatform(TC.API_PATH, platform)
     ).resolves.not.toThrow();
-    expect(mockConvertToRawLtiPlatform).toHaveBeenCalledWith(platform);
+    // Reading the platform back confirms that the `Map` and `Set` fields survived the conversion
+    // to their raw form and back.
+    await expect(
+      LtiPlatformModule.getPlatformById(TC.API_PATH, platform.platformId)
+    ).resolves.toMatchObject(platform);
   });
 });
 
@@ -87,7 +86,9 @@ describe('updatePlatform', () => {
     await expect(
       LtiPlatformModule.updatePlatform(TC.API_PATH, update)
     ).resolves.not.toThrow();
-    expect(mockConvertToRawLtiPlatform).toHaveBeenCalledWith(update);
+    await expect(
+      LtiPlatformModule.getPlatformById(TC.API_PATH, update.platformId)
+    ).resolves.toMatchObject(update);
   });
 });
 

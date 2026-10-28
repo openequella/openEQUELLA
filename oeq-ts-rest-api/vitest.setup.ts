@@ -15,19 +15,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// For a detailed explanation regarding each configuration property, visit:
-// https://jestjs.io/docs/en/configuration.html
+import { CookieJar } from 'tough-cookie';
+import { wrapper as axiosCookieJarSupport } from 'axios-cookiejar-support';
+import { axiosInstance } from './src/AxiosInstance';
 
-module.exports = {
-  clearMocks: true,
-  coverageDirectory: 'coverage',
-  // Required (instead of plan 'ts-jest') to support axios-cookiejar-support and query-string.
-  preset: 'ts-jest/presets/js-with-babel',
-  testEnvironment: 'node',
-  transformIgnorePatterns: [
-    // Using the following negative look-ahead, we're requesting that the transforms only apply to `axios-cookiejar-support` and `query-string`.
-    // This was required because axios-cookiejar-support only supports ESM from v6, and query-string only supports ESM from v8.
-    'node_modules/(?!(axios-cookiejar-support|query-string))/',
-  ],
-  setupFiles: ['./jest.setup.ts'],
-};
+// So that cookies work when used in non-browser (i.e. Node) type environments. And seeing
+// the oEQ security is based on JSESSIONID cookies currently this is key.
+const instance = axiosInstance();
+instance.defaults.jar = new CookieJar();
+axiosCookieJarSupport(instance);
