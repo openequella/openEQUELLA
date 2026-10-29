@@ -12,6 +12,7 @@ import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -146,29 +147,31 @@ public class SearchPage
         });
   }
 
-  public SearchPage setWithinCollection(String collection) {
-    return inRefineControl(
-        "CollectionSelector",
-        selector -> {
-          setWithinAll();
-          return WITHIN_ALL.equals(collection)
-              ? this
-              : runSearch(() -> newUi().selectCollection(collection));
-        });
+  public void setWithinCollection(String collection) {
+    clearCollections();
+    if (!WITHIN_ALL.equals(collection)) {
+      withRefineControl(
+          "CollectionSelector", selector -> runSearch(() -> newUi().selectCollection(collection)));
+    }
+  }
+
+  // In the New UI, searching within all collections means selecting no collection.
+  public void setWithinAll() {
+    clearCollections();
   }
 
   // The selector's Clear button removes every collection with a single search. It only shows while
   // the selector is focused or hovered, and hovering does not work on every browser, so its text
   // field is clicked to focus it.
-  public SearchPage setWithinAll() {
-    return inRefineControl(
+  private void clearCollections() {
+    withRefineControl(
         "CollectionSelector",
         selector -> {
           if (selector.$$(COLLECTION_CHIP).isEmpty()) {
-            return this;
+            return;
           }
           SelenideElement input = selector.$("input");
-          return runSearch(
+          runSearch(
               () -> {
                 input.click();
                 selector.$("button[aria-label='Clear']").click();
@@ -237,13 +240,12 @@ public class SearchPage
     return new SearchPage(context).load().search('"' + itemFullName + '"');
   }
 
-  public SearchPage setOwnerFilter(String owner) {
-    return inRefineControl(
-        "OwnerSelector", selector -> runSearch(() -> newUi().selectOwner(owner)));
+  public void setOwnerFilter(String owner) {
+    withRefineControl("OwnerSelector", selector -> runSearch(() -> newUi().selectOwner(owner)));
   }
 
-  public SearchPage clearOwnerFilter() {
-    return inRefineControl(
+  public void clearOwnerFilter() {
+    withRefineControl(
         "OwnerSelector",
         selector ->
             runSearch(() -> selector.$("button[aria-label='Clear owner selector']").click()));
@@ -308,6 +310,16 @@ public class SearchPage
         closeRefineDrawer();
       }
     }
+  }
+
+  // inRefineControl for an action with no result.
+  private void withRefineControl(String id, Consumer<SelenideElement> use) {
+    inRefineControl(
+        id,
+        control -> {
+          use.accept(control);
+          return null;
+        });
   }
 
   // The panel's "Show more" button, which is only in the page while the panel is.

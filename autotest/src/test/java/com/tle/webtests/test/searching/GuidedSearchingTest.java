@@ -108,7 +108,7 @@ public class GuidedSearchingTest extends AbstractCleanupTest {
     // Do another guided search and add the basic searching collection.
     searchPage = new SearchPage(context).load();
     searchPage.setIncludeNonLive(false);
-    searchPage = searchPage.setWithinCollection(COLLECTION1);
+    searchPage.setWithinCollection(COLLECTION1);
     searchPage.setQuery(prefixQuery);
     searchPage.search();
     // You should see the first item this time.
