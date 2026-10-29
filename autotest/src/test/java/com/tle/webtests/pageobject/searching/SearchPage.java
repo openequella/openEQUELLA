@@ -15,7 +15,6 @@ import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
 import java.util.function.Function;
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
@@ -160,8 +159,8 @@ public class SearchPage
   }
 
   // The selector's Clear button removes every collection with a single search. It only shows while
-  // the selector is focused or hovered, and hovering does not work on every browser, so focus its
-  // text field, then move the focus on to close the list of collections that opens.
+  // the selector is focused or hovered, and hovering does not work on every browser, so its text
+  // field is clicked to focus it.
   public SearchPage setWithinAll() {
     return inRefineControl(
         "CollectionSelector",
@@ -174,7 +173,10 @@ public class SearchPage
               () -> {
                 input.click();
                 selector.$("button[aria-label='Clear']").click();
-                input.sendKeys(Keys.TAB);
+                // Clicking the field also opened its list of collections, which stays open after
+                // Clear and covers the controls below it, so later clicks on them would land on the
+                // list. Tabbing out of the field closes it.
+                input.pressTab();
               });
         });
   }
