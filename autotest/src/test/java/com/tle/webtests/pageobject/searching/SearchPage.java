@@ -178,8 +178,14 @@ public class SearchPage
         RefineControl.DISPLAY_MODE, modes -> modes.$(byAriaLabel("Image gallery")).exists());
   }
 
-  // In a selection session, each live result has a "Select summary page" button unless the
-  // selection session settings disable it.
+  /**
+   * Checks whether the search page shows a "Select summary page" button, on any result.
+   *
+   * <p>In a selection session, each live result has this button unless the selection session
+   * settings disable it. Outside a selection session there is none.
+   *
+   * @return true if at least one result shows the button
+   */
   public boolean isSelectButtonExist() {
     return $(NewUiItemSearchResult.SELECT_SUMMARY_PAGE_BUTTON).exists();
   }
