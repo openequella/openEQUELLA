@@ -6,6 +6,7 @@ import static org.testng.Assert.assertTrue;
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.searching.ItemListPage;
 import com.tle.webtests.pageobject.searching.SearchPage;
+import com.tle.webtests.pageobject.searching.SearchPage.PerPage;
 import com.tle.webtests.pageobject.wizard.ContributePage;
 import com.tle.webtests.pageobject.wizard.WizardPageTab;
 import com.tle.webtests.test.AbstractCleanupTest;
@@ -103,7 +104,7 @@ public class BasicSearchingTest extends AbstractCleanupTest {
   @Override
   protected void prepareBrowserSession() {
     logon("admin", "``````");
-    new SearchPage(context).load().setPerPage("max");
+    new SearchPage(context).load().setPerPage(PerPage.MAX);
   }
 
   @Test(dependsOnMethods = "contribute", dataProvider = "queries")

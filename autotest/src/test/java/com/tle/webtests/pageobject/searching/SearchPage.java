@@ -12,7 +12,6 @@ import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
@@ -23,9 +22,6 @@ public class SearchPage
   // The legacy "within" dropdown maps to the New UI collection selector, where selecting no
   // collection searches all resources.
   private static final String WITHIN_ALL = "Within all resources";
-
-  // The legacy per page values, mapped to the New UI's items per page options.
-  private static final Map<String, Integer> PER_PAGE = Map.of("min", 10, "middle", 25, "max", 50);
 
   private static final String SORT_ORDER_SELECT = "#sort-order-select";
   private static final String ITEMS_PER_PAGE_SELECT = ".MuiTablePagination-select";
@@ -148,17 +144,11 @@ public class SearchPage
     return runSearch(() -> wildcardMode.closest("label").click());
   }
 
-  @Override
-  public SearchPage setPerPage(String perPage) {
-    Integer itemsPerPage = PER_PAGE.get(perPage);
-    if (itemsPerPage == null) {
-      throw new IllegalArgumentException(
-          "Unknown per page option '" + perPage + "', expected one of " + PER_PAGE.keySet());
-    }
+  public SearchPage setPerPage(PerPage perPage) {
     return runSearch(
         () -> {
           $(ITEMS_PER_PAGE_SELECT).click();
-          selectOption(itemsPerPage).click();
+          selectOption(perPage.itemsPerPage).click();
         });
   }
 
@@ -362,5 +352,17 @@ public class SearchPage
     WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
     action.run();
     return waitForResultsReload(waiter);
+  }
+
+  /** The New UI's items per page options that the tests use. */
+  public enum PerPage {
+    MIDDLE(25),
+    MAX(50);
+
+    private final int itemsPerPage;
+
+    PerPage(int itemsPerPage) {
+      this.itemsPerPage = itemsPerPage;
+    }
   }
 }
