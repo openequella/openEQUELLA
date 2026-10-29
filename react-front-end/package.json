@@ -2,7 +2,7 @@
   "name": "openequella-react-front-end",
   "private": true,
   "engines": {
-    "node": "24.21.0"
+    "node": "24.22.1"
   },
   "scripts": {
     "build:bundle": "vite build",
