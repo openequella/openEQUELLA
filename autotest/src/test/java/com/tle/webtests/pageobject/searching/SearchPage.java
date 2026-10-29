@@ -357,7 +357,6 @@ public class SearchPage
 
   // Runs an action that starts a search, then waits for its results.
   private SearchPage runSearch(Runnable action) {
-    realQuerySection.applyPendingQuery();
     WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
     action.run();
     return waitForResultsReload(waiter);
