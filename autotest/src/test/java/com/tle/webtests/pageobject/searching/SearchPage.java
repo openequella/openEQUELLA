@@ -6,6 +6,7 @@ import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 
 import com.codeborne.selenide.SelenideElement;
+import com.tle.webtests.framework.EBy;
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
@@ -13,6 +14,7 @@ import com.tle.webtests.pageobject.viewitem.SummaryPage;
 import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
 import java.util.function.Function;
+import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -24,7 +26,10 @@ public class SearchPage
   private static final String WITHIN_ALL = "Within all resources";
 
   private static final String SORT_ORDER_SELECT = "#sort-order-select";
-  private static final String ITEMS_PER_PAGE_SELECT = ".MuiTablePagination-select";
+
+  // The items per page select has no id, but is labelled by its "Items per page" label.
+  private static final By ITEMS_PER_PAGE_SELECT = EBy.ariaLabelledBy("Items per page");
+
   private static final String COLLECTION_CHIP = "[id^='collectionChip-']";
 
   @FindBy(id = "rrsa_b")
@@ -292,7 +297,7 @@ public class SearchPage
 
   // An option in the open menu of a New UI select, such as the sort order or items per page.
   private SelenideElement selectOption(Object value) {
-    return $("li[data-value='" + value + "']");
+    return $("[role=listbox]").$("li[data-value='" + value + "']");
   }
 
   // Legacy controls that have a New UI equivalent are driven through the New UI page object.
