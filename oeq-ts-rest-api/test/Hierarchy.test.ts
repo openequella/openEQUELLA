@@ -64,7 +64,7 @@ describe('Hierarchy', () => {
     expect(result.MODIFY_KEY_RESOURCE).toBeTruthy();
   });
 
-  // eslint-disable-next-line jest/expect-expect
+  // eslint-disable-next-line vitest/expect-expect
   it('should be able to add a key resource for a hierarchy topic', async () => {
     // Make sure the key resource is not existing.
     await checkKeyResource(false);
@@ -81,7 +81,7 @@ describe('Hierarchy', () => {
     await checkKeyResource(true);
   });
 
-  // eslint-disable-next-line jest/expect-expect
+  // eslint-disable-next-line vitest/expect-expect
   it('should be able to delete a key resource from a hierarchy topic', async () => {
     // Make sure the key resource is existing.
     await checkKeyResource(true);

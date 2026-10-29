@@ -24,7 +24,7 @@ import UnknownUserHandlingControl, {
 export const commonUnknownUserHandlingControlProps: UnknownUserHandlingControlProps =
   {
     selection: "ERROR",
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     findGroupsByIdsProvider: findGroupsByIds,
   };
 

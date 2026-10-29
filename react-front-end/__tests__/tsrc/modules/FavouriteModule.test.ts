@@ -24,44 +24,37 @@ import {
   searchFavouriteItems,
   searchFavouriteSearches,
 } from "../../../tsrc/modules/FavouriteModule";
-import { SearchOptions } from "../../../tsrc/modules/SearchModule";
 import { getFavouriteSearchesResp } from "../../../__mocks__/getFavouriteSearchesResp";
 
-jest.mock("@openequella/rest-api-client", () => {
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     Search: {
-      search: jest.fn(),
+      search: vi.fn(),
     },
     Favourite: {
-      searchFavouriteSearches: jest.fn(),
+      searchFavouriteSearches: vi.fn(),
     },
   };
 });
 
-const mockedItemsSearch = (
-  OEQ.Search.search as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
-  >
-).mockResolvedValue(getSearchResult);
+const mockedItemsSearch = vi
+  .mocked(OEQ.Search.search)
+  .mockResolvedValue(getSearchResult);
 
-const mockedFavSearchesSearch = (
-  OEQ.Favourite.searchFavouriteSearches as jest.Mock<
-    Promise<OEQ.Search.SearchResult<OEQ.Favourite.FavouriteSearch>>
-  >
-).mockResolvedValue(getFavouriteSearchesResp);
+const mockedFavSearchesSearch = vi
+  .mocked(OEQ.Favourite.searchFavouriteSearches)
+  .mockResolvedValue(getFavouriteSearchesResp);
 
 describe("searchFavouriteItems", () => {
   beforeEach(() => {
     mockedItemsSearch.mockClear();
   });
 
-  const getMockedItemsSearchParams = (): SearchOptions => {
+  const getMockedItemsSearchParams = (): OEQ.Search.SearchParams => {
     expect(mockedItemsSearch).toHaveBeenCalledTimes(1);
-    return mockedItemsSearch.mock.calls[0][1]; // Second parameter of the call is the 'params'
+    return mockedItemsSearch.mock.calls[0][1]!; // Second parameter of the call is the 'params'
   };
 
   const expectSearchQueryToBe = (expected?: string) => {
@@ -133,7 +126,7 @@ describe("searchFavouriteSearches", () => {
 
   const expectSearchQueryToBe = (expected?: string) => {
     expect(mockedFavSearchesSearch).toHaveBeenCalledTimes(1);
-    const params = mockedFavSearchesSearch.mock.calls[0][1];
+    const params = mockedFavSearchesSearch.mock.calls[0][1]!;
     expect(params.query).toEqual(expected);
   };
 

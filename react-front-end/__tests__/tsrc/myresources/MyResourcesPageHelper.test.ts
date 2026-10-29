@@ -126,7 +126,7 @@ describe("MyResourcesPageHelper", () => {
     });
 
     it("logs an error for a failed MD5 hash checking", () => {
-      const mockConsoleError = jest
+      const mockConsoleError = vi
         .spyOn(console, "error")
         .mockImplementationOnce(() => {});
 

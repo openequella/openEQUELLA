@@ -43,7 +43,6 @@ import {
 } from "../../../__mocks__/SearchResult.mock";
 import * as HierarchyModule from "../../../tsrc//modules/HierarchyModule";
 import RootHierarchyPage from "../../../tsrc/hierarchy/RootHierarchyPage";
-import "@testing-library/jest-dom";
 import { languageStrings } from "../../../tsrc/util/langstrings";
 import {
   initialiseEssentialMocks,
@@ -80,15 +79,15 @@ initialiseEssentialMocks({
 });
 const searchPromise = mockSearch.mockResolvedValue(getSearchResult);
 
-const mockGetHierarchy = jest
+const mockGetHierarchy = vi
   .spyOn(HierarchyModule, "getHierarchyDetails")
   .mockImplementation(getHierarchyDetails);
 
-jest.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
+vi.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
 
 const renderHierarchyPage = async (
   compoundUuid: string,
-  isNewPath: boolean = true,
+  isNewPath = true,
 ): Promise<RenderResult> => {
   const NEW_HIERARCHY_PATH = "/page/hierarchy/";
   const OLD_HIERARCHY_PATH = "/hierarchy.do";
@@ -109,7 +108,7 @@ const renderHierarchyPage = async (
                 ? `${NEW_HIERARCHY_PATH}:compoundUuid`
                 : OLD_HIERARCHY_PATH
             }
-            element={<RootHierarchyPage updateTemplate={jest.fn()} />}
+            element={<RootHierarchyPage updateTemplate={vi.fn()} />}
           />
         </Routes>
       </MemoryRouter>
@@ -291,7 +290,7 @@ describe("Share search", () => {
   });
 
   it("generates a link for sharing the current Hierarchy search", async () => {
-    const mockClipboard = jest
+    const mockClipboard = vi
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValueOnce();
 

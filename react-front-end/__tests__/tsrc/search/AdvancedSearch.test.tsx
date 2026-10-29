@@ -18,7 +18,6 @@
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -99,12 +98,12 @@ const renderAdvancedSearchPage = async () => {
       >
         <AppContext.Provider
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <AdvancedSearchPage updateTemplate={jest.fn()} />
+          <AdvancedSearchPage updateTemplate={vi.fn()} />
         </AppContext.Provider>
       </MemoryRouter>
     </ThemeProvider>,
@@ -215,7 +214,7 @@ describe("Rendering of wizard", () => {
   // Function to build mocked Wizard controls. The parameter determines whether to use
   // each control's default values or the values specified in `controlValues`.
   const buildMockedControls = (
-    useDefaultValues: boolean = false,
+    useDefaultValues = false,
   ): MockedControlValue[] => generateMockedControls(useDefaultValues);
 
   it("shows an explanatory caption for mandatory fields", async () => {
@@ -255,7 +254,7 @@ describe("Rendering of wizard", () => {
 
     // The following section is known to be long running because it has to manipulate all the
     // controls, and each interaction re-renders far more of the tree than it needs to. It relies on
-    // the generous `testTimeout` in jest.config.js rather than a per-file override. To track things
+    // the generous `testTimeout` in vitest.config.mts rather than a per-file override. To track things
     // though, we've added the various time tracking and console.table call(s) below.
     const setValuesTimeSummary = [];
     const setValuesTimer = startTimer("Set control values - TOTAL");
@@ -360,7 +359,7 @@ describe("Rendering of wizard", () => {
 
 describe("search with Advanced search criteria", () => {
   it("supports searching with Advanced search criteria", async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const defaultValue = ["hello world"];
     mockGetAdvancedSearchByUuid.mockResolvedValue(
       oneEditBoxWizard(false, defaultValue),

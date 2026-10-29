@@ -15,11 +15,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as AppConfig from "../../tsrc/AppConfig";
+import { AppConfig } from "../../tsrc/AppConfig";
 
 export const defaultBaseUrl = "http://localhost:8080/vanilla/";
 
-export const mockGetBaseUrl = jest.spyOn(AppConfig, "getBaseUrl");
+const originalBaseUrl = AppConfig.baseUrl;
+
+/**
+ * Set the base URL of the application.
+ *
+ * The configuration itself is updated, rather than `getBaseUrl` being mocked, because AppConfig
+ * also calls `getBaseUrl` from within itself - in `getRelativeUrl` for example - where a mock could
+ * not reach.
+ *
+ * @param url The base URL to use, which must end in '/'.
+ */
 export const updateMockGetBaseUrl = (url: string = defaultBaseUrl) => {
-  mockGetBaseUrl.mockReturnValue(url);
+  AppConfig.baseUrl = url;
+};
+
+/**
+ * Restore the base URL changed by `updateMockGetBaseUrl`.
+ */
+export const restoreBaseUrl = () => {
+  AppConfig.baseUrl = originalBaseUrl;
 };

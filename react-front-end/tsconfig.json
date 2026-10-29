@@ -2,7 +2,7 @@
   "compilerOptions": {
     "module": "ESNext",
     "esModuleInterop": true,
-    "types": ["node", "jquery", "jest"],
+    "types": ["node", "jquery", "vitest/globals"],
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "inlineSourceMap": true,
@@ -20,7 +20,8 @@
   },
   "include": [
     "vite.config.mts",
-    "jest.setup.ts",
+    "vitest.config.mts",
+    "vitest.setup.ts",
     "build-tools/**/*",
     "tsrc/**/*",
     "tsrc/assets/declaration.d.ts",

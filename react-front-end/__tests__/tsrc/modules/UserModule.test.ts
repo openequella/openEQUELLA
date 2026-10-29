@@ -60,7 +60,7 @@ describe("resolveUsersCached", () => {
     const testUser = users[0];
 
     const emptyCache = {};
-    const setCache = jest.fn();
+    const setCache = vi.fn();
 
     const retrievedUser = await retrieveTestUser(
       RSET.singleton(testUser.id),
@@ -78,7 +78,7 @@ describe("resolveUsersCached", () => {
     const testUser = users[0];
 
     const existingCache = buildCacheFromUsers([users[1], users[2]]);
-    const setCache = jest.fn();
+    const setCache = vi.fn();
 
     const retrievedUser = await retrieveTestUser(
       RSET.singleton(testUser.id),
@@ -102,7 +102,7 @@ describe("resolveUsersCached", () => {
     ]);
 
     const existingCache = buildCacheFromUsers(users);
-    const setCache = jest.fn();
+    const setCache = vi.fn();
 
     const retrievedUsers = await retrieveTestUser(
       pipe(
@@ -125,7 +125,7 @@ describe("resolveUsersCached", () => {
     ]);
 
     const existingCache = buildCacheFromUsers([cachedUser]);
-    const setCache = jest.fn();
+    const setCache = vi.fn();
 
     const retrievedUsers = await retrieveTestUser(
       pipe(

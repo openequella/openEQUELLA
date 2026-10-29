@@ -238,7 +238,7 @@ describe("render()", () => {
       const visibleControls = render(
         testControls,
         values,
-        jest.fn(),
+        vi.fn(),
         buildVisibilityScriptContext(values, {
           ...guestUser,
           roles: [aRoleUuid],
@@ -256,7 +256,7 @@ describe("render()", () => {
       isValueTokenised: true,
     };
     const testValues: FieldValueMap = M.singleton(testTarget, ["test value"]);
-    const mockOnChange = jest.fn();
+    const mockOnChange = vi.fn();
 
     render(
       [

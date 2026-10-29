@@ -46,7 +46,7 @@ import {
 } from "../modules/BrowserStorageModule";
 import {
   Collection,
-  findCollectionsByUuid,
+  findCollectionsByUuids,
 } from "../modules/CollectionsModule";
 import { GallerySearchResultItem } from "../modules/GallerySearchModule";
 import { LegacyMyResourcesCodec } from "../modules/LegacyContentModule";
@@ -493,7 +493,7 @@ const rehydrateCollections = async (
   options: DehydratedSearchPageOptions,
 ): Promise<Collection[] | undefined> =>
   options.collections
-    ? await findCollectionsByUuid(options.collections.map((c) => c.uuid))
+    ? await findCollectionsByUuids(options.collections.map((c) => c.uuid))
     : undefined;
 
 // Use a list of MIME type filter IDs extracted from a dehydrated SearchOptions to find MIME type filters.
@@ -615,7 +615,7 @@ const getCollectionFromLegacyParams = async (
     O.fromNullable,
     O.map(pfTernary(S.startsWith("C"), pfSlice(1), identity)),
     TO.fromOption,
-    TO.chain((uuid) => TO.tryCatch(() => findCollectionsByUuid([uuid]))),
+    TO.chain((uuid) => TO.tryCatch(() => findCollectionsByUuids([uuid]))),
     TO.filter((collections) => !!collections && A.isNonEmpty(collections)),
     TO.getOrElse(() => T.of(defaultSearchOptions.collections)),
   )();
@@ -736,7 +736,7 @@ export const legacyQueryStringToSearchPageOptions = async (
     ) ?? defaultSearchOptions.lastModifiedDateRange;
 
   const mimeTypeFilters = await getMimeTypeFiltersById(params.getAll("mt"));
-  const mimeTypes = mimeTypeFilters?.flatMap(({ mimeTypes }) => mimeTypes);
+  const mimeTypes = mimeTypeFilters.flatMap(({ mimeTypes }) => mimeTypes);
   const externalMimeTypes = pipe(
     params.getAll("_int.mimeTypes"),
     O.fromPredicate(A.isNonEmpty),

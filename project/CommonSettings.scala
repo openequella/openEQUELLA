@@ -47,7 +47,7 @@ object CommonSettings extends AutoPlugin {
     lazy val graphqlClient = RootProject(file("graphql-client/scala"))
 
     lazy val postgresDep  = "org.postgresql"          % "postgresql" % "42.7.14"
-    lazy val sqlServerDep = "com.microsoft.sqlserver" % "mssql-jdbc" % "13.6.0.jre11"
+    lazy val sqlServerDep = "com.microsoft.sqlserver" % "mssql-jdbc" % "13.6.1.jre11"
 
     lazy val log4jVersion   = "2.26.1"
     lazy val log4j          = "org.apache.logging.log4j" % "log4j"             % log4jVersion
@@ -62,7 +62,7 @@ object CommonSettings extends AutoPlugin {
     lazy val xstreamVersion = "1.4.21"
     lazy val xstreamDep     = "com.thoughtworks.xstream" % "xstream" % xstreamVersion
 
-    lazy val jacksonVersion = "2.22.3"
+    lazy val jacksonVersion = "2.22.4"
     // Jackson Annotations has chosen to split for sync versions.
     // See https://github.com/FasterXML/jackson-annotations/issues/294
     lazy val jacksonAnnotationsVersion = "2.20"

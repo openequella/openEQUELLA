@@ -57,7 +57,7 @@ export const collectionListSummary = (
  * @param collectionUuids Collection UUIDs used to filter the list of all Collections.
  * @returns { Collection[] | undefined } An array of `Collection` instances matching the specified UUIDs or undefined if none could be found.
  */
-export const findCollectionsByUuid = async (
+export const findCollectionsByUuids = async (
   collectionUuids: string[],
 ): Promise<Collection[] | undefined> => {
   const collectionList = await collectionListSummary([

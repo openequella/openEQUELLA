@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import {
   queryIpInput,
   queryNetmaskInput,
@@ -74,7 +73,7 @@ describe("<IPV4CIDRInput />", () => {
   });
 
   it("should be able to return the result if user complete all inputs", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const expectedResult = "192.168.1.1/24";
     const { container } = renderIPV4CIDRInput(onChange);
 
@@ -85,12 +84,12 @@ describe("<IPV4CIDRInput />", () => {
 
     await typeInNetmaskInput(container, "24");
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 
   it("should still be able to return the result if netmask is empty", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const expectedResult = "193.169.2.2/32";
     const { container } = renderIPV4CIDRInput(onChange);
 
@@ -99,7 +98,7 @@ describe("<IPV4CIDRInput />", () => {
     await typeInIpInput(container, "2", 2);
     await typeInIpInput(container, "2", 3);
 
-    const result = onChange.mock.lastCall[0];
+    const result = onChange.mock.lastCall![0];
     expect(result).toEqual(expectedResult);
   });
 });

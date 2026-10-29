@@ -16,14 +16,13 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { render, screen, waitFor } from "@testing-library/react";
 import { getMimeTypesFromServer } from "../../../__mocks__/MimeTypes.mock";
 import MimeTypeFilterEditingDialog from "../../../tsrc/settings/Search/searchfilter/MimeTypeFilterEditingDialog";
 
 describe("<MimeTypeFilterEditingDialog />", () => {
-  const onClose = jest.fn();
-  const addOrUpdate = jest.fn();
+  const onClose = vi.fn();
+  const addOrUpdate = vi.fn();
   const renderDialog = async (
     filter: OEQ.SearchFilterSettings.MimeTypeFilter | undefined = undefined,
   ) => {
@@ -33,7 +32,7 @@ describe("<MimeTypeFilterEditingDialog />", () => {
         onClose={onClose}
         addOrUpdate={addOrUpdate}
         mimeTypeFilter={filter}
-        mimeTypeSupplier={jest.fn().mockResolvedValue(getMimeTypesFromServer)}
+        mimeTypeSupplier={vi.fn().mockResolvedValue(getMimeTypesFromServer)}
       />,
     );
 

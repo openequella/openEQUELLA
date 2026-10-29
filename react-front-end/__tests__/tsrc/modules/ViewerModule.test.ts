@@ -84,7 +84,7 @@ const testItem: BasicSearchResultItem = {
   version: 1,
   status: "live",
 };
-const mockGetViewerDetails = jest.fn();
+const mockGetViewerDetails = vi.fn();
 
 describe("determineViewer()", () => {
   const fileAttachmentType = "file";

@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
@@ -59,7 +58,7 @@ describe("<PortletMyResources />", () => {
     // Check that all my resources types are displayed from mock data
     const allTypesArePresent = pipe(
       getMyResourceCategoriesTransformedResp,
-      A.every((type) => !!getByText(type.name!)),
+      A.every((type) => !!getByText(type.name)),
     );
 
     expect(allTypesArePresent).toBe(true);

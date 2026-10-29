@@ -69,7 +69,6 @@ import com.tle.web.template.Decorations.MenuMode;
 import com.tle.web.template.section.HeaderSection;
 import com.tle.web.template.section.HtmlStyleClass;
 import java.util.List;
-import java.util.Optional;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.logging.Log;
@@ -133,17 +132,9 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
   @Inject private AccessibilityModeService acMode;
   @Inject private PluginTracker<HtmlStyleClass> htmlCssClassTracker;
 
-  /**
-   * Checks whether the context attribute new UI has been disabled or if the URL contains
-   * "DISABLE_NEWUI". The "DISABLE_NEWUI" parameter serves as a temporary disable, specifically
-   * targeted for a single request, such as a request to download the theme package in the new UI.
-   */
+  /** Checks whether New UI rendering has been disabled in the target rendering event. */
   private boolean isNewUIDisabled(RenderEventContext context) {
-    return context.getBooleanAttribute(RenderNewTemplate.DisableNewUI())
-        || Optional.ofNullable(context.getParameterMap().get(RenderNewTemplate.DisableNewUI()))
-            .map(arr -> arr[0])
-            .map(Boolean::parseBoolean)
-            .orElse(false);
+    return context.getBooleanAttribute(RenderNewTemplate.DisableNewUI());
   }
 
   @Override

@@ -15,19 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// For a detailed explanation regarding each configuration property, visit:
-// https://jestjs.io/docs/en/configuration.html
+import { defineConfig } from 'vitest/config';
 
-module.exports = {
-  clearMocks: true,
-  coverageDirectory: 'coverage',
-  // Required (instead of plan 'ts-jest') to support axios-cookiejar-support and query-string.
-  preset: 'ts-jest/presets/js-with-babel',
-  testEnvironment: 'node',
-  transformIgnorePatterns: [
-    // Using the following negative look-ahead, we're requesting that the transforms only apply to `axios-cookiejar-support` and `query-string`.
-    // This was required because axios-cookiejar-support only supports ESM from v6, and query-string only supports ESM from v8.
-    'node_modules/(?!(axios-cookiejar-support|query-string))/',
-  ],
-  setupFiles: ['./jest.setup.ts'],
-};
+export default defineConfig({
+  test: {
+    // Provides `describe`, `it`, `expect` and `vi` without importing them, matching react-front-end.
+    globals: true,
+    environment: 'node',
+    include: ['test/**/*.test.ts'],
+    setupFiles: ['./vitest.setup.ts'],
+  },
+});

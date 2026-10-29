@@ -75,7 +75,7 @@ describe("simpleUnionTypeMatch", () => {
     1: () => "1",
   };
   const defaultValue = "default";
-  const buildDefault = jest.fn().mockReturnValue(defaultValue);
+  const buildDefault = vi.fn().mockReturnValue(defaultValue);
   const testMatch = simpleUnionMatch(cases, buildDefault);
 
   it("executes the function matching the provided literal type", () => {

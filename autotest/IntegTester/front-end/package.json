@@ -9,15 +9,15 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
-    "@mui/material": "9.4.0",
+    "@mui/material": "9.5.0",
     "axios": "1.20.0",
     "babel-polyfill": "6.26.0",
     "buffer": "6.0.3",
     "jss": "10.10.0",
     "md5": "2.3.0",
     "query-string": "9.5.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/md5": "2.3.6",
