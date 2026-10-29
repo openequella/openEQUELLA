@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { render } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import FavouriteItemDialog from "../../../../tsrc/search/components/FavouriteItemDialog";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
 
@@ -26,8 +25,8 @@ const { selectVersion, toThisVersion, versionOptions } =
 describe("<FavouriteItemDialog />", () => {
   const commonProps = {
     open: true,
-    closeDialog: jest.fn(),
-    updateFavouriteItem: jest.fn(),
+    closeDialog: vi.fn(),
+    updateFavouriteItem: vi.fn(),
   };
 
   it("shows a RadioGroup of two options for adding an Item that's on the latest version", () => {

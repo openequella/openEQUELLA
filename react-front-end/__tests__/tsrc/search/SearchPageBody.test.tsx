@@ -17,7 +17,6 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { act, render, type RenderResult, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
@@ -56,10 +55,10 @@ import {
   SORTORDER_SELECT_ID,
 } from "./SearchPageTestHelper";
 
-const remoteSearchesPromise = jest
+const remoteSearchesPromise = vi
   .spyOn(RemoteSearchModule, "getRemoteSearchesFromServer")
   .mockResolvedValue(getRemoteSearchesFromServerResult);
-const collectionPromise = jest
+const collectionPromise = vi
   .spyOn(CollectionsModule, "collectionListSummary")
   .mockResolvedValue(getCollectionMap);
 
@@ -67,7 +66,7 @@ const defaultSearchPageBodyProps: SearchPageBodyProps = {
   pathname: "/page/search",
 };
 
-const mockSearch = jest.fn();
+const mockSearch = vi.fn();
 const locationTracker = newLocationTracker();
 
 const {
@@ -76,7 +75,7 @@ const {
 } = languageStrings.searchpage;
 
 const advancedSearchFilter = {
-  onClick: jest.fn(),
+  onClick: vi.fn(),
   accent: false,
 };
 
@@ -107,7 +106,7 @@ describe("<SearchPageBody />", () => {
               mimeTypeFilters: [],
               advancedSearches: [],
             },
-            searchPageErrorHandler: jest.fn(),
+            searchPageErrorHandler: vi.fn(),
           }}
         >
           <ThemeProvider theme={createTheme()}>
@@ -204,7 +203,7 @@ describe("<SearchPageBody />", () => {
       sortOrder: "rank",
       externalMimeTypes: undefined,
     };
-    const callback = jest.fn();
+    const callback = vi.fn();
 
     const searchPageBodyProps: SearchPageBodyProps = {
       ...defaultSearchPageBodyProps,

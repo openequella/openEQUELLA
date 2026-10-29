@@ -42,7 +42,6 @@ import {
 import KeyResource from "../../../tsrc/hierarchy/components/KeyResource";
 import * as DrmModule from "../../../tsrc/modules/DrmModule";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import "@testing-library/jest-dom";
 
 const { removeKeyResource: removeKeyResourceText } = languageStrings.hierarchy;
 
@@ -69,10 +68,10 @@ const renderKeyResource = (
 };
 
 describe("<KeyResource/>", () => {
-  jest
-    .spyOn(DrmModule, "listDrmViolations")
-    .mockResolvedValue({ violation: DRM_VIOLATION });
-  jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+  vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+    violation: DRM_VIOLATION,
+  });
+  vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
   it("displays title if item has name", async () => {
     const { findByText } = renderKeyResource(normalKeyResource);

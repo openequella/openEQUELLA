@@ -5,12 +5,12 @@ import com.codeborne.selenide.Selenide.$
 import com.codeborne.selenide.Selectors.{byAttribute, byText}
 import com.tle.webtests.framework.Interactions.scrollToCentreAndClick
 import com.tle.webtests.framework.PageContext
-import equellatests.browserpage.NewTitledPage
+import equellatests.browserpage.TitledPage
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.{By, Keys, WebElement}
 
 case class LoginNoticeEditorPage(ctx: PageContext)
-    extends NewTitledPage("Login notice editor", "page/loginconfiguration") {
+    extends TitledPage("Login notice editor", "page/loginconfiguration") {
   private val SUCCESS_MSG  = "Saved successfully."
   private val IMAGE_NOTICE = "Image Test:"
 

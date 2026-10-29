@@ -65,15 +65,6 @@ public interface UserService extends UserDirectoryQueries {
   UserManagementSettings getPluginConfig(String settingsConfig);
 
   /**
-   * Same as {@link #getPluginConfig(String)}, but without the privilege check. Intended for
-   * internal read-only access to the configuration.
-   *
-   * @param settingsConfig The fully qualified class name of the plugin's settings class
-   * @return The plugin's configuration, or null if no matching plugin is found
-   */
-  UserManagementSettings getReadOnlyPluginConfig(String settingsConfig);
-
-  /**
    * Save the given user management plugin configuration. Requires the {@code EDIT_USER_MANAGEMENT}
    * privilege.
    *

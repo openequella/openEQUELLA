@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { render, waitFor } from "@testing-library/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
@@ -42,12 +41,12 @@ import { AppContext } from "../../../tsrc/mainui/App";
 import * as FavouriteModule from "../../../tsrc/modules/FavouriteModule";
 
 // Mock the Favourite Module functions used by PortletFavourites
-jest
-  .spyOn(FavouriteModule, "searchFavouriteItems")
-  .mockResolvedValue(getFavouriteResourcesResp);
-jest
-  .spyOn(FavouriteModule, "searchFavouriteSearches")
-  .mockResolvedValue(getFavouriteSearchesResp);
+vi.spyOn(FavouriteModule, "searchFavouriteItems").mockResolvedValue(
+  getFavouriteResourcesResp,
+);
+vi.spyOn(FavouriteModule, "searchFavouriteSearches").mockResolvedValue(
+  getFavouriteSearchesResp,
+);
 
 describe("<PortletContainer />", () => {
   /**

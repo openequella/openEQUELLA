@@ -3,7 +3,7 @@ lazy val CustomCompile = config("compile") extend Hibernate
 
 libraryDependencies := Seq(
   "org.hibernate"            % "hibernate-core"        % "5.6.15.Final",
-  "org.hibernate"            % "hibernate-validator"   % "6.2.5.Final",
+  "org.hibernate"            % "hibernate-validator"   % "6.2.6.Final",
   "javax.persistence"        % "javax.persistence-api" % "2.2",
   "com.thoughtworks.xstream" % "xstream-hibernate"     % xstreamVersion excludeAll ExclusionRule(
     organization = "org.hibernate"

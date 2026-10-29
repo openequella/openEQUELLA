@@ -37,7 +37,7 @@ describe("<GroupSearch/>", () => {
     renderResult: RenderResult,
     searchFor: string,
     selectEntityName: string,
-    onChange = jest.fn(),
+    onChange = vi.fn(),
   ) =>
     searchAndSelect(
       renderResult,
@@ -53,7 +53,7 @@ describe("<GroupSearch/>", () => {
     const selectGroup = findGroupFromMockData(queryName);
     // The expected result for the first arg of the first call of onChange function.
     const expectedSelections = new Set([selectGroup]);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     const renderResult = await renderGroupSearch({
       ...defaultGroupSearchProps,

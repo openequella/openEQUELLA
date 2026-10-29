@@ -39,15 +39,11 @@ import {
 } from "../../../tsrc/modules/SearchModule";
 import { expectRight } from "../FpTsMatchers";
 
-jest.mock("@openequella/rest-api-client");
-jest.mock("../../../tsrc/modules/SearchModule");
+vi.mock("@openequella/rest-api-client");
+vi.mock("../../../tsrc/modules/SearchModule");
 
-const mockListMimeTypes = OEQ.MimeType.listMimeTypes as jest.Mock<
-  Promise<OEQ.MimeType.MimeTypeEntry[]>
->;
-const mockSearchItems = searchItems as jest.Mock<
-  Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
->;
+const mockListMimeTypes = vi.mocked(OEQ.MimeType.listMimeTypes);
+const mockSearchItems = vi.mocked(searchItems);
 
 describe("buildGalleryEntry", () => {
   const itemUuid = "1eeb3df5-3809-4655-925b-24d994e42ff6";
@@ -231,7 +227,7 @@ describe("buildGallerySearchResultItem", () => {
     );
     const { mainEntry, additionalEntries } = expectRight(result)!;
     expect(mainEntry.directUrl).toBe(
-      // Based on the fact there is no base URL set in Jest tests
+      // Based on the fact there is no base URL set in tests
       "file/535e4e9b-4836-4011-8857-eb29260bf155/1/content.zip/images/ima_3166d0f.jpeg",
     );
     expect(additionalEntries).toHaveLength(2);
@@ -265,7 +261,7 @@ describe("buildGallerySearchResultItem", () => {
   });
 
   it("will log and prune any problematic 'additional' attachments", () => {
-    const consoleSpy = jest.spyOn(global.console, "warn");
+    const consoleSpy = vi.spyOn(global.console, "warn");
     const [a1, a2, a3] = searchItem.attachments!;
     // The second attachment would be the first 'additional' item - so let's mess with it
     a2.mimeType = undefined;
@@ -285,8 +281,6 @@ const expectValidGalleryResult = (
   expectLength: number,
   mimeTypesValidator: (s: string) => boolean,
 ) => {
-  // The below is validating a variable, not the length of an array
-  // eslint-disable-next-line jest/prefer-to-have-length
   expect(result.length).toEqual(expectLength);
   expect(result.results).toHaveLength(result.length);
 
@@ -324,7 +318,7 @@ describe("imageGallerySearch", () => {
     corruptResponse.results[2].attachments = undefined;
     mockSearchItems.mockResolvedValue(corruptResponse);
 
-    const consoleSpy = jest.spyOn(global.console, "error");
+    const consoleSpy = vi.spyOn(global.console, "error");
 
     const result = await imageGallerySearch(
       defaultSearchOptions,

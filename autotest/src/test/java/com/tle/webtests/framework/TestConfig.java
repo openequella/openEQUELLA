@@ -228,7 +228,7 @@ public class TestConfig {
   }
 
   public boolean isNewUI() {
-    return getBooleanProperty("tests.newui", false);
+    return getBooleanProperty("tests.newui", true);
   }
 
   public boolean getBooleanProperty(String property, boolean defaultValue) {

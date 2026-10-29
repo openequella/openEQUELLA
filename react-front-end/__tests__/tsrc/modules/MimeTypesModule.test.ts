@@ -24,14 +24,11 @@ import {
   splitMimeType,
 } from "../../../tsrc/modules/MimeTypesModule";
 
-jest.mock("@openequella/rest-api-client");
-const mockedGetViewersForMimeType = OEQ.MimeType
-  .getViewersForMimeType as jest.Mock<
-  Promise<OEQ.MimeType.MimeTypeViewerConfiguration>
->;
-const mockListMimeTypes = OEQ.MimeType.listMimeTypes as jest.Mock<
-  Promise<OEQ.MimeType.MimeTypeEntry[]>
->;
+vi.mock("@openequella/rest-api-client");
+const mockedGetViewersForMimeType = vi.mocked(
+  OEQ.MimeType.getViewersForMimeType,
+);
+const mockListMimeTypes = vi.mocked(OEQ.MimeType.listMimeTypes);
 
 describe("splitMimeTypes()", () => {
   it.each<[string, string, string]>([

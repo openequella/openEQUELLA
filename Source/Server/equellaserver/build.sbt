@@ -29,9 +29,9 @@ val jsoupVersion              = "1.23.2"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
-val tikaVersion               = "3.3.2"
-val luceneVersion             = "10.5.1"
-val nettyVersion              = "4.2.18.Final"
+val tikaVersion               = "3.3.3"
+val luceneVersion             = "10.5.2"
+val nettyVersion              = "4.2.19.Final"
 val rampartVersion            = "1.8.0"
 
 libraryDependencies ++= Seq(
@@ -50,13 +50,13 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
-  "com.auth0" % "java-jwt" % "4.6.1",
+  "com.auth0" % "java-jwt" % "4.6.2",
   "com.auth0" % "jwks-rsa" % "0.24.1"
 )
 
 // Libraries needed for GraphQL
 libraryDependencies ++= Seq(
-  "com.github.ghostdogpr" %% "caliban" % "3.1.5"
+  "com.github.ghostdogpr" %% "caliban" % "3.2.0"
 )
 
 // Jackson dependencies
@@ -83,10 +83,10 @@ libraryDependencies ++= Seq(
   "com.flickr4java"                % "flickr4java" % "3.0.11" excludeAll (
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
-  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.0",
+  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
   "com.google.api-client"         % "google-api-client"           % "2.9.1",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261001-2.0.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261012-2.0.0",
   "com.google.code.gson"          % "gson"                        % "2.14.0",
   "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
@@ -117,7 +117,7 @@ libraryDependencies ++= Seq(
   // Exclude slf4j due to issue: https://github.com/brettwooldridge/HikariCP/issues/1746
   "com.zaxxer" % "HikariCP" % "7.1.0" excludeAll ExclusionRule(organization = "org.slf4j"),
   "commons-beanutils"         % "commons-beanutils"     % "1.11.0",
-  "commons-codec"             % "commons-codec"         % "1.22.1",
+  "commons-codec"             % "commons-codec"         % "1.23.0",
   "commons-collections"       % "commons-collections"   % "3.2.2",
   "commons-configuration"     % "commons-configuration" % "1.10",
   "commons-daemon"            % "commons-daemon"        % "1.6.1",
@@ -254,8 +254,8 @@ libraryDependencies ++= Seq(
   "org.mozilla"                   % "rhino"                    % "1.9.1",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.197",
-  "com.fasterxml"                 % "classmate"                % "1.7.3",
+  "io.github.classgraph"          % "classgraph"               % "4.8.199",
+  "com.fasterxml"                 % "classmate"                % "1.8.0",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",
   "com.github.stephenc.jcip"      % "jcip-annotations"         % "1.0-1",

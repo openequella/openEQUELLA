@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { getByLabelText, render } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {
   getRootHierarchies,
   getHierarchyIdsWithKeyResource,

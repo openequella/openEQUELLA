@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";

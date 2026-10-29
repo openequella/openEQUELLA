@@ -1,5 +1,7 @@
 package equellatests.pages.search
 
+import com.codeborne.selenide.Selectors.byValue
+import com.tle.webtests.framework.Interactions.scrollToCentreAndClick
 import com.tle.webtests.framework.PageContext
 import com.tle.webtests.pageobject.generic.component.EquellaSelect
 import equellatests.browserpage.{TitledPage, WaitingBrowserPage}
@@ -41,7 +43,7 @@ case class ManageResourcesPage(ctx: PageContext)
   }
 
   def performOperation(): BulkOperationDialog = {
-    findElement(By.xpath("//input[@value = 'Perform an action']")).click()
+    scrollToCentreAndClick(byValue("Perform an action"))
     ManageResourcesBulkOps.get()
   }
 

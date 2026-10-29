@@ -41,7 +41,7 @@ const { customRoleLabel } = languageStrings.selectCustomRoleDialog;
 export const commonCustomRolesMappingControlProps: CustomRolesMappingControlProps =
   {
     initialMappings: new Map(),
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     searchRolesProvider: searchRoles,
     findRolesByIdsProvider: findRolesByIds,
   };
