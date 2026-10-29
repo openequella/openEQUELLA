@@ -116,7 +116,7 @@ object PluginRefactor {
           case pId :: mt =>
             checkIter(
               List(pId),
-              (deetMap(pId).importIds.toSet -- toCheck).toIterator,
+              (deetMap(pId).importIds.toSet -- toCheck).iterator,
               checked
             ) match {
               case Left(nextChecked) => topLevel(mt, nextChecked)

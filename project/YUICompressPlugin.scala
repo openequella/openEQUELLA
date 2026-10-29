@@ -26,7 +26,7 @@ object YUICompressPlugin extends AutoPlugin {
     def warning(s: String, s1: String, i: Int, s2: String, i1: Int): Unit = ???
   }
 
-  override def projectSettings: Seq[Def.Setting[_]] = Seq(
+  override def projectSettings: Seq[Def.Setting[?]] = Seq(
     (Compile / minify) := {
       val logger  = streams.value.log
       val baseDir = (Compile / resourceManaged).value
