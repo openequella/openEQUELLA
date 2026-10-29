@@ -1,5 +1,6 @@
 package com.tle.webtests.pageobject.searching;
 
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Selectors.withText;
 import static com.codeborne.selenide.Selenide.$;
 
@@ -59,7 +60,9 @@ public class NewUiItemListPage extends ItemListPage {
 
   @Override
   public boolean isResultsAvailable() {
-    return isResultsAvailable(true);
+    SelenideElement resultList = $(SEARCH_RESULT_LIST).should(exist);
+    $(SPINNER).shouldNot(exist);
+    return resultList.$(RESULT_ITEM).exists();
   }
 
   // The total is in the result list's header, "Search results (<count>)".
