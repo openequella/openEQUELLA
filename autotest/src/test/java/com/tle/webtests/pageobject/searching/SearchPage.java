@@ -1,7 +1,6 @@
 package com.tle.webtests.pageobject.searching;
 
 import static com.codeborne.selenide.Condition.exist;
-import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 
@@ -215,7 +214,7 @@ public class SearchPage
 
   public void saveSearch(String searchName) {
     newUi().addToFavouriteSearch(searchName);
-    $("#client-snackbar").shouldHave(text("Search added to favourites"));
+    newUi().verifySnackbarMessage("Search added to favourites");
   }
 
   // TODO: OEQ-3150 - Port SearchSettingsTest to the New UI share search button.
