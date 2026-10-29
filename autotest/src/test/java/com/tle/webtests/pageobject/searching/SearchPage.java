@@ -32,10 +32,6 @@ public class SearchPage
 
   private static final String COLLECTION_CHIP = "[id^='collectionChip-']";
 
-  @FindBy(id = "rrsa_b")
-  private WebElement searchOtherRepos;
-
-  private SearchTabsPage searchTabs;
   private NewUiQuerySection realQuerySection;
 
   @FindBy(xpath = "//button[normalize-space(text())='Select summary page']")
@@ -50,7 +46,6 @@ public class SearchPage
   public SearchPage(PageContext context) {
     super(context);
     setMustBeVisible(false);
-    searchTabs = new SearchTabsPage(context);
   }
 
   // searching.do is served by the New UI search page, so this page object drives it through the
@@ -74,10 +69,6 @@ public class SearchPage
 
   public NewUiQuerySection query() {
     return realQuerySection;
-  }
-
-  public SearchTabsPage getSearchTabs() {
-    return searchTabs;
   }
 
   // Legacy features whose callers drive legacy page objects that have no New UI version yet. They
