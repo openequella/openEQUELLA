@@ -143,20 +143,21 @@ export default defineConfig([
       "@typescript-eslint/prefer-optional-chain": "error",
     },
   },
-  // The New UI's tests run under Vitest.
+  // The New UI's tests and the legacy JavaScript tests run under Vitest.
   {
     files: [
       "react-front-end/__tests__/**/*.{ts,tsx}",
       "react-front-end/vitest.setup.ts",
+      "Source/Plugins/Core/com.equella.core/test/javascript/**/*.{js,ts}",
     ],
-    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` turns on `globals`, so
-    // tests use `describe`, `expect` and `vi` unimported.
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` file turn on
+    // `globals`, so tests use `describe`, `expect` and `vi` unimported.
     extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       "@typescript-eslint/no-non-null-assertion": "off",
-      // Disable this rule since we import a lot of variables and functions from mock file and pass it to the render function.
+      // Disable this rule since we import a lot of variables and functions from mock file.
       "vitest/no-mocks-import": "off",
       "vitest/expect-expect": [
         "warn",
@@ -179,27 +180,6 @@ export default defineConfig([
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       "@typescript-eslint/no-non-null-assertion": "off",
-    },
-  },
-  // The legacy JavaScript tests still run under Jest.
-  {
-    files: [
-      "Source/Plugins/Core/com.equella.core/test/javascript/**/*.{js,ts}",
-    ],
-    extends: compat.extends("plugin:jest/recommended", "plugin:jest/style"),
-    settings: {
-      jest: {
-        version: 29,
-      },
-    },
-    rules: {
-      "jest/no-mocks-import": "off",
-      "jest/expect-expect": [
-        "warn",
-        {
-          assertFunctionNames: ["expect*"],
-        },
-      ],
     },
   },
   {
