@@ -39,8 +39,7 @@ public class NewUiItemSearchResult extends ItemSearchResult {
    *
    * <p>The New UI only supports selecting a result in a selection session, with its "Select summary
    * page" button. It has no plain "Select" button on a result, and no way to unselect one from the
-   * results. Once the button is clicked, the count of selected resources in the page's selection
-   * summary changes, which shows the selection has been made.
+   * results.
    *
    * @param checked true to select the result, false to unselect it
    * @param selection true to use the "Select summary page" button of a selection session, false to
@@ -49,15 +48,33 @@ public class NewUiItemSearchResult extends ItemSearchResult {
    */
   @Override
   public void setChecked(boolean checked, boolean selection) {
+    checkSelectionSupported(checked, selection);
+
+    String countBefore = selectedResourcesCount().getText();
+    clickSelectSummaryPageButton();
+    waitForSelectedResourcesCountToChange(countBefore);
+  }
+
+  private static void checkSelectionSupported(boolean checked, boolean selection) {
     if (!checked || !selection) {
       throw new UnsupportedOperationException(
           "Only selecting a result with its 'Select summary page' button is supported on the"
               + " New UI search page");
     }
-    SelenideElement selectedCount = $(SELECTED_RESOURCES_COUNT);
-    String before = selectedCount.getText();
+  }
+
+  private static SelenideElement selectedResourcesCount() {
+    return $(SELECTED_RESOURCES_COUNT);
+  }
+
+  private void clickSelectSummaryPageButton() {
     $(resultDiv).$(SELECT_SUMMARY_PAGE_BUTTON).click();
-    selectedCount.shouldNotHave(exactText(before));
+  }
+
+  // A change in the count of selected resources in the page's selection summary shows the
+  // selection has been made.
+  private static void waitForSelectedResourcesCountToChange(String countBefore) {
+    selectedResourcesCount().shouldNotHave(exactText(countBefore));
   }
 
   // The status is the first entry in the result's metadata row, such as "Live" or "Moderating".
