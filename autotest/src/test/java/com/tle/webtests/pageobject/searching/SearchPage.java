@@ -3,6 +3,7 @@ package com.tle.webtests.pageobject.searching;
 import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
+import static io.github.openequella.Locators.byAriaLabel;
 
 import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.EBy;
@@ -47,6 +48,22 @@ public class SearchPage
     setMustBeVisible(false);
   }
 
+  public static SummaryPage searchAndView(PageContext context, String itemFullName) {
+    return new SearchPage(context)
+        .load()
+        .search('"' + itemFullName + '"')
+        .viewFromTitle(itemFullName);
+  }
+
+  public static ItemListPage searchExact(PageContext context, String itemFullName) {
+    return new SearchPage(context).load().search('"' + itemFullName + '"');
+  }
+
+  @Override
+  protected void loadUrl() {
+    driver.get(context.getBaseUrl() + "searching.do");
+  }
+
   // searching.do is served by the New UI search page, so this page object drives it through the
   // New UI search bar and result list. The page is only loaded once its initial search has filled
   // the result list, with results or a "No results found" entry, as anything done before then is
@@ -62,50 +79,23 @@ public class SearchPage
     return realQuerySection;
   }
 
-  public boolean isSelectButtonExist() {
-    return isVisible(selectSummaryPageButton);
+  @Override
+  public ItemListPage resultsPageObject() {
+    return new NewUiItemListPage(context);
   }
 
   public NewUiQuerySection query() {
     return realQuerySection;
   }
 
-  // Legacy features whose callers drive legacy page objects that have no New UI version yet. They
-  // fail fast, rather than time out looking for elements that no longer exist.
-  private static UnsupportedOperationException notMapped(String feature) {
-    return new UnsupportedOperationException(
-        feature + " is not mapped to the New UI search page, see OEQ-3150");
-  }
-
-  // TODO: OEQ-3150 - The New UI has no screen options; port SearchSettingsTest without them.
-  @Override
-  public SearchScreenOptions openScreenOptions() {
-    throw notMapped("Screen options");
-  }
-
-  @Override
-  public void checkLoaded() throws Error {
-    super.checkLoaded();
-  }
-
-  @Override
-  protected void loadUrl() {
-    driver.get(context.getBaseUrl() + "searching.do");
-  }
-
   public ItemListPage search() {
     return querySection.search(resultsPageObject.getUpdateWaiter());
-  }
-
-  // The legacy non-live option maps to the New UI status selector: "All" includes non-live items.
-  public SearchPage setIncludeNonLive(boolean b) {
-    return inRefineControl("StatusSelector", status -> runSearch(() -> newUi().selectStatus(b)));
   }
 
   // The legacy sort values are the New UI sort order values.
   @Override
   public SearchPage setSort(String sort) {
-    return runSearch(
+    return waitForResultsAfter(
         () -> {
           $(SORT_ORDER_SELECT).click();
           selectOption(sort).click();
@@ -115,6 +105,14 @@ public class SearchPage
   @Override
   public boolean ensureSortSelected(String sortOption) {
     return sortOption.equalsIgnoreCase($(SORT_ORDER_SELECT + " ~ input").getValue());
+  }
+
+  public SearchPage setPerPage(PerPage perPage) {
+    return waitForResultsAfter(
+        () -> {
+          $(ITEMS_PER_PAGE_SELECT).click();
+          selectOption(perPage.itemsPerPage).click();
+        });
   }
 
   /**
@@ -136,22 +134,18 @@ public class SearchPage
       return this;
     }
     // The checkbox is a transparent overlay, so click its label.
-    return runSearch(() -> wildcardMode.closest("label").click());
+    return waitForResultsAfter(() -> wildcardMode.closest("label").click());
   }
 
-  public SearchPage setPerPage(PerPage perPage) {
-    return runSearch(
-        () -> {
-          $(ITEMS_PER_PAGE_SELECT).click();
-          selectOption(perPage.itemsPerPage).click();
-        });
+  // The legacy non-live option maps to the New UI status selector: "All" includes non-live items.
+  public SearchPage setIncludeNonLive(boolean includeNonLive) {
+    return refineResults(RefineControl.STATUS, () -> newUi().selectStatus(includeNonLive));
   }
 
   public void setWithinCollection(String collection) {
     clearCollections();
     if (!WITHIN_ALL.equals(collection)) {
-      withRefineControl(
-          "CollectionSelector", selector -> runSearch(() -> newUi().selectCollection(collection)));
+      refineResults(RefineControl.COLLECTION, () -> newUi().selectCollection(collection));
     }
   }
 
@@ -160,44 +154,48 @@ public class SearchPage
     clearCollections();
   }
 
-  // The selector's Clear button removes every collection with a single search. It only shows while
-  // the selector is focused or hovered, and hovering does not work on every browser, so its text
-  // field is clicked to focus it.
-  private void clearCollections() {
-    withRefineControl(
-        "CollectionSelector",
-        selector -> {
-          if (selector.$$(COLLECTION_CHIP).isEmpty()) {
-            return;
-          }
-          SelenideElement input = selector.$("input");
-          runSearch(
-              () -> {
-                input.click();
-                selector.$("button[aria-label='Clear']").click();
-                // Clicking the field also opened its list of collections, which stays open after
-                // Clear and covers the controls below it, so later clicks on them would land on the
-                // list. Tabbing out of the field closes it.
-                input.pressTab();
-              });
-        });
+  public String getSelectedWithin() {
+    List<String> collections =
+        inRefineControl(RefineControl.COLLECTION, selector -> selector.$$(COLLECTION_CHIP).texts());
+    return collections.isEmpty() ? WITHIN_ALL : String.join(", ", collections);
   }
 
-  // TODO: OEQ-3150 - Port the callers to NewAdvancedSearchPage, or drop those that
-  // AdvancedSearchPageTest already covers.
-  public PowerSearchPage setWithinPowerSearch(String powersearch) {
-    throw notMapped("Power search");
+  public void setOwnerFilter(String owner) {
+    refineResults(RefineControl.OWNER, () -> newUi().selectOwner(owner));
+  }
+
+  public void clearOwnerFilter() {
+    Consumer<SelenideElement> clearOwner =
+        selector ->
+            waitForResultsAfter(() -> selector.$(byAriaLabel("Clear owner selector")).click());
+    withRefineControl(RefineControl.OWNER, clearOwner);
+  }
+
+  // The New UI owner selector shows the selected owner's username.
+  public boolean isOwnerSelected(String owner) {
+    return inRefineControl(RefineControl.OWNER, selector -> selector.getText().contains(owner));
+  }
+
+  public String totalItemFound() {
+    return String.valueOf(resultsPageObject.getTotalAvailable());
   }
 
   public boolean isImagesLinkAvailable() {
     return inRefineControl(
-        "DisplayModeSelector", modes -> modes.$("button[aria-label='Image gallery']").exists());
+        RefineControl.DISPLAY_MODE, modes -> modes.$(byAriaLabel("Image gallery")).exists());
   }
 
-  public String getSelectedWithin() {
-    List<String> collections =
-        inRefineControl("CollectionSelector", selector -> selector.$$(COLLECTION_CHIP).texts());
-    return collections.isEmpty() ? WITHIN_ALL : String.join(", ", collections);
+  public boolean isSelectButtonExist() {
+    return isVisible(selectSummaryPageButton);
+  }
+
+  public void saveSearch(String searchName) {
+    newUi().addToFavouriteSearch(searchName);
+    newUi().verifySnackbarMessage("Search added to favourites");
+  }
+
+  public boolean hasFavouriteSearchOption() {
+    return $(byAriaLabel("Add search to favourites")).exists();
   }
 
   public SearchPage saveSearchToFavourites(String searchName) {
@@ -215,45 +213,20 @@ public class SearchPage
     return shareUrl;
   }
 
-  public void saveSearch(String searchName) {
-    newUi().addToFavouriteSearch(searchName);
-    newUi().verifySnackbarMessage("Search added to favourites");
-  }
-
-  // TODO: OEQ-3150 - Port SearchSettingsTest to the New UI share search button.
-  public ShareSearchQuerySection shareSearch() {
-    throw notMapped("The share search section");
-  }
-
   public RemoteRepoPage searchOtherRepositories() {
     return new RemoteRepoPage(context).load();
   }
 
-  public static SummaryPage searchAndView(PageContext context, String itemFullName) {
-    return new SearchPage(context)
-        .load()
-        .search('"' + itemFullName + '"')
-        .viewFromTitle(itemFullName);
+  // TODO: OEQ-3150 - The New UI has no screen options; port SearchSettingsTest without them.
+  @Override
+  public SearchScreenOptions openScreenOptions() {
+    throw notMapped("Screen options");
   }
 
-  public static ItemListPage searchExact(PageContext context, String itemFullName) {
-    return new SearchPage(context).load().search('"' + itemFullName + '"');
-  }
-
-  public void setOwnerFilter(String owner) {
-    withRefineControl("OwnerSelector", selector -> runSearch(() -> newUi().selectOwner(owner)));
-  }
-
-  public void clearOwnerFilter() {
-    withRefineControl(
-        "OwnerSelector",
-        selector ->
-            runSearch(() -> selector.$("button[aria-label='Clear owner selector']").click()));
-  }
-
-  // The New UI owner selector shows the selected owner's username.
-  public boolean isOwnerSelected(String owner) {
-    return inRefineControl("OwnerSelector", selector -> selector.getText().contains(owner));
+  // TODO: OEQ-3150 - Port the callers to NewAdvancedSearchPage, or drop those that
+  // AdvancedSearchPageTest already covers.
+  public PowerSearchPage setWithinPowerSearch(String powersearch) {
+    throw notMapped("Power search");
   }
 
   // TODO: OEQ-3150 - Only PowerSearchTest uses this; remove it with that test.
@@ -266,17 +239,9 @@ public class SearchPage
     throw notMapped("The clear query button");
   }
 
-  @Override
-  public ItemListPage resultsPageObject() {
-    return new NewUiItemListPage(context);
-  }
-
-  public boolean hasFavouriteSearchOption() {
-    return $("button[aria-label='Add search to favourites']").exists();
-  }
-
-  public String totalItemFound() {
-    return String.valueOf(resultsPageObject.getTotalAvailable());
+  // TODO: OEQ-3150 - Port SearchSettingsTest to the New UI share search button.
+  public ShareSearchQuerySection shareSearch() {
+    throw notMapped("The share search section");
   }
 
   // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
@@ -289,9 +254,11 @@ public class SearchPage
     throw notMapped("The result type selector");
   }
 
-  // An option in the open menu of a New UI select, such as the sort order or items per page.
-  private SelenideElement selectOption(Object value) {
-    return $("[role=listbox]").$("li[data-value='" + value + "']");
+  // Legacy features whose callers drive legacy page objects that have no New UI version yet. They
+  // fail fast, rather than time out looking for elements that no longer exist.
+  private static UnsupportedOperationException notMapped(String feature) {
+    return new UnsupportedOperationException(
+        feature + " is not mapped to the New UI search page, see OEQ-3150");
   }
 
   // Legacy controls that have a New UI equivalent are driven through the New UI page object.
@@ -299,12 +266,32 @@ public class SearchPage
     return new NewSearchPage(context);
   }
 
+  // An option in the open menu of a New UI select, such as the sort order or items per page.
+  private SelenideElement selectOption(Object value) {
+    return $("[role=listbox]").$("li[data-value='" + value + "']");
+  }
+
+  // Runs an action that updates the search results, such as changing a filter, and waits for the
+  // results it brings.
+  private SearchPage waitForResultsAfter(Runnable action) {
+    action.run();
+
+    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
+    return waitForResultsReload(waiter);
+  }
+
+  // Changes a Refine panel control with an action that updates the search results, and waits for
+  // them.
+  private SearchPage refineResults(RefineControl control, Runnable action) {
+    return inRefineControl(control, element -> waitForResultsAfter(action));
+  }
+
   // Uses a Refine panel control, opening the panel first if it is in a drawer, and closing the
   // drawer again afterwards.
-  private <T> T inRefineControl(String id, Function<SelenideElement, T> use) {
+  private <T> T inRefineControl(RefineControl control, Function<SelenideElement, T> action) {
     boolean drawerOpened = openRefinePanel();
     try {
-      return use.apply(refineControl(id));
+      return action.apply(refineControl(control));
     } finally {
       if (drawerOpened) {
         closeRefineDrawer();
@@ -313,18 +300,13 @@ public class SearchPage
   }
 
   // inRefineControl for an action with no result.
-  private void withRefineControl(String id, Consumer<SelenideElement> use) {
+  private void withRefineControl(RefineControl control, Consumer<SelenideElement> action) {
     inRefineControl(
-        id,
-        control -> {
-          use.accept(control);
+        control,
+        element -> {
+          action.accept(element);
           return null;
         });
-  }
-
-  // The panel's "Show more" button, which is only in the page while the panel is.
-  private SelenideElement refinePanelExpandButton() {
-    return $("#collapsibleRefinePanelButton");
   }
 
   // The Refine panel sits beside the results on a wide page, but on a narrow one it is in a drawer
@@ -333,33 +315,54 @@ public class SearchPage
     if (refinePanelExpandButton().exists()) {
       return false;
     }
-    $("button[aria-label='Refine search']").click();
+    $(byAriaLabel("Refine search")).click();
     return true;
   }
 
   // Some controls start in the panel's collapsed part, and its button toggles, so it is only
   // clicked while the control is hidden.
-  private SelenideElement refineControl(String id) {
-    SelenideElement control = $("#RefineSearchPanel-" + id);
-    if (!control.isDisplayed()) {
+  private SelenideElement refineControl(RefineControl control) {
+    SelenideElement element = $("#RefineSearchPanel-" + control.id);
+    if (!element.isDisplayed()) {
       refinePanelExpandButton().click();
     }
-    return control.shouldBe(visible);
+    return element.shouldBe(visible);
+  }
+
+  // The panel's "Show more" button, which is only in the page while the panel is.
+  private SelenideElement refinePanelExpandButton() {
+    return $("#collapsibleRefinePanelButton");
   }
 
   // The drawer's backdrop covers the page, so it is closed after use. It stays in the page while it
   // slides away, so wait for it to go.
   private void closeRefineDrawer() {
     SelenideElement expandButton = refinePanelExpandButton();
-    expandButton.closest("[role=presentation]").$("button[aria-label='Close']").click();
+    expandButton.closest("[role=presentation]").$(byAriaLabel("Close")).click();
     expandButton.shouldNot(exist);
   }
 
-  // Runs an action that starts a search, then waits for its results.
-  private SearchPage runSearch(Runnable action) {
-    WaitingPageObject<ItemListPage> waiter = resultsPageObject.getUpdateWaiter();
-    action.run();
-    return waitForResultsReload(waiter);
+  private void clearCollections() {
+    withRefineControl(RefineControl.COLLECTION, this::pressClearButton);
+  }
+
+  // The collection selector's Clear button removes every collection with a single search. It only
+  // shows while collections are selected and the selector is focused or hovered. Hovering does not
+  // work on every browser, so the selector's text field is clicked to focus it.
+  private void pressClearButton(SelenideElement collectionSelector) {
+    if (collectionSelector.$$(COLLECTION_CHIP).isEmpty()) {
+      return;
+    }
+    SelenideElement input = collectionSelector.$("input");
+    waitForResultsAfter(
+        () -> {
+          input.click();
+          collectionSelector.$(byAriaLabel("Clear")).click();
+          // Clicking the field also opened its list of collections, which stays open after Clear
+          // and covers the controls below it, so later clicks on them would land on the list.
+          // Tabbing out of the field closes it.
+          input.pressTab();
+        });
   }
 
   /** The New UI's items per page options that the tests use. */
@@ -371,6 +374,20 @@ public class SearchPage
 
     PerPage(int itemsPerPage) {
       this.itemsPerPage = itemsPerPage;
+    }
+  }
+
+  /** The Refine panel controls this page uses, by the suffix of their RefineSearchPanel- id. */
+  private enum RefineControl {
+    STATUS("StatusSelector"),
+    COLLECTION("CollectionSelector"),
+    OWNER("OwnerSelector"),
+    DISPLAY_MODE("DisplayModeSelector");
+
+    private final String id;
+
+    RefineControl(String id) {
+      this.id = id;
     }
   }
 }
