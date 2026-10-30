@@ -49,10 +49,7 @@ public class SearchPage
   }
 
   public static SummaryPage searchAndView(PageContext context, String itemFullName) {
-    return new SearchPage(context)
-        .load()
-        .search('"' + itemFullName + '"')
-        .viewFromTitle(itemFullName);
+    return searchExact(context, itemFullName).viewFromTitle(itemFullName);
   }
 
   public static ItemListPage searchExact(PageContext context, String itemFullName) {
@@ -61,13 +58,12 @@ public class SearchPage
 
   @Override
   protected void loadUrl() {
-    driver.get(context.getBaseUrl() + "searching.do");
+    driver.get(context.getBaseUrl() + NewSearchPage.Path());
   }
 
-  // searching.do is served by the New UI search page, so this page object drives it through the
-  // New UI search bar and result list. The page is only loaded once its initial search has filled
-  // the result list, with results or a "No results found" entry, as anything done before then is
-  // overwritten by that search.
+  // This page object drives the New UI search page through its search bar and result list. The
+  // page is only loaded once its initial search has filled the result list, with results or a
+  // "No results found" entry, as anything done before then is overwritten by that search.
   @Override
   protected WebElement findLoadedElement() {
     return $(NewUiItemListPage.SEARCH_RESULT_LIST + " > *").toWebElement();

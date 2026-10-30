@@ -28,6 +28,12 @@ class NewSearchPage(context: PageContext) extends AbstractSearchPage[NewSearchPa
   loadedBy = By.xpath(s"//h5[text()='$TITLE']")
 
   override protected def loadUrl(): Unit = {
-    driver.get(context.getBaseUrl + "page/search")
+    driver.get(context.getBaseUrl + NewSearchPage.Path)
   }
+}
+
+object NewSearchPage {
+
+  /** The path of the New UI search page, relative to the institution URL. */
+  final val Path = "page/search"
 }
