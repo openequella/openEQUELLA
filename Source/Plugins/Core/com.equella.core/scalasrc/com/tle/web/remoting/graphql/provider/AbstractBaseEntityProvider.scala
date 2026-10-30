@@ -135,4 +135,41 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     LOGGER.debug(s"Importing $entityName from base64 zip")
     importBaseEntity(entityName, zipBase64, service.importEntity)(toGraphQL)
   }
+
+  /** Delete an entity, with consideration to references controllable by the checkReferences
+    * argument.
+    *
+    * @param id
+    *   the ID of the entity to delete.
+    * @param checkReferences
+    *   if true, the deletion will only proceed if there are no references to the entity, failing
+    *   with `IN_USE` otherwise; if false, the entity will be deleted regardless of references (use
+    *   with caution).
+    * @return
+    *   Either a ProviderError if the operation fails - `NOT_FOUND` if no entity of this type has
+    *   that ID in the current institution - or Unit on success.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
+  def delete(id: Long, checkReferences: Boolean = true): Either[ProviderError, Unit] = {
+    LOGGER.debug(s"Deleting $entityName with ID $id, checkReferences: $checkReferences")
+    ProviderError.Try(s"Failed to delete $entityName with ID $id: ") {
+      service.delete(id, checkReferences)
+    }
+  }
+
+  /** Clone an entity, creating a copy with a new ID.
+    *
+    * @param id
+    *   the ID of the entity to clone.
+    * @return
+    *   Either a ProviderError if the operation fails, or a BaseEntityReference to the cloned entity
+    *   on success.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.CREATE_VIRTUAL_BASE)
+  def clone(id: Long): Either[ProviderError, BaseEntityReference] = {
+    LOGGER.debug(s"Cloning $entityName with ID $id")
+    ProviderError.Try(s"Failed to clone $entityName with ID $id: ") {
+      BaseEntityReference(service.clone(id))
+    }
+  }
 }

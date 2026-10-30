@@ -20,6 +20,7 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntitySecurityView, LanguageBundleView}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   assertAccessDeniedError,
@@ -27,17 +28,12 @@ import io.github.openequella.graphql.test.TestHelper.{
   getIfPresent,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  CrossInstitutionBehaviourConfig,
+  CrossInstitutionTestBehaviours
+}
 
-class BaseEntityApiTest
-    extends AnyFunSpec
-    with CrossInstitutionTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class BaseEntityApiTest extends GraphQLApiSpec with CrossInstitutionTestBehaviours {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
@@ -90,8 +86,8 @@ class BaseEntityApiTest
 
     // This query requires no privilege beyond being logged in, so without institution filtering any
     // user of any institution could enumerate IDs and harvest every entity name in the installation.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[LanguageBundleView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[LanguageBundleView](
         entityName = "base entity's name",
         entityId = () => anEntityIdWithAName,
         lookup = (id, session) => BaseEntityApi.getNameById(id)(session),
@@ -165,8 +161,8 @@ class BaseEntityApiTest
 
     // Already institution filtered when this query was added - here as a regression guard. Sourced
     // from an entity which has entries, so a leak would show as data rather than an empty success.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[BaseEntitySecurityView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[BaseEntitySecurityView](
         entityName = "base entity's security details",
         entityId = () =>
           securityOfFirst(collectionIds)(_.targetList.nonEmpty)

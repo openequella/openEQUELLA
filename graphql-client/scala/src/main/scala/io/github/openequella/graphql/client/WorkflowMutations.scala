@@ -23,6 +23,27 @@ import caliban.client._
 
 object WorkflowMutations {
 
+  /** Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND
+    * if no workflow has that ID, or IN_USE if it is referenced and references are checked.
+    */
+  def delete(id: Long, checkReferences: scala.Option[Boolean] = None)(implicit
+      encoder0: ArgEncoder[Long],
+      encoder1: ArgEncoder[scala.Option[Boolean]]
+  ): SelectionBuilder[WorkflowMutations, scala.Option[Unit]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "delete",
+      OptionOf(Scalar()),
+      arguments =
+        List(Argument("id", id, "Long!"), Argument("checkReferences", checkReferences, "Boolean"))
+    )
+
+  /** Clone a workflow - creating a copy of the workflow with a new ID.
+    */
+  def clone$[A](id: Long)(innerSelection: SelectionBuilder[BaseEntityReference, A])(implicit
+      encoder0: ArgEncoder[Long]
+  ): SelectionBuilder[WorkflowMutations, scala.Option[A]] = _root_.caliban.client.SelectionBuilder
+    .Field("clone", OptionOf(Obj(innerSelection)), arguments = List(Argument("id", id, "Long!")))
+
   /** Import a workflow from a base64-encoded zip file.
     */
   def `import`[A](zipBase64: String)(

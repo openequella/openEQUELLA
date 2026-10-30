@@ -19,32 +19,79 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.WorkflowEditView
-import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowEditView}
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
+  aReferencedEntityId,
+  aStableEntity,
+  withClonedEntity
+}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityMutationBehaviours,
+  CloneBehaviourConfig,
+  DeleteBehaviourConfig,
+  ImportBehaviourConfig
+}
 
 /** Tests for the mutation operations in the WorkflowApi.
   */
-class WorkflowApiMutationsTest
-    extends AnyFunSpec
-    with ImportTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues {
+class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
+  /** A workflow imported with the institution, which the concurrently running suites will not
+    * delete.
+    */
+  private def aWorkflow: BaseEntityReferenceView =
+    aStableEntity("workflows")(WorkflowApi.listWorkflows _)
+
+  /** The ID of a workflow which is referenced by a collection, if the institution has one. */
+  private def aReferencedWorkflowId: Option[Long] =
+    aReferencedEntityId("collection")(
+      CollectionDefinitionApi.listCollections _,
+      CollectionDefinitionApi.getById(_)
+    )(_.workflowId)
+
+  /** Clones a workflow for the test body to work with, deleting the clone afterwards if the test
+    * has not already done so.
+    */
+  private def withClonedWorkflow(test: BaseEntityReferenceView => Unit): Unit =
+    withClonedEntity(aWorkflow.id, WorkflowApi.clone(_), WorkflowApi.delete(_))(test)
+
   describe("importWorkflow") {
-    importBehavior(
-      ImportBehaviorConfig[WorkflowEditView](
+    importBehaviour(
+      ImportBehaviourConfig[WorkflowEditView](
         entityName = "workflow",
-        getFirstEntityFn = () => aStableEntity("workflows")(WorkflowApi.listWorkflows _),
+        getFirstEntityFn = () => aWorkflow,
         exportFn = WorkflowApi.exportWorkflow(_)(_),
         importFn = WorkflowApi.importWorkflow(_)(_),
         importedUuid = _.workflow.details.uuid,
         importedStagingId = _.stagingId
+      )
+    )
+  }
+
+  describe("delete/deleteWithReferenceCheck") {
+    deleteBehaviour(
+      DeleteBehaviourConfig(
+        entityName = "workflow",
+        withEntityToDelete = withClonedWorkflow,
+        referencedEntityIdFn = () => aReferencedWorkflowId,
+        getByIdFn = WorkflowApi.getById(_)(_),
+        deleteFn = WorkflowApi.delete(_)(_),
+        deleteWithReferenceCheckFn = WorkflowApi.deleteWithReferenceCheck(_)(_)
+      )
+    )
+  }
+
+  describe("clone") {
+    cloneBehaviour(
+      CloneBehaviourConfig(
+        entityName = "workflow",
+        getFirstEntityFn = () => aWorkflow,
+        getDetailsFn = WorkflowApi.getById(_)(_).map(_.details),
+        cloneFn = WorkflowApi.clone(_)(_),
+        deleteFn = WorkflowApi.delete(_)(_)
       )
     )
   }
