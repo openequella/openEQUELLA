@@ -16,17 +16,16 @@
  * limitations under the License.
  */
 
-package io.github.openequella.graphql.api
+package io.github.openequella.graphql.test.behaviours
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.ApiError
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.sessionInOtherInstitution
-import org.scalatest.GivenWhenThen
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
 
-/** Configuration for the [[CrossInstitutionTestBehaviours#crossInstitutionBehavior]] shared test.
+/** Configuration for the [[CrossInstitutionTestBehaviours#crossInstitutionBehaviour]] shared test.
   *
-  * Groups parameters that would otherwise make `crossInstitutionBehavior` violate the Clean Code
+  * Groups parameters that would otherwise make `crossInstitutionBehaviour` violate the Clean Code
   * guideline of keeping function argument lists short.
   *
   * @param entityName
@@ -45,7 +44,7 @@ import org.scalatest.matchers.should.Matchers
   *   What "found nothing" means for this operation - a not-found error for a by-key lookup, or an
   *   empty collection for a listing.
   */
-case class CrossInstitutionBehaviorConfig[T](
+case class CrossInstitutionBehaviourConfig[T](
     entityName: String,
     entityId: () => Long,
     lookup: (Long, ClientConfiguration) => Either[List[ApiError], T],
@@ -74,8 +73,8 @@ case class CrossInstitutionBehaviorConfig[T](
   * ===Usage example===
   * {{{
   * describe("getById") {
-  *   crossInstitutionBehavior(
-  *     CrossInstitutionBehaviorConfig[MyEntityView](
+  *   crossInstitutionBehaviour(
+  *     CrossInstitutionBehaviourConfig[MyEntityView](
   *       entityName = "my entity",
   *       entityId = () => aStableEntityId,
   *       lookup = (id, session) => MyApi.getById(id)(session),
@@ -87,7 +86,7 @@ case class CrossInstitutionBehaviorConfig[T](
   * }}}
   */
 trait CrossInstitutionTestBehaviours {
-  self: AnyFunSpec with Matchers with GivenWhenThen =>
+  self: GraphQLApiSpec =>
 
   /** Registers an `it` block asserting that the operation finds nothing when called from another
     * institution, and still finds the entity when called from its own.
@@ -97,8 +96,8 @@ trait CrossInstitutionTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] for the institution under test.
     */
-  def crossInstitutionBehavior[T](
-      config: CrossInstitutionBehaviorConfig[T]
+  def crossInstitutionBehaviour[T](
+      config: CrossInstitutionBehaviourConfig[T]
   )(implicit cfg: ClientConfiguration): Unit =
     it(s"does not expose a ${config.entityName} to a caller in another institution") {
       Given(s"the ID of a ${config.entityName} of this institution")

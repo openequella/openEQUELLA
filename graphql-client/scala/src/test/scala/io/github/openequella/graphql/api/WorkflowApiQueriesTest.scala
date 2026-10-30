@@ -21,21 +21,17 @@ package io.github.openequella.graphql.api
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowView}
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper._
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig
+}
 
 /** Tests for the query operations in the WorkflowApi.
   */
-class WorkflowApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class WorkflowApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   private def aWorkflow: BaseEntityReferenceView =
@@ -115,8 +111,8 @@ class WorkflowApiQueriesTest
       assertAccessDeniedError(WorkflowApi.getById(1)(_))
     }
 
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[WorkflowView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[WorkflowView](
         entityName = "workflow",
         entityId = () => aWorkflow.id,
         lookup = (id, session) => WorkflowApi.getById(id)(session),
@@ -127,8 +123,8 @@ class WorkflowApiQueriesTest
   }
 
   describe("exportWorkflow") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "workflow",
         getFirstIdFn = () => aWorkflow.id,
         exportFn = WorkflowApi.exportWorkflow(_)(_),

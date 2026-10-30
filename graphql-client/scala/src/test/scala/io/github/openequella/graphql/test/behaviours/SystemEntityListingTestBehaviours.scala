@@ -16,14 +16,13 @@
  * limitations under the License.
  */
 
-package io.github.openequella.graphql.api
+package io.github.openequella.graphql.test.behaviours
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.ApiError
 import io.github.openequella.graphql.api.views.BaseEntityReferenceView
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.assertAccessDeniedError
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
 
 /** Configuration for the shared tests in [[SystemEntityListingTestBehaviours]].
   *
@@ -38,7 +37,7 @@ import org.scalatest.{EitherValues, GivenWhenThen}
   *   The listing which includes them, taking the session to run it against. Called both as the
   *   authenticated user and, for the access check, as an unauthenticated one.
   */
-case class SystemEntityListingBehaviorConfig(
+case class SystemEntityListingBehaviourConfig(
     entityName: String,
     systemEntityUuid: String,
     listFn: ClientConfiguration => Either[List[ApiError], List[BaseEntityReferenceView]],
@@ -52,14 +51,14 @@ case class SystemEntityListingBehaviorConfig(
   *
   * The two halves are registered separately so that each sits under the `describe` block for the
   * method it exercises. Together they pin down the distinction between the two listings - in
-  * particular [[systemEntityExcludedBehavior]], without which both halves would pass whether or not
-  * the flag is honoured at all.
+  * particular [[systemEntityExcludedBehaviour]], without which both halves would pass whether or
+  * not the flag is honoured at all.
   *
   * ===Usage example===
   * {{{
-  * private val systemListingConfig = SystemEntityListingBehaviorConfig(...)
+  * private val systemListingConfig = SystemEntityListingBehaviourConfig(...)
   *
-  * private val systemListingConfig = SystemEntityListingBehaviorConfig(
+  * private val systemListingConfig = SystemEntityListingBehaviourConfig(
   *   entityName = "my entity",
   *   systemEntityUuid = MY_ENTITY_SYSTEM_UUID,
   *   listFn = MyApi.listEntities()(_),
@@ -67,16 +66,16 @@ case class SystemEntityListingBehaviorConfig(
   * )
   *
   * describe("listEntities") {
-  *   systemEntityExcludedBehavior(systemListingConfig)
+  *   systemEntityExcludedBehaviour(systemListingConfig)
   * }
   *
   * describe("listEntitiesIncludingSystem") {
-  *   systemEntityIncludedBehavior(systemListingConfig)
+  *   systemEntityIncludedBehaviour(systemListingConfig)
   * }
   * }}}
   */
 trait SystemEntityListingTestBehaviours {
-  self: AnyFunSpec with Matchers with GivenWhenThen with EitherValues =>
+  self: GraphQLApiSpec =>
 
   /** Registers the one `it` block asserting the plain listing hides system entities.
     *
@@ -85,8 +84,8 @@ trait SystemEntityListingTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] to list against.
     */
-  def systemEntityExcludedBehavior(
-      config: SystemEntityListingBehaviorConfig
+  def systemEntityExcludedBehaviour(
+      config: SystemEntityListingBehaviourConfig
   )(implicit cfg: ClientConfiguration): Unit = {
     import config._
 
@@ -106,8 +105,8 @@ trait SystemEntityListingTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] for the happy-path tests.
     */
-  def systemEntityIncludedBehavior(
-      config: SystemEntityListingBehaviorConfig
+  def systemEntityIncludedBehaviour(
+      config: SystemEntityListingBehaviourConfig
   )(implicit cfg: ClientConfiguration): Unit = {
     import config._
 

@@ -195,6 +195,10 @@ as the plain listing contains it too; the assertion that catches the bug is that
 _does not_. `SystemEntityListingTestBehaviours` and `ExportTestBehaviours` show how to share such a
 pair between entity types.
 
+Behaviours shared between entity types live in the `test.behaviours` package. A suite mixes in
+`BaseEntityQueryBehaviours` or `BaseEntityMutationBehaviours` to get the whole group, and calls just
+the behaviours its API supports.
+
 ### Traps
 
 - **`shouldBe None` against a value that is not an `Option` compiles**, because `shouldBe` takes

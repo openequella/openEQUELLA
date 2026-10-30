@@ -16,16 +16,15 @@
  * limitations under the License.
  */
 
-package io.github.openequella.graphql.api
+package io.github.openequella.graphql.test.behaviours
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.{ApiError, InternalError}
 import io.github.openequella.graphql.api.views.BaseEntityReferenceView
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{assertAccessDeniedError, checkApiError}
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
 
-/** Configuration for the [[ImportTestBehaviours#importBehavior]] shared test.
+/** Configuration for the [[ImportTestBehaviours#importBehaviour]] shared test.
   *
   * @param entityName
   *   Human-readable entity name used in test descriptions (e.g. `"workflow"`).
@@ -44,7 +43,7 @@ import org.scalatest.{EitherValues, GivenWhenThen}
   * @tparam A
   *   The edit view returned by the import.
   */
-case class ImportBehaviorConfig[A](
+case class ImportBehaviourConfig[A](
     entityName: String,
     getFirstEntityFn: () => BaseEntityReferenceView,
     exportFn: (Long, ClientConfiguration) => Either[List[ApiError], Array[Byte]],
@@ -55,14 +54,14 @@ case class ImportBehaviorConfig[A](
 
 /** ScalaTest shared behaviour mixin for entity import tests.
   *
-  * Mix this trait into a [[AnyFunSpec]]-based test class and call [[importBehavior]] inside a
+  * Mix this trait into a [[GraphQLApiSpec]]-based test class and call [[importBehaviour]] inside a
   * `describe` block to get the standard import test cases.
   *
   * The successful import is only checked as far as the staging area, so this suits entity types
   * whose API does not yet support `stopEdit`.
   */
 trait ImportTestBehaviours {
-  self: AnyFunSpec with Matchers with GivenWhenThen with EitherValues =>
+  self: GraphQLApiSpec =>
 
   /** Registers three `it` blocks covering the standard import scenarios.
     *
@@ -71,8 +70,8 @@ trait ImportTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] for the happy-path tests.
     */
-  def importBehavior[A](
-      config: ImportBehaviorConfig[A]
+  def importBehaviour[A](
+      config: ImportBehaviourConfig[A]
   )(implicit cfg: ClientConfiguration): Unit = {
     it(s"imports a ${config.entityName} from a zip file, returning an editable entity") {
       Given(s"a valid ${config.entityName} export")

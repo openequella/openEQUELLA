@@ -21,21 +21,17 @@ package io.github.openequella.graphql.api
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, DynaCollectionView}
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper._
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig
+}
 
 /** Tests for the query operations in the DynaCollectionApi.
   */
-class DynaCollectionApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class DynaCollectionApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   // 'SearchApiTestClientDynamic' in the rest institution, virtualised by a manual list.
@@ -139,8 +135,8 @@ class DynaCollectionApiQueriesTest
       assertAccessDeniedError(DynaCollectionApi.getById(1)(_))
     }
 
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[DynaCollectionView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[DynaCollectionView](
         entityName = "dynamic collection",
         entityId = () => aDynaCollection.id,
         lookup = (id, session) => DynaCollectionApi.getById(id)(session),
@@ -151,8 +147,8 @@ class DynaCollectionApiQueriesTest
   }
 
   describe("exportDynaCollection") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "dynamic collection",
         getFirstIdFn = () => aDynaCollection.id,
         exportFn = DynaCollectionApi.exportDynaCollection(_)(_),

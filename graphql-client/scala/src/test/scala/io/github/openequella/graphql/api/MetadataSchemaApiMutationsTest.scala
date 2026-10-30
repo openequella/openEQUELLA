@@ -26,31 +26,40 @@ import io.github.openequella.graphql.api.views.{
   MetadataSchemaEditView,
   MetadataSchemaView
 }
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
+  aReferencedEntityId,
+  aStableEntity
+}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   CREDENTIALS_ADMIN,
-  assertNotFoundError,
   assertAccessDeniedError,
   checkApiError,
   loginToRestInstitution,
   withUser
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityMutationBehaviours,
+  CloneBehaviourConfig,
+  DeleteBehaviourConfig
+}
 
 /** Tests for the mutation operations in the MetadataSchemaApi.
   *
   * These tests cover state-changing operations for metadata schemas, including starting edit
   * sessions, creating new schemas, and cancelling edits.
   */
-class MetadataSchemaApiMutationsTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
+
+  /** The ID of a metadata schema which is referenced by a collection, if the institution has one.
+    */
+  private def aReferencedSchemaId: Option[Long] =
+    aReferencedEntityId("collection")(
+      CollectionDefinitionApi.listCollections _,
+      CollectionDefinitionApi.getById(_)
+    )(_.schemaId)
 
   describe("startEdit") {
     it("initiates an edit session for a valid schema") {
@@ -291,94 +300,28 @@ class MetadataSchemaApiMutationsTest
   }
 
   describe("delete/deleteWithReferenceCheck") {
-    it("deletes an existing metadata schema") {
-      Given("a valid metadata schema ID")
-      withTestSchema(name = "Schema to Delete") { reference =>
-        val schemaId = reference.id
-
-        When("calling delete with the schema ID")
-        val deleteResult = MetadataSchemaApi.delete(schemaId)
-
-        Then("completes without errors")
-        deleteResult.isRight shouldBe true
-
-        And("the schema no longer exists")
-        assertNotFoundError(MetadataSchemaApi.getById(schemaId))
-      }
-    }
-
-    it("returns a NotFoundError for an invalid schema ID") {
-      Given("an invalid schema ID")
-      val invalidSchemaId = INVALID_ENTITY_ID
-
-      When("calling delete with the invalid schema ID")
-      val result = MetadataSchemaApi.delete(invalidSchemaId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("fails when deleteWithReferenceCheck is used and schema has references") {
-      Given("a metadata schema that is in use")
-      // Use a known schema that has references (typically the first one in the list)
-      val schemaId = getFirstSchemaId()
-
-      // Verify it has references
-      val hasRefs = MetadataSchemaApi.hasReferences(schemaId).value
-      assume(hasRefs, "Test requires a schema with references")
-
-      When("calling deleteWithReferenceCheck")
-      val result = MetadataSchemaApi.deleteWithReferenceCheck(schemaId)
-
-      Then("returns an InUseError indicating references exist")
-      checkApiError(result) shouldBe a[InUseError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(MetadataSchemaApi.delete(1)(_))
-    }
+    deleteBehaviour(
+      DeleteBehaviourConfig(
+        entityName = "metadata schema",
+        withEntityToDelete = withTestSchema(name = "Schema to Delete"),
+        referencedEntityIdFn = () => aReferencedSchemaId,
+        getByIdFn = MetadataSchemaApi.getById(_)(_),
+        deleteFn = MetadataSchemaApi.delete(_)(_),
+        deleteWithReferenceCheckFn = MetadataSchemaApi.deleteWithReferenceCheck(_)(_)
+      )
+    )
   }
 
   describe("clone") {
-    it("creates a copy of an existing metadata schema") {
-      Given("an existing metadata schema")
-      withTestSchema(name = "Original Schema") { original =>
-        When("calling clone with the schema ID")
-        val cloneResult = MetadataSchemaApi.clone(original.id)
-
-        Then("returns a BaseEntityReferenceView for the new clone")
-        cloneResult.isRight shouldBe true
-        val cloneRef = cloneResult.value
-        cloneRef shouldBe a[BaseEntityReferenceView]
-        cloneRef.id should not be original.id
-        cloneRef.uuid should not be original.uuid
-
-        try {
-          And("the cloned schema can be retrieved by its new ID")
-          val clonedSchema = MetadataSchemaApi.getById(cloneRef.id).value
-          val cloneName    = getSchemaName(clonedSchema)
-          cloneName.value should startWith("Copy of ")
-          cloneName.value should include("Original Schema")
-        } finally {
-          MetadataSchemaApi.delete(cloneRef.id)
-        }
-      }
-    }
-
-    it("returns a NotFoundError for an invalid schema ID") {
-      Given("an invalid schema ID")
-      val invalidSchemaId = INVALID_ENTITY_ID
-
-      When("calling clone with the invalid schema ID")
-      val result = MetadataSchemaApi.clone(invalidSchemaId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(MetadataSchemaApi.clone(1)(_))
-    }
+    cloneBehaviour(
+      CloneBehaviourConfig(
+        entityName = "metadata schema",
+        getFirstEntityFn = () => aStableEntity("metadata schemas")(MetadataSchemaApi.listSchemas _),
+        getDetailsFn = MetadataSchemaApi.getById(_)(_).map(_.details),
+        cloneFn = MetadataSchemaApi.clone(_)(_),
+        deleteFn = MetadataSchemaApi.delete(_)(_)
+      )
+    )
   }
 
   describe("importSchema") {

@@ -142,4 +142,66 @@ object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations
       cfg: ClientConfiguration
   ): Either[List[ApiError], WorkflowEditView] =
     importZip(zip)(WorkflowMutations.`import`(_) { WorkflowEditView.selector })
+
+  /** Deletes a workflow, without checking whether anything references it.
+    *
+    * @param id
+    *   The ID of the workflow to delete.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or
+    *   Unit if the operation was successful.
+    * @see
+    *   [[deleteWithReferenceCheck]] to refuse the deletion of a referenced workflow.
+    */
+  def delete(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    deleteWorkflow(id, checkReferences = false)
+
+  /** Deletes a workflow only if nothing references it.
+    *
+    * Like [[delete]] but fails with an [[InUseError]] if the workflow is referenced, such as by a
+    * collection. Use this to prevent accidental deletion of workflows that other entities depend
+    * on.
+    *
+    * @param id
+    *   The ID of the workflow to delete.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[delete]] to delete without checking references.
+    */
+  def deleteWithReferenceCheck(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    deleteWorkflow(id, checkReferences = true)
+
+  private def deleteWorkflow(id: Long, checkReferences: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    flatMutate(WorkflowMutations.delete(id, Some(checkReferences)))
+
+  /** Clones a workflow, creating a copy with a new ID. The cloned workflow's name will be prefixed
+    * with "Copy of " in all language variants.
+    *
+    * @param id
+    *   The ID of the workflow to clone.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or a
+    *   BaseEntityReferenceView for the newly created clone.
+    */
+  def clone(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    flatMutate(
+      WorkflowMutations.clone$(id) {
+        BaseEntityReferenceView.selector
+      }
+    )
 }

@@ -20,21 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.NameValueView
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
   assertNotFoundError,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
-class JavaScriptApiTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class JavaScriptApiTest extends GraphQLApiSpec {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 

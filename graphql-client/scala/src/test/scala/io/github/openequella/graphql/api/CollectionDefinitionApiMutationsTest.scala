@@ -26,19 +26,22 @@ import io.github.openequella.graphql.api.views.{
   CollectionDefinitionView,
   EntitySkeletonView
 }
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   CREDENTIALS_ADMIN,
-  assertNotFoundError,
   assertAccessDeniedError,
   asUnauthenticatedUser,
   checkApiError,
   loginToRestInstitution,
   withUser
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityMutationBehaviours,
+  CloneBehaviourConfig,
+  DeleteBehaviourConfig
+}
 
 /** Tests for the mutation operations in the CollectionDefinitionApi.
   *
@@ -51,11 +54,8 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * are in [[CollectionDefinitionApiMutationsTestHelper]].
   */
 class CollectionDefinitionApiMutationsTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+    extends GraphQLApiSpec
+    with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   describe("startEdit") {
@@ -221,80 +221,29 @@ class CollectionDefinitionApiMutationsTest
   }
 
   describe("clone") {
-    it("creates a copy of an existing collection") {
-      Given("an existing collection")
-      withTestCollection(name = "Original Collection") { original =>
-        When("calling clone with the collection ID")
-        val cloneResult = CollectionDefinitionApi.clone(original.id)
-
-        Then("returns a BaseEntityReferenceView for the new clone")
-        cloneResult.isRight shouldBe true
-        val cloneRef = cloneResult.value
-        cloneRef shouldBe a[BaseEntityReferenceView]
-        cloneRef.id should not be original.id
-        cloneRef.uuid should not be original.uuid
-
-        And("the clone appears in the collection listing")
-        CollectionDefinitionApi.listCollections().value.map(_.id) should contain(cloneRef.id)
-
-        try {
-          And("the cloned collection has a 'Copy of' name")
-          withEditSession(cloneRef.id) { editView =>
-            val cloneName = getCollectionName(editView.collection)
-            cloneName.value should startWith("Copy of ")
-            cloneName.value should include("Original Collection")
-          }
-        } finally {
-          CollectionDefinitionApi.delete(cloneRef.id)
-        }
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidId = INVALID_ENTITY_ID
-
-      When("calling clone with the invalid collection ID")
-      val result = CollectionDefinitionApi.clone(invalidId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.clone(1)(_))
-    }
+    cloneBehaviour(
+      CloneBehaviourConfig(
+        entityName = "collection",
+        getFirstEntityFn =
+          () => aStableEntity("collections")(CollectionDefinitionApi.listCollections _),
+        getDetailsFn = CollectionDefinitionApi.getById(_)(_).map(_.details),
+        cloneFn = CollectionDefinitionApi.clone(_)(_),
+        deleteFn = CollectionDefinitionApi.delete(_)(_)
+      )
+    )
   }
 
-  describe("delete") {
-    it("deletes an existing collection") {
-      Given("an existing collection")
-      withTestCollection(name = "Collection to Delete") { reference =>
-        When("calling delete with the collection ID")
-        val deleteResult = CollectionDefinitionApi.delete(reference.id)
-
-        Then("completes without errors")
-        deleteResult.isRight shouldBe true
-
-        And("the collection ID is no longer resolvable")
-        assertNotFoundError(CollectionDefinitionApi.getIdByUuid(reference.uuid))
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidId = INVALID_ENTITY_ID
-
-      When("calling delete with the invalid collection ID")
-      val result = CollectionDefinitionApi.delete(invalidId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.delete(1)(_))
-    }
+  describe("delete/deleteWithReferenceCheck") {
+    deleteBehaviour(
+      DeleteBehaviourConfig(
+        entityName = "collection",
+        withEntityToDelete = withTestCollection(name = "Collection to Delete"),
+        referencedEntityIdFn = () => None,
+        getByIdFn = CollectionDefinitionApi.getById(_)(_),
+        deleteFn = CollectionDefinitionApi.delete(_)(_),
+        deleteWithReferenceCheckFn = CollectionDefinitionApi.deleteWithReferenceCheck(_)(_)
+      )
+    )
   }
 
   describe("stopEdit") {

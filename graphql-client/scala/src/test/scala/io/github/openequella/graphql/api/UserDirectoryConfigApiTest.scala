@@ -19,15 +19,13 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
   assertBadRequestError,
   assertNotFoundError,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
 import upickle.default.{macroRW, read, write, ReadWriter}
 
 // Mirrors only the top-level shape of com.tle.beans.usermanagement.standard.wrapper.
@@ -42,11 +40,7 @@ private object SharedSecretConfig {
   implicit val rw: ReadWriter[SharedSecretConfig] = macroRW
 }
 
-class UserDirectoryConfigApiTest
-    extends AnyFunSpec
-    with Matchers
-    with EitherValues
-    with GivenWhenThen {
+class UserDirectoryConfigApiTest extends GraphQLApiSpec {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 

@@ -20,10 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, CollectionDefinitionView}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper._
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig,
+  SystemEntityListingBehaviourConfig
+}
 
 /** Tests for the query operations in the CollectionDefinitionApi.
   *
@@ -31,15 +35,7 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * retrieving IDs by UUID, and exporting collections. They also verify proper error handling for
   * invalid inputs and unauthenticated access.
   */
-class CollectionDefinitionApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with SystemEntityListingTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class CollectionDefinitionApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** Fetch the full definition of every collection in the institution. Collections which vanish
@@ -71,7 +67,7 @@ class CollectionDefinitionApiQueriesTest
 
   private def aStableCollectionId: Long = aStableCollection.id
 
-  private val systemListingConfig = SystemEntityListingBehaviorConfig(
+  private val systemListingConfig = SystemEntityListingBehaviourConfig(
     entityName = "collection",
     systemEntityUuid = MY_CONTENT_COLLECTION_UUID,
     listFn = CollectionDefinitionApi.listCollections()(_),
@@ -89,7 +85,7 @@ class CollectionDefinitionApiQueriesTest
       result.value.head.uuid should not be empty
     }
 
-    systemEntityExcludedBehavior(systemListingConfig)
+    systemEntityExcludedBehaviour(systemListingConfig)
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(CollectionDefinitionApi.listCollections()(_))
@@ -97,7 +93,7 @@ class CollectionDefinitionApiQueriesTest
   }
 
   describe("listCollectionsIncludingSystem") {
-    systemEntityIncludedBehavior(systemListingConfig)
+    systemEntityIncludedBehaviour(systemListingConfig)
   }
 
   describe("getIdByUuid") {
@@ -129,8 +125,8 @@ class CollectionDefinitionApiQueriesTest
   }
 
   describe("exportCollection") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "collection",
         getFirstIdFn = () => aStableCollection.id,
         exportFn = CollectionDefinitionApi.exportCollection(_)(_),
@@ -171,8 +167,8 @@ class CollectionDefinitionApiQueriesTest
 
     // Without institution filtering this hands over the whole definition - including the opaque
     // wizard pages XML.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[CollectionDefinitionView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[CollectionDefinitionView](
         entityName = "collection",
         entityId = () => aStableCollectionId,
         lookup = (id, session) => CollectionDefinitionApi.getById(id)(session),

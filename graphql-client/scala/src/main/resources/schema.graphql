@@ -1203,6 +1203,10 @@ type WorkflowDecision {
 }
 
 type WorkflowMutations {
+  "Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references are checked."
+  delete("ID of the workflow to delete" id: Long!, "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the workflow regardless of references which may fail. Defaults to true if not provided." checkReferences: Boolean): Unit
+  "Clone a workflow - creating a copy of the workflow with a new ID."
+  clone("ID of the workflow to clone" id: Long!): BaseEntityReference
   "Import a workflow from a base64-encoded zip file."
   import("Base64-encoded zip file of the workflow to import" zipBase64: String!): EditableEntityWorkflow
 }

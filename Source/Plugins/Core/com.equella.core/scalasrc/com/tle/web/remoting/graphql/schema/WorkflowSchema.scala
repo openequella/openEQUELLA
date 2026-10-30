@@ -50,6 +50,8 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
 
   private val mutations = Mutations(
     workflow = WorkflowMutationOps(
+      delete = args => workflowProvider.delete(args.id, args.checkReferences.getOrElse(true)),
+      cloneWorkflow = args => workflowProvider.clone(args.id),
       importWorkflow = args => workflowProvider.importEntity(args.zipBase64)
     )
   )
@@ -100,11 +102,34 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
 
   @GQLName("WorkflowMutations")
   case class WorkflowMutationOps(
+      @GQLDescription(
+        "Delete a workflow - with consideration to references controllable by args. Returns " +
+          "NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references " +
+          "are checked."
+      )
+      delete: WorkflowDeleteArgs => ResultWithErrors[Unit],
+      @GQLName("clone")
+      @GQLDescription("Clone a workflow - creating a copy of the workflow with a new ID.")
+      cloneWorkflow: WorkflowCloneArgs => ResultWithErrors[BaseEntityReference],
       @GQLName("import")
       @GQLDescription(
         "Import a workflow from a base64-encoded zip file."
       )
       importWorkflow: WorkflowImportArgs => ResultWithErrors[EditableEntity[Workflow]]
+  )
+
+  case class WorkflowDeleteArgs(
+      @GQLDescription("ID of the workflow to delete")
+      id: Long,
+      @GQLDescription(
+        "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the workflow regardless of references which may fail. Defaults to true if not provided."
+      )
+      checkReferences: Option[Boolean] = Some(true)
+  )
+
+  case class WorkflowCloneArgs(
+      @GQLDescription("ID of the workflow to clone")
+      id: Long
   )
 
   case class WorkflowImportArgs(

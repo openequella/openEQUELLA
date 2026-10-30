@@ -21,24 +21,21 @@ package io.github.openequella.graphql.api
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.DynaCollectionEditView
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityMutationBehaviours,
+  ImportBehaviourConfig
+}
 
 /** Tests for the mutation operations in the DynaCollectionApi.
   */
-class DynaCollectionApiMutationsTest
-    extends AnyFunSpec
-    with ImportTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues {
+class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   describe("importDynaCollection") {
-    importBehavior(
-      ImportBehaviorConfig[DynaCollectionEditView](
+    importBehaviour(
+      ImportBehaviourConfig[DynaCollectionEditView](
         entityName = "dynamic collection",
         getFirstEntityFn =
           () => aStableEntity("dynamic collections")(DynaCollectionApi.listDynaCollections _),
