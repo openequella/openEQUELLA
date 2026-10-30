@@ -50,7 +50,7 @@ public class NewUiItemSearchResult extends ItemSearchResult {
   public void setChecked(boolean checked, boolean selection) {
     checkSelectionSupported(checked, selection);
 
-    String countBefore = selectedResourcesCount().getText();
+    String countBefore = selectedResourcesCount();
     clickSelectSummaryPageButton();
     waitForSelectedResourcesCountToChange(countBefore);
   }
@@ -63,8 +63,9 @@ public class NewUiItemSearchResult extends ItemSearchResult {
     }
   }
 
-  private static SelenideElement selectedResourcesCount() {
-    return $(SELECTED_RESOURCES_COUNT);
+  // The selection summary's count of selected resources, such as "You have selected 2 items:".
+  private static String selectedResourcesCount() {
+    return $(SELECTED_RESOURCES_COUNT).getText();
   }
 
   private void clickSelectSummaryPageButton() {
@@ -74,7 +75,7 @@ public class NewUiItemSearchResult extends ItemSearchResult {
   // A change in the count of selected resources in the page's selection summary shows the
   // selection has been made.
   private static void waitForSelectedResourcesCountToChange(String countBefore) {
-    selectedResourcesCount().shouldNotHave(exactText(countBefore));
+    $(SELECTED_RESOURCES_COUNT).shouldNotHave(exactText(countBefore));
   }
 
   // The status is the first entry in the result's metadata row, such as "Live" or "Moderating".
