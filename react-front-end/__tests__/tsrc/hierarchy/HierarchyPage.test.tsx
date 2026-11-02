@@ -38,6 +38,7 @@ import {
   virtualTopics,
 } from "../../../__mocks__/Hierarchy.mock";
 import {
+  getEmptySearchResult,
   getSearchResult,
   itemNotInKeyResource,
 } from "../../../__mocks__/SearchResult.mock";
@@ -250,6 +251,17 @@ describe("Search result", () => {
           getSearchResult.available
         })`,
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows 'No results found' if the search returns nothing", async () => {
+    mockSearch.mockResolvedValueOnce(getEmptySearchResult);
+    const { getByText } = await renderHierarchyPage(
+      topicWithChildren.compoundUuid,
+    );
+
+    expect(
+      getByText(languageStrings.searchpage.noResultsFound),
     ).toBeInTheDocument();
   });
 
