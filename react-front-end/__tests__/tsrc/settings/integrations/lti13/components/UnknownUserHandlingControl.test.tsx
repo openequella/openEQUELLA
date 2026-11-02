@@ -27,14 +27,14 @@ const { groups: groupsLabel } =
   languageStrings.settings.integration.lti13PlatformsSettings.createPage
     .accessControl;
 describe("UnknownUserHandlingControlProps", () => {
-  it("Should not be able to see the group selector if user didn't choose option `CREATE`", () => {
-    const { queryByText } = renderUnknownUserHandlingControl();
+  it("Should not be able to see the group selector if user didn't choose option `CREATE`", async () => {
+    const { queryByText } = await renderUnknownUserHandlingControl();
 
     expect(queryByText(groupsLabel)).not.toBeInTheDocument();
   });
 
-  it("Should be able to see a group selector if user choose option `CREATE`", () => {
-    const { getByText } = renderUnknownUserHandlingControl({
+  it("Should be able to see a group selector if user choose option `CREATE`", async () => {
+    const { getByText } = await renderUnknownUserHandlingControl({
       ...commonUnknownUserHandlingControlProps,
       selection: "CREATE",
     });
@@ -45,7 +45,7 @@ describe("UnknownUserHandlingControlProps", () => {
   it("Shows warning messages for groups has been deleted but still in the initial value", async () => {
     const groupIds = ["deletedGroup1", "deletedGroup2"];
 
-    const { findByText } = renderUnknownUserHandlingControl({
+    const { findByText } = await renderUnknownUserHandlingControl({
       ...commonUnknownUserHandlingControlProps,
       groups: new Set(groupIds),
       selection: "CREATE",
