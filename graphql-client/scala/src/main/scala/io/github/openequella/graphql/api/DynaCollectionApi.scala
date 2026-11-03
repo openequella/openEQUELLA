@@ -152,4 +152,65 @@ object DynaCollectionApi
       cfg: ClientConfiguration
   ): Either[List[ApiError], DynaCollectionEditView] =
     importZip(zip)(DynaCollectionMutations.`import`(_) { DynaCollectionEditView.selector })
+
+  /** Deletes a dynamic collection, without checking whether anything references it.
+    *
+    * @param id
+    *   The ID of the dynamic collection to delete.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or
+    *   Unit if the operation was successful.
+    * @see
+    *   [[deleteWithReferenceCheck]] to refuse the deletion of a referenced dynamic collection.
+    */
+  def delete(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    deleteDynaCollection(id, checkReferences = false)
+
+  /** Deletes a dynamic collection only if nothing references it.
+    *
+    * Like [[delete]] but fails with an [[InUseError]] if the dynamic collection is referenced. Use
+    * this to prevent accidental deletion of dynamic collections that other entities depend on.
+    *
+    * @param id
+    *   The ID of the dynamic collection to delete.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[delete]] to delete without checking references.
+    */
+  def deleteWithReferenceCheck(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    deleteDynaCollection(id, checkReferences = true)
+
+  private def deleteDynaCollection(id: Long, checkReferences: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    flatMutate(DynaCollectionMutations.delete(id, Some(checkReferences)))
+
+  /** Clones a dynamic collection, creating a copy with a new ID. The cloned dynamic collection's
+    * name will be prefixed with "Copy of " in all language variants.
+    *
+    * @param id
+    *   The ID of the dynamic collection to clone.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or a
+    *   BaseEntityReferenceView for the newly created clone.
+    */
+  def clone(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    flatMutate(
+      DynaCollectionMutations.clone$(id) {
+        BaseEntityReferenceView.selector
+      }
+    )
 }

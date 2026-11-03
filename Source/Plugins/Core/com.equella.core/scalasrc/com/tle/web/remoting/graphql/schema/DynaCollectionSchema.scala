@@ -55,6 +55,8 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
 
   private val mutations = Mutations(
     dynaCollection = DynaCollectionMutationOps(
+      delete = args => dynaCollectionProvider.delete(args.id, args.checkReferences.getOrElse(true)),
+      cloneDynaCollection = args => dynaCollectionProvider.clone(args.id),
       importDynaCollection = args => dynaCollectionProvider.importEntity(args.zipBase64)
     )
   )
@@ -108,11 +110,36 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
 
   @GQLName("DynaCollectionMutations")
   case class DynaCollectionMutationOps(
+      @GQLDescription(
+        "Delete a dynamic collection - with consideration to references controllable by args. " +
+          "Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced " +
+          "and references are checked."
+      )
+      delete: DynaCollectionDeleteArgs => ResultWithErrors[Unit],
+      @GQLName("clone")
+      @GQLDescription(
+        "Clone a dynamic collection - creating a copy of the dynamic collection with a new ID."
+      )
+      cloneDynaCollection: DynaCollectionCloneArgs => ResultWithErrors[BaseEntityReference],
       @GQLName("import")
       @GQLDescription("Import a dynamic collection from a base64-encoded zip file.")
       importDynaCollection: DynaCollectionImportArgs => ResultWithErrors[
         EditableEntity[DynaCollection]
       ]
+  )
+
+  case class DynaCollectionDeleteArgs(
+      @GQLDescription("ID of the dynamic collection to delete")
+      id: Long,
+      @GQLDescription(
+        "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the dynamic collection regardless of references which may fail. Defaults to true if not provided."
+      )
+      checkReferences: Option[Boolean] = Some(true)
+  )
+
+  case class DynaCollectionCloneArgs(
+      @GQLDescription("ID of the dynamic collection to clone")
+      id: Long
   )
 
   case class DynaCollectionImportArgs(
