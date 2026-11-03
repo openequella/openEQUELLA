@@ -31,7 +31,9 @@ Object.assign(globalThis, {
 
 // Happy DOM really sends `fetch` and XHR (so axios) requests. Fail unmocked ones rather than hang.
 const failUnmockedRequest = ({ request }: { request: { url: string } }) => {
-  throw new Error(`Unmocked request to ${request.url}`);
+  const errorMessage = `Unmocked request to ${request.url}`;
+  console.warn(errorMessage);
+  throw new Error(errorMessage);
 };
 // Tests can opt into another environment with a `@vitest-environment` docblock, where there is no
 // Happy DOM to configure.
