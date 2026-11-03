@@ -633,6 +633,10 @@ type DynaCollection {
 }
 
 type DynaCollectionMutations {
+  "Delete a dynamic collection - with consideration to references controllable by args. Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced and references are checked."
+  delete("ID of the dynamic collection to delete" id: Long!, "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the dynamic collection regardless of references which may fail. Defaults to true if not provided." checkReferences: Boolean): Unit
+  "Clone a dynamic collection - creating a copy of the dynamic collection with a new ID."
+  clone("ID of the dynamic collection to clone" id: Long!): BaseEntityReference
   "Import a dynamic collection from a base64-encoded zip file."
   import("Base64-encoded zip file of the dynamic collection to import" zipBase64: String!): EditableEntityDynaCollection
 }

@@ -19,12 +19,14 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.DynaCollectionEditView
-import io.github.openequella.graphql.test.BaseEntityApiTestHelper.aStableEntity
+import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, DynaCollectionEditView}
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{aStableEntity, withClonedEntity}
 import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
+  CloneBehaviourConfig,
+  DeleteBehaviourConfig,
   ImportBehaviourConfig
 }
 
@@ -33,16 +35,54 @@ import io.github.openequella.graphql.test.behaviours.{
 class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
+  /** A dynamic collection imported with the institution, which the concurrently running suites will
+    * not delete.
+    */
+  private def aDynaCollection: BaseEntityReferenceView =
+    aStableEntity("dynamic collections")(DynaCollectionApi.listDynaCollections _)
+
+  /** Clones a dynamic collection for the test body to work with, deleting the clone afterwards if
+    * the test has not already done so.
+    */
+  private def withClonedDynaCollection(test: BaseEntityReferenceView => Unit): Unit =
+    withClonedEntity(aDynaCollection.id, DynaCollectionApi.clone(_), DynaCollectionApi.delete(_))(
+      test
+    )
+
   describe("importDynaCollection") {
     importBehaviour(
       ImportBehaviourConfig[DynaCollectionEditView](
         entityName = "dynamic collection",
-        getFirstEntityFn =
-          () => aStableEntity("dynamic collections")(DynaCollectionApi.listDynaCollections _),
+        getFirstEntityFn = () => aDynaCollection,
         exportFn = DynaCollectionApi.exportDynaCollection(_)(_),
         importFn = DynaCollectionApi.importDynaCollection(_)(_),
         importedUuid = _.dynaCollection.details.uuid,
         importedStagingId = _.stagingId
+      )
+    )
+  }
+
+  describe("delete/deleteWithReferenceCheck") {
+    deleteBehaviour(
+      DeleteBehaviourConfig(
+        entityName = "dynamic collection",
+        withEntityToDelete = withClonedDynaCollection,
+        referencedEntityIdFn = () => None,
+        getByIdFn = DynaCollectionApi.getById(_)(_),
+        deleteFn = DynaCollectionApi.delete(_)(_),
+        deleteWithReferenceCheckFn = DynaCollectionApi.deleteWithReferenceCheck(_)(_)
+      )
+    )
+  }
+
+  describe("clone") {
+    cloneBehaviour(
+      CloneBehaviourConfig(
+        entityName = "dynamic collection",
+        getFirstEntityFn = () => aDynaCollection,
+        getDetailsFn = DynaCollectionApi.getById(_)(_).map(_.details),
+        cloneFn = DynaCollectionApi.clone(_)(_),
+        deleteFn = DynaCollectionApi.delete(_)(_)
       )
     )
   }
