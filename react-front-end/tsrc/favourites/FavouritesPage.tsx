@@ -73,6 +73,10 @@ const { title } = languageStrings.favourites;
 const { title: favouritesSelectorTitle } =
   languageStrings.favourites.favouritesSelector;
 
+// The page does not support classifications: it shows no classification panel, and its searches
+// never list them.
+const ENABLE_CLASSIFICATION = false;
+
 const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const { currentUser } = useContext(AppContext);
 
@@ -93,7 +97,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
 
     return {
       ready: currentUser !== undefined,
-      listInitialClassifications: false,
+      listInitialClassifications: ENABLE_CLASSIFICATION,
       customiseInitialSearchOptions,
     };
   }, [currentUser]);
@@ -105,7 +109,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
       updateHistoryState<SearchPageHistoryState<FavouritesType>>({
         customData: { favouritesType: value },
       });
-      search(defaultFavouritesPageOptions);
+      search(defaultFavouritesPageOptions, ENABLE_CLASSIFICATION);
     };
 
   const favouritesPageRefinePanelConfig = (
@@ -172,7 +176,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const buildOnFavouriteRemoved =
     ({ search, searchState }: SearchContextProps) =>
     () =>
-      search(searchState.options);
+      search(searchState.options, ENABLE_CLASSIFICATION);
 
   const renderCustomSearchResult =
     (searchContextProps: SearchContextProps) =>
@@ -228,7 +232,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
             customRenderSearchResults={renderCustomSearchResult(
               searchContextProps,
             )}
-            enableClassification={false}
+            enableClassification={ENABLE_CLASSIFICATION}
             searchBarConfig={
               !isFavouritesResources(favouritesType)
                 ? { enableWildcardToggle: false }

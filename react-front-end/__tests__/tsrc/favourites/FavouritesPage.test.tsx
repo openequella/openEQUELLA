@@ -23,7 +23,6 @@ import {
   getEmptyGallerySearchResp,
   getFavouriteResourcesResp,
 } from "../../../__mocks__/Favourites.mock";
-import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
 import { itemWithBookmark } from "../../../__mocks__/SearchResult.mock";
 import { basicSearchObj } from "../../../__mocks__/searchresult_mock_data";
@@ -46,6 +45,7 @@ import {
 } from "../MuiTestHelpers";
 import {
   getRefineSearchComponent,
+  initialiseEssentialMocks,
   mockCollaborators,
   queryClassificationPanel,
   queryListItems,
@@ -65,17 +65,15 @@ const {
 } = languageStrings.searchpage;
 const { dateFavourited } = languageStrings.favourites.sortOptions;
 
+const collaborators = mockCollaborators();
 const {
-  mockCollections,
-  mockCurrentUser,
   mockSearchSettings,
   mockSearch,
   mockImageGallerySearch,
   mockVideoGallerySearch,
   mockListClassification,
-} = mockCollaborators();
-mockCollections.mockResolvedValue(getCollectionMap);
-mockCurrentUser.mockResolvedValue(getCurrentUserMock);
+} = collaborators;
+initialiseEssentialMocks(collaborators);
 mockSearchSettings.mockResolvedValue({
   ...SearchSettingsModule.defaultSearchSettings,
   searchingShowNonLiveCheckbox: true,
@@ -148,6 +146,8 @@ describe("<FavouritesPage/>", () => {
 
     expect(isToggleButtonChecked(container, searchesLabel)).toBe(true);
     expect(mockFavSearchesSearch).toHaveBeenCalled();
+    // The page does not support classifications, so changing type must not list them.
+    expect(mockListClassification).not.toHaveBeenCalled();
   });
 
   it("shows wildcard toggle for Favourite Resources and hides it for Favourite Searches", async () => {
