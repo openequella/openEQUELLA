@@ -23,7 +23,6 @@ import {
   basicPortlet,
   emptyDashboardDetails,
   minimisedPortlet,
-  mockPortlets,
   privatePortlet,
   publicHtmlPortlet,
 } from "../../../__mocks__/Dashboard.mock";
@@ -66,6 +65,23 @@ const {
   mockGetCreatablePortlets,
 } = mockDashboardPageApis();
 
+// A formatted text portlet fetches no data of its own, so tests about the page rather than the
+// portlets need no mocks for portlet data. Rendering each portlet type is covered by
+// PortletContainer.test.tsx.
+const dashboardWithPortlet: OEQ.Dashboard.DashboardDetails = {
+  portlets: [publicHtmlPortlet],
+};
+
+// Builds the dashboard the server returns once a portlet's `isMinimised` preference is saved.
+const withMinimised = (
+  portlet: OEQ.Dashboard.BasicPortlet,
+  isMinimised: boolean,
+): OEQ.Dashboard.DashboardDetails => ({
+  portlets: [
+    { ...portlet, commonDetails: { ...portlet.commonDetails, isMinimised } },
+  ],
+});
+
 describe("<DashboardPage/>", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -99,7 +115,7 @@ describe("<DashboardPage/>", () => {
   });
 
   it("displays portlet container when portlets are configured", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: mockPortlets });
+    mockGetDashboardDetails.mockResolvedValueOnce(dashboardWithPortlet);
     const { container } = await renderDashboardPage();
 
     const portletContainer = container.querySelector(
@@ -109,7 +125,7 @@ describe("<DashboardPage/>", () => {
   });
 
   it("performs the initial API request", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: mockPortlets });
+    mockGetDashboardDetails.mockResolvedValueOnce(dashboardWithPortlet);
     await renderDashboardPage();
 
     expect(mockGetDashboardDetails).toHaveBeenCalledTimes(1);
@@ -117,9 +133,10 @@ describe("<DashboardPage/>", () => {
   });
 
   it("updates portlet preference when a user maximizes a portlet", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({
-      portlets: [minimisedPortlet],
-    });
+    mockGetDashboardDetails
+      .mockResolvedValueOnce({ portlets: [minimisedPortlet] })
+      // The refresh after saving the preference returns the portlet as now maximised.
+      .mockResolvedValueOnce(withMinimised(minimisedPortlet, false));
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = minimisedPortlet.commonDetails;
@@ -141,7 +158,10 @@ describe("<DashboardPage/>", () => {
   });
 
   it("updates portlet preference when a user minimizes a portlet", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: [basicPortlet] });
+    mockGetDashboardDetails
+      .mockResolvedValueOnce({ portlets: [basicPortlet] })
+      // The refresh after saving the preference returns the portlet as now minimised.
+      .mockResolvedValueOnce(withMinimised(basicPortlet, true));
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = basicPortlet.commonDetails;
@@ -231,10 +251,11 @@ describe("<DashboardPage/>", () => {
     [deleteText, mockDeletePortlet, privatePortlet, deleteArgs],
   ])(
     "should execute the '%s' action with correct arguments and refresh the dashboard when 'Ok' is clicked",
-    async (buttonText, mockApi, mockportlet, expectedArgs) => {
-      mockGetDashboardDetails.mockResolvedValueOnce({
-        portlets: [mockportlet],
-      });
+    async (buttonText, mockApi, portlet, expectedArgs) => {
+      mockGetDashboardDetails
+        .mockResolvedValueOnce({ portlets: [portlet] })
+        // A closed or deleted portlet is no longer part of the refreshed dashboard.
+        .mockResolvedValueOnce(emptyDashboardDetails);
 
       const page = await renderDashboardPage();
 
