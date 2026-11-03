@@ -41,8 +41,8 @@
   "devDependencies": {
     "@types/lodash": "4.17.25",
     "@types/node": "24.19.2",
-    "@typescript-eslint/eslint-plugin": "8.72.0",
-    "@typescript-eslint/parser": "8.72.0",
+    "@typescript-eslint/eslint-plugin": "8.72.1",
+    "@typescript-eslint/parser": "8.72.1",
     "@vitest/eslint-plugin": "1.6.28",
     "axios-cookiejar-support": "7.0.0",
     "eslint": "9.39.5",
