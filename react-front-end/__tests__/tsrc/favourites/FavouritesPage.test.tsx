@@ -272,7 +272,6 @@ describe("<FavouritesPage/>", () => {
       searchPageOptions: {
         ...defaultSearchPageOptions,
         sortOrder: "added_at",
-        filterExpansion: false,
       },
       customData: {
         favouritesType: "searches",

@@ -88,7 +88,6 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
       searchPageOptions: SearchPageOptions,
     ): SearchPageOptions => ({
       ...searchPageOptions,
-      filterExpansion: false,
       sortOrder: SORT_ORDER_ADDED_AT,
     });
 
