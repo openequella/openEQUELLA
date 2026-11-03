@@ -128,9 +128,8 @@ const renderHierarchyPage = async (
   // list is rendered empty behind a spinner while searching, so wait for its items, not the list.
   // Once the search completes there is always at least one: a result, or "No results found".
   if (hierarchy.summary.showResults) {
-    await within(await result.findByTestId("search-result-list")).findAllByRole(
-      "listitem",
-    );
+    const searchResults = await result.findByTestId("search-result-list");
+    await within(searchResults).findAllByRole("listitem");
   }
   return result;
 };
