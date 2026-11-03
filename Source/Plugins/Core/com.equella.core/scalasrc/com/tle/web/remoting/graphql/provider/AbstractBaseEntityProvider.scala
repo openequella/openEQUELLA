@@ -23,6 +23,7 @@ import com.tle.common.security.SecurityConstants
 import com.tle.core.entity.service.AbstractEntityService
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.web.remoting.graphql.ErrorCode
+import com.tle.web.remoting.graphql.schema.conversion.EditableEntityConverter.toEntityPack
 import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity}
 import org.slf4j.LoggerFactory
 
@@ -44,6 +45,9 @@ import scala.jdk.CollectionConverters._
   *   the entity service for the concrete entity type.
   * @param toGraphQL
   *   converts an entity to its GraphQL representation.
+  * @param fromGraphQL
+  *   converts the GraphQL representation of an entity back to the entity, as needed to save the
+  *   changes made while editing it.
   * @tparam E
   *   the entity type, as persisted.
   * @tparam T
@@ -52,7 +56,8 @@ import scala.jdk.CollectionConverters._
 abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     entityName: String,
     service: AbstractEntityService[_, E],
-    toGraphQL: E => T
+    toGraphQL: E => T,
+    fromGraphQL: T => E
 ) {
   private val LOGGER = LoggerFactory.getLogger(classOf[AbstractBaseEntityProvider[_, _]])
 
@@ -134,6 +139,72 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
   def importEntity(zipBase64: String): Either[ProviderError, EditableEntity[T]] = {
     LOGGER.debug(s"Importing $entityName from base64 zip")
     importBaseEntity(entityName, zipBase64, service.importEntity)(toGraphQL)
+  }
+
+  /** Start editing an existing entity. The entity is locked to the current session and a staging
+    * area is created for it. It is expected that this will be followed by a stop edit operation to
+    * save the changes, or [[cancelEdit]] to discard them and release the lock.
+    *
+    * @param id
+    *   the ID of the entity to edit.
+    * @return
+    *   Either a ProviderError if the operation fails - `NOT_FOUND` if no entity of this type has
+    *   that ID in the current institution, or `LOCKED` if it is already being edited in another
+    *   session - or an EditableEntity containing the entity ready for editing.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
+  def startEdit(id: Long): Either[ProviderError, EditableEntity[T]] = {
+    LOGGER.debug(s"Starting edit of $entityName with ID $id")
+    ProviderError.Try(s"Failed to start edit of $entityName with ID $id: ") {
+      EditableEntity(service.startEdit(id), toGraphQL)
+    }
+  }
+
+  /** Completes the editing session for an existing entity by saving the changes - following the
+    * initial [[startEdit]] call. Optionally unlocks the entity after saving if `unlock` is true;
+    * otherwise, keeps it locked for continued editing. Note that the details parameter must contain
+    * the necessary information to identify the entity being edited based on that returned from
+    * [[startEdit]].
+    *
+    * The `otherTargetLists` of the details are not passed on to the service, so this is only
+    * suitable for entity types whose service does not rely on them when saving. Workflows are one
+    * such type: their service regenerates the access control lists of the tasks from the tasks'
+    * moderators - see `WorkflowServiceImpl.saveTargetLists`.
+    *
+    * @param details
+    *   the details of the entity being saved.
+    * @param unlock
+    *   if true, unlocks the entity after saving; if false, keeps it locked (useful for continuing
+    *   to edit).
+    * @return
+    *   Either a ProviderError if the operation fails, or the saved entity on success.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
+  def stopEdit(details: EditableEntity[T], unlock: Boolean): Either[ProviderError, T] = {
+    LOGGER.debug(
+      s"Stopping edit of $entityName in staging area ${details.stagingId}, unlock: $unlock"
+    )
+    ProviderError.Try(s"Failed to stop edit of $entityName: ") {
+      toGraphQL(service.stopEdit(toEntityPack(details, fromGraphQL), unlock))
+    }
+  }
+
+  /** Cancel the editing session for an entity, discarding any changes and removing its lock.
+    *
+    * @param id
+    *   the ID of the entity being edited.
+    * @param force
+    *   if true, removes the lock regardless of which session owns it (forced unlock); if false,
+    *   only removes the lock if the current session owns it.
+    * @return
+    *   Either a ProviderError if the operation fails, or Unit on success.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
+  def cancelEdit(id: Long, force: Boolean = false): Either[ProviderError, Unit] = {
+    LOGGER.debug(s"Cancelling edit of $entityName with ID $id, force: $force")
+    ProviderError.Try(s"Failed to cancel edit of $entityName with ID $id: ") {
+      service.cancelEdit(id, force)
+    }
   }
 
   /** Delete an entity, with consideration to references controllable by the checkReferences

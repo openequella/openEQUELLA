@@ -131,6 +131,11 @@ public class WorkflowServiceImpl
     return results;
   }
 
+  /**
+   * Saves the access control lists of the workflow. Those of its tasks are not taken from the pack:
+   * any other target lists it holds are discarded, and each task's list is regenerated from the
+   * task's moderators. Callers therefore need not supply the task lists when saving a workflow.
+   */
   @Override
   protected void saveTargetLists(
       EntityEditingSession<EntityEditingBean, Workflow> session, EntityPack<Workflow> pack) {

@@ -66,6 +66,7 @@
         <array>
           <option value="caliban.schema.ArgBuilder.auto._" />
           <option value="com.tle.web.remoting.graphql.schema.CollectionGraphQLInstances._" />
+          <option value="com.tle.web.remoting.graphql.schema.WorkflowGraphQLInstances._" />
         </array>
       </option>
       <option name="FORMATTER" value="1" />

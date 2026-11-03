@@ -18,10 +18,11 @@
 
 package com.tle.web.remoting.graphql.provider
 
-import com.tle.common.workflow.RemoteWorkflowService
+import com.tle.common.workflow.{RemoteWorkflowService, Workflow => WorkflowEntity}
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.SecureEntity
 import com.tle.core.workflow.service.WorkflowService
+import com.tle.web.remoting.graphql.schema.conversion.WorkflowConverter
 import com.tle.web.remoting.graphql.schema.types.Workflow
 
 import javax.inject.{Inject, Singleton}
@@ -37,8 +38,9 @@ import javax.inject.{Inject, Singleton}
 @Singleton
 @SecureEntity(RemoteWorkflowService.ENTITY_TYPE)
 class WorkflowProvider @Inject() (workflowService: WorkflowService)
-    extends AbstractBaseEntityProvider[com.tle.common.workflow.Workflow, Workflow](
-      "Workflow",
-      workflowService,
-      Workflow.apply
+    extends AbstractBaseEntityProvider[WorkflowEntity, Workflow](
+      entityName = "Workflow",
+      service = workflowService,
+      toGraphQL = Workflow.apply,
+      fromGraphQL = WorkflowConverter.toWorkflow
     )
