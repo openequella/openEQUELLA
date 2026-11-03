@@ -18,10 +18,12 @@
 
 package com.tle.web.remoting.graphql.provider
 
+import com.tle.beans.entity.{DynaCollection => DynaCollectionEntity}
 import com.tle.common.dynacollection.RemoteDynaCollectionService
 import com.tle.core.dynacollection.DynaCollectionService
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.SecureEntity
+import com.tle.web.remoting.graphql.schema.conversion.DynaCollectionConverter
 import com.tle.web.remoting.graphql.schema.types.DynaCollection
 
 import javax.inject.{Inject, Singleton}
@@ -35,8 +37,9 @@ import javax.inject.{Inject, Singleton}
 @Singleton
 @SecureEntity(RemoteDynaCollectionService.ENTITY_TYPE)
 class DynaCollectionProvider @Inject() (dynaCollectionService: DynaCollectionService)
-    extends AbstractBaseEntityProvider[com.tle.beans.entity.DynaCollection, DynaCollection](
-      "Dynamic collection",
-      dynaCollectionService,
-      DynaCollection.apply
+    extends AbstractBaseEntityProvider[DynaCollectionEntity, DynaCollection](
+      entityName = "Dynamic collection",
+      service = dynaCollectionService,
+      toGraphQL = DynaCollection.apply,
+      fromGraphQL = DynaCollectionConverter.toDynaCollection
     )

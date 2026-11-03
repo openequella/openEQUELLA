@@ -63,6 +63,20 @@ trait BaseEntityMatchers {
   protected def mismatch[A](field: String, actual: A, expected: A): Option[String] =
     Option.when(actual != expected)(s"$field was <$actual> but expected <$expected>")
 
+  /** As [[mismatch]], but ignores order while still counting duplicates, as `theSameElementsAs`
+    * does - for Java collections such as sets, whose order is not preserved.
+    */
+  protected def unorderedMismatch(
+      field: String,
+      actual: java.util.Collection[String],
+      expected: List[String]
+  ): Option[String] =
+    mismatch(field, actual.asScala.toList.sorted, expected.sorted)
+
+  /** As [[mismatch]], but treats a null actual value as `None`, for nullable Java getters. */
+  protected def nullableMismatch[A](field: String, actual: A, expected: Option[A]): Option[String] =
+    mismatch(field, Option(actual), expected)
+
   /** Prefixes each of the mismatches found within a nested value with the name of its field. */
   protected def mismatchWithFieldPrefix(field: String, mismatches: List[String]): List[String] =
     mismatches.map(m => s"$field: $m")

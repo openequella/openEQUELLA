@@ -24,6 +24,7 @@ import caliban.schema.ArgBuilder.auto._
 import caliban.schema.Schema.auto._
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.provider.WorkflowProvider
+import com.tle.web.remoting.graphql.schema.WorkflowGraphQLInstances._
 import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity, Workflow}
 
 import javax.inject.{Inject, Singleton}
@@ -50,6 +51,9 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
 
   private val mutations = Mutations(
     workflow = WorkflowMutationOps(
+      startEdit = args => workflowProvider.startEdit(args.id),
+      cancelEdit = args => workflowProvider.cancelEdit(args.id, args.force.getOrElse(false)),
+      stopEdit = args => workflowProvider.stopEdit(args.details, args.unlock),
       delete = args => workflowProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneWorkflow = args => workflowProvider.clone(args.id),
       importWorkflow = args => workflowProvider.importEntity(args.zipBase64)
@@ -103,6 +107,18 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
   @GQLName("WorkflowMutations")
   case class WorkflowMutationOps(
       @GQLDescription(
+        "Start editing an existing workflow - locking it and creating a staging area. Expected " +
+          "that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if " +
+          "no workflow has that ID, or LOCKED if it is being edited in another session."
+      )
+      startEdit: WorkflowStartEditArgs => ResultWithErrors[EditableEntity[Workflow]],
+      @GQLDescription(
+        "Cancel editing a workflow - discarding any changes made and unlocking the workflow."
+      )
+      cancelEdit: WorkflowCancelEditArgs => ResultWithErrors[Unit],
+      @GQLDescription("Stop editing a workflow - saving changes and optionally unlocking.")
+      stopEdit: WorkflowStopEditArgs => ResultWithErrors[Workflow],
+      @GQLDescription(
         "Delete a workflow - with consideration to references controllable by args. Returns " +
           "NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references " +
           "are checked."
@@ -116,6 +132,29 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
         "Import a workflow from a base64-encoded zip file."
       )
       importWorkflow: WorkflowImportArgs => ResultWithErrors[EditableEntity[Workflow]]
+  )
+
+  case class WorkflowStartEditArgs(
+      @GQLDescription("ID of the workflow to edit")
+      id: Long
+  )
+
+  case class WorkflowCancelEditArgs(
+      @GQLDescription("ID of the workflow edit session to cancel")
+      id: Long,
+      @GQLDescription(
+        "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."
+      )
+      force: Option[Boolean] = None
+  )
+
+  case class WorkflowStopEditArgs(
+      @GQLDescription("Details of the workflow to save")
+      details: EditableEntity[Workflow],
+      @GQLDescription(
+        "Whether to unlock the workflow after saving, if false, keeps it locked for continued editing"
+      )
+      unlock: Boolean
   )
 
   case class WorkflowDeleteArgs(

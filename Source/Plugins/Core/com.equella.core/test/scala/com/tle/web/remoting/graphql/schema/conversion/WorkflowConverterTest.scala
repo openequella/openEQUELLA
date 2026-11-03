@@ -320,15 +320,4 @@ class WorkflowConverterTest
       mismatchWithFieldPrefix("description", languageBundleMismatches(actual, b))
     )
 
-  // As `mismatch`, but ignores order while still counting duplicates, as `theSameElementsAs` does.
-  private def unorderedMismatch(
-      field: String,
-      actual: java.util.Collection[String],
-      expected: List[String]
-  ): Option[String] =
-    mismatch(field, actual.asScala.toList.sorted, expected.sorted)
-
-  // As `mismatch`, but treats a null actual value as `None`, for nullable Java getters.
-  private def nullableMismatch[A](field: String, actual: A, expected: Option[A]): Option[String] =
-    mismatch(field, Option(actual), expected)
 }
