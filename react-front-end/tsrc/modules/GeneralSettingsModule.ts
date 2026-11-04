@@ -20,17 +20,3 @@ import * as OEQ from "@openequella/rest-api-client";
 
 export const fetchSettings = (): Promise<OEQ.Settings.GeneralSetting[]> =>
   OEQ.Settings.getGeneralSettings(API_BASE_URL);
-
-export const fetchUISetting = (): Promise<OEQ.Settings.UISettings> =>
-  OEQ.Settings.getUiSettings(API_BASE_URL);
-
-export const saveUISetting = (
-  newUIEnabled: boolean,
-  newSearchEnabled: boolean,
-): Promise<void> =>
-  OEQ.Settings.updateUiSettings(API_BASE_URL, {
-    newUI: {
-      newSearch: newSearchEnabled,
-      enabled: newUIEnabled,
-    },
-  });

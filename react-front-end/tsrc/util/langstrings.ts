@@ -1174,9 +1174,6 @@ export const languageStrings = {
       path: "Path",
       title: "Search facets",
     },
-    enableNew: "Enable new UI",
-    enableSearch: "Enable new search page",
-    themeSettingsButton: "Edit Theme Settings",
   },
   selectCustomRoleDialog: {
     title: "Select Custom and openEQUELLA roles",

@@ -63,9 +63,8 @@ object SettingsList {
     "ui",
     "uisettings.name",
     "uisettings.desc",
-    "api/settings/ui",
-    () => themePrivProvider.isAuthorised,
-    "rest"
+    "page/themeconfiguration",
+    () => themePrivProvider.isAuthorised
   )
 
   val loginNoticeSettings = CoreSettingsPage(
