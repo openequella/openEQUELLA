@@ -250,7 +250,7 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.5",
+  "org.scala-sbt"                %% "io"                       % "1.13.6",
   "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
