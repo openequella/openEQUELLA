@@ -55,6 +55,9 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
 
   private val mutations = Mutations(
     dynaCollection = DynaCollectionMutationOps(
+      startEdit = args => dynaCollectionProvider.startEdit(args.id),
+      cancelEdit = args => dynaCollectionProvider.cancelEdit(args.id, args.force.getOrElse(false)),
+      stopEdit = args => dynaCollectionProvider.stopEdit(args.details, args.unlock),
       delete = args => dynaCollectionProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneDynaCollection = args => dynaCollectionProvider.clone(args.id),
       importDynaCollection = args => dynaCollectionProvider.importEntity(args.zipBase64)
@@ -111,6 +114,22 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
   @GQLName("DynaCollectionMutations")
   case class DynaCollectionMutationOps(
       @GQLDescription(
+        "Start editing an existing dynamic collection - locking it and creating a staging area. " +
+          "Expected that it will be followed by a stopEdit or cancelEdit operation. Returns " +
+          "NOT_FOUND if no dynamic collection has that ID, or LOCKED if it is being edited in " +
+          "another session."
+      )
+      startEdit: DynaCollectionStartEditArgs => ResultWithErrors[EditableEntity[DynaCollection]],
+      @GQLDescription(
+        "Cancel editing a dynamic collection - discarding any changes made and unlocking the " +
+          "dynamic collection."
+      )
+      cancelEdit: DynaCollectionCancelEditArgs => ResultWithErrors[Unit],
+      @GQLDescription(
+        "Stop editing a dynamic collection - saving changes and optionally unlocking."
+      )
+      stopEdit: DynaCollectionStopEditArgs => ResultWithErrors[DynaCollection],
+      @GQLDescription(
         "Delete a dynamic collection - with consideration to references controllable by args. " +
           "Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced " +
           "and references are checked."
@@ -126,6 +145,29 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
       importDynaCollection: DynaCollectionImportArgs => ResultWithErrors[
         EditableEntity[DynaCollection]
       ]
+  )
+
+  case class DynaCollectionStartEditArgs(
+      @GQLDescription("ID of the dynamic collection to edit")
+      id: Long
+  )
+
+  case class DynaCollectionCancelEditArgs(
+      @GQLDescription("ID of the dynamic collection edit session to cancel")
+      id: Long,
+      @GQLDescription(
+        "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."
+      )
+      force: Option[Boolean] = None
+  )
+
+  case class DynaCollectionStopEditArgs(
+      @GQLDescription("Details of the dynamic collection to save")
+      details: EditableEntity[DynaCollection],
+      @GQLDescription(
+        "Whether to unlock the dynamic collection after saving, if false, keeps it locked for continued editing"
+      )
+      unlock: Boolean
   )
 
   case class DynaCollectionDeleteArgs(
