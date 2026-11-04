@@ -18,22 +18,15 @@
 
 package com.tle.web.settings
 
-import com.fasterxml.jackson.annotation.JsonIgnore
 import com.tle.common.institution.CurrentInstitution
-import io.circe.syntax._
-import com.tle.legacy.LegacyGuice
-import io.circe.generic.auto._
 
 case class NewUISettings(enabled: Boolean, newSearch: Boolean)
 
 case class UISettings(newUI: NewUISettings) {
-  @JsonIgnore
   def isNewSearchActive: Boolean = newUI.enabled && newUI.newSearch
 }
 
 object UISettings {
-
-  private val UIPropName = "ui"
 
   def getUISettings: UISettings = {
     val newUiSetting =
@@ -44,10 +37,6 @@ object UISettings {
       else NewUISettings(enabled = true, newSearch = true)
 
     UISettings(newUiSetting)
-  }
-
-  def setUISettings(settings: UISettings): Unit = {
-    LegacyGuice.configService.setProperty(UIPropName, settings.asJson.noSpaces)
   }
 
   private def isServerAdminPage: Boolean = Option(CurrentInstitution.get()).isEmpty
