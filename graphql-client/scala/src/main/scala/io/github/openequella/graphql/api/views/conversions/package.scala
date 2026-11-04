@@ -26,6 +26,8 @@ package io.github.openequella.graphql.api.views
   *     definitions
   *   - [[CommonConversions]] - Transformers for shared entity types (LanguageBundle, EntityDetails,
   *     etc.)
+  *   - [[DynaCollectionConversions]] - Transformers and conversion functions specific to dynamic
+  *     collections
   *   - [[MetadataSchemaConversions]] - Transformers and conversion functions specific to metadata
   *     schemas
   *   - [[withConvertedInput]] - Generic helper for converting a view to input and executing a block

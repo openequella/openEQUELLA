@@ -23,6 +23,49 @@ import caliban.client._
 
 object DynaCollectionMutations {
 
+  /** Start editing an existing dynamic collection - locking it and creating a staging area.
+    * Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if
+    * no dynamic collection has that ID, or LOCKED if it is being edited in another session.
+    */
+  def startEdit[A](id: Long)(innerSelection: SelectionBuilder[EditableEntityDynaCollection, A])(
+      implicit encoder0: ArgEncoder[Long]
+  ): SelectionBuilder[DynaCollectionMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "startEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(Argument("id", id, "Long!"))
+    )
+
+  /** Cancel editing a dynamic collection - discarding any changes made and unlocking the dynamic
+    * collection.
+    */
+  def cancelEdit(id: Long, force: scala.Option[Boolean] = None)(implicit
+      encoder0: ArgEncoder[Long],
+      encoder1: ArgEncoder[scala.Option[Boolean]]
+  ): SelectionBuilder[DynaCollectionMutations, scala.Option[Unit]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "cancelEdit",
+      OptionOf(Scalar()),
+      arguments = List(Argument("id", id, "Long!"), Argument("force", force, "Boolean"))
+    )
+
+  /** Stop editing a dynamic collection - saving changes and optionally unlocking.
+    */
+  def stopEdit[A](details: EditableEntityDynaCollectionInput, unlock: Boolean)(
+      innerSelection: SelectionBuilder[DynaCollection, A]
+  )(implicit
+      encoder0: ArgEncoder[EditableEntityDynaCollectionInput],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[DynaCollectionMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "stopEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(
+        Argument("details", details, "EditableEntityDynaCollectionInput!"),
+        Argument("unlock", unlock, "Boolean!")
+      )
+    )
+
   /** Delete a dynamic collection - with consideration to references controllable by args. Returns
     * NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced and references
     * are checked.

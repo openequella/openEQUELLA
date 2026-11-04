@@ -234,6 +234,24 @@ input CollectionWizardInput {
   fixedMetadata: String
 }
 
+"A dynamic collection - a saved search across collections and metadata schemas, optionally virtualised into one collection per value found at a metadata path."
+input DynaCollectionInput {
+  "Common details of the dynamic collection."
+  details: EntityDetailsInput!
+  "IDs of the usages this dynamic collection is available to, such as searching or selection in a wizard control."
+  usageIds: [String!]!
+  "Free text query restricting the items, or absent if there is none."
+  freetextQuery: String
+  "The collections searched, each with an optional where clause."
+  collectionScripts: [EntityScriptInput!]!
+  "The metadata schemas searched, each with an optional where clause."
+  schemaScripts: [EntityScriptInput!]!
+  "ID of the virtualiser, or absent if the dynamic collection is not virtualised."
+  virtualisationId: String
+  "Metadata path whose values the dynamic collection is virtualised by, or absent if it is not virtualised."
+  virtualisationPath: String
+}
+
 "The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
 input EditableEntityCollectionDefinitionInput {
   "Base entity being edited"
@@ -249,9 +267,37 @@ input EditableEntityCollectionDefinitionInput {
 }
 
 "The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
+input EditableEntityDynaCollectionInput {
+  "Base entity being edited"
+  entity: DynaCollectionInput!
+  "The ID of the staging area for this entity. This is used to store files before they are committed."
+  stagingId: String!
+  "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
+  version: String
+  "A list of access control entries, each specifying a privilege granted to a user or group, along with whether it is overridden or granted."
+  targetList: [TargetListEntryInput!]!
+  "Sub-entity access control lists, keyed by target type (e.g. per item status, per metadata rule, per workflow task). Empty for entity types that do not have sub-entity ACLs."
+  otherTargetLists: [OtherTargetListInput!]!
+}
+
+"The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
 input EditableEntityMetadataSchemaInput {
   "Base entity being edited"
   entity: MetadataSchemaInput!
+  "The ID of the staging area for this entity. This is used to store files before they are committed."
+  stagingId: String!
+  "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
+  version: String
+  "A list of access control entries, each specifying a privilege granted to a user or group, along with whether it is overridden or granted."
+  targetList: [TargetListEntryInput!]!
+  "Sub-entity access control lists, keyed by target type (e.g. per item status, per metadata rule, per workflow task). Empty for entity types that do not have sub-entity ACLs."
+  otherTargetLists: [OtherTargetListInput!]!
+}
+
+"The details for an entity that is now ready to be edited, or the updated details for that entity after editing."
+input EditableEntityWorkflowInput {
+  "Base entity being edited"
+  entity: WorkflowInput!
   "The ID of the staging area for this entity. This is used to store files before they are committed."
   stagingId: String!
   "The version of openEQUELLA this entity is being edited against. This is used to ensure that edits are applied to the correct version."
@@ -282,6 +328,16 @@ input EntityDetailsInput {
   attributes: [KVStringStringInput!]!
   "Indicates whether this entity is disabled, affecting its visibility and usability."
   disabled: Boolean!
+}
+
+"A base entity paired with a where clause restricting the items of that entity."
+input EntityScriptInput {
+  "The database ID of the referenced entity."
+  entityId: Long!
+  "The UUID of the referenced entity."
+  entityUuid: String!
+  "The where clause, or absent if the items of the entity are not restricted."
+  script: String
 }
 
 "A key-value pair of String and String"
@@ -363,6 +419,112 @@ input TargetListEntryInput {
   who: String!
   "An optional postfix for the entry, used for additional context or information - defaults to empty string"
   postfix: String!
+}
+
+"Details of a workflow decision that selects child steps by evaluating a script."
+input WorkflowDecisionInput {
+  "The script used to select the child steps to proceed to."
+  script: String
+  "The UUID of the collection against which the decision is evaluated."
+  collectionUuid: String
+}
+
+"A workflow defining the moderation process applied to items in a collection."
+input WorkflowInput {
+  "Common details of the workflow."
+  details: EntityDetailsInput!
+  "Whether items using this workflow move live when moderation completes."
+  moveLive: Boolean!
+  "All steps in this workflow, returned as a flat list. Parent relationships are expressed by each node's parentUuid, and sibling order by its childIndex."
+  nodes: [WorkflowNodeInput!]!
+}
+
+"A single step, or grouping of steps, within a workflow."
+input WorkflowNodeInput {
+  "Unique identifier for this node."
+  id: Long!
+  "Universally unique identifier for this node, used to resolve parent references on save."
+  uuid: String!
+  "The kind of step represented by this node."
+  nodeType: WorkflowNodeType!
+  "Language bundle containing the display name of this node."
+  name: LanguageBundleInput
+  "Whether rejecting at this node returns the item here rather than to the start of the workflow."
+  rejectPoint: Boolean!
+  "Position of this node among its siblings."
+  childIndex: Int!
+  "UUID of this node's parent. None for the workflow root."
+  parentUuid: String
+  "Task-specific detail. Only populated when the node type is TASK."
+  task: WorkflowTaskInput
+  "Script-specific detail. Only populated when the node type is SCRIPT."
+  script: WorkflowScriptInput
+  "Decision-specific detail. Only populated when the node type is DECISION."
+  decision: WorkflowDecisionInput
+}
+
+"Script-specific detail for a workflow node."
+input WorkflowScriptInput {
+  "Language bundle containing the description of this step."
+  description: LanguageBundleInput
+  "The script executed when the item reaches this step."
+  script: String
+  "Whether, and at what point, this step moves the item live."
+  moveLive: WorkflowMoveLive!
+  "Whether the item proceeds to the next step after the script completes."
+  proceedNext: Boolean!
+  "Whether to notify the nominated users and groups when the script completes."
+  notifyOnCompletion: Boolean!
+  "IDs of users notified when the script completes."
+  usersNotifyOnCompletion: [String!]!
+  "IDs of groups notified when the script completes."
+  groupsNotifyOnCompletion: [String!]!
+  "IDs of users notified when the script fails."
+  usersNotifyOnError: [String!]!
+  "IDs of groups notified when the script fails."
+  groupsNotifyOnError: [String!]!
+}
+
+"Task-specific detail for a workflow node."
+input WorkflowTaskInput {
+  "IDs of users assigned as moderators for this task."
+  users: [String!]!
+  "IDs of groups whose members are moderators for this task."
+  groups: [String!]!
+  "IDs of roles whose members are moderators for this task."
+  roles: [String!]!
+  "Language bundle containing the description shown to moderators."
+  description: LanguageBundleInput
+  "Whether every moderator must accept the task rather than only one moderator."
+  unanimousAcceptance: Boolean!
+  "Whether the task is escalated after its escalation period elapses."
+  escalate: Boolean!
+  "Number of days before the task is escalated."
+  escalationDays: Int!
+  "Whether moderators may edit the item while moderating this task."
+  allowEditing: Boolean!
+  "Whether, and at what point, this task moves the item live."
+  moveLive: WorkflowMoveLive!
+  "Relative priority of this task in a moderator's task list."
+  priority: Int!
+  "The automatic action taken when the task's action period elapses."
+  autoAction: WorkflowAutoAction!
+  "Number of days before the automatic action is taken."
+  actionDays: Int!
+  "UUIDs of earlier tasks whose moderators are automatically assigned to this task."
+  autoAssigns: [String!]!
+  "Metadata path containing the user ID automatically assigned to this task."
+  autoAssignNode: String
+  "UUID of the metadata schema containing `autoAssignNode`."
+  autoAssignSchemaUuid: String
+  "Metadata path containing the user ID allowed to edit the item during this task."
+  userPath: String
+  "UUID of the metadata schema containing `userPath`."
+  userSchemaUuid: String
+  "Metadata path containing the due date for this task."
+  dueDatePath: String
+  "UUID of the metadata schema containing `dueDatePath`."
+  dueDateSchemaUuid: String
 }
 
 type AdminConsolePluginQueries {
@@ -633,6 +795,12 @@ type DynaCollection {
 }
 
 type DynaCollectionMutations {
+  "Start editing an existing dynamic collection - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no dynamic collection has that ID, or LOCKED if it is being edited in another session."
+  startEdit("ID of the dynamic collection to edit" id: Long!): EditableEntityDynaCollection
+  "Cancel editing a dynamic collection - discarding any changes made and unlocking the dynamic collection."
+  cancelEdit("ID of the dynamic collection edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  "Stop editing a dynamic collection - saving changes and optionally unlocking."
+  stopEdit("Details of the dynamic collection to save" details: EditableEntityDynaCollectionInput!, "Whether to unlock the dynamic collection after saving, if false, keeps it locked for continued editing" unlock: Boolean!): DynaCollection
   "Delete a dynamic collection - with consideration to references controllable by args. Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced and references are checked."
   delete("ID of the dynamic collection to delete" id: Long!, "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the dynamic collection regardless of references which may fail. Defaults to true if not provided." checkReferences: Boolean): Unit
   "Clone a dynamic collection - creating a copy of the dynamic collection with a new ID."
@@ -1207,6 +1375,12 @@ type WorkflowDecision {
 }
 
 type WorkflowMutations {
+  "Start editing an existing workflow - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no workflow has that ID, or LOCKED if it is being edited in another session."
+  startEdit("ID of the workflow to edit" id: Long!): EditableEntityWorkflow
+  "Cancel editing a workflow - discarding any changes made and unlocking the workflow."
+  cancelEdit("ID of the workflow edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  "Stop editing a workflow - saving changes and optionally unlocking."
+  stopEdit("Details of the workflow to save" details: EditableEntityWorkflowInput!, "Whether to unlock the workflow after saving, if false, keeps it locked for continued editing" unlock: Boolean!): Workflow
   "Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references are checked."
   delete("ID of the workflow to delete" id: Long!, "Whether to check for referencing entities before deletion, if true, the deletion will only proceed if there are no referencing entities; if false, will attempt to delete the workflow regardless of references which may fail. Defaults to true if not provided." checkReferences: Boolean): Unit
   "Clone a workflow - creating a copy of the workflow with a new ID."
