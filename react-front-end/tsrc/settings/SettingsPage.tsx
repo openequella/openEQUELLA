@@ -39,7 +39,6 @@ import { fetchSettings } from "../modules/GeneralSettingsModule";
 import AdminDownloadDialog from "../settings/AdminDownloadDialog";
 import { languageStrings } from "../util/langstrings";
 import { groupMap, SettingGroup } from "./SettingGroups";
-import UISettingEditor from "./UISettingEditor";
 
 const PREFIX = "SettingsPage";
 
@@ -118,37 +117,24 @@ const SettingsPage = ({
   }, [appErrorHandler]);
 
   /**
-   * Given a SettingGroup determine when the UI Settings Editor should be displayed.
-   * This is done by checking the `group` is for the Settings Editor, and that there are settings
-   * present to be managed by it.
-   */
-  const showUiSettings = ({
-    category: { name },
-    settings: { length },
-  }: SettingGroup) => name === languageStrings.settings.ui.name && length > 0;
-
-  /**
    * Create the UI content for setting category
    * @param settingGroup Contains pre-defined `categories` and `settings` of the category
-   * @returns {ReactElement} Either a List or UISettingEditor, depending on the category
+   * @returns {ReactElement} A List of the category's settings
    */
-  const buildAccordionContent = (settingGroup: SettingGroup) =>
-    showUiSettings(settingGroup) ? (
-      <UISettingEditor />
-    ) : (
-      <AccordionDetails>
-        <List>
-          {settingGroup.settings.map((setting) => (
-            <ListItem key={setting.id}>
-              <ListItemText
-                primary={<SettingLink {...setting} />}
-                secondary={setting.description}
-              />
-            </ListItem>
-          ))}
-        </List>
-      </AccordionDetails>
-    );
+  const buildAccordionContent = (settingGroup: SettingGroup) => (
+    <AccordionDetails>
+      <List>
+        {settingGroup.settings.map((setting) => (
+          <ListItem key={setting.id}>
+            <ListItemText
+              primary={<SettingLink {...setting} />}
+              secondary={setting.description}
+            />
+          </ListItem>
+        ))}
+      </List>
+    </AccordionDetails>
+  );
 
   /**
    * Create a link for each setting

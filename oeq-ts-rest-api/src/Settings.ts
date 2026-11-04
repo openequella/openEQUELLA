@@ -16,8 +16,8 @@
  * limitations under the License.
  */
 import * as t from 'io-ts';
-import { GET, PUT } from './AxiosInstance';
-import { GeneralSettingCodec, UISettingsCodec } from './gen/Settings';
+import { GET } from './AxiosInstance';
+import { GeneralSettingCodec } from './gen/Settings';
 import { validate } from './Utils';
 
 export interface GeneralSetting {
@@ -31,15 +31,7 @@ export interface GeneralSetting {
   };
 }
 
-export interface UISettings {
-  newUI: {
-    enabled: boolean;
-    newSearch: boolean;
-  };
-}
-
 const SETTINGS_ROOT_PATH = '/settings';
-const UI_SETTINGS_PATH = `${SETTINGS_ROOT_PATH}/ui`;
 
 /**
  * Retrieve the general oEQ settings.
@@ -53,23 +45,3 @@ export const getGeneralSettings = (
     apiBasePath + SETTINGS_ROOT_PATH,
     validate(t.array(GeneralSettingCodec))
   );
-
-/**
- * Retrieve the general UI settings for oEQ.
- *
- * @param apiBasePath Base URI to the oEQ institution and API
- */
-export const getUiSettings = (apiBasePath: string): Promise<UISettings> =>
-  GET<UISettings>(apiBasePath + UI_SETTINGS_PATH, validate(UISettingsCodec));
-
-/**
- * Update the UI settings to those provided.
- *
- * @param apiBasePath Base URI to the oEQ institution and API
- * @param updatedSettings New UI Settings
- */
-export const updateUiSettings = (
-  apiBasePath: string,
-  updatedSettings: UISettings
-): Promise<void> =>
-  PUT<UISettings, undefined>(apiBasePath + UI_SETTINGS_PATH, updatedSettings);
