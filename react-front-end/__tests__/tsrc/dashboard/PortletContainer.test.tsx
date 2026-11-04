@@ -33,7 +33,7 @@ import {
   getFavouriteSearchesResp,
 } from "../../../__mocks__/Favourites.mock";
 import {
-  getItemWithAttachmentSearchResult,
+  itemWithAttachmentSearchResult,
   itemWithAttachment,
 } from "../../../__mocks__/SearchResult.mock";
 import { getTaskAndNotificationCountsResp } from "../../../__mocks__/TaskModule.mock";
@@ -58,7 +58,7 @@ vi.spyOn(TaskModule, "getTaskAndNotificationCounts").mockResolvedValue(
   getTaskAndNotificationCountsResp,
 );
 vi.spyOn(SearchModule, "searchItemsBasic").mockResolvedValue(
-  getItemWithAttachmentSearchResult,
+  itemWithAttachmentSearchResult,
 );
 
 describe("<PortletContainer />", () => {

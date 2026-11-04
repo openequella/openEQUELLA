@@ -23,7 +23,7 @@ import { MemoryRouter } from "react-router";
 import { newLocationTracker, TrackLocation } from "../../RouterTestHelper";
 import { publicRecentContributionsPortlet } from "../../../../__mocks__/Dashboard.mock";
 import {
-  getItemWithAttachmentSearchResult,
+  itemWithAttachmentSearchResult,
   itemWithAttachment,
   itemWithLongDescription,
 } from "../../../../__mocks__/SearchResult.mock";
@@ -180,7 +180,7 @@ describe("<PortletRecentContributions />", () => {
 
   it("navigates to search page when Show All button is clicked", async () => {
     const { user, locationTracker, findByRole, getByRole } =
-      await setupWithMocks(getItemWithAttachmentSearchResult);
+      await setupWithMocks(itemWithAttachmentSearchResult);
     await waitForPortletReady(findByRole);
 
     // Click the Show All button
@@ -200,7 +200,7 @@ describe("<PortletRecentContributions />", () => {
     };
 
     const { mockSearchProvider, findByRole } = await setupWithMocks(
-      getItemWithAttachmentSearchResult,
+      itemWithAttachmentSearchResult,
       configWithoutMaxAge,
     );
     await waitForPortletReady(findByRole);

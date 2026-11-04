@@ -69,7 +69,7 @@ export const itemWithAttachment: OEQ.Search.SearchResultItem = {
 };
 
 /** A search result containing only `itemWithAttachment`. */
-export const getItemWithAttachmentSearchResult: OEQ.Search.SearchResult<OEQ.Search.SearchResultItem> =
+export const itemWithAttachmentSearchResult: OEQ.Search.SearchResult<OEQ.Search.SearchResultItem> =
   {
     start: 0,
     length: 1,
