@@ -218,39 +218,38 @@ public class SearchPage
     return new RemoteRepoPage(context).load();
   }
 
-  // TODO: OEQ-3150 - The New UI has no screen options; port SearchSettingsTest without them.
+  // TODO: OEQ-3159 - The New UI has no screen options; port SearchSettingsTest without them.
   @Override
   public SearchScreenOptions openScreenOptions() {
     throw notMapped("Screen options");
   }
 
-  // TODO: OEQ-3150 - Port the callers to NewAdvancedSearchPage, or drop those that
-  // AdvancedSearchPageTest already covers.
+  // TODO: OEQ-3159 - Port the remaining callers to NewAdvancedSearchPage.
   public PowerSearchPage setWithinPowerSearch(String powersearch) {
     throw notMapped("Power search");
   }
 
-  // TODO: OEQ-3150 - Only PowerSearchTest uses this; remove it with that test.
+  // TODO: OEQ-3159 - Only PowerSearchTest uses this; remove it with that test.
   public PowerSearchPage editQuery() {
     throw notMapped("Power search");
   }
 
-  // TODO: OEQ-3150 - Only PowerSearchTest uses this; remove it with that test.
+  // TODO: OEQ-3159 - Only PowerSearchTest uses this; remove it with that test.
   public SearchPage clearQuery() {
     throw notMapped("The clear query button");
   }
 
-  // TODO: OEQ-3150 - Port SearchSettingsTest to the New UI share search button.
+  // TODO: OEQ-3159 - Port SearchSettingsTest to the New UI share search button.
   public ShareSearchQuerySection shareSearch() {
     throw notMapped("The share search section");
   }
 
-  // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
+  // TODO: OEQ-3159 - Port GallerySearchTest to the New UI display mode selector.
   public boolean isResultType(String type) {
     throw notMapped("The result type selector");
   }
 
-  // TODO: OEQ-3150 - Port GallerySearchTest to the New UI display mode selector.
+  // TODO: OEQ-3159 - Port GallerySearchTest to the New UI display mode selector.
   public SearchPage setResultType(String type) {
     throw notMapped("The result type selector");
   }
@@ -259,7 +258,7 @@ public class SearchPage
   // fail fast, rather than time out looking for elements that no longer exist.
   private static UnsupportedOperationException notMapped(String feature) {
     return new UnsupportedOperationException(
-        feature + " is not mapped to the New UI search page, see OEQ-3150");
+        feature + " is not mapped to the New UI search page, see OEQ-3159");
   }
 
   // Legacy controls that have a New UI equivalent are driven through the New UI page object.

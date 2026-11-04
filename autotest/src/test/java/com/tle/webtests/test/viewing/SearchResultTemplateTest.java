@@ -22,7 +22,8 @@ public class SearchResultTemplateTest extends AbstractCleanupTest {
   private static final String COLLECTION_NAME = "Search Results Template Collection";
 
   // DTEC 14976
-  @Test
+  // Disabled until OEQ-3159: it reads display template metadata from legacy search results.
+  @Test(enabled = false)
   public void testDisplayNodeTypes() {
     logon("AutoTest", "automated");
     WizardPageTab wizard = new ContributePage(context).load().openWizard(COLLECTION_NAME);
@@ -48,7 +49,8 @@ public class SearchResultTemplateTest extends AbstractCleanupTest {
     assertTrue(truncDetail.equals("SearchResu..."));
   }
 
-  @Test
+  // Disabled until OEQ-3159: it reads display template metadata from legacy search results.
+  @Test(enabled = false)
   public void testDefaultOpen() {
     final String ITEM_OPEN = context.getFullName(ITEM_NAME) + " open";
     final String ITEM_CLOSED = context.getFullName(ITEM_NAME) + " closed";
