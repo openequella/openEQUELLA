@@ -72,14 +72,14 @@ const dashboardWithPortlet: OEQ.Dashboard.DashboardDetails = {
   portlets: [publicHtmlPortlet],
 };
 
-// Builds the dashboard the server returns once a portlet's `isMinimised` preference is saved.
+// Returns a copy of the portlet with its `isMinimised` preference set, as the server returns it
+// once that preference is saved.
 const withMinimised = (
   portlet: OEQ.Dashboard.BasicPortlet,
   isMinimised: boolean,
-): OEQ.Dashboard.DashboardDetails => ({
-  portlets: [
-    { ...portlet, commonDetails: { ...portlet.commonDetails, isMinimised } },
-  ],
+): OEQ.Dashboard.BasicPortlet => ({
+  ...portlet,
+  commonDetails: { ...portlet.commonDetails, isMinimised },
 });
 
 describe("<DashboardPage/>", () => {
@@ -136,7 +136,9 @@ describe("<DashboardPage/>", () => {
     mockGetDashboardDetails
       .mockResolvedValueOnce({ portlets: [minimisedPortlet] })
       // The refresh after saving the preference returns the portlet as now maximised.
-      .mockResolvedValueOnce(withMinimised(minimisedPortlet, false));
+      .mockResolvedValueOnce({
+        portlets: [withMinimised(minimisedPortlet, false)],
+      });
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = minimisedPortlet.commonDetails;
@@ -161,7 +163,7 @@ describe("<DashboardPage/>", () => {
     mockGetDashboardDetails
       .mockResolvedValueOnce({ portlets: [basicPortlet] })
       // The refresh after saving the preference returns the portlet as now minimised.
-      .mockResolvedValueOnce(withMinimised(basicPortlet, true));
+      .mockResolvedValueOnce({ portlets: [withMinimised(basicPortlet, true)] });
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = basicPortlet.commonDetails;
