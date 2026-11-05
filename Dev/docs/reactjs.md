@@ -31,10 +31,9 @@ build `oeq-ts-rest-api` before running anything here.
 
 ## Entry points
 
-`entrypoint/` holds three HTML files that Vite builds as separate entry points:
+`entrypoint/` holds two HTML files that Vite builds as separate entry points:
 
 - `index.html` - The ["Main UI"](mainui.md) bundle, used when the new UI is turned on
-- `AdvancedSearchPage.html` - The advanced search page
 - `Settings.html` - Used when the settings page is embedded inside the old UI
 
 `entrypoint/public/` holds page fragments with no `<script src>` of their own. They render inside a
