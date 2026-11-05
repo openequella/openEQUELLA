@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { waitForElementToBeRemoved } from "@testing-library/react";
 import * as E from "fp-ts/Either";
@@ -24,7 +23,6 @@ import {
   basicPortlet,
   emptyDashboardDetails,
   minimisedPortlet,
-  mockPortlets,
   privatePortlet,
   publicHtmlPortlet,
 } from "../../../__mocks__/Dashboard.mock";
@@ -67,9 +65,26 @@ const {
   mockGetCreatablePortlets,
 } = mockDashboardPageApis();
 
+// A formatted text portlet fetches no data of its own, so tests about the page rather than the
+// portlets need no mocks for portlet data. Rendering each portlet type is covered by
+// PortletContainer.test.tsx.
+const dashboardWithPortlet: OEQ.Dashboard.DashboardDetails = {
+  portlets: [publicHtmlPortlet],
+};
+
+// Returns a copy of the portlet with its `isMinimised` preference set, as the server returns it
+// once that preference is saved.
+const withMinimised = (
+  portlet: OEQ.Dashboard.BasicPortlet,
+  isMinimised: boolean,
+): OEQ.Dashboard.BasicPortlet => ({
+  ...portlet,
+  commonDetails: { ...portlet.commonDetails, isMinimised },
+});
+
 describe("<DashboardPage/>", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows a special welcome message for system user", async () => {
@@ -100,7 +115,7 @@ describe("<DashboardPage/>", () => {
   });
 
   it("displays portlet container when portlets are configured", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: mockPortlets });
+    mockGetDashboardDetails.mockResolvedValueOnce(dashboardWithPortlet);
     const { container } = await renderDashboardPage();
 
     const portletContainer = container.querySelector(
@@ -110,7 +125,7 @@ describe("<DashboardPage/>", () => {
   });
 
   it("performs the initial API request", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: mockPortlets });
+    mockGetDashboardDetails.mockResolvedValueOnce(dashboardWithPortlet);
     await renderDashboardPage();
 
     expect(mockGetDashboardDetails).toHaveBeenCalledTimes(1);
@@ -118,9 +133,12 @@ describe("<DashboardPage/>", () => {
   });
 
   it("updates portlet preference when a user maximizes a portlet", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({
-      portlets: [minimisedPortlet],
-    });
+    mockGetDashboardDetails
+      .mockResolvedValueOnce({ portlets: [minimisedPortlet] })
+      // The refresh after saving the preference returns the portlet as now maximised.
+      .mockResolvedValueOnce({
+        portlets: [withMinimised(minimisedPortlet, false)],
+      });
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = minimisedPortlet.commonDetails;
@@ -142,7 +160,10 @@ describe("<DashboardPage/>", () => {
   });
 
   it("updates portlet preference when a user minimizes a portlet", async () => {
-    mockGetDashboardDetails.mockResolvedValueOnce({ portlets: [basicPortlet] });
+    mockGetDashboardDetails
+      .mockResolvedValueOnce({ portlets: [basicPortlet] })
+      // The refresh after saving the preference returns the portlet as now minimised.
+      .mockResolvedValueOnce({ portlets: [withMinimised(basicPortlet, true)] });
 
     const { container } = await renderDashboardPage();
     const { uuid, isClosed, order, column } = basicPortlet.commonDetails;
@@ -232,10 +253,11 @@ describe("<DashboardPage/>", () => {
     [deleteText, mockDeletePortlet, privatePortlet, deleteArgs],
   ])(
     "should execute the '%s' action with correct arguments and refresh the dashboard when 'Ok' is clicked",
-    async (buttonText, mockApi, mockportlet, expectedArgs) => {
-      mockGetDashboardDetails.mockResolvedValueOnce({
-        portlets: [mockportlet],
-      });
+    async (buttonText, mockApi, portlet, expectedArgs) => {
+      mockGetDashboardDetails
+        .mockResolvedValueOnce({ portlets: [portlet] })
+        // A closed or deleted portlet is no longer part of the refreshed dashboard.
+        .mockResolvedValueOnce(emptyDashboardDetails);
 
       const page = await renderDashboardPage();
 

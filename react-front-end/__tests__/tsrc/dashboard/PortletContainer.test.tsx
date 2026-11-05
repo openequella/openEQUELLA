@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { render, waitFor } from "@testing-library/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
@@ -33,21 +32,34 @@ import {
   getFavouriteResourcesResp,
   getFavouriteSearchesResp,
 } from "../../../__mocks__/Favourites.mock";
+import {
+  itemWithAttachmentSearchResult,
+  itemWithAttachment,
+} from "../../../__mocks__/SearchResult.mock";
+import { getTaskAndNotificationCountsResp } from "../../../__mocks__/TaskModule.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import { PortletItemSkeletonTestId } from "../../../tsrc/dashboard/components/PortletItemSkeleton";
 import { PortletContainer } from "../../../tsrc/dashboard/portlet/PortletContainer";
 import { TwoColumnLayout } from "../../../tsrc/dashboard/portlet/PortletHelper";
 import { AppContext } from "../../../tsrc/mainui/App";
-
 import * as FavouriteModule from "../../../tsrc/modules/FavouriteModule";
+import * as SearchModule from "../../../tsrc/modules/SearchModule";
+import * as TaskModule from "../../../tsrc/modules/TaskModule";
 
-// Mock the Favourite Module functions used by PortletFavourites
-jest
-  .spyOn(FavouriteModule, "searchFavouriteItems")
-  .mockResolvedValue(getFavouriteResourcesResp);
-jest
-  .spyOn(FavouriteModule, "searchFavouriteSearches")
-  .mockResolvedValue(getFavouriteSearchesResp);
+// Mock the default data providers of the portlets in `mockPortlets`, so each renders its content
+// rather than the error from an unmocked request.
+vi.spyOn(FavouriteModule, "searchFavouriteItems").mockResolvedValue(
+  getFavouriteResourcesResp,
+);
+vi.spyOn(FavouriteModule, "searchFavouriteSearches").mockResolvedValue(
+  getFavouriteSearchesResp,
+);
+vi.spyOn(TaskModule, "getTaskAndNotificationCounts").mockResolvedValue(
+  getTaskAndNotificationCountsResp,
+);
+vi.spyOn(SearchModule, "searchItemsBasic").mockResolvedValue(
+  itemWithAttachmentSearchResult,
+);
 
 describe("<PortletContainer />", () => {
   /**
@@ -187,6 +199,18 @@ describe("<PortletContainer />", () => {
       privateFavouritePortlet,
       getFavouriteResourcesResp.results[0].name!,
       false,
+    ],
+    [
+      "tasks",
+      privateTasksPortlet,
+      getTaskAndNotificationCountsResp[0].name!,
+      true,
+    ],
+    [
+      "recent contributions",
+      publicRecentContributionsPortlet,
+      itemWithAttachment.name!,
+      true,
     ],
   ])(
     "displays %s portlet",

@@ -1,8 +1,11 @@
 package io.github.openequella.rest
 
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.node.ObjectNode
 import equellatests.GlobalConfig
 import io.github.openequella.AutoTestUsers
-import org.apache.commons.httpclient.HttpStatus
+import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
+import org.apache.commons.httpclient.{HttpMethod, HttpStatus}
 import org.scalatest.{BeforeAndAfterAll, TestSuite}
 
 /** ScalaTest counterpart of [[AbstractRestApiTest]]: gives each suite its own [[RestApiSession]],
@@ -38,6 +41,24 @@ trait RestApiTestSuite extends TestSuite with BeforeAndAfterAll {
     try f
     finally login()
   }
+
+  /** Executes a GET request, returning the method to read the status and response from. */
+  protected def get(method: GetMethod): GetMethod = {
+    session.execute(method)
+    method
+  }
+
+  /** Executes a POST request with a JSON body, returning the method to read the status and response
+    * from.
+    */
+  protected def post(method: PostMethod, body: ObjectNode): PostMethod = {
+    session.executeWithEntity(method, body)
+    method
+  }
+
+  /** Parses the response body of an executed request as JSON. */
+  protected def toJsonNode(method: HttpMethod): JsonNode =
+    session.mapper.readTree(method.getResponseBodyAsStream)
 
   private def loginAs(username: String): Unit = {
     val status = session.login(username, AutoTestUsers.PASSWORD)

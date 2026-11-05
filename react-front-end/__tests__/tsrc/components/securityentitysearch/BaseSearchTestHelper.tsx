@@ -163,7 +163,7 @@ export const querySearchResultList = (container: HTMLElement): Element | null =>
  */
 export const commonSearchProps = {
   enableMultiSelection: false,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
   groupSearch: GroupModuleMock.searchGroups,
   resolveGroupsProvider: GroupModuleMock.findGroupsByIds,
 };
@@ -174,7 +174,7 @@ export const commonSearchProps = {
 export const generateDefaultCheckboxModeProps = <T,>(): CheckboxMode<T> => ({
   type: "checkbox",
   selections: RS.empty,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
 });
 
 export const defaultBaseSearchProps: BaseSearchProps<OEQ.UserQuery.UserDetails> =
@@ -209,7 +209,7 @@ export const renderBaseSearch = async (
  * after which it will attempt to select the entity identified by selectEntityName.
  * It then returns the selections from `EntitySearch`.
  *
- * @param renderResult The jest render result of ACLEntitySearch.
+ * @param renderResult The render result of ACLEntitySearch.
  * @param searchFor A keyword will be used to do a search action.
  * @param selectEntityName The name of the entity which will be selected after search action.
  * @param onChange A mock function that will be called after select action.
@@ -219,7 +219,7 @@ export const searchAndSelect = async <T,>(
   renderResult: RenderResult,
   searchFor: string,
   selectEntityName: string,
-  onChange = jest.fn(),
+  onChange = vi.fn(),
   doSearch: (dialog: HTMLElement, queryValue: string) => Promise<void>,
 ): Promise<ReadonlySet<T>> => {
   const { container } = renderResult;
@@ -232,7 +232,7 @@ export const searchAndSelect = async <T,>(
   );
   await userEvent.click(entityName);
 
-  return onChange.mock.lastCall[0];
+  return onChange.mock.lastCall![0];
 };
 
 /**

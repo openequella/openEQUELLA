@@ -36,7 +36,7 @@ describe("<UserSearch/>", () => {
     renderResult: RenderResult,
     searchFor: string,
     selectEntityName: string,
-    onChange = jest.fn(),
+    onChange = vi.fn(),
   ) =>
     searchAndSelect(
       renderResult,
@@ -52,7 +52,7 @@ describe("<UserSearch/>", () => {
     const selectUser = findUserFromMockData(queryName);
     // The expected result for the first arg of the first call of onChange function.
     const expectedSelections = new Set([selectUser]);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     const renderResult = await renderUserSearch({
       ...defaultBaseSearchProps,

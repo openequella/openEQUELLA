@@ -18,7 +18,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
 val TomcatVersion             = "9.0.123"
-val axis2Version              = "2.0.1"
+val axis2Version              = "2.0.2"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.13"
@@ -29,7 +29,7 @@ val jsoupVersion              = "1.23.2"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
-val tikaVersion               = "3.3.2"
+val tikaVersion               = "3.3.3"
 val luceneVersion             = "10.5.2"
 val nettyVersion              = "4.2.19.Final"
 val rampartVersion            = "1.8.0"
@@ -50,7 +50,7 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
-  "com.auth0" % "java-jwt" % "4.6.1",
+  "com.auth0" % "java-jwt" % "4.6.2",
   "com.auth0" % "jwks-rsa" % "0.24.1"
 )
 
@@ -83,11 +83,11 @@ libraryDependencies ++= Seq(
   "com.flickr4java"                % "flickr4java" % "3.0.11" excludeAll (
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
-  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.0",
-  "com.google.api-client"         % "google-api-client"           % "2.9.1",
+  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
+  "com.google.api-client"         % "google-api-client"           % "2.9.2",
   "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261001-2.0.0",
-  "com.google.code.gson"          % "gson"                        % "2.14.0",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261019-2.0.0",
+  "com.google.code.gson"          % "gson"                        % "2.15.0",
   "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
@@ -101,7 +101,7 @@ libraryDependencies ++= Seq(
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
   ),
-  "com.ibm.icu" % "icu4j" % "78.3",
+  "com.ibm.icu" % "icu4j" % "79.1",
   sqlServerDep excludeAll (
     // Conflicts with RESTeasy jakarta.xml.bind-api
     ExclusionRule(organization = "javax.xml.bind"),
@@ -250,12 +250,12 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.5",
-  "org.mozilla"                   % "rhino"                    % "1.9.1",
+  "org.scala-sbt"                %% "io"                       % "1.13.6",
+  "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.197",
-  "com.fasterxml"                 % "classmate"                % "1.7.3",
+  "io.github.classgraph"          % "classgraph"               % "4.8.199",
+  "com.fasterxml"                 % "classmate"                % "1.8.0",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",
   "com.github.stephenc.jcip"      % "jcip-annotations"         % "1.0-1",

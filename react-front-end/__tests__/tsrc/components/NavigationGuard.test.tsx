@@ -16,13 +16,8 @@
  * limitations under the License.
  */
 import { render } from "@testing-library/react";
-import * as NavigationGuardModule from "../../../tsrc/components/NavigationGuard";
+import { NavigationGuard } from "../../../tsrc/components/NavigationGuard";
 import { createMemoryRouter, RouterProvider } from "react-router";
-
-const mockBlockNavigationWithBrowser = jest.spyOn(
-  NavigationGuardModule,
-  "blockNavigationWithBrowser",
-);
 
 describe("<NavigationGuard />", () => {
   // The guard now restores whatever handler it found, so each test needs a known starting point.
@@ -35,16 +30,17 @@ describe("<NavigationGuard />", () => {
     const router = createMemoryRouter([
       {
         path: "*",
-        element: <NavigationGuardModule.NavigationGuard when={when} />,
+        element: <NavigationGuard when={when} />,
       },
     ]);
 
     return render(<RouterProvider router={router} />);
   };
 
-  it("should call blockNavigationWithBrowser once when the component first mounts", () => {
+  it("should block browser navigation once the component first mounts", () => {
     renderComponent(true);
-    expect(mockBlockNavigationWithBrowser).toHaveBeenCalledTimes(1);
+    // A 'beforeunload' handler returning true is what makes the browser ask before leaving.
+    expect(window.onbeforeunload?.(new Event("beforeunload"))).toBe(true);
   });
 
   it("should set 'window.onbeforeunload' to null when the component unmounts", () => {

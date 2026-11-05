@@ -26,11 +26,11 @@ export const getMimeTypeFiltersFromServer = (): Promise<
  * Find MIME type filters by a list of ID.
  *
  * @param filterIds MIME type filter IDs used to filter the list of all MIME type filters.
- * @returns { MimeTypeFilter[] | undefined } An array of `MimeTypeFilter` instances matching the provided IDs or `undefined` if none could be found.
+ * @returns { MimeTypeFilter[] } An array of `MimeTypeFilter` instances matching the provided IDs, which is empty if none could be found.
  */
 export const getMimeTypeFiltersById = async (
   filterIds: string[],
-): Promise<OEQ.SearchFilterSettings.MimeTypeFilter[] | undefined> => {
+): Promise<OEQ.SearchFilterSettings.MimeTypeFilter[]> => {
   const allFilters = await getMimeTypeFiltersFromServer();
   return allFilters.filter(({ id }) => id && filterIds.includes(id));
 };

@@ -23,22 +23,18 @@ import {
 import { getMyResourceCategories } from "../../../tsrc/modules/MyResourceModule";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 
-jest.mock("@openequella/rest-api-client", () => {
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     MyResource: {
-      getMyResourceCategories: jest.fn(),
+      getMyResourceCategories: vi.fn(),
     },
   };
 });
-(
-  OEQ.MyResource.getMyResourceCategories as jest.Mock<
-    Promise<OEQ.MyResource.MyResourcesCategory[]>
-  >
-).mockResolvedValue(mockGetMyResourceCategoriesResp);
+vi.mocked(OEQ.MyResource.getMyResourceCategories).mockResolvedValue(
+  mockGetMyResourceCategoriesResp,
+);
 
 // Mock getBaseUrl() function
 updateMockGetBaseUrl();

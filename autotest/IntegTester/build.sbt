@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
   jacksonDataBind,
   jacksonModuleScala,
   "com.auth0" % "jwks-rsa" % "0.24.1",
-  "com.auth0" % "java-jwt" % "4.6.1"
+  "com.auth0" % "java-jwt" % "4.6.2"
 )
 
 (Compile / resourceGenerators) += Def.task {

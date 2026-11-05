@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 
-import "@testing-library/jest-dom";
 import { queryByText } from "@testing-library/react";
 import * as React from "react";
 import { MemoryRouter } from "react-router";

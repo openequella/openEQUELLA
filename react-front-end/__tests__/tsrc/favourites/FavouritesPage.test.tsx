@@ -17,14 +17,12 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { render, type RenderResult } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import {
   getEmptyGallerySearchResp,
   getFavouriteResourcesResp,
 } from "../../../__mocks__/Favourites.mock";
-import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
 import { itemWithBookmark } from "../../../__mocks__/SearchResult.mock";
 import { basicSearchObj } from "../../../__mocks__/searchresult_mock_data";
@@ -47,6 +45,7 @@ import {
 } from "../MuiTestHelpers";
 import {
   getRefineSearchComponent,
+  initialiseEssentialMocks,
   mockCollaborators,
   queryClassificationPanel,
   queryListItems,
@@ -66,23 +65,21 @@ const {
 } = languageStrings.searchpage;
 const { dateFavourited } = languageStrings.favourites.sortOptions;
 
+const collaborators = mockCollaborators();
 const {
-  mockCollections,
-  mockCurrentUser,
   mockSearchSettings,
   mockSearch,
   mockImageGallerySearch,
   mockVideoGallerySearch,
   mockListClassification,
-} = mockCollaborators();
-mockCollections.mockResolvedValue(getCollectionMap);
-mockCurrentUser.mockResolvedValue(getCurrentUserMock);
+} = collaborators;
+initialiseEssentialMocks(collaborators);
 mockSearchSettings.mockResolvedValue({
   ...SearchSettingsModule.defaultSearchSettings,
   searchingShowNonLiveCheckbox: true,
 });
 
-const mockFavResourcesSearch = jest
+const mockFavResourcesSearch = vi
   .spyOn(FavouriteModule, "searchFavouriteItems")
   .mockResolvedValue(getFavouriteResourcesResp);
 const { mockFavSearchesSearch } = mockApisForFavouriteSearches();
@@ -97,12 +94,12 @@ const renderFavouritesPage = async (
       <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
         <AppContext.Provider
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <FavouritesPage updateTemplate={jest.fn()} />
+          <FavouritesPage updateTemplate={vi.fn()} />
         </AppContext.Provider>
       </MemoryRouter>
     </ThemeProvider>,
@@ -115,7 +112,7 @@ const renderFavouritesPage = async (
 
 describe("<FavouritesPage/>", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows Favourites resources in list mode when we first land on the page", async () => {
@@ -149,6 +146,8 @@ describe("<FavouritesPage/>", () => {
 
     expect(isToggleButtonChecked(container, searchesLabel)).toBe(true);
     expect(mockFavSearchesSearch).toHaveBeenCalled();
+    // The page does not support classifications, so changing type must not list them.
+    expect(mockListClassification).not.toHaveBeenCalled();
   });
 
   it("shows wildcard toggle for Favourite Resources and hides it for Favourite Searches", async () => {
@@ -273,7 +272,6 @@ describe("<FavouritesPage/>", () => {
       searchPageOptions: {
         ...defaultSearchPageOptions,
         sortOrder: "added_at",
-        filterExpansion: false,
       },
       customData: {
         favouritesType: "searches",

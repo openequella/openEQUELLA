@@ -29,3 +29,13 @@ export const getMimeTypeFilters: OEQ.SearchFilterSettings.MimeTypeFilter[] = [
     mimeTypes: ["Application/pdf"],
   },
 ];
+
+/**
+ * Mock of `getMimeTypeFiltersById` which finds MIME type filters in `getMimeTypeFilters`.
+ *
+ * @param filterIds IDs of the MIME type filters to find.
+ */
+export const getMimeTypeFiltersById = async (
+  filterIds: string[],
+): Promise<OEQ.SearchFilterSettings.MimeTypeFilter[]> =>
+  getMimeTypeFilters.filter(({ id }) => id && filterIds.includes(id));

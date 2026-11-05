@@ -23,7 +23,6 @@ import {
   topicWithChildren,
   topicWithoutSearchResults,
 } from "../../../__mocks__/Hierarchy.mock";
-import "@testing-library/jest-dom";
 import HierarchyTopic from "../../../tsrc/hierarchy/components/HierarchyTopic";
 
 const renderHierarchyTopic = (

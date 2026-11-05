@@ -15,14 +15,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Axios from 'axios';
-import { CookieJar } from 'tough-cookie';
-import { wrapper as axiosCookieJarSupport } from 'axios-cookiejar-support';
-import * as AI from './src/AxiosInstance';
+import type { Window as HappyDOMWindow } from "happy-dom";
 
-// So that cookies work when used in non-browser (i.e. Node/Jest) type environments. And seeing
-// the oEQ security is based on JSESSIONID cookies currently this is key.
-const mockedAxios = axiosCookieJarSupport(
-  Axios.create({ jar: new CookieJar() })
-);
-jest.spyOn(AI, 'axiosInstance').mockImplementation(() => mockedAxios);
+/**
+ * Whether the given window comes from Happy DOM, and so exposes its `happyDOM` API. Tests can opt
+ * into another environment with a `@vitest-environment` docblock, where it does not.
+ */
+export const hasHappyDOM = (
+  w: Window,
+): w is Window & Pick<HappyDOMWindow, "happyDOM"> => "happyDOM" in w;
+
+/**
+ * The Happy DOM API of the current window, for tests that depend on Happy DOM's behaviour.
+ *
+ * @throws Error if the test is not running under Happy DOM.
+ */
+export const getHappyDOM = (): HappyDOMWindow["happyDOM"] => {
+  if (!hasHappyDOM(window)) {
+    throw new Error("This test should run under Happy DOM");
+  }
+  return window.happyDOM;
+};

@@ -19,7 +19,7 @@ import * as AppConfig from "../../tsrc/AppConfig";
 import { RenderData, SelectionSessionInfo } from "../../tsrc/AppConfig";
 
 /**
- * The intention of creating this helper is to help Jest tests mock the global
+ * The intention of creating this helper is to help tests mock the global
  * object 'renderData' more easily.
  *
  * This helper provides objects of 'RenderData' and 'SelectionSessionInfo',
@@ -43,7 +43,7 @@ export const selectSummaryButtonDisabled: SelectionSessionInfo = {
 };
 
 export const basicRenderData: RenderData = {
-  baseResources: "p/r/2020.2.0/com.equella.core/",
+  baseResources: "p/r/2026.2.0/com.equella.core/",
   newUI: true,
   autotestMode: false,
   newSearch: true,
@@ -69,7 +69,7 @@ export const renderDataForSkinny: RenderData = {
   },
 };
 
-export const mockGetRenderData = jest.spyOn(AppConfig, "getRenderData");
+export const mockGetRenderData = vi.spyOn(AppConfig, "getRenderData");
 export const updateMockGetRenderData = (renderData?: RenderData) => {
   mockGetRenderData.mockReturnValue(renderData);
 };

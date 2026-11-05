@@ -345,7 +345,7 @@ installEquella := {
 
 def serviceCommand(opts: InstallOptions, cmd: String): Unit = {
   val serverScript = opts.installDir / "manager/equellaserver"
-  List(serverScript.absolutePath, cmd) !
+  List(serverScript.absolutePath, cmd).!
 }
 
 startEquella := serviceCommand(installOptions.value, "start")

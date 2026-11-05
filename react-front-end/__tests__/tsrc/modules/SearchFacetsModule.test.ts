@@ -50,44 +50,41 @@ const CATEGORIES_KEYWORD: OEQ.SearchFacets.Facet[] = [
   { term: "keyword3", count: 303 },
 ];
 
-jest
-  .spyOn(FacetedSearchSettingsModule, "getFacetsFromServer")
-  .mockResolvedValue([CLASSIFICATION_SUBJECT, CLASSIFICATION_KEYWORD]);
+vi.spyOn(FacetedSearchSettingsModule, "getFacetsFromServer").mockResolvedValue([
+  CLASSIFICATION_SUBJECT,
+  CLASSIFICATION_KEYWORD,
+]);
 
-jest.mock("@openequella/rest-api-client", () => {
+vi.mock("@openequella/rest-api-client", async (importOriginal) => {
   // We only want to mock module 'Search' because mocking the whole module will break Runtypes.
-  const restModule: typeof OEQ = jest.requireActual(
-    "@openequella/rest-api-client",
-  );
+  const restModule = await importOriginal<typeof OEQ>();
   return {
     ...restModule,
     SearchFacets: {
-      searchFacets: jest.fn(),
+      searchFacets: vi.fn(),
     },
   };
 });
 
-const mockedSearchFacets = (
-  OEQ.SearchFacets.searchFacets as jest.Mock<
-    Promise<OEQ.SearchFacets.SearchFacetsResult>
-  >
-).mockImplementation(
-  (
-    _: string,
-    params?: OEQ.SearchFacets.SearchFacetsParams,
-  ): Promise<OEQ.SearchFacets.SearchFacetsResult> => {
-    const mockData = new Map<string, OEQ.SearchFacets.Facet[]>([
-      [CLASSIFICATION_SUBJECT.schemaNode, CATEGORIES_SUBJECT],
-      [CLASSIFICATION_KEYWORD.schemaNode, CATEGORIES_KEYWORD],
-    ]);
-    if (!params?.nodes[0]) {
-      throw new Error("Issue with test data, no schema node provided!");
-    }
-    return Promise.resolve({
-      results: mockData.get(params.nodes[0]),
-    } as OEQ.SearchFacets.SearchFacetsResult);
-  },
-);
+const mockedSearchFacets = vi
+  .mocked(OEQ.SearchFacets.searchFacets)
+  .mockImplementation(
+    (
+      _: string,
+      params?: OEQ.SearchFacets.SearchFacetsParams,
+    ): Promise<OEQ.SearchFacets.SearchFacetsResult> => {
+      const mockData = new Map<string, OEQ.SearchFacets.Facet[]>([
+        [CLASSIFICATION_SUBJECT.schemaNode, CATEGORIES_SUBJECT],
+        [CLASSIFICATION_KEYWORD.schemaNode, CATEGORIES_KEYWORD],
+      ]);
+      if (!params?.nodes[0]) {
+        throw new Error("Issue with test data, no schema node provided!");
+      }
+      return Promise.resolve({
+        results: mockData.get(params.nodes[0]),
+      } as OEQ.SearchFacets.SearchFacetsResult);
+    },
+  );
 
 const allStatuses: ItemStatus[] = OEQ.Codec.Common.ItemStatusCodec.types.map(
   ({ value }) => value,
@@ -155,6 +152,6 @@ describe("SearchFacetsModule", () => {
       owner: ownerUuid,
       status: allStatuses,
       mimeTypes: mimeTypes,
-    } as OEQ.SearchFacets.SearchFacetsParams);
+    });
   });
 });

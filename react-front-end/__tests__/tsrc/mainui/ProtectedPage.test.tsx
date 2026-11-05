@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import ProtectedPage, {
@@ -30,10 +29,10 @@ describe("<ProtectedPage/>", () => {
   const login = "login";
 
   const defaultPageProps: ProtectedPageProps = {
-    Page: jest.fn().mockReturnValue(<div>{page}</div>),
+    Page: vi.fn().mockReturnValue(<div>{page}</div>),
     newUIProps: {
-      updateTemplate: jest.fn(),
-      redirect: jest.fn(),
+      updateTemplate: vi.fn(),
+      redirect: vi.fn(),
       isReloadNeeded: false,
     },
     path: path,
@@ -73,7 +72,7 @@ describe("<ProtectedPage/>", () => {
   });
 
   describe("Permission check", () => {
-    const permissionCheck = jest.fn().mockResolvedValue(true);
+    const permissionCheck = vi.fn().mockResolvedValue(true);
     const task: RequiredPermissionCheck = TE.tryCatch(
       permissionCheck,
       () => "Failed",

@@ -15,11 +15,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
 import * as mockData from "./__mocks__/versioncheck_mock_data";
-import rewire = require("rewire");
 
-const versioncheck = rewire("../../resources/web/js/versioncheck.js");
-const createCheckResult = versioncheck.__get__("createCheckResult");
+// versioncheck.js is a plain browser script with no exports.
+// Load the browser script in a VM context to access its global functions.
+const context = createContext({ console });
+const script = readFileSync(
+  new URL("../../resources/web/js/versioncheck.js", import.meta.url),
+  "utf8",
+);
+runInContext(script, context);
+const { createCheckResult } = context;
 
 describe("versioncheck", () => {
   describe("createCheckResult", () => {

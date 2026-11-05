@@ -34,7 +34,7 @@ const { queryFieldLabel } = languageStrings.roleSearchComponent;
 export const commonSelectRoleDialogProps: SelectRoleDialogProps = {
   open: true,
   value: new Set<OEQ.UserQuery.RoleDetails>(),
-  onClose: jest.fn(),
+  onClose: vi.fn(),
   searchRolesProvider: searchRoles,
 };
 

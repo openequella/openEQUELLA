@@ -18,7 +18,7 @@
 import mediaQuery from "css-mediaquery";
 
 /**
- * To emulate a screen size where Jest tests are executed, call this function with the intended
+ * To emulate a screen size where tests are executed, call this function with the intended
  * screen size to generate another function assignable to 'window.matchMedia'.
  * Only `width` and `pointer` are currently supported.
  *

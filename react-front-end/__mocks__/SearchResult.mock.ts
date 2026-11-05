@@ -68,6 +68,16 @@ export const itemWithAttachment: OEQ.Search.SearchResultItem = {
   isLatestVersion: true,
 };
 
+/** A search result containing only `itemWithAttachment`. */
+export const itemWithAttachmentSearchResult: OEQ.Search.SearchResult<OEQ.Search.SearchResultItem> =
+  {
+    start: 0,
+    length: 1,
+    available: 1,
+    results: [itemWithAttachment],
+    highlight: [],
+  };
+
 export const normalItemWithoutName: OEQ.Search.SearchResultItem = {
   uuid: "266bb0ff-a730-4658-aec0-c68bbefc227c",
   description: "A normal item without a name",

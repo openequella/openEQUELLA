@@ -40,7 +40,7 @@ libraryDependencies ++= Seq(
   "io.circe" %% "circe-parser"  % circeVersion
 )
 
-val axis2Version = "2.0.1"
+val axis2Version = "2.0.2"
 libraryDependencies ++= Seq(
   "org.apache.axis2" % "axis2-kernel"      % axis2Version,
   "org.apache.axis2" % "axis2-java2wsdl"   % axis2Version,
@@ -62,3 +62,7 @@ libraryDependencies ++= Seq(
   "org.slf4j"              % "slf4j-nop"             % "2.0.20",
   "com.yahoo.platform.yui" % "yuicompressor"         % "2.4.8"
 )
+
+// Accept Scala 3 syntax (e.g. `xs*` splices) in the metabuild ahead of the sbt 2 switch, which
+// compiles it as Scala 3. Remove this flag then - it is a Scala 2 option.
+scalacOptions += "-Xsource:3"
