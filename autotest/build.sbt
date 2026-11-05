@@ -116,18 +116,6 @@ Test / testOptions += {
 }
 Test / testOptions += Tests.Cleanup(() => System.clearProperty("testng.output.dir"))
 
-// Mirror TestAnnotationTransformer's UI filtering for ScalaTest suites. That class reads the same
-// environment variable to disable @NewUIOnly/@OldUIOnly TestNG tests; both annotations carry
-// ScalaTest's @TagAnnotation so the tag name is the annotation's fully qualified class name.
-val NewUiOnlyTag = "testng.annotation.NewUIOnly"
-val OldUiOnlyTag = "testng.annotation.OldUIOnly"
-
-ScalaTest / testOptions += {
-  // Boolean.parseBoolean, as used by TestAnnotationTransformer, accepts only "true" ignoring case.
-  val newUiEnabled = sys.env.get("OLD_TEST_NEWUI").exists(_.equalsIgnoreCase("true"))
-  Tests.Argument(TestFrameworks.ScalaTest, "-l", if (newUiEnabled) OldUiOnlyTag else NewUiOnlyTag)
-}
-
 // JUnit XML, so results reach CI's test report alongside TestNG's own junitreports. Absolute
 // because sbt's working directory is the build root rather than this project.
 ScalaTest / testOptions += Tests.Argument(
