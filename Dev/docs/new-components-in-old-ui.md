@@ -16,18 +16,23 @@ This guide explains:
 ## The entry files
 
 ```text
-react-front-end/entrypoint/
-├── index.html, index.ts           - the Main UI: main("mainDiv")
-└── public/
-    ├── AdvancedSearchPage.html    - oEQRender.advancedSearchPage()
-    ├── FavouritesPage.html        - oEQRender.favouritesPage()
-    ├── HierarchyBrowsePage.html   - oEQRender.hierarchyBrowsePage()
-    ├── HierarchyPage.html         - oEQRender.hierarchyPage()
-    ├── MyResourcesPage.html       - oEQRender.myResourcesPage()
-    └── SearchPage.html            - oEQRender.searchPage()
+react-front-end/
+├── entrypoint/                       - where the front end starts
+│   ├── index.html, index.ts          - the Main UI: calls main("mainDiv")
+│   └── public/                       - pages shown inside old pages
+│       ├── AdvancedSearchPage.html   - calls oEQRender.advancedSearchPage()
+│       ├── FavouritesPage.html       - calls oEQRender.favouritesPage()
+│       ├── HierarchyBrowsePage.html  - calls oEQRender.hierarchyBrowsePage()
+│       ├── HierarchyPage.html        - calls oEQRender.hierarchyPage()
+│       ├── MyResourcesPage.html      - calls oEQRender.myResourcesPage()
+│       └── SearchPage.html           - calls oEQRender.searchPage()
+└── tsrc/mainui/
+    ├── index.tsx                     - main(), and the oEQRender functions
+    └── App.tsx                       - App
 ```
 
-Every one of these files starts the front end in the same way, by calling one function:
+Every entry file ends up calling `main`: `index.ts` calls it directly, and the `public/` files call
+it through `window["oEQRender"]`.
 
 - **`main(id)`**, in [mainui/index.tsx](../../react-front-end/tsrc/mainui/index.tsx), is the starting
   point of the whole front end. `id` is the id of an HTML element already on the page, such as
@@ -129,11 +134,8 @@ part of the head, and a script added to the head runs only the first time.
 
 Before 2023 these files loaded their own code with ordinary scripts, which jQuery ran every time. The
 upgrade to Parcel v2, the build tool used before Vite, turned those into ES modules, and the Search
-page in a Selection Session stopped working (OEQ-1720). The fix added `oEQRender` for Search and My
-resources. Advanced search was only partly fixed: it showed correctly when first opened, but came up
-blank when the user returned to it without a page reload - for example by clicking Home and then Back.
-It was changed to use `oEQRender` in OEQ-3110. Vite also produces ES modules, so all of this still
-applies.
+page in a Selection Session stopped working. The fix added `oEQRender` for Search and My
+resources. Vite also produces ES modules, so all of this still applies.
 
 ### Adding a page
 
