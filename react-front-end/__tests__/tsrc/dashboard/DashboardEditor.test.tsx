@@ -16,7 +16,13 @@
  * limitations under the License.
  */
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import { renderDashboardEditor } from "./DashboardEditorTestHelper";
+import {
+  mockDashboardEditorApis,
+  renderDashboardEditor,
+} from "./DashboardEditorTestHelper";
+
+// The Restore Portlets tab lists the closed portlets as soon as it is opened.
+mockDashboardEditorApis();
 
 const {
   title,
