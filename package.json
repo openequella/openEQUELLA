@@ -55,7 +55,7 @@
     "typescript": "6.0.3"
   },
   "overrides": {
-    "glob": "^13.0.6"
+    "glob": "^14.0.0"
   },
   "commitlint": {
     "extends": [
