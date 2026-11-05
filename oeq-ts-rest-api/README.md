@@ -11,7 +11,7 @@ ES Module).
 
 ### `npm run test` or `yarn test`
 
-Will run the Jest tests for the module - requires a local running oEQ which values specified in
+Will run the Vitest tests for the module - requires a local running oEQ which values specified in
 `test/TestConfig.ts`. (More work to be done with this in the future.)
 
 ## What the tests in `test/` are for

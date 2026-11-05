@@ -15,14 +15,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 import { MemoryRouter } from "react-router";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, type RenderResult, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as E from "fp-ts/Either";
-import { creatablePortletTypes } from "../../../__mocks__/Dashboard.mock";
+import {
+  creatablePortletTypes,
+  emptyDashboardDetails,
+} from "../../../__mocks__/Dashboard.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
-import "@testing-library/jest-dom";
 import Dashboard from "../../../tsrc/dashboard/Dashboard";
 import { AppContext } from "../../../tsrc/mainui/App";
 import * as DashboardModule from "../../../tsrc/modules/DashboardModule";
@@ -43,12 +46,12 @@ export const renderDashboardPage = async (
     <MemoryRouter>
       <AppContext.Provider
         value={{
-          appErrorHandler: jest.fn(),
-          refreshUser: jest.fn(),
+          appErrorHandler: vi.fn(),
+          refreshUser: vi.fn(),
           currentUser,
         }}
       >
-        <Dashboard updateTemplate={jest.fn()} />
+        <Dashboard updateTemplate={vi.fn()} />
       </AppContext.Provider>
     </MemoryRouter>,
   );
@@ -69,35 +72,44 @@ export const renderDashboardPage = async (
  */
 export interface MockDashboardApis {
   /** Spy for the `getDashboardDetails` API. */
-  mockGetDashboardDetails: jest.SpyInstance;
+  mockGetDashboardDetails: MockInstance;
   /** Spy for the `updatePortletPreference` API. */
-  mockUpdatePortletPreference: jest.SpyInstance;
+  mockUpdatePortletPreference: MockInstance;
   /** Spy for the `deletePortlet` API. */
-  mockDeletePortlet: jest.SpyInstance;
+  mockDeletePortlet: MockInstance;
   /** Spy for the `hasCreatePortletACL` API. */
-  mockGetCreatePortletAcl: jest.SpyInstance;
+  mockGetCreatePortletAcl: MockInstance;
   /** Spy for the `getCreatablePortlets` API. */
-  mockGetCreatablePortlets: jest.SpyInstance;
+  mockGetCreatablePortlets: MockInstance;
 }
 
 /**
  * Mocks the APIs used by the Dashboard page and returns spies for them.
  *
+ * `getDashboardDetails` resolves to a dashboard with no portlets unless a test says otherwise.
+ * The page fetches it again after closing, deleting, minimising or maximising a portlet, so a
+ * test that cares about the refreshed dashboard should provide that response too.
+ *
+ * The data providers of the portlets themselves are not mocked, so tests should use portlets
+ * that fetch no data, such as formatted text portlets.
+ *
  * @returns An object containing spies for the mocked APIs.
  */
 export const mockDashboardPageApis = (): MockDashboardApis => {
   return {
-    mockGetDashboardDetails: jest.spyOn(DashboardModule, "getDashboardDetails"),
-    mockUpdatePortletPreference: jest
+    mockGetDashboardDetails: vi
+      .spyOn(DashboardModule, "getDashboardDetails")
+      .mockResolvedValue(emptyDashboardDetails),
+    mockUpdatePortletPreference: vi
       .spyOn(DashboardModule, "updatePortletPreference")
       .mockResolvedValue(undefined),
-    mockDeletePortlet: jest
+    mockDeletePortlet: vi
       .spyOn(DashboardModule, "deletePortlet")
       .mockResolvedValue(undefined),
-    mockGetCreatePortletAcl: jest
+    mockGetCreatePortletAcl: vi
       .spyOn(SecurityModule, "hasCreatePortletACL")
       .mockResolvedValue(E.right(true)),
-    mockGetCreatablePortlets: jest
+    mockGetCreatablePortlets: vi
       .spyOn(DashboardModule, "getCreatablePortlets")
       .mockResolvedValue(creatablePortletTypes),
   };

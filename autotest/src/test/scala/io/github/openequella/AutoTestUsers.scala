@@ -15,14 +15,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import Axios from 'axios';
-import { CookieJar } from 'tough-cookie';
-import { wrapper as axiosCookieJarSupport } from 'axios-cookiejar-support';
-import * as AI from './src/AxiosInstance';
 
-// So that cookies work when used in non-browser (i.e. Node/Jest) type environments. And seeing
-// the oEQ security is based on JSESSIONID cookies currently this is key.
-const mockedAxios = axiosCookieJarSupport(
-  Axios.create({ jar: new CookieJar() })
-);
-jest.spyOn(AI, 'axiosInstance').mockImplementation(() => mockedAxios);
+package io.github.openequella
+
+/** The users the test institutions provide for the tests to log in as.
+  */
+object AutoTestUsers {
+  val USERNAME  = "AutoTest"
+  val USER_UUID = "adfcaf58-241b-4eca-9740-6a26d1c3dd58"
+  // The low privileged user shares AutoTest's password.
+  val LOW_PRIVILEGE_USERNAME = "AutoTest_Low_Privileged"
+  val PASSWORD               = "automated"
+}

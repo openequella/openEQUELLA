@@ -15,6 +15,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module.exports = {
-  presets: ['@babel/preset-env'],
-};
+import { CookieJar } from 'tough-cookie';
+import { wrapper as axiosCookieJarSupport } from 'axios-cookiejar-support';
+import { axiosInstance } from './src/AxiosInstance';
+
+// So that cookies work when used in non-browser (i.e. Node) type environments. And seeing
+// the oEQ security is based on JSESSIONID cookies currently this is key.
+const instance = axiosInstance();
+instance.defaults.jar = new CookieJar();
+axiosCookieJarSupport(instance);

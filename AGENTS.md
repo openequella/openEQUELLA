@@ -82,7 +82,7 @@ transitional and on its way out.
 - Work in `react-front-end/tsrc/` - see [Dev/docs/mainui.md](Dev/docs/mainui.md) for adding a page
 - Add REST client methods in `oeq-ts-rest-api/src/`, and regenerate the io-ts codecs
 - Write tests for REST client methods in `oeq-ts-rest-api/test/`
-- Write Jest tests in `react-front-end/__tests__/`
+- Write Vitest tests in `react-front-end/__tests__/`
 - Consider Storybook stories in `react-front-end/__stories__/`
 
 **Adding REST Endpoints:**
@@ -129,7 +129,7 @@ transitional and on its way out.
 Follow the testing pyramid - lots of unit tests, fewer integration tests, very few end-to-end tests.
 A change that can only be verified end-to-end usually wants restructuring so that it can't.
 
-- **Unit tests.** ScalaTest for Scala, JUnit for Java, Jest and React Testing Library for the New
+- **Unit tests.** ScalaTest for Scala, JUnit for Java, Vitest and React Testing Library for the New
   UI. Mockito is available. This is where the bulk of new test code belongs, and it is a reason to
   prefer constructor injection - a class you can construct is a class you can test cheaply.
 - **REST client tests** live in `oeq-ts-rest-api/test/` and validate the client, not the server.

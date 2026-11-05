@@ -16,10 +16,10 @@
  * limitations under the License.
  */
 import { MemoryRouter } from "react-router";
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { BrowserErrorCaptureEnum } from "happy-dom";
 import { privateSearchPortlet } from "../../../__mocks__/Dashboard.mock";
 import { LegacyPortlet } from "../../../tsrc/dashboard/portlet/LegacyPortlet";
 import * as LegacyPortletHelper from "../../../tsrc/dashboard/portlet/LegacyPortletHelper";
@@ -27,6 +27,7 @@ import type { PortletBasicProps } from "../../../tsrc/dashboard/portlet/PortletH
 import type { JQueryDivProps } from "../../../tsrc/legacycontent/JQueryDiv";
 import { legacyFormId } from "../../../tsrc/legacycontent/LegacyForm";
 import * as LegacyContentModule from "../../../tsrc/modules/LegacyContentModule";
+import { getHappyDOM } from "../HappyDOMHelper";
 
 const portletContent = "This is a testing portlet";
 const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
@@ -39,26 +40,24 @@ const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
   noForm: false,
   preventUnload: false,
   script: "",
-  state: {} as LegacyContentModule.StateData,
+  state: {},
   title: "",
   userUpdated: false,
 };
 
-jest.mock(
-  "../../../tsrc/legacycontent/JQueryDiv",
-  () =>
-    ({ html, ...otherProps }: JQueryDivProps) => (
-      <div {...otherProps} dangerouslySetInnerHTML={{ __html: html }} />
-    ),
+vi.mock("../../../tsrc/legacycontent/JQueryDiv", () => ({
+  default: ({ html, ...otherProps }: JQueryDivProps) => (
+    <div {...otherProps} dangerouslySetInnerHTML={{ __html: html }} />
+  ),
+}));
+
+vi.spyOn(LegacyContentModule, "updateStylesheets").mockResolvedValue({});
+
+vi.spyOn(LegacyContentModule, "resolveUrl").mockImplementation(
+  (url: string) => url,
 );
 
-jest.spyOn(LegacyContentModule, "updateStylesheets").mockResolvedValue({});
-
-jest
-  .spyOn(LegacyContentModule, "resolveUrl")
-  .mockImplementation((url: string) => url);
-
-const mockSubmitResponse = jest.spyOn(LegacyContentModule, "submitRequest");
+const mockSubmitResponse = vi.spyOn(LegacyContentModule, "submitRequest");
 mockSubmitResponse.mockResolvedValue(legacyContentResponse);
 
 describe("<LegacyPortlet />", () => {
@@ -108,7 +107,7 @@ describe("<LegacyPortlet />", () => {
   });
 
   it("loads additional JS and CSS files after portlet content is retrieved", async () => {
-    const mockUpdateExtraFiles = jest
+    const mockUpdateExtraFiles = vi
       .spyOn(LegacyPortletHelper, "updateExtraFiles")
       .mockResolvedValue();
     const jsFiles = ["file1.js", "file2.js"];
@@ -129,16 +128,36 @@ describe("<LegacyPortlet />", () => {
     const generalErrorMsg = `An error occurred while displaying portlet ${portletUuid}`;
     const legacyButtonText = "legacy button";
 
-    const mockConsole = jest
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
+    const mockConsole = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // Vitest turns off Happy DOM's error capturing, so that an error thrown by a native event
+    // listener or script reaches the test rather than being swallowed. But LegacyPortlet relies on
+    // the browser behaviour that disables: an error thrown by an inline event handler is reported to
+    // `window` as an 'error' event, which is how it catches failures in legacy scripts. Vitest
+    // forces the setting over any config, so restore it here, for these tests only.
+    //
+    // Happy DOM captures only when both settings allow it. Vitest sets the deprecated
+    // `disableErrorCapturing`, so `errorCapture` alone is not enough; setting both keeps this
+    // working should Vitest move to `errorCapture`.
+    const { settings } = getHappyDOM();
+    const { disableErrorCapturing, errorCapture } = settings;
+
+    beforeAll(() => {
+      settings.disableErrorCapturing = false;
+      settings.errorCapture = BrowserErrorCaptureEnum.tryAndCatch;
+    });
+
+    afterAll(() => {
+      Object.assign(settings, { disableErrorCapturing, errorCapture });
+    });
 
     it("displays an alert if the legacy content request fails", async () => {
       mockConsole.mockClear();
       const contentError = "No Section Tree for this portlet";
-      jest
-        .spyOn(LegacyPortletHelper, "getPortletLegacyContent")
-        .mockRejectedValueOnce(contentError);
+      vi.spyOn(
+        LegacyPortletHelper,
+        "getPortletLegacyContent",
+      ).mockRejectedValueOnce(contentError);
 
       const { getByText } = renderLegacyPortlet();
       await waitFor(() => {

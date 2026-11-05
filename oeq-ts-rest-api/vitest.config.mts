@@ -15,5 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Mocking static files as per the jest documentation: https://jestjs.io/docs/webpack#handling-static-assets
-export default "test-file-stub";
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    // Provides `describe`, `it`, `expect` and `vi` without importing them, matching react-front-end.
+    globals: true,
+    environment: 'node',
+    include: ['test/**/*.test.ts'],
+    setupFiles: ['./vitest.setup.ts'],
+  },
+});

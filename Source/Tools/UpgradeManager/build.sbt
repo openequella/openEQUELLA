@@ -8,14 +8,14 @@ libraryDependencies ++= Seq(
   "commons-io"           % "commons-io"                % "2.22.0",
   "com.google.guava"     % "guava"                     % "33.7.2-jre",
   "org.antlr"            % "ST4"                       % "4.3.4",
-  "com.google.code.gson" % "gson"                      % "2.14.0",
+  "com.google.code.gson" % "gson"                      % "2.15.0",
   "org.slf4j"            % "jcl-over-slf4j"            % "2.0.20",
   "commons-io"           % "commons-io"                % "2.22.0",
   log4j,
   log4jCore,
   log4jSlf4jImpl,
   "commons-daemon" % "commons-daemon" % "1.6.1",
-  "commons-codec"  % "commons-codec"  % "1.22.1",
+  "commons-codec"  % "commons-codec"  % "1.23.0",
   jacksonDataBind,
   jacksonDataFormatYaml
 )

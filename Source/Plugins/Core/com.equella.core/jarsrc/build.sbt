@@ -17,7 +17,7 @@ libraryDependencies ++= Seq(
   springAop,
   springContext,
   "com.fifesoft"  % "rsyntaxtextarea" % "4.0.1",
-  "com.miglayout" % "miglayout-swing" % "11.4.3",
+  "com.miglayout" % "miglayout-swing" % "11.5.2",
   xstreamDep,
   "com.google.inject" % "guice" % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.

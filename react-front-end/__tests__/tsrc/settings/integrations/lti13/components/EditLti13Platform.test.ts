@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { findByText } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -48,7 +47,7 @@ mockRoleAndGroupApis();
 describe("EditLti13Platform", () => {
   it("loads the existing platform by platformID from URL", async () => {
     const expectedPlatform = platforms[2];
-    const updatePlatform = jest.fn();
+    const updatePlatform = vi.fn();
 
     const renderResult = await renderEditLti13Platform(
       {
@@ -92,7 +91,7 @@ describe("EditLti13Platform", () => {
     // click save button to see if it can still generate the correct result from initial platform
     await savePlatform(container);
 
-    const result = updatePlatform.mock.lastCall[0];
+    const result = updatePlatform.mock.lastCall![0];
 
     expect(result).toEqual(expectedPlatform);
   });
@@ -113,18 +112,19 @@ describe("EditLti13Platform", () => {
         // http://localhost:8100
         "aHR0cDovL2xvY2FsaG9zdDo4MTAw",
       );
-      const { getByText } = renderResult;
+      const { findByText } = renderResult;
       const expectedWarnMsg = generateWarnMsgForMissingIds(
         missingIds,
         entityType,
       );
 
-      expect(getByText(expectedWarnMsg)).toBeInTheDocument();
+      // The warning only appears once the selected entities have been looked up, so wait for it.
+      expect(await findByText(expectedWarnMsg)).toBeInTheDocument();
     },
   );
 
   it("execute rotateKeyPair function if user confirm the rotate key pair action", async () => {
-    const rotateKeyPair = jest.fn();
+    const rotateKeyPair = vi.fn();
 
     const { getByText, getByRole } = await renderEditLti13Platform(
       {
@@ -160,7 +160,7 @@ describe("EditLti13Platform", () => {
   ])(
     "decodes %s from the URL and renders the edit page",
     async (_, encodedPlatformId, expectedPlatformId) => {
-      const getPlatform = jest.fn().mockResolvedValue(platforms[0]);
+      const getPlatform = vi.fn().mockResolvedValue(platforms[0]);
 
       const { findByText } = await renderEditLti13Platform(
         {

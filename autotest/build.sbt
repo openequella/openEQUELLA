@@ -21,7 +21,7 @@ Test / unmanagedResourceDirectories += baseDirectory.value / "config" / "resourc
 lazy val IntegTester = project in file("IntegTester")
 
 val circeVersion  = "0.14.12"
-val http4sVersion = "0.23.37"
+val http4sVersion = "0.23.38"
 val catsVersion   = "2.13.0"
 
 libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.15" classifier "runtime"
@@ -47,7 +47,7 @@ libraryDependencies ++= Seq(
 // The Selenium framework and page-object library these suites are built on.
 libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
-  "org.apache.commons"        % "commons-lang3"        % "3.20.0",
+  "org.apache.commons"        % "commons-lang3"        % "3.21.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
   "org.seleniumhq.selenium"   % "selenium-java"        % "4.49.0",
   "com.codeborne"             % "selenide"             % "7.18.2",
@@ -355,7 +355,7 @@ installEquella := {
 
 def serviceCommand(opts: InstallOptions, cmd: String): Unit = {
   val serverScript = opts.installDir / "manager/equellaserver"
-  List(serverScript.absolutePath, cmd) !
+  List(serverScript.absolutePath, cmd).!
 }
 
 startEquella := serviceCommand(installOptions.value, "start")

@@ -15,15 +15,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
-import { getMimeTypeFilters } from "../../../__mocks__/MimeTypeFilter.mock";
 import {
   allSearchPageOptions,
   basicSearchPageOptions,
 } from "../../../__mocks__/searchOptions.mock";
-import * as UserModuleMock from "../../../__mocks__/UserModule.mock";
-import * as CollectionsModule from "../../../tsrc/modules/CollectionsModule";
-import * as SearchFilterSettingsModule from "../../../tsrc/modules/SearchFilterSettingsModule";
 import type { SearchOptions } from "../../../tsrc/modules/SearchModule";
 import * as UserModule from "../../../tsrc/modules/UserModule";
 import {
@@ -40,26 +35,13 @@ import type { DateRange } from "../../../tsrc/util/Date";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { buildLocation } from "../RouterTestHelper";
 import { basicRenderData, updateMockGetRenderData } from "../RenderDataHelper";
+import { mockSearchOptionLookups } from "../SearchOptionLookupsHelper";
+
+beforeEach(mockSearchOptionLookups);
 
 describe("newSearchQueryToSearchOptions", () => {
-  const mockedResolvedUser = jest.spyOn(UserModule, "resolveUsers");
-  const mockedCollectionListSummary = jest.spyOn(
-    CollectionsModule,
-    "collectionListSummary",
-  );
-  const mockGetMimeTypeFiltersFromServer = jest.spyOn(
-    SearchFilterSettingsModule,
-    "getMimeTypeFiltersFromServer",
-  );
-
-  beforeEach(() => {
-    mockedResolvedUser.mockResolvedValue([UserModuleMock.users[0]]);
-    mockedCollectionListSummary.mockResolvedValueOnce(getCollectionMap);
-    mockGetMimeTypeFiltersFromServer.mockResolvedValueOnce(getMimeTypeFilters);
-  });
-
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should convert query string to searchOptions", async () => {
@@ -148,14 +130,6 @@ describe("convertParamsToSearchOptions", () => {
 });
 
 describe("legacyQueryStringToSearchOptions", () => {
-  const mockedResolvedUser = jest.spyOn(UserModule, "resolveUsers");
-  const mockedCollectionListSummary = jest.spyOn(
-    CollectionsModule,
-    "collectionListSummary",
-  );
-  jest
-    .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
-    .mockResolvedValue(getMimeTypeFilters);
   const defaultConvertedSearchOptions = {
     ...defaultSearchPageOptions,
     rawMode: true,
@@ -171,9 +145,6 @@ describe("legacyQueryStringToSearchOptions", () => {
   });
 
   it("should convert legacy search parameters to searchOptions", async () => {
-    mockedResolvedUser.mockResolvedValue([UserModuleMock.users[0]]);
-    mockedCollectionListSummary.mockResolvedValue(getCollectionMap);
-
     //Query string was obtained from legacy UI searching.do->Share URL
     const fullQueryString =
       "?in=C8e3caf16-f3cb-b3dd-d403-e5eb8d545fff&q=test&sort=datecreated&owner=680f5eb7-22e2-4ab6-bcea-25205165e36e&dp=1601510400000&dr=AFTER&doc=<xml><editbox>box</editbox></xml>";
@@ -252,8 +223,7 @@ describe("legacyQueryStringToSearchOptions", () => {
   );
 
   it("should return default search options when collectionId and userId do not exist", async () => {
-    mockedResolvedUser.mockResolvedValue([]);
-    mockedCollectionListSummary.mockResolvedValue(getCollectionMap);
+    vi.spyOn(UserModule, "findUserById").mockResolvedValue(undefined);
     const collectionQueryString = "?in=Cunknowncollection&owner=unknown";
     const convertedSearchOptions = await legacyQueryStringToSearchPageOptions(
       new URLSearchParams(collectionQueryString),
@@ -295,7 +265,7 @@ describe("generateQueryStringFromSearchPageOptions", () => {
 describe("builderOpenSummaryPageHandler", () => {
   const UUID = "369c92fa-ae59-4845-957d-8fcaa22c15e3";
   const VERSION = 1;
-  const navigate = jest.fn();
+  const navigate = vi.fn();
 
   it("build URLS and onClick handlers for normal pages", () => {
     const { url } = buildOpenSummaryPageHandler(UUID, VERSION, navigate);

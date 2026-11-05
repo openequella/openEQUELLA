@@ -4,29 +4,30 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.tle.webtests.framework.TestConfig;
 import com.tle.webtests.framework.TestInstitution;
+import io.github.openequella.AutoTestUsers;
 import java.io.IOException;
-import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 
+/**
+ * TestNG base for REST API tests. The scaffolding itself lives in {@link RestApiSession}, which is
+ * shared with the ScalaTest equivalent, {@link RestApiTestSuite}; this class only adds the TestNG
+ * lifecycle.
+ */
 @TestInstitution("rest")
 public class AbstractRestApiTest {
-  protected static final String USERNAME = "AutoTest";
-  protected static final String USER_UUID = "adfcaf58-241b-4eca-9740-6a26d1c3dd58";
-  // LOW_PRIVILEGE uses same password with AutoTest
-  protected static final String LOW_PRIVILEGE_USERNAME = "AutoTest_Low_Privileged";
-  protected static final String PASSWORD = "automated";
+  protected static final String USERNAME = AutoTestUsers.USERNAME();
+  protected static final String USER_UUID = AutoTestUsers.USER_UUID();
+  protected static final String LOW_PRIVILEGE_USERNAME = AutoTestUsers.LOW_PRIVILEGE_USERNAME();
+  protected static final String PASSWORD = AutoTestUsers.PASSWORD();
 
   protected TestConfig testConfig = null;
 
-  protected final HttpClient httpClient = new HttpClient();
-  protected final ObjectMapper mapper = new ObjectMapper();
-  protected final AuthHelper authHelper = new AuthHelper(getTestConfig().getInstitutionUrl());
+  protected final RestApiSession session = new RestApiSession(getTestConfig().getInstitutionUrl());
+  protected final ObjectMapper mapper = session.mapper();
+  protected final AuthHelper authHelper = session.authHelper();
 
   protected TestConfig getTestConfig() {
     if (testConfig == null) {
@@ -36,43 +37,29 @@ public class AbstractRestApiTest {
   }
 
   public void loginAsLowPrivilegeUser() throws IOException {
-    makeClientRequest(authHelper.buildLoginMethod(LOW_PRIVILEGE_USERNAME, PASSWORD));
+    session.login(LOW_PRIVILEGE_USERNAME, PASSWORD);
   }
 
   @BeforeClass
   public void login() throws IOException {
-    makeClientRequest(authHelper.buildLoginMethod(USERNAME, PASSWORD));
+    session.login(USERNAME, PASSWORD);
   }
 
   @AfterClass
   public void logout() throws IOException {
-    makeClientRequest(authHelper.buildLogoutMethod());
+    session.logout();
   }
 
   protected int makeClientRequest(HttpMethod method) throws IOException {
-    return httpClient.executeMethod(method);
+    return session.execute(method);
   }
 
-  protected int makeClientRequestWithEntity(HttpMethod method, ObjectNode entity)
+  protected int makeClientRequestWithEntity(EntityEnclosingMethod method, ObjectNode entity)
       throws IOException {
-    if (method instanceof EntityEnclosingMethod) {
-      ((EntityEnclosingMethod) method)
-          .setRequestEntity(
-              new StringRequestEntity(entity.toString(), "application/json", "UTF-8"));
-    }
-
-    return makeClientRequest(method);
+    return session.executeWithEntity(method, entity);
   }
 
-  protected boolean hasAuthenticatedSession() throws IOException {
-    final String userDetailsEndpoint =
-        getTestConfig().getInstitutionUrl() + "api/content/currentuser";
-    final HttpMethod method = new GetMethod(userDetailsEndpoint);
-    if (makeClientRequest(method) != HttpStatus.SC_OK) {
-      throw new RuntimeException(
-          "Failed to check authentication status, HTTP response code:" + method.getStatusCode());
-    }
-    String userDetails = method.getResponseBodyAsString();
-    return !userDetails.contains("\"id\":\"guest\"");
+  protected boolean hasAuthenticatedSession() {
+    return session.hasAuthenticatedSession();
   }
 }

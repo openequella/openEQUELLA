@@ -4,7 +4,7 @@ import sbt.IO
 version := "1.0"
 
 val CirceVersion  = "0.14.12"
-val Http4sVersion = "0.23.37"
+val Http4sVersion = "0.23.38"
 val jsoupVersion  = "1.23.2"
 
 scalaVersion := "2.13.18"
@@ -31,7 +31,7 @@ libraryDependencies ++= Seq(
   jacksonDataBind,
   jacksonModuleScala,
   "com.auth0" % "jwks-rsa" % "0.24.1",
-  "com.auth0" % "java-jwt" % "4.6.1"
+  "com.auth0" % "java-jwt" % "4.6.2"
 )
 
 (Compile / resourceGenerators) += Def.task {
