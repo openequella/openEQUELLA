@@ -1,5 +1,6 @@
 package io.github.openequella.pages.search;
 
+import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
@@ -364,9 +365,7 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
    * @param message The message expected to be displayed in the snackbar.
    */
   public void verifySnackbarMessage(String message) {
-    WebElement snackbar =
-        driver.findElement(By.xpath("//span[@id='client-snackbar' and text()='" + message + "']"));
-    getWaiter().until(ExpectedConditions.visibilityOf(snackbar));
+    $("#client-snackbar").shouldBe(visible).shouldHave(exactText(message));
   }
 
   /**

@@ -105,7 +105,8 @@ public class WizardDRMTest extends AbstractWizardControlsTest {
     checkOdrlCustom(itemXml, true);
   }
 
-  @Test
+  // Disabled until OEQ-3159: it searches with the legacy power search page, which is gone.
+  @Test(enabled = false)
   public void contributeAllEnableDisableTest() throws Exception {
     // DTEC tests 14596, 14597, 14897
     ContributePage contributePage = new ContributePage(context).load();

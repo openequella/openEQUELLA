@@ -200,7 +200,9 @@ public class SelectionSessionTest extends AbstractIntegrationTest {
     assertTrue(searchPage.isSelectButtonExist());
   }
 
-  @Test
+  // Disabled until OEQ-3159: it checks a legacy share search URL, and the New UI does not offer
+  // share search in selection sessions.
+  @Test(enabled = false)
   public void saveSearchAndShareSearchTest() {
     IntegrationTesterPage itp = new IntegrationTesterPage(context, SHAREDID, SECRET).load();
     itp.getSignonUrl(ACTION_STRUCTURED, USERNAME, "", "", true);
