@@ -6,6 +6,11 @@ once and then navigates within. However, some of them are also used inside the o
 The pages involved are Search, Advanced search, My resources, Hierarchy (both the topic page and the
 browse page) and Favourites.
 
+This only happens in a Selection Session where many features still rely on their legacy implementation,
+and re-implementing the entire Selection Session is a large job. So it was agreed to embed the new pages
+in the Selection Session instead, which keeps it working as before while giving users the new pages where
+appropriate.
+
 This guide explains:
 
 1. how the files in [react-front-end/entrypoint](../../react-front-end/entrypoint/) are built, and
