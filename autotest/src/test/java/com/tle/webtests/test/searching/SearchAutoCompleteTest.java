@@ -38,7 +38,8 @@ public class SearchAutoCompleteTest extends AbstractCleanupAutoTest {
     return false;
   }
 
-  @Test
+  // Disabled until OEQ-3159: it uses the legacy search box's autocomplete.
+  @Test(enabled = false)
   public void testAutoCompleteKeyActions() {
     // Navigate to search page
     SearchPage sp = new SearchPage(context).load();
@@ -112,7 +113,8 @@ public class SearchAutoCompleteTest extends AbstractCleanupAutoTest {
     assertListEquals(ac.getAutoCompleteOptions(), ImmutableList.of("composers"));
   }
 
-  @Test
+  // Disabled until OEQ-3159: it uses the legacy search box's autocomplete.
+  @Test(enabled = false)
   public void testFilteringOnAutoComplete() throws ParseException {
     logon("AutoTest", "automated");
 

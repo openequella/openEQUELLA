@@ -18,39 +18,26 @@
 
 package com.tle.web.settings
 
-import com.fasterxml.jackson.annotation.JsonIgnore
 import com.tle.common.institution.CurrentInstitution
-import io.circe.syntax._
-import com.tle.legacy.LegacyGuice
-import io.circe.generic.auto._
-import io.circe.parser.parse
 
-case class NewUISettings(enabled: Boolean, newSearch: Boolean = false)
+case class NewUISettings(enabled: Boolean, newSearch: Boolean)
 
 case class UISettings(newUI: NewUISettings) {
-  @JsonIgnore
   def isNewSearchActive: Boolean = newUI.enabled && newUI.newSearch
 }
 
 object UISettings {
 
-  private val UIPropName = "ui"
-
-  val defaultSettings = UISettings(NewUISettings(enabled = false))
-
   def getUISettings: UISettings = {
-    Option(CurrentInstitution.get()) match {
-      case Some(_) =>
-        // `Circe parse` returns a Either where left is ParsingFailure and right is Json.
-        // So we decode the value of right to UISettings by `Circe as`.
-        parse(LegacyGuice.configService.getProperty(UIPropName))
-          .flatMap(_.as[UISettings])
-          .getOrElse(defaultSettings)
-      case None => defaultSettings
-    }
+    val newUiSetting =
+      if (isServerAdminPage)
+        NewUISettings(enabled = false, newSearch = false)
+      // The stored setting is ignored in 2026.2, and will be removed in 2027.1.
+      // TODO: OEQ-3153
+      else NewUISettings(enabled = true, newSearch = true)
+
+    UISettings(newUiSetting)
   }
 
-  def setUISettings(settings: UISettings): Unit = {
-    LegacyGuice.configService.setProperty(UIPropName, settings.asJson.noSpaces)
-  }
+  private def isServerAdminPage: Boolean = Option(CurrentInstitution.get()).isEmpty
 }

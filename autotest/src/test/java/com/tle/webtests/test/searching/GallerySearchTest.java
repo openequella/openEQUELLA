@@ -82,7 +82,9 @@ public class GallerySearchTest extends AbstractCleanupTest {
     };
   }
 
-  @Test(dataProvider = "imageItems")
+  // Disabled until OEQ-3159: it uses the legacy result type selector, which the New UI display
+  // mode selector replaces.
+  @Test(enabled = false, dataProvider = "imageItems")
   public void testShowConditions(
       PrefixedName itemName, boolean image, ThumbOptions thumb, boolean shouldExist) {
     logon("admin", "``````");
@@ -129,7 +131,9 @@ public class GallerySearchTest extends AbstractCleanupTest {
     wizard.save().publish();
   }
 
-  @Test
+  // Disabled until OEQ-3159: it uses the legacy result type selector, which the New UI display
+  // mode selector replaces.
+  @Test(enabled = false)
   private void testSuppressThumbnails() {
     // TODO test default option
     logon("admin", "``````");
