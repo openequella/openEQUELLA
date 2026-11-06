@@ -16,14 +16,15 @@ public class DRMPrivilegeTest extends AbstractTest {
   private static final String VITEM_URL = "items/63810b7d-2534-d4ff-1d2f-ddae660f596d/1/";
   private static final String VPITEM_URL = "items/e98420d8-f010-513b-9aa5-74ece19fc0ec/1/";
   private static final String PAGE_HTML = "page.html";
-  private static final String OLD_UI = "?old=true";
 
-  private void assertDenied() {
-    assertEquals(
-        new ErrorPage(context, new ErrorPage(context).usingNewUI())
-            .get()
-            .getMainErrorMessage(false),
-        "Access denied");
+  // An item summary renders in the New UI, so access is denied with the New UI error page.
+  private void assertSummaryDenied() {
+    assertEquals(new ErrorPage(context).get().getSubErrorMessage(true), "403 : Forbidden");
+  }
+
+  // An attachment renders outside the New UI, so access is denied with the legacy error page.
+  private void assertAttachmentDenied() {
+    assertEquals(new ErrorPage(context, true).get().getMainErrorMessage(false), "Access denied");
   }
 
   private void assertAgreement() {
@@ -42,14 +43,14 @@ public class DRMPrivilegeTest extends AbstractTest {
   public void testWithDiscover() {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMPriv", "``````");
-    openPage(DITEM_URL + OLD_UI);
+    openPage(DITEM_URL);
     assertAgreement();
-    openPage(DITEM_URL + PAGE_HTML + OLD_UI);
-    assertDenied();
+    openPage(DITEM_URL + PAGE_HTML);
+    assertAttachmentDenied();
     loginPage.logout();
-    openPage(DITEM_URL + OLD_UI);
+    openPage(DITEM_URL);
     assertAgreement();
-    openPage(DITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(DITEM_URL + PAGE_HTML);
     loginPage.checkLoaded();
   }
 
@@ -57,14 +58,14 @@ public class DRMPrivilegeTest extends AbstractTest {
   public void testWithDiscoverNoPreview() {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMPriv", "``````");
-    openPage(DPITEM_URL + OLD_UI);
+    openPage(DPITEM_URL);
     assertAgreement();
-    openPage(DPITEM_URL + PAGE_HTML + OLD_UI);
-    assertDenied();
+    openPage(DPITEM_URL + PAGE_HTML);
+    assertAttachmentDenied();
     loginPage.logout();
-    openPage(DPITEM_URL + OLD_UI);
+    openPage(DPITEM_URL);
     assertLogin();
-    openPage(DPITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(DPITEM_URL + PAGE_HTML);
     assertLogin();
   }
 
@@ -72,14 +73,14 @@ public class DRMPrivilegeTest extends AbstractTest {
   public void testWithView() {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMPriv", "``````");
-    openPage(VITEM_URL + OLD_UI);
+    openPage(VITEM_URL);
     assertAgreement();
-    openPage(VITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(VITEM_URL + PAGE_HTML);
     assertAgreement();
     loginPage.logout();
-    openPage(VITEM_URL + OLD_UI);
+    openPage(VITEM_URL);
     assertAgreement();
-    openPage(VITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(VITEM_URL + PAGE_HTML);
     assertAgreement();
   }
 
@@ -87,14 +88,14 @@ public class DRMPrivilegeTest extends AbstractTest {
   public void testWithViewNoPreview() {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMPriv", "``````");
-    openPage(VPITEM_URL + OLD_UI);
+    openPage(VPITEM_URL);
     assertAgreement();
-    openPage(VPITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(VPITEM_URL + PAGE_HTML);
     assertAgreement();
     loginPage.logout();
-    openPage(VPITEM_URL + OLD_UI);
+    openPage(VPITEM_URL);
     assertLogin();
-    openPage(VPITEM_URL + PAGE_HTML + OLD_UI);
+    openPage(VPITEM_URL + PAGE_HTML);
     assertLogin();
   }
 
@@ -102,9 +103,9 @@ public class DRMPrivilegeTest extends AbstractTest {
   public void testWithNothing() {
     LoginPage loginPage = new LoginPage(context).load();
     loginPage.login("DRMNoPriv", "``````");
-    openPage(VITEM_URL + "?old=true");
-    assertDenied();
-    openPage(VITEM_URL + PAGE_HTML + OLD_UI);
-    assertDenied();
+    openPage(VITEM_URL);
+    assertSummaryDenied();
+    openPage(VITEM_URL + PAGE_HTML);
+    assertAttachmentDenied();
   }
 }

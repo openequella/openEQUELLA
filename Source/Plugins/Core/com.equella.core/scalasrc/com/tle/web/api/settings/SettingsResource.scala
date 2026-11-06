@@ -20,10 +20,9 @@ package com.tle.web.api.settings
 
 import java.net.URI
 import com.tle.common.institution.CurrentInstitution
-import com.tle.web.api.settings.SettingsApiHelper.ensureEditSystem
-import com.tle.web.settings.{EditableSettings, SettingsList, UISettings}
+import com.tle.web.settings.{EditableSettings, SettingsList}
 import io.swagger.annotations.Api
-import javax.ws.rs.{GET, PUT, Path, Produces}
+import javax.ws.rs.{GET, Path, Produces}
 import org.jboss.resteasy.annotations.cache.NoCache
 
 case class SettingTypeLinks(web: Option[URI], rest: Option[URI], route: Option[String])
@@ -58,16 +57,5 @@ class SettingsResource {
     SettingsList.allSettings.filter(_.isEditable).map { s =>
       SettingType(s.id, s.name, s.description, s.group, SettingTypeLinks(baseUri, s))
     }
-  }
-
-  @GET
-  @Path("ui")
-  def getUISettings: UISettings = UISettings.getUISettings
-
-  @PUT
-  @Path("ui")
-  def setUISettings(in: UISettings): Unit = {
-    ensureEditSystem()
-    UISettings.setUISettings(in)
   }
 }

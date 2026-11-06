@@ -193,8 +193,7 @@ webdriver {
 }
 ```
 
-The ScalaTest suites are annotated `@NewUIOnly`, so — exactly as for the TestNG tests carrying that
-annotation — they are skipped unless the `OLD_TEST_NEWUI` environment variable is `true`.
+TestNG tests annotated `@OldUIOnly` are always skipped, as the New UI is the only UI mode.
 
 ## Where the results go
 
