@@ -1,25 +1,14 @@
 {
   "name": "openequella-legacyjs-test",
   "private": true,
-  "config": {
-    "jest": {
-      "verbose": true
-    }
-  },
   "scripts": {
     "clean": "rm -rf node_modules/",
-    "test": "jest test"
+    "test": "vitest run"
   },
-  "dependencies": {},
   "license": "Apache-2.0",
   "devDependencies": {
-    "@types/jest": "30.0.0",
-    "@types/rewire": "2.5.30",
-    "babel-jest": "30.5.1",
-    "jest": "30.5.1",
-    "jest-config": "30.5.1",
-    "rewire": "9.0.1",
-    "ts-jest": "29.4.12",
-    "typescript": "6.0.3"
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
   }
 }

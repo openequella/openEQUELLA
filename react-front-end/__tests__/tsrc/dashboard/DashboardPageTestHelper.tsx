@@ -21,7 +21,10 @@ import * as OEQ from "@openequella/rest-api-client";
 import { render, type RenderResult, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as E from "fp-ts/Either";
-import { creatablePortletTypes } from "../../../__mocks__/Dashboard.mock";
+import {
+  creatablePortletTypes,
+  emptyDashboardDetails,
+} from "../../../__mocks__/Dashboard.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import Dashboard from "../../../tsrc/dashboard/Dashboard";
 import { AppContext } from "../../../tsrc/mainui/App";
@@ -83,11 +86,20 @@ export interface MockDashboardApis {
 /**
  * Mocks the APIs used by the Dashboard page and returns spies for them.
  *
+ * `getDashboardDetails` resolves to a dashboard with no portlets unless a test says otherwise.
+ * The page fetches it again after closing, deleting, minimising or maximising a portlet, so a
+ * test that cares about the refreshed dashboard should provide that response too.
+ *
+ * The data providers of the portlets themselves are not mocked, so tests should use portlets
+ * that fetch no data, such as formatted text portlets.
+ *
  * @returns An object containing spies for the mocked APIs.
  */
 export const mockDashboardPageApis = (): MockDashboardApis => {
   return {
-    mockGetDashboardDetails: vi.spyOn(DashboardModule, "getDashboardDetails"),
+    mockGetDashboardDetails: vi
+      .spyOn(DashboardModule, "getDashboardDetails")
+      .mockResolvedValue(emptyDashboardDetails),
     mockUpdatePortletPreference: vi
       .spyOn(DashboardModule, "updatePortletPreference")
       .mockResolvedValue(undefined),

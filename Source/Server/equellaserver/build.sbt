@@ -18,7 +18,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
 val TomcatVersion             = "9.0.123"
-val axis2Version              = "2.0.1"
+val axis2Version              = "2.0.2"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.13"
@@ -84,10 +84,10 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
-  "com.google.api-client"         % "google-api-client"           % "2.9.1",
-  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261012-2.0.0",
-  "com.google.code.gson"          % "gson"                        % "2.14.0",
+  "com.google.api-client"         % "google-api-client"           % "2.9.2",
+  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.9.2",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261019-2.9.2",
+  "com.google.code.gson"          % "gson"                        % "2.15.0",
   "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
@@ -101,7 +101,7 @@ libraryDependencies ++= Seq(
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
   ),
-  "com.ibm.icu" % "icu4j" % "78.3",
+  "com.ibm.icu" % "icu4j" % "79.1",
   sqlServerDep excludeAll (
     // Conflicts with RESTeasy jakarta.xml.bind-api
     ExclusionRule(organization = "javax.xml.bind"),
@@ -250,8 +250,8 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.13.5",
-  "org.mozilla"                   % "rhino"                    % "1.9.1",
+  "org.scala-sbt"                %% "io"                       % "1.13.6",
+  "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
   "io.github.classgraph"          % "classgraph"               % "4.8.199",

@@ -19,10 +19,16 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, WorkflowEditView}
+import io.github.openequella.graphql.api.views.{
+  BaseEntityReferenceView,
+  WorkflowEditView,
+  WorkflowView
+}
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
   aReferencedEntityId,
   aStableEntity,
+  copyWithName,
+  getEntityName,
   withClonedEntity
 }
 import io.github.openequella.graphql.test.GraphQLApiSpec
@@ -31,6 +37,7 @@ import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
   DeleteBehaviourConfig,
+  EditBehaviourConfig,
   ImportBehaviourConfig
 }
 
@@ -57,6 +64,44 @@ class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBeh
     */
   private def withClonedWorkflow(test: BaseEntityReferenceView => Unit): Unit =
     withClonedEntity(aWorkflow.id, WorkflowApi.clone(_), WorkflowApi.delete(_))(test)
+
+  private val RenamedWorkflow = "Renamed by WorkflowApiMutationsTest"
+
+  // The workflow edited is a clone of one imported with the institution, so saving it also round
+  // trips that workflow's tree of nodes.
+  private val editConfig = EditBehaviourConfig[WorkflowEditView, WorkflowView](
+    entityName = "workflow",
+    withEntityToEdit = withClonedWorkflow,
+    stableEntityIdFn = () => aWorkflow.id,
+    startEditFn = WorkflowApi.startEdit(_)(_),
+    cancelEditFn = WorkflowApi.cancelEdit(_)(_),
+    cancelEditForcedFn = WorkflowApi.cancelEditForced(_)(_),
+    stopEditFn = WorkflowApi.stopEdit(_)(_),
+    stopEditAndUnlockFn = WorkflowApi.stopEditAndUnlock(_)(_),
+    getByIdFn = WorkflowApi.getById(_)(_),
+    editedIdFn = _.workflow.details.id,
+    stagingIdFn = _.stagingId,
+    savedIdFn = _.details.id,
+    copyWithIdFn = (edit, id) =>
+      edit.copy(workflow = edit.workflow.copy(details = edit.workflow.details.copy(id = id))),
+    changeFn = edit =>
+      edit.copy(workflow =
+        edit.workflow.copy(details = copyWithName(edit.workflow.details, RenamedWorkflow))
+      ),
+    assertChanged = saved => getEntityName(saved.details).value shouldBe RenamedWorkflow
+  )
+
+  describe("startEdit") {
+    startEditBehaviour(editConfig)
+  }
+
+  describe("cancelEdit/cancelEditForced") {
+    cancelEditBehaviour(editConfig)
+  }
+
+  describe("stopEdit/stopEditAndUnlock") {
+    stopEditBehaviour(editConfig)
+  }
 
   describe("importWorkflow") {
     importBehaviour(

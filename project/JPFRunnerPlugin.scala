@@ -13,7 +13,7 @@ import scala.util.Try
 
 object JPFRunnerPlugin extends AutoPlugin {
 
-  case class JPFLibrary(id: String, libType: String, path: String, export: Option[String])
+  case class JPFLibrary(id: String, libType: String, path: String, exportPrefix: Option[String])
 
   override def trigger: PluginTrigger = noTrigger
 
@@ -90,7 +90,7 @@ object JPFRunnerPlugin extends AutoPlugin {
       rt.removeContent()
       jars.foreach { f =>
         val lib = new Element("library")
-        f.export.foreach(p => lib.addContent(new Element("export").setAttribute("prefix", p)))
+        f.exportPrefix.foreach(p => lib.addContent(new Element("export").setAttribute("prefix", p)))
         lib.setAttribute("id", f.id)
         lib.setAttribute("type", f.libType)
         lib.setAttribute("path", f.path)

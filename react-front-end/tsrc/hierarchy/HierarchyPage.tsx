@@ -226,6 +226,12 @@ const HierarchyPage = ({
       content: { results: searchResults, highlight },
     } = searchResult;
 
+    // Return nothing rather than an empty list, so that the result list shows its "No results found"
+    // message.
+    if (searchResults.length < 1) {
+      return null;
+    }
+
     if (isListItems(from, searchResults)) {
       return pipe(
         searchResults,

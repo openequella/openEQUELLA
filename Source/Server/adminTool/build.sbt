@@ -14,7 +14,7 @@ libraryDependencies ++= Seq(
   "com.google.guava"       % "guava"           % "33.7.2-jre",
   "com.github.equella.jpf" % "jpf"             % "1.0.7",
   "com.fifesoft"           % "rsyntaxtextarea" % "4.0.1",
-  "com.miglayout"          % "miglayout-swing" % "11.4.3",
+  "com.miglayout"          % "miglayout-swing" % "11.5.2",
   springWeb,
   springAop,
   springContext,
