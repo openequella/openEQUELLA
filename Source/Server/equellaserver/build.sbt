@@ -51,7 +51,7 @@ libraryDependencies ++= Seq(
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
   "com.auth0" % "java-jwt" % "4.6.2",
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 // Libraries needed for GraphQL

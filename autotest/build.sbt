@@ -68,7 +68,7 @@ libraryDependencies ++= Seq(
   "com.unboundid"  % "unboundid-ldapsdk" % "7.0.5",
   jacksonDataBind,
   jacksonDataFormatYaml,
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 enablePlugins(TestNGPlugin)
