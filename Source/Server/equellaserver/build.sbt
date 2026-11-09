@@ -30,7 +30,7 @@ val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
 val tikaVersion               = "3.3.3"
-val luceneVersion             = "10.5.2"
+val luceneVersion             = "10.6.0"
 val nettyVersion              = "4.2.19.Final"
 val rampartVersion            = "1.8.0"
 
