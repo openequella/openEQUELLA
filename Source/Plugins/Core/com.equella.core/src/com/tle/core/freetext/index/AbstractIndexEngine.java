@@ -76,8 +76,8 @@ import org.slf4j.LoggerFactory;
  *               <li>free the lock
  *             </ol>
  *         <li>perform searches
- *             <ol>
- *         </ul>
+ *       </ol>
+ * </ul>
  */
 @SuppressWarnings("nls")
 public abstract class AbstractIndexEngine {
