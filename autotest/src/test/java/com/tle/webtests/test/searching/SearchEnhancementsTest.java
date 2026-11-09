@@ -11,6 +11,7 @@ import com.tle.webtests.pageobject.searching.SearchPage;
 import com.tle.webtests.test.AbstractCleanupAutoTest;
 import java.util.List;
 import org.apache.commons.collections4.CollectionUtils;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 @TestInstitution("fiveo")
@@ -43,6 +44,14 @@ public class SearchEnhancementsTest extends AbstractCleanupAutoTest {
     }
   }
 
+  // Wildcard mode, on by default in the New UI, appends a wildcard to the query, which breaks the
+  // exact titles searched for by the hyphen and exclamation tests, so they turn it off. The browser
+  // remembers the mode, so restore it after each test.
+  @AfterMethod(alwaysRun = true)
+  public void restoreWildcardMode() {
+    new SearchPage(context).load().setWildcardMode(true);
+  }
+
   @Test
   public void testHyphen() {
     // Basic Hyphen tests
@@ -53,7 +62,7 @@ public class SearchEnhancementsTest extends AbstractCleanupAutoTest {
             "SearchSettings - Image 3 - BMP",
             "SearchSettings - Image 4 - GIF");
     List<String> notExpected = Lists.newArrayList("SearchSettings - Image 5 - TIFF");
-    SearchPage sp = new SearchPage(context).load();
+    SearchPage sp = new SearchPage(context).load().setWildcardMode(false);
 
     // Check basic query (no quotes) returns result with hyphen
     sp.search(expected.get(0));
@@ -97,7 +106,7 @@ public class SearchEnhancementsTest extends AbstractCleanupAutoTest {
             "ExclamationTest ! Cat!", "ExclamationTest ! Dog!", "ExclamationTest ! Rat!");
     List<String> notExpected = Lists.newArrayList("ExclamationTest ! Crazy! Horse!");
 
-    SearchPage sp = new SearchPage(context).load();
+    SearchPage sp = new SearchPage(context).load().setWildcardMode(false);
     sp.search(expected.get(0));
     assertTrue(sp.results().doesResultExist(expected.get(0), 1));
     sp.search("ExclamationTest !!! !! Dog!");

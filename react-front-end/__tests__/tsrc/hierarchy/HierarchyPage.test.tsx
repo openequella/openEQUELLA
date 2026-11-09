@@ -18,11 +18,11 @@
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import {
-  act,
   getAllByLabelText,
   getByText,
   render,
   RenderResult,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -38,6 +38,7 @@ import {
   virtualTopics,
 } from "../../../__mocks__/Hierarchy.mock";
 import {
+  getEmptySearchResult,
   getSearchResult,
   itemNotInKeyResource,
 } from "../../../__mocks__/SearchResult.mock";
@@ -77,7 +78,7 @@ initialiseEssentialMocks({
   mockListClassification,
   mockSearchSettings,
 });
-const searchPromise = mockSearch.mockResolvedValue(getSearchResult);
+mockSearch.mockResolvedValue(getSearchResult);
 
 const mockGetHierarchy = vi
   .spyOn(HierarchyModule, "getHierarchyDetails")
@@ -98,6 +99,10 @@ const renderHierarchyPage = async (
   // Create a mock window.location object with testing pathname and query parameters.
   mockWindowLocation(pathname, isNewPath ? "" : `topic=${compoundUuid}`);
 
+  // Resolve the expected hierarchy before rendering. Awaiting anything between `render` and the
+  // gates below would let the page's own mocked requests settle outside `act`.
+  const hierarchy = await getHierarchyDetails(compoundUuid);
+
   const result = render(
     <ThemeProvider theme={createTheme()}>
       <MemoryRouter initialEntries={[pathname]}>
@@ -115,15 +120,17 @@ const renderHierarchyPage = async (
     </ThemeProvider>,
   );
 
-  const hierarchy = await getHierarchyDetails(compoundUuid);
-  // Wait for search result
-  await act(async () => {
-    await searchPromise;
-  });
   // Wait for the hierarchy panel to finish rendering.
   await result.findByText(hierarchy.summary.name!, {
     selector: "h4",
   });
+  // The search only starts once the hierarchy has loaded, so wait for its results separately. The
+  // list is rendered empty behind a spinner while searching, so wait for its items, not the list.
+  // Once the search completes there is always at least one: a result, or "No results found".
+  if (hierarchy.summary.showResults) {
+    const searchResults = await result.findByTestId("search-result-list");
+    await within(searchResults).findAllByRole("listitem");
+  }
   return result;
 };
 
@@ -250,6 +257,17 @@ describe("Search result", () => {
           getSearchResult.available
         })`,
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows 'No results found' if the search returns nothing", async () => {
+    mockSearch.mockResolvedValueOnce(getEmptySearchResult);
+    const { getByText } = await renderHierarchyPage(
+      topicWithChildren.compoundUuid,
+    );
+
+    expect(
+      getByText(languageStrings.searchpage.noResultsFound),
     ).toBeInTheDocument();
   });
 

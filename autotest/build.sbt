@@ -49,7 +49,7 @@ libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.21.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.49.0",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.52.0",
   "com.codeborne"             % "selenide"             % "7.18.2",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
@@ -115,18 +115,6 @@ Test / testOptions += {
   Tests.Setup(() => System.setProperty("testng.output.dir", outDir))
 }
 Test / testOptions += Tests.Cleanup(() => System.clearProperty("testng.output.dir"))
-
-// Mirror TestAnnotationTransformer's UI filtering for ScalaTest suites. That class reads the same
-// environment variable to disable @NewUIOnly/@OldUIOnly TestNG tests; both annotations carry
-// ScalaTest's @TagAnnotation so the tag name is the annotation's fully qualified class name.
-val NewUiOnlyTag = "testng.annotation.NewUIOnly"
-val OldUiOnlyTag = "testng.annotation.OldUIOnly"
-
-ScalaTest / testOptions += {
-  // Boolean.parseBoolean, as used by TestAnnotationTransformer, accepts only "true" ignoring case.
-  val newUiEnabled = sys.env.get("OLD_TEST_NEWUI").exists(_.equalsIgnoreCase("true"))
-  Tests.Argument(TestFrameworks.ScalaTest, "-l", if (newUiEnabled) OldUiOnlyTag else NewUiOnlyTag)
-}
 
 // JUnit XML, so results reach CI's test report alongside TestNG's own junitreports. Absolute
 // because sbt's working directory is the build root rather than this project.
@@ -357,7 +345,7 @@ installEquella := {
 
 def serviceCommand(opts: InstallOptions, cmd: String): Unit = {
   val serverScript = opts.installDir / "manager/equellaserver"
-  List(serverScript.absolutePath, cmd) !
+  List(serverScript.absolutePath, cmd).!
 }
 
 startEquella := serviceCommand(installOptions.value, "start")

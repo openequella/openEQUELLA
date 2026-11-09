@@ -15,7 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-module.exports = {
-  preset: "ts-jest",
-  testMatch: ["**/?(*.)+(spec|test).[jt]s?(x)"],
-};
+
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    // Provides `describe`, `it` and `expect` without importing them, matching the New UI's tests.
+    globals: true,
+    include: ["**/*.test.ts"],
+  },
+});

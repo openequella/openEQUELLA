@@ -1,10 +1,6 @@
 package com.tle.webtests.pageobject;
 
 import static com.codeborne.selenide.Condition.attribute;
-import static com.codeborne.selenide.Condition.checked;
-import static com.codeborne.selenide.Condition.enabled;
-import static com.codeborne.selenide.Condition.exist;
-import static com.codeborne.selenide.Condition.not;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selectors.byLinkText;
@@ -45,7 +41,6 @@ public class SettingsPage extends AbstractPage<SettingsPage> {
   private static final String GROUP_GENERAL = "General";
   private static final String GROUP_INTEGRATIONS = "Integrations";
   private static final String GROUP_SEARCHING = "Search";
-  private static final String GROUP_UI = "UI";
   private static final String GROUP_DIAGNOSTICS = "Diagnostics";
 
   // --- General settings ---
@@ -77,10 +72,6 @@ public class SettingsPage extends AbstractPage<SettingsPage> {
 
   // --- Search settings ---
   private static final String SETTING_SEARCH_PAGE = "Search page";
-
-  // --- UI toggles (public for test access) ---
-  public static final String TOGGLE_NEW_UI = "Enable new UI";
-  public static final String TOGGLE_NEW_SEARCH = "Enable new search page";
 
   public SettingsPage(PageContext context) {
     super(context);
@@ -216,37 +207,5 @@ public class SettingsPage extends AbstractPage<SettingsPage> {
 
   public SearchSettingsPage clickSearchSetting() {
     return clickSetting(GROUP_SEARCHING, SETTING_SEARCH_PAGE, new SearchSettingsPage(context));
-  }
-
-  // --- UI Settings Toggling ---
-
-  /** Enable or disable new UI feature. */
-  public void setNewUI(boolean enable) {
-    setUiGroupSwitchState(TOGGLE_NEW_UI, enable);
-    $(enable ? "#mainDiv" : "#eqpageForm").shouldBe(exist);
-  }
-
-  /** Enable or disable new search page UI. NewSearch only works when new UI is enabled. */
-  public void setNewSearchUI(boolean enable) {
-    SelenideElement checkbox = setUiGroupSwitchState(TOGGLE_NEW_SEARCH, enable);
-    checkbox.shouldHave(enable ? checked : not(checked));
-  }
-
-  /**
-   * Helper method to find toggle switch by label and click it only if the state change is required.
-   * Returns the checkbox element so callers can perform their own specific post-click assertions.
-   */
-  private SelenideElement setUiGroupSwitchState(String switchText, boolean expectedState) {
-    expandGroup(GROUP_UI);
-
-    SelenideElement label = $$("label").findBy(text(switchText)).shouldBe(visible);
-    SelenideElement checkbox = label.$("input[type='checkbox']");
-
-    if (checkbox.isSelected() != expectedState) {
-      checkbox.shouldBe(enabled);
-      label.click();
-    }
-
-    return checkbox;
   }
 }

@@ -17,7 +17,6 @@
  */
 import * as OEQ from '../src';
 import * as TC from './TestConfig';
-import { UISettings } from '../src/Settings';
 import { logout } from './TestUtils';
 
 beforeAll(() => OEQ.Auth.login(TC.API_PATH, TC.USERNAME, TC.PASSWORD));
@@ -27,44 +26,4 @@ afterAll(() => logout(TC.API_PATH));
 test("That we're able to retrieve general settings", async () => {
   const settings = await OEQ.Settings.getGeneralSettings(TC.API_PATH);
   expect(settings.length).toBeGreaterThan(0);
-});
-
-describe('UI Settings', () => {
-  let settingsAtStart: UISettings;
-
-  beforeAll(async () => {
-    settingsAtStart = await OEQ.Settings.getUiSettings(TC.API_PATH);
-  });
-
-  afterAll(() => OEQ.Settings.updateUiSettings(TC.API_PATH, settingsAtStart));
-
-  it('Should be possible to retrieve the UI settings', () =>
-    expect(settingsAtStart).toBeTruthy());
-
-  // This test is known to be flaky in CI. Multiple attempts have been made to
-  // stabilise it but the root cause has not been resolved.
-  // It is wrapped in its own describe so that the retry only applies here.
-  describe('updateUiSettings', { retry: 3 }, () => {
-    it('Should be possible to change the settings', async ({
-      onTestFailed,
-      task,
-    }) => {
-      onTestFailed(() => {
-        // Errors accumulate across attempts; the last one belongs to the current attempt.
-        const lastError = task.result?.errors?.at(-1);
-        const attempt = (task.result?.retryCount ?? 0) + 1;
-
-        console.warn(`Attempt ${attempt} failed:`, lastError?.message);
-      });
-
-      await OEQ.Settings.updateUiSettings(TC.API_PATH, {
-        newUI: {
-          ...settingsAtStart.newUI,
-          enabled: !settingsAtStart.newUI.enabled,
-        },
-      });
-      const settings = await OEQ.Settings.getUiSettings(TC.API_PATH);
-      expect(settings.newUI.enabled).toEqual(!settingsAtStart.newUI.enabled);
-    });
-  });
 });

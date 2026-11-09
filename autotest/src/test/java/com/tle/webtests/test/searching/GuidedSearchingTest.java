@@ -80,15 +80,14 @@ public class GuidedSearchingTest extends AbstractCleanupTest {
     searchPage.setWithinAll();
     searchPage.setQuery(prefixQuery);
     searchPage.setIncludeNonLive(false);
-    assertItems(searchPage.search(), true, true, false);
+    assertItems(searchPage.results(), true, true, false);
     assertItems(searchPage.setIncludeNonLive(true).results(), true, true, true);
 
     // Try another guided search and add the No Workflow collection
     searchPage = new SearchPage(context).load();
     searchPage.setIncludeNonLive(false);
     searchPage.setWithinCollection(COLLECTION2);
-    searchPage.setQuery(prefixQuery);
-    searchPage.search();
+    searchPage.search(prefixQuery);
     // You should only see the second Searching Item, the one from the No
     // workflow collection.
     assertItems(searchPage.results(), false, true, false);
@@ -97,8 +96,9 @@ public class GuidedSearchingTest extends AbstractCleanupTest {
     // collection.
     searchPage = new SearchPage(context).load();
     searchPage.setWithinCollection(COLLECTION3);
-    searchPage.setQuery(prefixQuery);
-    assertFalse(searchPage.search().isResultsAvailable());
+
+    boolean isResultsAvailable = searchPage.search(prefixQuery).isResultsAvailable();
+    assertFalse(isResultsAvailable);
     // Save here instead, saved searches used to not save the status of the "include non live"
     // checkbox
     searchPage.saveSearch("live item search");
@@ -108,9 +108,8 @@ public class GuidedSearchingTest extends AbstractCleanupTest {
     // Do another guided search and add the basic searching collection.
     searchPage = new SearchPage(context).load();
     searchPage.setIncludeNonLive(false);
-    searchPage = searchPage.setWithinCollection(COLLECTION1);
-    searchPage.setQuery(prefixQuery);
-    searchPage.search();
+    searchPage.setWithinCollection(COLLECTION1);
+    searchPage.search(prefixQuery);
     // You should see the first item this time.
     assertItems(searchPage.results(), true, false, false);
   }
