@@ -149,26 +149,4 @@ object MetadataSchemaApiMutationsTestHelper {
       MetadataSchemaApi.cancelEditForced,
       MetadataSchemaApi.delete
     )(test)
-
-  /** Loan-pattern helper that starts an edit session on an existing schema and guarantees cleanup.
-    *
-    * Calls `startEdit` for the given schema, passes the resulting `MetadataSchemaEditView` to the
-    * test body, and in the `finally` block force-cancels the edit session — ensuring the lock is
-    * released even when assertions fail.
-    *
-    * @param schemaId
-    *   The numeric ID of the schema to edit.
-    * @param test
-    *   The test body, receiving the `MetadataSchemaEditView` from `startEdit`.
-    * @param cfg
-    *   The client configuration.
-    */
-  def withEditSession(schemaId: Long)(test: MetadataSchemaEditView => Unit)(implicit
-      cfg: ClientConfiguration
-  ): Unit =
-    BaseEntityApiTestHelper.withEditSession(
-      schemaId,
-      MetadataSchemaApi.startEdit,
-      MetadataSchemaApi.cancelEditForced
-    )(test)
 }

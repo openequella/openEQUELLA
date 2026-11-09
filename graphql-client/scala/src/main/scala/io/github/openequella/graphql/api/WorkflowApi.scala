@@ -21,6 +21,7 @@ package io.github.openequella.graphql.api
 import caliban.client.Operations.{RootMutation, RootQuery}
 import caliban.client.SelectionBuilder
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.views.conversions.{WorkflowConversions, withConvertedInput}
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
   WorkflowEditView,
@@ -142,6 +143,119 @@ object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations
       cfg: ClientConfiguration
   ): Either[List[ApiError], WorkflowEditView] =
     importZip(zip)(WorkflowMutations.`import`(_) { WorkflowEditView.selector })
+
+  /** Start editing a workflow by its ID.
+    *
+    * The workflow is locked until the edit is finished with [[stopEditAndUnlock]] or discarded with
+    * [[cancelEdit]].
+    *
+    * @param id
+    *   The ID of the workflow to start editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or a
+    *   WorkflowEditView representing the editable workflow.
+    */
+  def startEdit(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowEditView] =
+    flatMutate(
+      WorkflowMutations.startEdit(id) {
+        WorkflowEditView.selector
+      }
+    )
+
+  /** Cancel editing a workflow, discarding any changes and unlocking it.
+    *
+    * @param id
+    *   The ID of the workflow to cancel editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[cancelEditForced]] to force-unlock even if locked by another session.
+    */
+  def cancelEdit(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    cancelWorkflowEdit(id, force = false)
+
+  /** Cancel editing a workflow and force-unlock it.
+    *
+    * Like [[cancelEdit]] but forcefully unlocks the workflow even if it is locked by another
+    * session. Use this when you need to recover a workflow that is stuck locked by a disconnected
+    * session.
+    *
+    * @param id
+    *   The ID of the workflow to cancel editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[cancelEdit]] to cancel normally without forcing the unlock.
+    */
+  def cancelEditForced(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    cancelWorkflowEdit(id, force = true)
+
+  private def cancelWorkflowEdit(id: Long, force: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    flatMutate(WorkflowMutations.cancelEdit(id, Some(force)))
+
+  /** Stop editing a workflow, saving changes and keeping it locked.
+    *
+    * Use this when you want to persist changes but intend to continue editing. To save and release
+    * the lock in one step, use [[stopEditAndUnlock]] instead.
+    *
+    * The access control lists of the tasks are not sent: the server regenerates them from the
+    * moderators of each task when the workflow is saved.
+    *
+    * @param details
+    *   The workflow details to save, using the view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a WorkflowView containing the saved workflow.
+    * @see
+    *   [[stopEditAndUnlock]] to save and release the lock in one step.
+    */
+  def stopEdit(details: WorkflowEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowView] =
+    stopWorkflowEdit(details, unlock = false)
+
+  /** Stop editing a workflow, saving changes and releasing the lock.
+    *
+    * The standard way to finish an edit session. Use [[stopEdit]] instead if you want to save but
+    * continue editing under the same lock.
+    *
+    * @param details
+    *   The workflow details to save, using the view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a WorkflowView containing the saved workflow.
+    * @see
+    *   [[stopEdit]] to save while keeping the lock.
+    */
+  def stopEditAndUnlock(details: WorkflowEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowView] =
+    stopWorkflowEdit(details, unlock = true)
+
+  private def stopWorkflowEdit(details: WorkflowEditView, unlock: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], WorkflowView] =
+    withConvertedInput(details, WorkflowConversions.toInput) { input =>
+      flatMutate(WorkflowMutations.stopEdit(input, unlock) {
+        WorkflowView.selector
+      })
+    }
 
   /** Deletes a workflow, without checking whether anything references it.
     *

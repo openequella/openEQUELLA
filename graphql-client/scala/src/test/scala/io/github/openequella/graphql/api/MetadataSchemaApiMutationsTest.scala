@@ -28,21 +28,20 @@ import io.github.openequella.graphql.api.views.{
 }
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
   aReferencedEntityId,
-  aStableEntity
+  aStableEntity,
+  copyWithName
 }
 import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
-  INVALID_ENTITY_ID,
-  CREDENTIALS_ADMIN,
   assertAccessDeniedError,
   checkApiError,
-  loginToRestInstitution,
-  withUser
+  loginToRestInstitution
 }
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
-  DeleteBehaviourConfig
+  DeleteBehaviourConfig,
+  EditBehaviourConfig
 }
 
 /** Tests for the mutation operations in the MetadataSchemaApi.
@@ -61,35 +60,40 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
       CollectionDefinitionApi.getById(_)
     )(_.schemaId)
 
+  private val RenamedSchema = "Renamed by MetadataSchemaApiMutationsTest"
+
+  private val editConfig = EditBehaviourConfig[MetadataSchemaEditView, MetadataSchemaView](
+    entityName = "metadata schema",
+    withEntityToEdit = withTestSchema(),
+    stableEntityIdFn = () => aStableEntity("metadata schemas")(MetadataSchemaApi.listSchemas _).id,
+    startEditFn = MetadataSchemaApi.startEdit(_)(_),
+    cancelEditFn = MetadataSchemaApi.cancelEdit(_)(_),
+    cancelEditForcedFn = MetadataSchemaApi.cancelEditForced(_)(_),
+    stopEditFn = MetadataSchemaApi.stopEdit(_)(_),
+    stopEditAndUnlockFn = MetadataSchemaApi.stopEditAndUnlock(_)(_),
+    getByIdFn = MetadataSchemaApi.getById(_)(_),
+    editedIdFn = _.schema.details.id,
+    stagingIdFn = _.stagingId,
+    savedIdFn = _.details.id,
+    copyWithIdFn = (edit, id) =>
+      edit.copy(schema = edit.schema.copy(details = edit.schema.details.copy(id = id))),
+    changeFn = edit =>
+      edit.copy(schema =
+        edit.schema.copy(details = copyWithName(edit.schema.details, RenamedSchema))
+      ),
+    assertChanged = getSchemaName(_).value shouldBe RenamedSchema
+  )
+
   describe("startEdit") {
-    it("initiates an edit session for a valid schema") {
-      Given("a valid metadata schema ID")
-      val schemaId = getFirstSchemaId()
+    startEditBehaviour(editConfig)
+  }
 
-      When("calling startEdit with the schema ID")
-      withEditSession(schemaId) { editView =>
-        Then("returns a MetadataSchemaEditView")
-        editView shouldBe a[MetadataSchemaEditView]
-        editView.schema.details.id shouldBe schemaId
-        editView.stagingId should not be empty
-        editView.targetList shouldBe a[List[_]]
-      }
-    }
+  describe("cancelEdit/cancelEditForced") {
+    cancelEditBehaviour(editConfig)
+  }
 
-    it("returns a NotFoundError for an invalid schema ID") {
-      Given("an invalid schema ID")
-      val invalidSchemaId = INVALID_ENTITY_ID
-
-      When("calling startEdit with the invalid schema ID")
-      val result = MetadataSchemaApi.startEdit(invalidSchemaId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(MetadataSchemaApi.startEdit(1)(_))
-    }
+  describe("stopEdit/stopEditAndUnlock") {
+    stopEditBehaviour(editConfig)
   }
 
   describe("startCreate") {
@@ -108,76 +112,6 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(MetadataSchemaApi.startCreate()(_))
-    }
-  }
-
-  describe("cancelEdit/cancelEditForced") {
-    it("cancels an edit session and releases the lock") {
-      Given("a valid metadata schema ID in edit mode")
-      val schemaId = getFirstSchemaId()
-
-      When("calling cancelEdit after startEdit")
-      val editResult = MetadataSchemaApi.startEdit(schemaId)
-      editResult.isRight shouldBe true
-
-      val cancelResult = MetadataSchemaApi.cancelEditForced(schemaId)
-
-      Then("completes without errors")
-      cancelResult.isRight shouldBe true
-
-      And("the schema is no longer locked for editing")
-      isSchemaLockedForEditing(schemaId) shouldBe false
-    }
-
-    it("returns a NotFoundError for an invalid schema ID") {
-      Given("an invalid schema ID")
-      val invalidSchemaId = INVALID_ENTITY_ID
-
-      When("calling cancelEdit with the invalid schema ID")
-      val result = MetadataSchemaApi.cancelEdit(invalidSchemaId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("forcefully releases locks when cancelEditForced is used") {
-      Given("a schema locked by another user")
-      val schemaId = getFirstSchemaId()
-
-      // Lock the schema as the ADMIN user
-      withUser(CREDENTIALS_ADMIN) { implicit adminSession =>
-        val adminEditResult = MetadataSchemaApi.startEdit(schemaId)(adminSession)
-        adminEditResult.isRight shouldBe true
-      }
-
-      try {
-        And("the current user cannot start an edit session due to the lock")
-        val blockedEditResult = MetadataSchemaApi.startEdit(schemaId)
-        blockedEditResult.isLeft shouldBe true
-        blockedEditResult.swap.value.exists(_.isInstanceOf[LockedError]) shouldBe true
-
-        When("calling cancelEditForced to release the other user's lock")
-        val forceUnlockResult = MetadataSchemaApi.cancelEditForced(schemaId)
-
-        Then("completes without errors")
-        forceUnlockResult.isRight shouldBe true
-
-        And("the current user can now start an edit session")
-        val editResult = MetadataSchemaApi.startEdit(schemaId)
-        editResult.isRight shouldBe true
-
-        And("after cancelling the edit, the schema is no longer locked")
-        val cancelResult = MetadataSchemaApi.cancelEditForced(schemaId)
-        cancelResult.isRight shouldBe true
-        isSchemaLockedForEditing(schemaId) shouldBe false
-      } finally {
-        // Best-effort cleanup: force-cancel any lingering lock
-        MetadataSchemaApi.cancelEditForced(schemaId)
-      }
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(MetadataSchemaApi.cancelEditForced(1)(_))
     }
   }
 
@@ -215,87 +149,6 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
       And("a fully populated MetadataSchemaEditView")
       val newSchemaDetails = buildNewSchemaDetails(skeleton)
       assertAccessDeniedError(MetadataSchemaApi.add(newSchemaDetails)(_))
-    }
-  }
-
-  describe("stopEdit") {
-    it("saves changes to a metadata schema and unlocks") {
-      Given("a metadata schema in edit mode")
-      withTestSchemaLocked() { reference =>
-        val schemaId = reference.id
-
-        When("calling stopEditAndUnlock")
-        val editView   = MetadataSchemaApi.startEdit(schemaId).value
-        val stopResult = MetadataSchemaApi.stopEditAndUnlock(editView)
-
-        Then("completes without errors and returns the schema")
-        stopResult.isRight shouldBe true
-        val savedSchema = stopResult.value
-        savedSchema shouldBe a[MetadataSchemaView]
-        savedSchema.details.id shouldBe schemaId
-
-        And("the schema is no longer locked for editing")
-        isSchemaLockedForEditing(schemaId) shouldBe false
-      }
-    }
-
-    it("saves changes and keeps the schema locked") {
-      Given("a metadata schema in edit mode")
-      withTestSchemaLocked() { reference =>
-        val schemaId = reference.id
-
-        When("calling stopEdit (keeping locked)")
-        val editView   = MetadataSchemaApi.startEdit(schemaId).value
-        val stopResult = MetadataSchemaApi.stopEdit(editView)
-
-        Then("completes without errors and returns the schema")
-        stopResult.isRight shouldBe true
-        val savedSchema = stopResult.value
-        savedSchema shouldBe a[MetadataSchemaView]
-        savedSchema.details.id shouldBe schemaId
-
-        And("the schema remains locked for editing")
-        isSchemaLockedForEditing(schemaId) shouldBe true
-
-        And("cleanup: cancel the edit session to release the lock")
-        MetadataSchemaApi.cancelEdit(schemaId)
-      }
-    }
-
-    it("returns a NotFoundError for an invalid schema ID") {
-      Given("an invalid schema ID")
-      val invalidSchemaId = INVALID_ENTITY_ID
-
-      And("a valid MetadataSchemaEditView")
-      val skeleton = MetadataSchemaApi.startCreate().value
-      val editView = buildNewSchemaDetails(skeleton)
-
-      When("calling stopEdit with the invalid schema ID")
-      // Create a view with the invalid ID to test the mutation error handling
-      val editViewWithBadId = editView.copy(
-        schema = editView.schema.copy(
-          details = editView.schema.details.copy(id = invalidSchemaId)
-        )
-      )
-      val result = MetadataSchemaApi.stopEditAndUnlock(editViewWithBadId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      Given("a valid metadata schema ID")
-      val schemaId = getFirstSchemaId()
-
-      And("a valid MetadataSchemaEditView")
-      val editView = MetadataSchemaApi.startEdit(schemaId).value
-
-      try {
-        assertAccessDeniedError(MetadataSchemaApi.stopEditAndUnlock(editView)(_))
-      } finally {
-        // Best-effort cleanup: force-cancel to release any lingering lock.
-        MetadataSchemaApi.cancelEditForced(schemaId)
-      }
     }
   }
 
