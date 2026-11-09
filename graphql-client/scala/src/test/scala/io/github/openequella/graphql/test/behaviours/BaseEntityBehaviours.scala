@@ -42,6 +42,7 @@ trait BaseEntityQueryBehaviours
 trait BaseEntityMutationBehaviours
     extends DeleteTestBehaviours
     with CloneTestBehaviours
-    with ImportTestBehaviours {
+    with ImportTestBehaviours
+    with EditTestBehaviours {
   self: GraphQLApiSpec =>
 }

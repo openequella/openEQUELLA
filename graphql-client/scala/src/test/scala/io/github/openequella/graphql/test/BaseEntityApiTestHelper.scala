@@ -99,6 +99,23 @@ object BaseEntityApiTestHelper {
       firstString <- bundle.strings.headOption
     } yield firstString.text
 
+  /** Returns a copy of an entity's details with the text of every name string replaced, for tests
+    * which save a change and check that it was persisted - see [[getEntityName]].
+    *
+    * @param details
+    *   The entity details to rename.
+    * @param name
+    *   The new name text.
+    * @return
+    *   The details with every string of the name bundle holding `name`.
+    */
+  def copyWithName(details: EntityDetailsView, name: String): EntityDetailsView =
+    details.copy(nameBundle =
+      details.nameBundle.map(bundle =>
+        bundle.copy(strings = bundle.strings.map(_.copy(text = name)))
+      )
+    )
+
   /** Loan-pattern helper that creates a test entity, runs the test body, and guarantees cleanup.
     *
     * Creates a new entity using the `startCreateFn` / `addFn` pair, and passes its reference to the

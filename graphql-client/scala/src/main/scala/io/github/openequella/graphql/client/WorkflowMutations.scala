@@ -23,6 +23,48 @@ import caliban.client._
 
 object WorkflowMutations {
 
+  /** Start editing an existing workflow - locking it and creating a staging area. Expected that it
+    * will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no workflow has
+    * that ID, or LOCKED if it is being edited in another session.
+    */
+  def startEdit[A](id: Long)(
+      innerSelection: SelectionBuilder[EditableEntityWorkflow, A]
+  )(implicit encoder0: ArgEncoder[Long]): SelectionBuilder[WorkflowMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "startEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(Argument("id", id, "Long!"))
+    )
+
+  /** Cancel editing a workflow - discarding any changes made and unlocking the workflow.
+    */
+  def cancelEdit(id: Long, force: scala.Option[Boolean] = None)(implicit
+      encoder0: ArgEncoder[Long],
+      encoder1: ArgEncoder[scala.Option[Boolean]]
+  ): SelectionBuilder[WorkflowMutations, scala.Option[Unit]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "cancelEdit",
+      OptionOf(Scalar()),
+      arguments = List(Argument("id", id, "Long!"), Argument("force", force, "Boolean"))
+    )
+
+  /** Stop editing a workflow - saving changes and optionally unlocking.
+    */
+  def stopEdit[A](details: EditableEntityWorkflowInput, unlock: Boolean)(
+      innerSelection: SelectionBuilder[Workflow, A]
+  )(implicit
+      encoder0: ArgEncoder[EditableEntityWorkflowInput],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[WorkflowMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "stopEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(
+        Argument("details", details, "EditableEntityWorkflowInput!"),
+        Argument("unlock", unlock, "Boolean!")
+      )
+    )
+
   /** Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND
     * if no workflow has that ID, or IN_USE if it is referenced and references are checked.
     */

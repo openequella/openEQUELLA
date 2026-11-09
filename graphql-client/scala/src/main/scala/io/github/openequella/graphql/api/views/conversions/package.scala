@@ -28,6 +28,7 @@ package io.github.openequella.graphql.api.views
   *     etc.)
   *   - [[MetadataSchemaConversions]] - Transformers and conversion functions specific to metadata
   *     schemas
+  *   - [[WorkflowConversions]] - Transformers and conversion functions specific to workflows
   *   - [[withConvertedInput]] - Generic helper for converting a view to input and executing a block
   *
   * Usage example:
