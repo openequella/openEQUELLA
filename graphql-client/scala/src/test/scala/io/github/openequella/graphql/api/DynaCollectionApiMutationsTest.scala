@@ -19,14 +19,24 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
-import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, DynaCollectionEditView}
-import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{aStableEntity, withClonedEntity}
+import io.github.openequella.graphql.api.views.{
+  BaseEntityReferenceView,
+  DynaCollectionEditView,
+  DynaCollectionView
+}
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
+  aStableEntity,
+  copyWithName,
+  getEntityName,
+  withClonedEntity
+}
 import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
   DeleteBehaviourConfig,
+  EditBehaviourConfig,
   ImportBehaviourConfig
 }
 
@@ -49,15 +59,57 @@ class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
       test
     )
 
+  private val RenamedDynaCollection = "Renamed by DynaCollectionApiMutationsTest"
+
+  private val editConfig = EditBehaviourConfig[DynaCollectionEditView, DynaCollectionView](
+    entityName = "dynamic collection",
+    withEntityToEdit = withClonedDynaCollection,
+    stableEntityIdFn = () => aDynaCollection.id,
+    startEditFn = DynaCollectionApi.startEdit(_)(_),
+    cancelEditFn = DynaCollectionApi.cancelEdit(_)(_),
+    cancelEditForcedFn = DynaCollectionApi.cancelEditForced(_)(_),
+    stopEditFn = DynaCollectionApi.stopEdit(_)(_),
+    stopEditAndUnlockFn = DynaCollectionApi.stopEditAndUnlock(_)(_),
+    getByIdFn = DynaCollectionApi.getById(_)(_),
+    editedIdFn = _.dynaCollection.details.id,
+    stagingIdFn = _.stagingId,
+    savedIdFn = _.details.id,
+    copyWithIdFn = (edit, id) =>
+      edit.copy(dynaCollection =
+        edit.dynaCollection.copy(details = edit.dynaCollection.details.copy(id = id))
+      ),
+    changeFn = edit =>
+      edit.copy(dynaCollection =
+        edit.dynaCollection
+          .copy(details = copyWithName(edit.dynaCollection.details, RenamedDynaCollection))
+      ),
+    assertChanged = saved => getEntityName(saved.details).value shouldBe RenamedDynaCollection
+  )
+
+  describe("startEdit") {
+    startEditBehaviour(editConfig)
+  }
+
+  describe("cancelEdit/cancelEditForced") {
+    cancelEditBehaviour(editConfig)
+  }
+
+  describe("stopEdit/stopEditAndUnlock") {
+    stopEditBehaviour(editConfig)
+  }
+
   describe("importDynaCollection") {
     importBehaviour(
-      ImportBehaviourConfig[DynaCollectionEditView](
+      ImportBehaviourConfig[DynaCollectionEditView, DynaCollectionView](
         entityName = "dynamic collection",
         getFirstEntityFn = () => aDynaCollection,
         exportFn = DynaCollectionApi.exportDynaCollection(_)(_),
         importFn = DynaCollectionApi.importDynaCollection(_)(_),
         importedUuid = _.dynaCollection.details.uuid,
-        importedStagingId = _.stagingId
+        importedStagingId = _.stagingId,
+        stopEditAndUnlockFn = DynaCollectionApi.stopEditAndUnlock(_)(_),
+        savedIdFn = _.details.id,
+        deleteFn = DynaCollectionApi.delete(_)(_)
       )
     )
   }
