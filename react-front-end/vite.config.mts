@@ -88,7 +88,6 @@ export default defineConfig(({ mode }) => ({
     rolldownOptions: {
       input: {
         index: resolve(entrypointDir, "index.html"),
-        advancedSearchPage: resolve(entrypointDir, "AdvancedSearchPage.html"),
         settings: resolve(entrypointDir, "Settings.html"),
       },
     },

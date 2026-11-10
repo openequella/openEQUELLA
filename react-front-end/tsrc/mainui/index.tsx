@@ -59,6 +59,7 @@ const muiIconStyles = (
 declare global {
   interface Window {
     oEQRender: {
+      advancedSearchPage: () => void;
       searchPage: () => void;
       myResourcesPage: () => void;
       hierarchyBrowsePage: () => void;
@@ -69,6 +70,7 @@ declare global {
 }
 
 window["oEQRender"] = {
+  advancedSearchPage: () => main("advancedSearchPage"),
   searchPage: () => main("searchPage"),
   myResourcesPage: () => main("myResourcesPage"),
   hierarchyBrowsePage: () => main("hierarchyBrowsePage"),
