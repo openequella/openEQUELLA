@@ -99,7 +99,6 @@ public class StandardDriverFactory {
     profile.setPreference("browser.download.useDownloadDir", true);
     profile.setPreference("browser.download.folderList", 2);
     profile.setPreference("browser.download.dir", downDir);
-    profile.setPreference("extensions.firebug.currentVersion", "999");
     profile.setPreference(
         "browser.helperApps.neverAsk.saveToDisk", "application/zip,image/png,text/xml");
     profile.setPreference("security.mixed_content.block_active_content", false);
@@ -185,8 +184,6 @@ public class StandardDriverFactory {
 
   private WebDriver setupFirefox(String downDir) {
     FirefoxProfile profile = new FirefoxProfile();
-    profile.addExtension(getClass(), "firebug-1.10.2-fx.xpi");
-    profile.addExtension(getClass(), "firepath-0.9.7-fx.xpi");
     setFirefoxPreferences(profile, downDir);
     FirefoxOptions options = new FirefoxOptions();
     if (firefoxBinary != null) {

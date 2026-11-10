@@ -95,7 +95,9 @@ public class SearchSettingsTest extends AbstractCleanupAutoTest {
   }
 
   // Test the show non live options
-  @Test
+  // Disabled until OEQ-3159: it uses the legacy search page's screen options, which the New UI
+  // does not have.
+  @Test(enabled = false)
   public void testShowNonLive() {
     logon("AutoTest", "automated");
     SearchSettingsPage ssp = new SettingsPage(context).load().clickSearchSetting().load();
@@ -148,7 +150,8 @@ public class SearchSettingsTest extends AbstractCleanupAutoTest {
   }
 
   // Test Authenticated feeds
-  @Test
+  // Disabled until OEQ-3159: it uses the legacy share search section and its RSS links.
+  @Test(enabled = false)
   public void testGenerateAuthenticatedFeeds() throws Exception {
     logon("AutoTest", "automated");
     final String searchTerm = "Relevance";

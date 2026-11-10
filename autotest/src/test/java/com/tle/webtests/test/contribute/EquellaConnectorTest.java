@@ -39,7 +39,8 @@ public class EquellaConnectorTest extends AbstractCleanupTest {
     connectorHelper = new ConnectorHelper(context, CONNECTOR);
   }
 
-  @Test
+  // Disabled until OEQ-3159, with equellaConnector, which is all it sets up for.
+  @Test(enabled = false)
   public void setupConnector() {
     logon("TLE_ADMINISTRATOR", testConfig.getAdminPassword());
 
@@ -47,7 +48,9 @@ public class EquellaConnectorTest extends AbstractCleanupTest {
     ShowEquellaConnectorsPage.addEquellaConnection(connectors, CONNECTOR);
   }
 
-  @Test(dependsOnMethods = "setupConnector")
+  // Disabled until OEQ-3159: it uses the legacy search page's screen options to include non-live
+  // items, and selects a draft item, which the New UI only allows for live items.
+  @Test(enabled = false, dependsOnMethods = "setupConnector")
   public void equellaConnector() {
     logon("AutoTest", "automated");
 

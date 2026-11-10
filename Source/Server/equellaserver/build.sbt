@@ -51,7 +51,7 @@ libraryDependencies ++= Seq(
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
   "com.auth0" % "java-jwt" % "4.6.2",
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 // Libraries needed for GraphQL
@@ -85,8 +85,8 @@ libraryDependencies ++= Seq(
   ),
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
   "com.google.api-client"         % "google-api-client"           % "2.9.2",
-  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261019-2.0.0",
+  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.9.2",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261019-2.9.2",
   "com.google.code.gson"          % "gson"                        % "2.15.0",
   "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
