@@ -40,25 +40,35 @@ import io.github.openequella.graphql.test.TestHelper.{assertAccessDeniedError, c
   *   Extracts the UUID of the imported entity from the import result.
   * @param importedStagingId
   *   Extracts the staging area ID from the import result.
+  * @param stopEditAndUnlockFn
+  *   Save function, taking the import result and the session to run it against, used to complete
+  *   the import by persisting the entity.
+  * @param savedIdFn
+  *   Extracts the ID of the persisted entity from the save result.
+  * @param deleteFn
+  *   Delete function, taking the ID and the session to run it against, used to clean up the
+  *   persisted entity.
   * @tparam A
   *   The edit view returned by the import.
+  * @tparam V
+  *   The view type of the saved entity.
   */
-case class ImportBehaviourConfig[A](
+case class ImportBehaviourConfig[A, V](
     entityName: String,
     getFirstEntityFn: () => BaseEntityReferenceView,
     exportFn: (Long, ClientConfiguration) => Either[List[ApiError], Array[Byte]],
     importFn: (Array[Byte], ClientConfiguration) => Either[List[ApiError], A],
     importedUuid: A => String,
-    importedStagingId: A => String
+    importedStagingId: A => String,
+    stopEditAndUnlockFn: (A, ClientConfiguration) => Either[List[ApiError], V],
+    savedIdFn: V => Long,
+    deleteFn: (Long, ClientConfiguration) => Either[List[ApiError], Unit]
 )
 
 /** ScalaTest shared behaviour mixin for entity import tests.
   *
   * Mix this trait into a [[GraphQLApiSpec]]-based test class and call [[importBehaviour]] inside a
   * `describe` block to get the standard import test cases.
-  *
-  * The successful import is only checked as far as the staging area, so this suits entity types
-  * whose API does not yet support `stopEdit`.
   */
 trait ImportTestBehaviours {
   self: GraphQLApiSpec =>
@@ -70,10 +80,12 @@ trait ImportTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] for the happy-path tests.
     */
-  def importBehaviour[A](
-      config: ImportBehaviourConfig[A]
+  def importBehaviour[A, V](
+      config: ImportBehaviourConfig[A, V]
   )(implicit cfg: ClientConfiguration): Unit = {
-    it(s"imports a ${config.entityName} from a zip file, returning an editable entity") {
+    it(
+      s"imports a ${config.entityName} from a zip file, returning an editable entity ready for stopEdit"
+    ) {
       Given(s"a valid ${config.entityName} export")
       val entity      = config.getFirstEntityFn()
       val exportBytes = config.exportFn(entity.id, cfg).value
@@ -86,8 +98,17 @@ trait ImportTestBehaviours {
       config.importedUuid(editView) shouldBe entity.uuid
       config.importedStagingId(editView) should not be empty
 
-      // TODO: Once these entity types support stopEdit, complete the import by persisting it and
-      // then deleting it, as the import tests for the other entity types do.
+      var persistedId: Option[Long] = None
+      try {
+        And(s"calling stopEditAndUnlock completes the import and persists the ${config.entityName}")
+        val savedResult = config.stopEditAndUnlockFn(editView, cfg)
+        savedResult.isRight shouldBe true
+        val savedEntity = savedResult.value
+        persistedId = Some(config.savedIdFn(savedEntity))
+        persistedId.value should be > 0L
+      } finally {
+        persistedId.foreach(config.deleteFn(_, cfg))
+      }
     }
 
     it("returns an error for invalid (non-zip) bytes") {

@@ -37,18 +37,6 @@ object MetadataSchemaApiMutationsTestHelper {
       (id, c) => MetadataSchemaApi.cancelEditForced(id)(c)
     )
 
-  /** Gets the ID of the first schema in the system for use in tests.
-    *
-    * @param cfg
-    *   The client configuration.
-    * @return
-    *   The ID of the first metadata schema.
-    * @throws NoSuchElementException
-    *   if no schemas exist in the system.
-    */
-  def getFirstSchemaId()(implicit cfg: ClientConfiguration): Long =
-    BaseEntityApiTestHelper.getFirstEntityId(MetadataSchemaApi.listSchemas _)
-
   /** Extracts the default locale name text from a MetadataSchemaView.
     *
     * @param schema

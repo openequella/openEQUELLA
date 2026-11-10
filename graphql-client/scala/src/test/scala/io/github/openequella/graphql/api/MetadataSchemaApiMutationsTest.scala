@@ -34,14 +34,14 @@ import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
 import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
-  checkApiError,
   loginToRestInstitution
 }
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
   DeleteBehaviourConfig,
-  EditBehaviourConfig
+  EditBehaviourConfig,
+  ImportBehaviourConfig
 }
 
 /** Tests for the mutation operations in the MetadataSchemaApi.
@@ -178,53 +178,18 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
   }
 
   describe("importSchema") {
-    it(
-      "imports a metadata schema from a zip file, returning an editable entity ready for stopEdit"
-    ) {
-      Given("a valid metadata schema export")
-      val schemaId    = getFirstSchemaId()
-      val exportBytes = MetadataSchemaApi.exportSchema(schemaId).value
-
-      When("calling importSchema with the exported bytes")
-      val importResult = MetadataSchemaApi.importSchema(exportBytes)
-
-      Then("returns a MetadataSchemaEditView ready for editing")
-      importResult.isRight shouldBe true
-      val editView = importResult.value
-      editView shouldBe a[MetadataSchemaEditView]
-      editView.stagingId should not be empty
-
-      var persistedId: Option[Long] = None
-      try {
-        And("calling stopEdit completes the import and persists the schema")
-        val savedResult = MetadataSchemaApi.stopEditAndUnlock(editView)
-        savedResult.isRight shouldBe true
-        val savedSchema = savedResult.value
-        savedSchema shouldBe a[MetadataSchemaView]
-        savedSchema.details.id should be > 0L
-        persistedId = Some(savedSchema.details.id)
-      } finally {
-        // If stopEdit succeeded, clean up the persisted schema. If it failed, the
-        // staging area is left for server-side garbage collection — there is no
-        // client-accessible cleanup path for unpersisted imports.
-        persistedId.foreach(id => MetadataSchemaApi.delete(id))
-      }
-    }
-
-    it("returns an error for invalid (non-zip) bytes") {
-      Given("invalid bytes that are not a zip file")
-      val invalidBytes = "this is not a zip file".getBytes("UTF-8")
-
-      When("calling importSchema with the invalid bytes")
-      val result = MetadataSchemaApi.importSchema(invalidBytes)
-
-      Then("returns an InternalError indicating the import failed")
-      checkApiError(result) shouldBe a[InternalError]
-    }
-
-    it("denies access when not authenticated") {
-      val dummyBytes = Array[Byte](0, 1, 2, 3)
-      assertAccessDeniedError(MetadataSchemaApi.importSchema(dummyBytes)(_))
-    }
+    importBehaviour(
+      ImportBehaviourConfig[MetadataSchemaEditView, MetadataSchemaView](
+        entityName = "metadata schema",
+        getFirstEntityFn = () => aStableEntity("metadata schemas")(MetadataSchemaApi.listSchemas _),
+        exportFn = MetadataSchemaApi.exportSchema(_)(_),
+        importFn = MetadataSchemaApi.importSchema(_)(_),
+        importedUuid = _.schema.details.uuid,
+        importedStagingId = _.stagingId,
+        stopEditAndUnlockFn = MetadataSchemaApi.stopEditAndUnlock(_)(_),
+        savedIdFn = _.details.id,
+        deleteFn = MetadataSchemaApi.delete(_)(_)
+      )
+    )
   }
 }
