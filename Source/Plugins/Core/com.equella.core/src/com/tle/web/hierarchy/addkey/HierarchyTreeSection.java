@@ -23,12 +23,16 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.tle.beans.hierarchy.HierarchyTopic;
+import com.tle.beans.item.Item;
+import com.tle.beans.item.ItemKey;
 import com.tle.common.URLUtils;
 import com.tle.common.hierarchy.VirtualTopicUtils;
+import com.tle.common.security.Privilege;
 import com.tle.core.guice.Bind;
 import com.tle.core.hierarchy.HierarchyService;
 import com.tle.core.search.VirtualisableAndValue;
 import com.tle.core.security.TLEAclManager;
+import com.tle.exceptions.PrivilegeRequiredException;
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid;
 import com.tle.web.freemarker.FreemarkerFactory;
 import com.tle.web.freemarker.annotations.ViewFactory;
@@ -67,10 +71,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.inject.Inject;
 
 @Bind
-@SuppressWarnings("nls")
 public class HierarchyTreeSection extends AbstractContentSection<Object> {
   private static final ExternallyDefinedFunction FUNCTION_CLICKABLE_LINES =
       new ExternallyDefinedFunction(
@@ -124,18 +129,63 @@ public class HierarchyTreeSection extends AbstractContentSection<Object> {
   public void addToHierarchy(SectionInfo info) {
     final ItemSectionInfo iinfo = ParentViewItemSectionUtils.getItemInfo(info);
 
-    Set<String> selectedTopics = topicSelections.getCheckedSet(info);
+    final Item item = iinfo.getItem();
+    final Set<String> selectedTopics = topicSelections.getCheckedSet(info);
+    final Set<String> existingTopics =
+        Sets.newHashSet(hierarchyService.getTopicIdsWithKeyResource(item));
 
-    // delete all the key resources then save all the checked hierarchy
-    // topics
-    hierarchyService.deleteKeyResources(iinfo.getItem());
+    // Work out the changes first, then check them all before making any of them.
+    final Set<String> topicsToAdd =
+        selectedTopics.stream()
+            .filter(topicId -> !existingTopics.contains(topicId))
+            .collect(Collectors.toSet());
+    final Set<String> topicsToRemove = uncheckedModifiableTopics(existingTopics, selectedTopics);
 
-    for (String topicId : selectedTopics) {
-      HierarchyCompoundUuid compoundUuid = HierarchyCompoundUuid.applyWithLegacyFormat(topicId);
-      hierarchyService.addKeyResource(compoundUuid, iinfo.getItemId());
-    }
+    // The key resource service methods are not secured, and the event can be posted
+    // directly, so MODIFY_KEY_RESOURCE must be enforced here. Topics to remove are
+    // already limited to those the user may modify; they are checked again as defence
+    // in depth.
+    Stream.concat(topicsToAdd.stream(), topicsToRemove.stream())
+        .forEach(this::ensureCanModifyKeyResource);
+
+    removeKeyResources(item.getItemId(), topicsToRemove);
+    addKeyResources(iinfo.getItemId(), topicsToAdd);
 
     receiptService.setReceipt(new KeyLabel(RECEIPT_SINGLE_KEY));
+  }
+
+  /**
+   * Returns the existing key resource topics that were unchecked and that the user has permission
+   * to modify.
+   *
+   * <p>Topics without MODIFY_KEY_RESOURCE permission are not shown in the tree, so their absence
+   * from the selection does not indicate removal intent. These topics are skipped to preserve their
+   * existing associations.
+   */
+  private Set<String> uncheckedModifiableTopics(
+      Set<String> existingTopics, Set<String> selectedTopics) {
+    return existingTopics.stream()
+        .filter(topicId -> !selectedTopics.contains(topicId))
+        .filter(hierarchyService::hasModifyKeyResourceAccess)
+        .collect(Collectors.toSet());
+  }
+
+  private void removeKeyResources(ItemKey itemId, Set<String> topicIds) {
+    topicIds.stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> hierarchyService.deleteKeyResources(compoundUuid, itemId));
+  }
+
+  private void addKeyResources(ItemKey itemId, Set<String> topicIds) {
+    topicIds.stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> hierarchyService.addKeyResource(compoundUuid, itemId));
+  }
+
+  private void ensureCanModifyKeyResource(String topicId) {
+    if (!hierarchyService.hasModifyKeyResourceAccess(topicId)) {
+      throw new PrivilegeRequiredException(Privilege.MODIFY_KEY_RESOURCE.name());
+    }
   }
 
   public Tree getTopicTree() {

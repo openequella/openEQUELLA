@@ -412,6 +412,13 @@ public class HierarchyServiceImpl
   }
 
   @Override
+  public Boolean hasModifyKeyResourceAccess(String topicId) {
+    return Optional.ofNullable(getHierarchyTopicByUuid(topicId))
+        .map(this::hasModifyKeyResourceAccess)
+        .orElse(false);
+  }
+
+  @Override
   @Transactional(propagation = Propagation.REQUIRED)
   public int countChildTopics(HierarchyTopic topic) {
     if (topic == null) {

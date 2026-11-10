@@ -22,10 +22,12 @@ import com.tle.beans.hierarchy.HierarchyTopic;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemId;
 import com.tle.common.hierarchy.VirtualTopicUtils;
+import com.tle.common.security.Privilege;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.guice.Bind;
 import com.tle.core.hierarchy.HierarchyService;
 import com.tle.core.security.TLEAclManager;
+import com.tle.exceptions.PrivilegeRequiredException;
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid;
 import com.tle.web.hierarchy.section.TopicDisplaySection;
 import com.tle.web.hierarchy.section.TopicDisplaySection.ExtendedTopicDisplayModel;
@@ -50,7 +52,6 @@ import java.util.Set;
 import javax.inject.Inject;
 
 @Bind
-@SuppressWarnings("nls")
 public class AddOrDeleteKeyResourceLink extends AbstractPrototypeSection<Object>
     implements ItemlikeListEntryExtension<Item, ItemListEntry> {
   @PlugKey("itemlist.addtotopiclink")
@@ -109,15 +110,23 @@ public class AddOrDeleteKeyResourceLink extends AbstractPrototypeSection<Object>
 
   @EventHandlerMethod
   public void removeKeyResource(SectionInfo info, ItemId itemId, String topicId) {
+    ensureCanModifyKeyResource(topicId);
     HierarchyCompoundUuid compoundUuid = HierarchyCompoundUuid.applyWithLegacyFormat(topicId);
     hierarchyService.deleteKeyResources(compoundUuid, itemId);
   }
 
   @EventHandlerMethod
   public void addAsKeyResource(SectionInfo info, ItemId itemId, String topicId) {
+    ensureCanModifyKeyResource(topicId);
     HierarchyCompoundUuid compoundUuid = HierarchyCompoundUuid.applyWithLegacyFormat(topicId);
     if (!hierarchyService.hasKeyResource(compoundUuid, itemId)) {
       hierarchyService.addKeyResource(compoundUuid, itemId);
+    }
+  }
+
+  private void ensureCanModifyKeyResource(String topicId) {
+    if (!hierarchyService.hasModifyKeyResourceAccess(topicId)) {
+      throw new PrivilegeRequiredException(Privilege.MODIFY_KEY_RESOURCE.name());
     }
   }
 

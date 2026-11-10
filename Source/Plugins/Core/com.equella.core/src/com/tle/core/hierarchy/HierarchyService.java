@@ -121,6 +121,12 @@ public interface HierarchyService extends RemoteHierarchyService {
   /** Check whether user has permission to modify KeyResource for the given hierarchy topic. */
   Boolean hasModifyKeyResourceAccess(HierarchyTopic topic);
 
+  /**
+   * Check whether the current user has permission to modify key resources of the topic with the
+   * given (possibly virtual) compound UUID. Returns {@code false} if no such topic exists.
+   */
+  Boolean hasModifyKeyResourceAccess(String topicId);
+
   HierarchyTopic getHierarchyTopic(long id);
 
   /** Get all key resources for a given hierarchy compound UUID. */
