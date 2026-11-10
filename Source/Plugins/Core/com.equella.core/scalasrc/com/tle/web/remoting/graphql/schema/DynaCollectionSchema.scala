@@ -153,7 +153,7 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
   )
 
   case class DynaCollectionCancelEditArgs(
-      @GQLDescription("ID of the dynamic collection edit session to cancel")
+      @GQLDescription("ID of the dynamic collection to cancel editing")
       id: Long,
       @GQLDescription(
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."

@@ -698,7 +698,7 @@ type CollectionMutations {
   "Import a collection from a base64-encoded zip file."
   import("Base64-encoded zip file of the collection to import" zipBase64: String!): EditableEntityCollectionDefinition
   "Cancel editing a collection - discarding any changes made and unlocking the collection."
-  cancelEdit("ID of the collection edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  cancelEdit("ID of the collection to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
   "Stop editing a collection - saving changes and optionally unlocking."
   stopEdit("Details of the collection to save" details: EditableEntityCollectionDefinitionInput!, "Whether to unlock the collection after saving, if false, keeps it locked for continued editing" unlock: Boolean!): CollectionDefinition
 }
@@ -798,7 +798,7 @@ type DynaCollectionMutations {
   "Start editing an existing dynamic collection - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no dynamic collection has that ID, or LOCKED if it is being edited in another session."
   startEdit("ID of the dynamic collection to edit" id: Long!): EditableEntityDynaCollection
   "Cancel editing a dynamic collection - discarding any changes made and unlocking the dynamic collection."
-  cancelEdit("ID of the dynamic collection edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  cancelEdit("ID of the dynamic collection to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
   "Stop editing a dynamic collection - saving changes and optionally unlocking."
   stopEdit("Details of the dynamic collection to save" details: EditableEntityDynaCollectionInput!, "Whether to unlock the dynamic collection after saving, if false, keeps it locked for continued editing" unlock: Boolean!): DynaCollection
   "Delete a dynamic collection - with consideration to references controllable by args. Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced and references are checked."
@@ -1101,7 +1101,7 @@ type MetadataSchemaMutations {
   "Start creating a new metadata schema. Typically followed by an add operation with details for new schema."
   startCreate: EditableEntitySkeleton!
   "Cancel editing a metadata schema - discarding any changes made and unlocking the schema."
-  cancelEdit("ID of the metadata schema edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  cancelEdit("ID of the metadata schema to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
   "Add a new metadata schema - typically after a startCreate operation, with details for the new schema."
   add("Details of the metadata schema to add" details: EditableEntityMetadataSchemaInput!, "Whether the newly added schema should be locked for editing after creation" lockAfterwards: Boolean!): BaseEntityReference
   "Stop editing a metadata schema - saving changes and optionally unlocking."
@@ -1378,7 +1378,7 @@ type WorkflowMutations {
   "Start editing an existing workflow - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no workflow has that ID, or LOCKED if it is being edited in another session."
   startEdit("ID of the workflow to edit" id: Long!): EditableEntityWorkflow
   "Cancel editing a workflow - discarding any changes made and unlocking the workflow."
-  cancelEdit("ID of the workflow edit session to cancel" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  cancelEdit("ID of the workflow to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
   "Stop editing a workflow - saving changes and optionally unlocking."
   stopEdit("Details of the workflow to save" details: EditableEntityWorkflowInput!, "Whether to unlock the workflow after saving, if false, keeps it locked for continued editing" unlock: Boolean!): Workflow
   "Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references are checked."
