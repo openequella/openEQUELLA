@@ -20,7 +20,7 @@ package com.tle.web.hierarchy.addkey
 
 import com.tle.beans.item.{Item, ItemId}
 import com.tle.core.hierarchy.HierarchyService
-import com.tle.core.plugins.{AbstractPluginService, PluginService}
+import com.tle.core.plugins.MockAbstractPluginService
 import com.tle.exceptions.PrivilegeRequiredException
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid
 import com.tle.web.sections.SectionInfo
@@ -28,7 +28,7 @@ import com.tle.web.sections.equella.receipt.ReceiptService
 import com.tle.web.sections.standard.MappedBooleans
 import com.tle.web.viewurl.ItemSectionInfo
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.{RETURNS_DEEP_STUBS, mock, never, verify, when}
+import org.mockito.Mockito.{mock, never, verify, when}
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
@@ -45,8 +45,7 @@ class HierarchyTreeSectionTest extends AnyFunSpec with Matchers with BeforeAndAf
 
   // HierarchyTreeSection's static initialiser resolves a plugin resource, which needs a plugin
   // service. Provide a stub one so the class can load in a plain unit test.
-  override def beforeAll(): Unit =
-    AbstractPluginService.thisService = mock(classOf[PluginService], RETURNS_DEEP_STUBS)
+  override def beforeAll(): Unit = MockAbstractPluginService.install()
 
   // HierarchyTreeSection's dependencies are Guice field-injected with no constructor or setter, so
   // the mocks are injected by reflection.
