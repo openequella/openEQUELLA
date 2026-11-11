@@ -397,22 +397,22 @@ public class HierarchyServiceImpl
   }
 
   @Override
-  public Boolean hasViewAccess(HierarchyTopic topic) {
+  public boolean hasViewAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.VIEW_HIERARCHY_TOPIC);
   }
 
   @Override
-  public Boolean hasEditAccess(HierarchyTopic topic) {
+  public boolean hasEditAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.EDIT_HIERARCHY_TOPIC);
   }
 
   @Override
-  public Boolean hasModifyKeyResourceAccess(HierarchyTopic topic) {
+  public boolean hasModifyKeyResourceAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.MODIFY_KEY_RESOURCE);
   }
 
   @Override
-  public Boolean hasModifyKeyResourceAccess(String topicId) {
+  public boolean hasModifyKeyResourceAccess(String topicId) {
     return Optional.ofNullable(getHierarchyTopicByUuid(topicId))
         .map(this::hasModifyKeyResourceAccess)
         .orElse(false);

@@ -113,19 +113,19 @@ public interface HierarchyService extends RemoteHierarchyService {
   HierarchyTopic assertViewAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to view the hierarchy topic. */
-  Boolean hasViewAccess(HierarchyTopic topic);
+  boolean hasViewAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to edit the hierarchy topic. */
-  Boolean hasEditAccess(HierarchyTopic topic);
+  boolean hasEditAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to modify KeyResource for the given hierarchy topic. */
-  Boolean hasModifyKeyResourceAccess(HierarchyTopic topic);
+  boolean hasModifyKeyResourceAccess(HierarchyTopic topic);
 
   /**
    * Check whether the current user has permission to modify key resources of the topic with the
    * given (possibly virtual) compound UUID. Returns {@code false} if no such topic exists.
    */
-  Boolean hasModifyKeyResourceAccess(String topicId);
+  boolean hasModifyKeyResourceAccess(String topicId);
 
   HierarchyTopic getHierarchyTopic(long id);
 
