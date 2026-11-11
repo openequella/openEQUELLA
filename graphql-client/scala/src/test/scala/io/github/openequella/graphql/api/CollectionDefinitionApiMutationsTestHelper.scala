@@ -91,16 +91,6 @@ object CollectionDefinitionApiMutationsTestHelper {
       (id, c) => CollectionDefinitionApi.cancelEditForced(id)(c)
     )
 
-  /** Gets the ID of the first collection in the system for use in tests.
-    *
-    * @param cfg
-    *   The client configuration.
-    * @return
-    *   The ID of the first collection.
-    */
-  def getFirstCollectionId()(implicit cfg: ClientConfiguration): Long =
-    BaseEntityApiTestHelper.getFirstEntityId(CollectionDefinitionApi.listCollections _)
-
   /** Extracts the default locale name text from a CollectionDefinitionView.
     *
     * @param collection

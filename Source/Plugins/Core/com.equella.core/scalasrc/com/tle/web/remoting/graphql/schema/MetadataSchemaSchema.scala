@@ -167,7 +167,7 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   )
 
   case class MetadataSchemaCancelEditArgs(
-      @GQLDescription("ID of the metadata schema edit session to cancel")
+      @GQLDescription("ID of the metadata schema to cancel editing")
       id: Long,
       @GQLDescription(
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."

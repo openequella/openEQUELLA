@@ -105,13 +105,16 @@ class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBeh
 
   describe("importWorkflow") {
     importBehaviour(
-      ImportBehaviourConfig[WorkflowEditView](
+      ImportBehaviourConfig[WorkflowEditView, WorkflowView](
         entityName = "workflow",
         getFirstEntityFn = () => aWorkflow,
         exportFn = WorkflowApi.exportWorkflow(_)(_),
         importFn = WorkflowApi.importWorkflow(_)(_),
         importedUuid = _.workflow.details.uuid,
-        importedStagingId = _.stagingId
+        importedStagingId = _.stagingId,
+        stopEditAndUnlockFn = WorkflowApi.stopEditAndUnlock(_)(_),
+        savedIdFn = _.details.id,
+        deleteFn = WorkflowApi.delete(_)(_)
       )
     )
   }

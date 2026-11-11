@@ -160,25 +160,6 @@ object BaseEntityApiTestHelper {
     }
   }
 
-  /** Returns the ID of the first entity in the list, or fails the test if the list is empty.
-    *
-    * @param listFn
-    *   Function that lists entities, returning a reference view for each. The ClientConfiguration
-    *   should be captured in the function value at the call site.
-    * @return
-    *   The ID of the first entity.
-    */
-  def getFirstEntityId(
-      listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]]
-  ): Long =
-    listFn() match {
-      case Right(entities) if entities.nonEmpty => entities.head.id
-      case Right(_)                             =>
-        fail("Test setup error: No entities available in the system")
-      case Left(errors) =>
-        fail(s"Failed to retrieve entities: ${errors.mkString(", ")}")
-    }
-
   /** Returns the entity with the lowest ID, or fails the test if there is none.
     *
     * Entity IDs increase, so the lowest belongs to an entity imported with the institution rather

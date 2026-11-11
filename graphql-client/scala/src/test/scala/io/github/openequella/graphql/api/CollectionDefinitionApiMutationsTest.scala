@@ -30,14 +30,14 @@ import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{aStableEntity
 import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
-  checkApiError,
   loginToRestInstitution
 }
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
   DeleteBehaviourConfig,
-  EditBehaviourConfig
+  EditBehaviourConfig,
+  ImportBehaviourConfig
 }
 
 /** Tests for the mutation operations in the CollectionDefinitionApi.
@@ -179,51 +179,20 @@ class CollectionDefinitionApiMutationsTest
   }
 
   describe("importCollection") {
-    it(
-      "imports a collection from a zip file, returning an editable entity ready for stopEdit"
-    ) {
-      Given("a valid collection export")
-      val collectionId = getFirstCollectionId()
-      val exportBytes  = CollectionDefinitionApi.exportCollection(collectionId).value
-
-      When("calling importCollection with the exported bytes")
-      val importResult = CollectionDefinitionApi.importCollection(exportBytes)
-
-      Then("returns a CollectionDefinitionEditView ready for editing")
-      importResult.isRight shouldBe true
-      val editView = importResult.value
-      editView shouldBe a[CollectionDefinitionEditView]
-      editView.stagingId should not be empty
-
-      var persistedId: Option[Long] = None
-      try {
-        And("calling stopEditAndUnlock completes the import and persists the collection")
-        val savedResult = CollectionDefinitionApi.stopEditAndUnlock(editView)
-        savedResult.isRight shouldBe true
-        val savedCollection = savedResult.value
-        savedCollection shouldBe a[CollectionDefinitionView]
-        savedCollection.details.id should be > 0L
-        persistedId = Some(savedCollection.details.id)
-      } finally {
-        persistedId.foreach(id => CollectionDefinitionApi.delete(id))
-      }
-    }
-
-    it("returns an error for invalid (non-zip) bytes") {
-      Given("invalid bytes that are not a zip file")
-      val invalidBytes = "this is not a zip file".getBytes("UTF-8")
-
-      When("calling importCollection with the invalid bytes")
-      val result = CollectionDefinitionApi.importCollection(invalidBytes)
-
-      Then("returns an InternalError indicating the import failed")
-      checkApiError(result) shouldBe a[InternalError]
-    }
-
-    it("denies access when not authenticated") {
-      val dummyBytes = Array[Byte](0, 1, 2, 3)
-      assertAccessDeniedError(CollectionDefinitionApi.importCollection(dummyBytes)(_))
-    }
+    importBehaviour(
+      ImportBehaviourConfig[CollectionDefinitionEditView, CollectionDefinitionView](
+        entityName = "collection",
+        getFirstEntityFn =
+          () => aStableEntity("collections")(CollectionDefinitionApi.listCollections _),
+        exportFn = CollectionDefinitionApi.exportCollection(_)(_),
+        importFn = CollectionDefinitionApi.importCollection(_)(_),
+        importedUuid = _.collection.details.uuid,
+        importedStagingId = _.stagingId,
+        stopEditAndUnlockFn = CollectionDefinitionApi.stopEditAndUnlock(_)(_),
+        savedIdFn = _.details.id,
+        deleteFn = CollectionDefinitionApi.delete(_)(_)
+      )
+    )
   }
 
   describe("clone") {

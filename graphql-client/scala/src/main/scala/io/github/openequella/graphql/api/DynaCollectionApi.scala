@@ -21,6 +21,10 @@ package io.github.openequella.graphql.api
 import caliban.client.Operations.{RootMutation, RootQuery}
 import caliban.client.SelectionBuilder
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.views.conversions.{
+  DynaCollectionConversions,
+  withConvertedInput
+}
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
   DynaCollectionEditView,
@@ -152,6 +156,116 @@ object DynaCollectionApi
       cfg: ClientConfiguration
   ): Either[List[ApiError], DynaCollectionEditView] =
     importZip(zip)(DynaCollectionMutations.`import`(_) { DynaCollectionEditView.selector })
+
+  /** Start editing a dynamic collection by its ID.
+    *
+    * The dynamic collection is locked until the edit is finished with [[stopEditAndUnlock]] or
+    * discarded with [[cancelEdit]].
+    *
+    * @param id
+    *   The ID of the dynamic collection to start editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError, including a [[NotFoundError]] if the ID cannot be resolved, or a
+    *   DynaCollectionEditView representing the editable dynamic collection.
+    */
+  def startEdit(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], DynaCollectionEditView] =
+    flatMutate(
+      DynaCollectionMutations.startEdit(id) {
+        DynaCollectionEditView.selector
+      }
+    )
+
+  /** Cancel editing a dynamic collection, discarding any changes and unlocking it.
+    *
+    * @param id
+    *   The ID of the dynamic collection to cancel editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[cancelEditForced]] to force-unlock even if locked by another session.
+    */
+  def cancelEdit(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    cancelDynaCollectionEdit(id, force = false)
+
+  /** Cancel editing a dynamic collection and force-unlock it.
+    *
+    * Like [[cancelEdit]] but forcefully unlocks the dynamic collection even if it is locked by
+    * another session. Use this when you need to recover a dynamic collection that is stuck locked
+    * by a disconnected session.
+    *
+    * @param id
+    *   The ID of the dynamic collection to cancel editing.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or Unit if the operation was successful.
+    * @see
+    *   [[cancelEdit]] to cancel normally without forcing the unlock.
+    */
+  def cancelEditForced(id: Long)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    cancelDynaCollectionEdit(id, force = true)
+
+  private def cancelDynaCollectionEdit(id: Long, force: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], Unit] =
+    flatMutate(DynaCollectionMutations.cancelEdit(id, Some(force)))
+
+  /** Stop editing a dynamic collection, saving changes and keeping it locked.
+    *
+    * Use this when you want to persist changes but intend to continue editing. To save and release
+    * the lock in one step, use [[stopEditAndUnlock]] instead.
+    *
+    * @param details
+    *   The dynamic collection details to save, using the view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a DynaCollectionView containing the saved dynamic collection.
+    * @see
+    *   [[stopEditAndUnlock]] to save and release the lock in one step.
+    */
+  def stopEdit(details: DynaCollectionEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], DynaCollectionView] =
+    stopDynaCollectionEdit(details, unlock = false)
+
+  /** Stop editing a dynamic collection, saving changes and releasing the lock.
+    *
+    * The standard way to finish an edit session. Use [[stopEdit]] instead if you want to save but
+    * continue editing under the same lock.
+    *
+    * @param details
+    *   The dynamic collection details to save, using the view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a DynaCollectionView containing the saved dynamic collection.
+    * @see
+    *   [[stopEdit]] to save while keeping the lock.
+    */
+  def stopEditAndUnlock(details: DynaCollectionEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], DynaCollectionView] =
+    stopDynaCollectionEdit(details, unlock = true)
+
+  private def stopDynaCollectionEdit(details: DynaCollectionEditView, unlock: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], DynaCollectionView] =
+    withConvertedInput(details, DynaCollectionConversions.toInput) { input =>
+      flatMutate(DynaCollectionMutations.stopEdit(input, unlock) {
+        DynaCollectionView.selector
+      })
+    }
 
   /** Deletes a dynamic collection, without checking whether anything references it.
     *
