@@ -31,11 +31,11 @@ build `oeq-ts-rest-api` before running anything here.
 
 ## Entry points
 
-`entrypoint/` holds three HTML files that Vite builds as separate entry points:
+`entrypoint/` holds two HTML files that Vite builds as separate entry points:
 
 - `index.html` - The ["Main UI"](mainui.md) bundle, used when the new UI is turned on
-- `AdvancedSearchPage.html` - The advanced search page
-- `Settings.html` - Used when the settings page is embedded inside the old UI
+- `Settings.html` - Used when the settings page is embedded inside the old UI. **Deprecated**: it
+  will be removed along with the old UI, once the New UI is the only UI mode
 
 `entrypoint/public/` holds page fragments with no `<script src>` of their own. They render inside a
 page that has already loaded the main bundle (e.g. within a Selection Session) and call
@@ -46,6 +46,9 @@ the wizard's Attachments control injects it with a plain `<script src>` tag.
 
 `RenderNewTemplate.scala` loads each of these by filename and rewrites the asset URLs inside them,
 which is why their names have to survive the build unchanged.
+
+[New UI components in the Old UI](new-components-in-old-ui.md) covers how the server loads and serves
+these files, why the fragments mount through `window.oEQRender`, and what `NewPage` is for.
 
 ## Development cycle
 
