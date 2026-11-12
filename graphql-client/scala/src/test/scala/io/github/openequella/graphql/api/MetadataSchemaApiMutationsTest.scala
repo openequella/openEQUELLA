@@ -20,25 +20,18 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.MetadataSchemaApiMutationsTestHelper._
-import io.github.openequella.graphql.api.views.{
-  BaseEntityReferenceView,
-  EntitySkeletonView,
-  MetadataSchemaEditView,
-  MetadataSchemaView
-}
+import io.github.openequella.graphql.api.views.{MetadataSchemaEditView, MetadataSchemaView}
 import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{
   aReferencedEntityId,
   aStableEntity,
   copyWithName
 }
 import io.github.openequella.graphql.test.GraphQLApiSpec
-import io.github.openequella.graphql.test.TestHelper.{
-  assertAccessDeniedError,
-  loginToRestInstitution
-}
+import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
+  CreateBehaviourConfig,
   DeleteBehaviourConfig,
   EditBehaviourConfig,
   ImportBehaviourConfig
@@ -84,6 +77,19 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
     assertChanged = getSchemaName(_).value shouldBe RenamedSchema
   )
 
+  private val createConfig = CreateBehaviourConfig[MetadataSchemaEditView](
+    entityName = "metadata schema",
+    startCreateFn = MetadataSchemaApi.startCreate()(_),
+    buildDetailsFn = buildNewSchemaDetails(_),
+    addFn = MetadataSchemaApi.add(_)(_),
+    addAndLockFn = MetadataSchemaApi.addAndLock(_)(_),
+    cancelEditForcedFn = MetadataSchemaApi.cancelEditForced(_)(_),
+    deleteFn = MetadataSchemaApi.delete(_)(_),
+    expectedName = "Test Schema",
+    nameByIdFn = (id, c) => getSchemaName(MetadataSchemaApi.getById(id)(c).value),
+    isLockedFn = (id, c) => isSchemaLockedForEditing(id)(c)
+  )
+
   describe("startEdit") {
     startEditBehaviour(editConfig)
   }
@@ -97,59 +103,11 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
   }
 
   describe("startCreate") {
-    it("initiates creation of a new metadata schema") {
-      When("calling startCreate")
-      val result = MetadataSchemaApi.startCreate()
-
-      Then("returns an EntitySkeletonView")
-      result.isRight shouldBe true
-      val skeleton = result.value
-      skeleton shouldBe a[EntitySkeletonView]
-      skeleton.uuid should not be empty
-      skeleton.owner should not be empty
-      skeleton.stagingId should not be empty
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(MetadataSchemaApi.startCreate()(_))
-    }
+    startCreateBehaviour(createConfig)
   }
 
   describe("add") {
-    it("creates a new metadata schema") {
-      When("creating a new metadata schema with valid details")
-      withTestSchema() { reference =>
-        Then("the add result returns a valid BaseEntityReferenceView")
-        reference shouldBe a[BaseEntityReferenceView]
-        reference.id should be > 0L
-        reference.uuid should not be empty
-        reference.owner should not be empty
-
-        And("the schema can be retrieved by its ID")
-        val schema = MetadataSchemaApi.getById(reference.id).value
-        getSchemaName(schema).value shouldBe "Test Schema"
-
-        And("the schema is not locked for editing")
-        isSchemaLockedForEditing(reference.id) shouldBe false
-      }
-    }
-
-    it("can keep the schema locked after creation with addAndLock") {
-      When("creating a new metadata schema with addAndLock")
-      withTestSchemaLocked() { ref =>
-        Then("the schema is locked for editing")
-        isSchemaLockedForEditing(ref.id) shouldBe true
-      }
-    }
-
-    it("denies access when not authenticated") {
-      Given("a skeleton from startCreate (authenticated)")
-      val skeleton = MetadataSchemaApi.startCreate().value
-
-      And("a fully populated MetadataSchemaEditView")
-      val newSchemaDetails = buildNewSchemaDetails(skeleton)
-      assertAccessDeniedError(MetadataSchemaApi.add(newSchemaDetails)(_))
-    }
+    addBehaviour(createConfig)
   }
 
   describe("delete/deleteWithReferenceCheck") {

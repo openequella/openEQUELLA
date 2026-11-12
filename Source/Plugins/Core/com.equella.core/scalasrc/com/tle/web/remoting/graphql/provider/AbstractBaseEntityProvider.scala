@@ -20,11 +20,17 @@ package com.tle.web.remoting.graphql.provider
 
 import com.tle.beans.entity.BaseEntity
 import com.tle.common.security.SecurityConstants
+import com.tle.common.usermanagement.user.CurrentUser
 import com.tle.core.entity.service.AbstractEntityService
+import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.security.impl.RequiresPrivilege
 import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.conversion.EditableEntityConverter.toEntityPack
-import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity}
+import com.tle.web.remoting.graphql.schema.types.{
+  BaseEntityReference,
+  EditableEntity,
+  EditableEntitySkeleton
+}
 import org.slf4j.LoggerFactory
 
 import java.util.Base64
@@ -43,6 +49,8 @@ import scala.jdk.CollectionConverters._
   *   a human-readable name for the entity type, used in error messages and logging.
   * @param service
   *   the entity service for the concrete entity type.
+  * @param stagingService
+  *   used to create the staging area a newly created entity is built in.
   * @param toGraphQL
   *   converts an entity to its GraphQL representation.
   * @param fromGraphQL
@@ -56,6 +64,7 @@ import scala.jdk.CollectionConverters._
 abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     entityName: String,
     service: AbstractEntityService[_, E],
+    stagingService: StagingService,
     toGraphQL: E => T,
     fromGraphQL: T => E
 ) {
@@ -241,6 +250,44 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     LOGGER.debug(s"Cloning $entityName with ID $id")
     ProviderError.Try(s"Failed to clone $entityName with ID $id: ") {
       BaseEntityReference(service.clone(id))
+    }
+  }
+
+  /** Start creating a new entity. This returns an `EditableEntitySkeleton` with the essential
+    * metadata - owner and staging area - needed to begin building a new entity. It is expected that
+    * it will be followed by a call to [[add]] with the details of the new entity.
+    *
+    * @return
+    *   an `EditableEntitySkeleton` ready for editing.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.CREATE_VIRTUAL_BASE)
+  def startCreate(): EditableEntitySkeleton = {
+    LOGGER.debug(s"Creating new $entityName, ready for editing")
+    EditableEntitySkeleton(
+      owner = CurrentUser.getUserID,
+      stagingId = stagingService.createStagingArea().getUuid
+    )
+  }
+
+  /** Add a new entity - typically after a [[startCreate]] call, with the details of the new entity
+    * to be saved.
+    *
+    * @param details
+    *   the details of the new entity.
+    * @param lockAfterwards
+    *   whether the newly added entity should be locked for editing after creation.
+    * @return
+    *   Either a ProviderError if the operation fails, or a `BaseEntityReference` to the new entity
+    *   on success.
+    */
+  @RequiresPrivilege(priv = SecurityConstants.CREATE_VIRTUAL_BASE)
+  def add(
+      details: EditableEntity[T],
+      lockAfterwards: Boolean
+  ): Either[ProviderError, BaseEntityReference] = {
+    LOGGER.debug(s"Adding new $entityName")
+    ProviderError.Try(s"Failed to add new $entityName: ") {
+      BaseEntityReference(service.add(toEntityPack(details, fromGraphQL), lockAfterwards))
     }
   }
 }

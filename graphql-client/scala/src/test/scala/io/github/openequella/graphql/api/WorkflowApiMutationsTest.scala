@@ -19,6 +19,7 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.WorkflowApiMutationsTestHelper._
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
   WorkflowEditView,
@@ -36,6 +37,7 @@ import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
+  CreateBehaviourConfig,
   DeleteBehaviourConfig,
   EditBehaviourConfig,
   ImportBehaviourConfig
@@ -91,6 +93,19 @@ class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBeh
     assertChanged = saved => getEntityName(saved.details).value shouldBe RenamedWorkflow
   )
 
+  private val createConfig = CreateBehaviourConfig[WorkflowEditView](
+    entityName = "workflow",
+    startCreateFn = WorkflowApi.startCreate()(_),
+    buildDetailsFn = buildNewWorkflowDetails(_),
+    addFn = WorkflowApi.add(_)(_),
+    addAndLockFn = WorkflowApi.addAndLock(_)(_),
+    cancelEditForcedFn = WorkflowApi.cancelEditForced(_)(_),
+    deleteFn = WorkflowApi.delete(_)(_),
+    expectedName = "Test Workflow",
+    nameByIdFn = (id, c) => getWorkflowName(WorkflowApi.getById(id)(c).value),
+    isLockedFn = (id, c) => isWorkflowLockedForEditing(id)(c)
+  )
+
   describe("startEdit") {
     startEditBehaviour(editConfig)
   }
@@ -101,6 +116,14 @@ class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBeh
 
   describe("stopEdit/stopEditAndUnlock") {
     stopEditBehaviour(editConfig)
+  }
+
+  describe("startCreate") {
+    startCreateBehaviour(createConfig)
+  }
+
+  describe("add") {
+    addBehaviour(createConfig)
   }
 
   describe("importWorkflow") {

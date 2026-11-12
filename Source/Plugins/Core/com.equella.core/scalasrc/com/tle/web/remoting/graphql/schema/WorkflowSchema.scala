@@ -25,7 +25,12 @@ import caliban.schema.Schema.auto._
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.provider.WorkflowProvider
 import com.tle.web.remoting.graphql.schema.WorkflowGraphQLInstances._
-import com.tle.web.remoting.graphql.schema.types.{BaseEntityReference, EditableEntity, Workflow}
+import com.tle.web.remoting.graphql.schema.types.{
+  BaseEntityReference,
+  EditableEntity,
+  EditableEntitySkeleton,
+  Workflow
+}
 
 import javax.inject.{Inject, Singleton}
 
@@ -52,7 +57,9 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
   private val mutations = Mutations(
     workflow = WorkflowMutationOps(
       startEdit = args => workflowProvider.startEdit(args.id),
+      startCreate = () => workflowProvider.startCreate(),
       cancelEdit = args => workflowProvider.cancelEdit(args.id, args.force.getOrElse(false)),
+      add = args => workflowProvider.add(args.details, args.lockAfterwards),
       stopEdit = args => workflowProvider.stopEdit(args.details, args.unlock),
       delete = args => workflowProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneWorkflow = args => workflowProvider.clone(args.id),
@@ -113,9 +120,17 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
       )
       startEdit: WorkflowStartEditArgs => ResultWithErrors[EditableEntity[Workflow]],
       @GQLDescription(
+        "Start creating a new workflow. Typically followed by an add operation with details for the new workflow."
+      )
+      startCreate: () => EditableEntitySkeleton,
+      @GQLDescription(
         "Cancel editing a workflow - discarding any changes made and unlocking the workflow."
       )
       cancelEdit: WorkflowCancelEditArgs => ResultWithErrors[Unit],
+      @GQLDescription(
+        "Add a new workflow - typically after a startCreate operation, with details for the new workflow."
+      )
+      add: WorkflowAddArgs => ResultWithErrors[BaseEntityReference],
       @GQLDescription("Stop editing a workflow - saving changes and optionally unlocking.")
       stopEdit: WorkflowStopEditArgs => ResultWithErrors[Workflow],
       @GQLDescription(
@@ -146,6 +161,15 @@ class WorkflowSchema @Inject() (workflowProvider: WorkflowProvider) extends Sche
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."
       )
       force: Option[Boolean] = None
+  )
+
+  case class WorkflowAddArgs(
+      @GQLDescription("Details of the workflow to add")
+      details: EditableEntity[Workflow],
+      @GQLDescription(
+        "Whether the newly added workflow should be locked for editing after creation"
+      )
+      lockAfterwards: Boolean
   )
 
   case class WorkflowStopEditArgs(

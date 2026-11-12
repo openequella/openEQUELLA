@@ -36,6 +36,14 @@ object WorkflowMutations {
       arguments = List(Argument("id", id, "Long!"))
     )
 
+  /** Start creating a new workflow. Typically followed by an add operation with details for the new
+    * workflow.
+    */
+  def startCreate[A](
+      innerSelection: SelectionBuilder[EditableEntitySkeleton, A]
+  ): SelectionBuilder[WorkflowMutations, A] =
+    _root_.caliban.client.SelectionBuilder.Field("startCreate", Obj(innerSelection))
+
   /** Cancel editing a workflow - discarding any changes made and unlocking the workflow.
     */
   def cancelEdit(id: Long, force: scala.Option[Boolean] = None)(implicit
@@ -46,6 +54,24 @@ object WorkflowMutations {
       "cancelEdit",
       OptionOf(Scalar()),
       arguments = List(Argument("id", id, "Long!"), Argument("force", force, "Boolean"))
+    )
+
+  /** Add a new workflow - typically after a startCreate operation, with details for the new
+    * workflow.
+    */
+  def add[A](details: EditableEntityWorkflowInput, lockAfterwards: Boolean)(
+      innerSelection: SelectionBuilder[BaseEntityReference, A]
+  )(implicit
+      encoder0: ArgEncoder[EditableEntityWorkflowInput],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[WorkflowMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "add",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(
+        Argument("details", details, "EditableEntityWorkflowInput!"),
+        Argument("lockAfterwards", lockAfterwards, "Boolean!")
+      )
     )
 
   /** Stop editing a workflow - saving changes and optionally unlocking.
