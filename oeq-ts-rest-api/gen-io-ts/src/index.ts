@@ -55,13 +55,19 @@ pipe(
   O.fold(constVoid, fs.mkdirSync)
 );
 
-// Recursively list all the TS files from the given source directory.
+const destDirectory = path.resolve(args.dest);
+
+/**
+ * Recursively list all the TS files from the given source directory, skipping the destination
+ * directory so that previously generated codecs are never parsed as sources.
+ */
 const listTSFiles = (source: string): string[] => {
   console.log(`Searching TS files from directory: ${path.resolve(source)}`);
 
   return pipe(
     fs.readdirSync(source),
     A.map((filename) => path.resolve(source, filename)),
+    A.filter((filename) => filename !== destDirectory),
     A.chain((filename) =>
       fs.lstatSync(filename).isDirectory() ? listTSFiles(filename) : [filename]
     )
