@@ -24,6 +24,7 @@ import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.conversions.{WorkflowConversions, withConvertedInput}
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
+  EntitySkeletonView,
   WorkflowEditView,
   WorkflowView
 }
@@ -166,6 +167,24 @@ object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations
       }
     )
 
+  /** Start creating a new workflow.
+    *
+    * Returns a skeleton with the owner and a fresh staging area; populate it and pass it to [[add]]
+    * or [[addAndLock]] to persist the new workflow.
+    *
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or an EntitySkeletonView representing the skeleton for the new
+    *   workflow.
+    */
+  def startCreate()(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], EntitySkeletonView] =
+    mutate(WorkflowMutations.startCreate {
+      EntitySkeletonView.selector
+    })
+
   /** Cancel editing a workflow, discarding any changes and unlocking it.
     *
     * @param id
@@ -206,6 +225,53 @@ object WorkflowApi extends ZipImportExportApi[WorkflowQueries, WorkflowMutations
       cfg: ClientConfiguration
   ): Either[List[ApiError], Unit] =
     flatMutate(WorkflowMutations.cancelEdit(id, Some(force)))
+
+  /** Add a new workflow.
+    *
+    * Typically called after a [[startCreate]] operation, with the details for the new workflow
+    * populated. The workflow is not locked after creation — use [[addAndLock]] to keep it locked.
+    *
+    * @param details
+    *   The workflow details to add, using the same view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a BaseEntityReferenceView for the newly created workflow.
+    * @see
+    *   [[addAndLock]] to keep the workflow locked after creation.
+    */
+  def add(details: WorkflowEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    addWorkflow(details, lockAfterwards = false)
+
+  /** Add a new workflow, keeping it locked for further editing.
+    *
+    * Like [[add]] but keeps the workflow locked after creation, allowing the caller to continue
+    * editing without a separate lock acquisition step.
+    *
+    * @param details
+    *   The workflow details to add, using the same view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a BaseEntityReferenceView for the newly created workflow.
+    * @see
+    *   [[add]] to create without keeping it locked.
+    */
+  def addAndLock(details: WorkflowEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    addWorkflow(details, lockAfterwards = true)
+
+  private def addWorkflow(details: WorkflowEditView, lockAfterwards: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    withConvertedInput(details, WorkflowConversions.toInput) { input =>
+      flatMutate(WorkflowMutations.add(input, lockAfterwards) {
+        BaseEntityReferenceView.selector
+      })
+    }
 
   /** Stop editing a workflow, saving changes and keeping it locked.
     *

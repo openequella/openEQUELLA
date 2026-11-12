@@ -1377,8 +1377,12 @@ type WorkflowDecision {
 type WorkflowMutations {
   "Start editing an existing workflow - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no workflow has that ID, or LOCKED if it is being edited in another session."
   startEdit("ID of the workflow to edit" id: Long!): EditableEntityWorkflow
+  "Start creating a new workflow. Typically followed by an add operation with details for the new workflow."
+  startCreate: EditableEntitySkeleton!
   "Cancel editing a workflow - discarding any changes made and unlocking the workflow."
   cancelEdit("ID of the workflow to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  "Add a new workflow - typically after a startCreate operation, with details for the new workflow."
+  add("Details of the workflow to add" details: EditableEntityWorkflowInput!, "Whether the newly added workflow should be locked for editing after creation" lockAfterwards: Boolean!): BaseEntityReference
   "Stop editing a workflow - saving changes and optionally unlocking."
   stopEdit("Details of the workflow to save" details: EditableEntityWorkflowInput!, "Whether to unlock the workflow after saving, if false, keeps it locked for continued editing" unlock: Boolean!): Workflow
   "Delete a workflow - with consideration to references controllable by args. Returns NOT_FOUND if no workflow has that ID, or IN_USE if it is referenced and references are checked."

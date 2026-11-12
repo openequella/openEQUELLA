@@ -20,236 +20,30 @@ package com.tle.web.remoting.graphql.provider
 
 import com.dytech.edge.common.LockedException
 import com.dytech.edge.exceptions.InUseException
-import com.tle.beans.entity.{BaseEntity, BaseEntityLabel}
+import com.tle.beans.entity.BaseEntity
 import com.tle.common.EntityPack
 import com.tle.common.beans.exception.NotFoundException
+import com.tle.common.filesystem.handle.StagingFile
 import com.tle.core.entity.service.AbstractEntityService
+import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.web.remoting.graphql.ErrorCode
 import com.tle.web.remoting.graphql.schema.types.EditableEntity
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, anyBoolean, eq => eqTo}
 import org.mockito.Mockito.{doThrow, mock, verify, when}
-import org.scalatest.EitherValues
 import org.scalatest.GivenWhenThen
 import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
 
 import java.util.Base64
-import scala.jdk.CollectionConverters._
 
-/** Covers the behaviour of [[AbstractBaseEntityProvider]] through a minimal subclass, keeping the
-  * tests independent of any particular entity type or GraphQL conversion.
+/** Operations of [[AbstractBaseEntityProvider]] that create, modify or remove an entity: import,
+  * the edit session lifecycle, delete, clone, start-create and add.
   */
-class AbstractBaseEntityProviderTest
+class AbstractBaseEntityProviderMutationTest
     extends AnyFunSpec
-    with Matchers
     with GivenWhenThen
-    with EitherValues
+    with BaseEntityProviderTestFixture
     with ImportBase64ZipValidationTests {
-
-  private val ENTITY_NAME = "TestEntity"
-  private val ENTITY_ID   = 123L
-  private val ENTITY_UUID = "a1b2c3d4-0000-0000-0000-000000000000"
-
-  // Just the ZIP signature ("PK\3\4") - the service is mocked, so it is never actually unzipped.
-  private val ZIP_BYTES = Array[Byte](0x50, 0x4b, 0x03, 0x04)
-
-  private val EDITABLE_ID     = 1L
-  private val EDITABLE_UUID   = "uuid-1"
-  private val UNEDITABLE_ID   = 2L
-  private val UNEDITABLE_UUID = "uuid-2"
-
-  private val EditableLabel =
-    new BaseEntityLabel(EDITABLE_ID, EDITABLE_UUID, 10L, "owner")
-
-  private val UneditableLabel =
-    new BaseEntityLabel(UNEDITABLE_ID, UNEDITABLE_UUID, 20L, "owner")
-
-  /** The GraphQL representation used by [[TestProvider]] - simply the entity UUID, so these tests
-    * only exercise the base provider behaviour.
-    */
-  private val toTestGraphQL: BaseEntity => String = _.getUuid
-
-  private class TestProvider(service: AbstractEntityService[_, BaseEntity])
-      extends AbstractBaseEntityProvider[BaseEntity, String](
-        ENTITY_NAME,
-        service,
-        toTestGraphQL,
-        uuid => entity(uuid = uuid)
-      )
-
-  private def providerFor(
-      setup: AbstractEntityService[_, BaseEntity] => Unit = _ => ()
-  ): TestProvider = providerWithService(setup)._1
-
-  /** Like [[providerFor]], but also returns the mock service, for tests which verify the calls made
-    * to it.
-    */
-  private def providerWithService(
-      setup: AbstractEntityService[_, BaseEntity] => Unit = _ => ()
-  ): (TestProvider, AbstractEntityService[_, BaseEntity]) = {
-    val service = mock(classOf[AbstractEntityService[_, BaseEntity]])
-    setup(service)
-    (new TestProvider(service), service)
-  }
-
-  private def entity(id: Long = ENTITY_ID, uuid: String = ENTITY_UUID): BaseEntity = {
-    val entity = new BaseEntity()
-    entity.setId(id)
-    entity.setUuid(uuid)
-    entity
-  }
-
-  private def assertNotFound(
-      result: Either[ProviderError, _],
-      expectedValue: String
-  ): Unit = {
-    val error = result.left.value
-
-    error.cause shouldBe ErrorCode.NOT_FOUND.toString
-    error.message should include(ENTITY_NAME)
-    error.message should include(expectedValue)
-  }
-
-  private def entityPack(stagingId: String): EntityPack[BaseEntity] =
-    new EntityPack(entity(), stagingId)
-
-  private lazy val providerWithOneOfTwoEditable =
-    providerFor { service =>
-      when(service.listEditable()).thenReturn(List(EditableLabel).asJava)
-      when(service.listAll()).thenReturn(List(EditableLabel, UneditableLabel).asJava)
-    }
-
-  describe("AbstractBaseEntityProvider.list") {
-
-    it("returns only entities the current user can edit") {
-      Given("a service where only one of two entities is editable")
-
-      When("the entities are listed")
-      val result = providerWithOneOfTwoEditable.list()
-
-      Then("only the editable entity is returned")
-      result.map(ref => ref.id -> ref.uuid) shouldBe List(
-        EDITABLE_ID -> EDITABLE_UUID
-      )
-    }
-  }
-
-  describe("AbstractBaseEntityProvider.byId") {
-
-    it("returns the converted entity when it exists") {
-      Given("a service which finds the entity")
-      val provider =
-        providerFor(service => when(service.get(ENTITY_ID)).thenReturn(entity()))
-
-      When("the entity is retrieved by ID")
-      val result = provider.byId(ENTITY_ID)
-
-      Then("it is converted to its GraphQL representation")
-      result.value shouldBe ENTITY_UUID
-    }
-
-    it("returns NOT_FOUND when the entity does not exist") {
-      Given("a service which throws NotFoundException")
-      val provider = providerFor { service =>
-        when(service.get(ENTITY_ID))
-          .thenThrow(new NotFoundException("gone"))
-      }
-
-      When("the entity is retrieved by ID")
-      val result = provider.byId(ENTITY_ID)
-
-      Then("a NOT_FOUND error identifies the entity type and ID")
-      assertNotFound(result, ENTITY_ID.toString)
-    }
-
-    it("returns NOT_FOUND when the service returns null") {
-      Given("a service which returns null")
-      val provider =
-        providerFor(service => when(service.get(ENTITY_ID)).thenReturn(null))
-
-      When("the entity is retrieved by ID")
-      val result = provider.byId(ENTITY_ID)
-
-      Then("a NOT_FOUND error identifies the entity type and ID")
-      assertNotFound(result, ENTITY_ID.toString)
-    }
-  }
-
-  describe("AbstractBaseEntityProvider.idForUuid") {
-
-    it("returns the ID when an entity has the UUID") {
-      Given("a service which identifies the entity")
-      val provider = providerFor { service =>
-        when(service.identifyByUuid(ENTITY_UUID)).thenReturn(ENTITY_ID)
-      }
-
-      When("the ID is retrieved for the UUID")
-      val result = provider.getIdForUuid(ENTITY_UUID)
-
-      Then("the ID is returned")
-      result.value shouldBe ENTITY_ID
-    }
-
-    it("returns NOT_FOUND when no entity has the UUID") {
-      Given("a service which returns zero for an unknown UUID")
-      val provider = providerFor { service =>
-        when(service.identifyByUuid(ENTITY_UUID)).thenReturn(0L)
-      }
-
-      When("the ID is retrieved for the UUID")
-      val result = provider.getIdForUuid(ENTITY_UUID)
-
-      Then("a NOT_FOUND error identifies the entity type and UUID")
-      assertNotFound(result, ENTITY_UUID)
-    }
-  }
-
-  describe("AbstractBaseEntityProvider.export") {
-
-    it("returns the exported zip encoded as base64") {
-      Given("a service which exports the entity")
-      val provider = providerFor { service =>
-        when(service.exportEntity(ENTITY_ID, true)).thenReturn(ZIP_BYTES)
-      }
-
-      When("the entity is exported")
-      val result = provider.export(ENTITY_ID, withSecurity = true)
-
-      Then("the zip is returned base64 encoded")
-      Base64.getDecoder.decode(result.value) shouldBe ZIP_BYTES
-    }
-
-    it("passes the security flag to the export service") {
-      Given("a service that returns different data based on the security flag")
-      val withSecurity    = Array[Byte](1)
-      val withoutSecurity = Array[Byte](2)
-      val provider        = providerFor { service =>
-        when(service.exportEntity(ENTITY_ID, true)).thenReturn(withSecurity)
-        when(service.exportEntity(ENTITY_ID, false)).thenReturn(withoutSecurity)
-      }
-
-      When("the entity is exported without security information")
-      val result = provider.export(ENTITY_ID, withSecurity = false)
-
-      Then("the export without security information is returned")
-      Base64.getDecoder.decode(result.value) shouldBe withoutSecurity
-    }
-
-    it("returns NOT_FOUND when the entity does not exist") {
-      Given("a service which throws NotFoundException")
-      val provider = providerFor { service =>
-        when(service.exportEntity(ENTITY_ID, true))
-          .thenThrow(new NotFoundException("gone"))
-      }
-
-      When("the entity is exported")
-      val result = provider.export(ENTITY_ID, withSecurity = true)
-
-      Then("a NOT_FOUND error identifies the entity type and ID")
-      assertNotFound(result, ENTITY_ID.toString)
-    }
-  }
 
   describe("AbstractBaseEntityProvider.importEntity") {
 
@@ -492,6 +286,72 @@ class AbstractBaseEntityProviderTest
 
       Then("a NOT_FOUND error identifies the entity type and ID")
       assertNotFound(result, ENTITY_ID.toString)
+    }
+  }
+
+  describe("AbstractBaseEntityProvider.startCreate") {
+
+    it("returns a skeleton carrying the current user, a fresh staging area and a new UUID") {
+      Given("a logged-in user and a staging service which creates a staging area")
+      val stagingService = mock(classOf[StagingService])
+      when(stagingService.createStagingArea()).thenReturn(new StagingFile(STAGING_ID))
+      val provider =
+        new TestProvider(mock(classOf[AbstractEntityService[_, BaseEntity]]), stagingService)
+
+      withCurrentUser(CURRENT_USER) {
+        When("creating a new entity is started")
+        val skeleton = provider.startCreate()
+
+        Then("the skeleton carries the owner, the staging area and a fresh UUID")
+        skeleton.owner shouldBe CURRENT_USER
+        skeleton.stagingId shouldBe STAGING_ID
+        skeleton.uuid should not be empty
+      }
+    }
+  }
+
+  describe("AbstractBaseEntityProvider.add") {
+
+    val stagingId = STAGING_ID
+    val details   = EditableEntity(
+      entity = ENTITY_UUID,
+      stagingId = stagingId,
+      version = None,
+      targetList = List.empty,
+      otherTargetLists = List.empty
+    )
+
+    it("saves the new entity, passing the lock flag, and returns a reference to it") {
+      Given("a service which adds the entity")
+      val (provider, service) = providerWithService { service =>
+        when(service.add(any[EntityPack[BaseEntity]](), anyBoolean())).thenReturn(EditableLabel)
+      }
+
+      When("the entity is added and locked afterwards")
+      val result = provider.add(details, lockAfterwards = true)
+
+      Then("the service is given the converted entity along with its staging area and lock flag")
+      val captor = ArgumentCaptor.forClass(classOf[EntityPack[BaseEntity]])
+      verify(service).add(captor.capture(), eqTo(true))
+      captor.getValue.getEntity.getUuid shouldBe ENTITY_UUID
+      captor.getValue.getStagingID shouldBe stagingId
+
+      And("a reference to the new entity is returned")
+      result.value.id shouldBe EDITABLE_ID
+      result.value.uuid shouldBe EDITABLE_UUID
+    }
+
+    it("does not lock the entity when not asked to") {
+      Given("a service which adds the entity")
+      val (provider, service) = providerWithService { service =>
+        when(service.add(any[EntityPack[BaseEntity]](), anyBoolean())).thenReturn(EditableLabel)
+      }
+
+      When("the entity is added without locking it")
+      provider.add(details, lockAfterwards = false)
+
+      Then("the service is told not to lock the entity")
+      verify(service).add(any[EntityPack[BaseEntity]](), eqTo(false))
     }
   }
 }

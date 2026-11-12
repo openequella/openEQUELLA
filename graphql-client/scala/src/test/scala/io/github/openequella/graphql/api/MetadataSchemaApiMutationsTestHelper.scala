@@ -86,7 +86,8 @@ object MetadataSchemaApiMutationsTestHelper {
     *
     * Creates a new metadata schema using `startCreate` / `add`, resolves its ID, and passes it to
     * the test body. In the `finally` block, any lingering edit lock is force-cancelled and the
-    * schema is deleted — ensuring no resource leaks even when assertions fail.
+    * schema is deleted — ensuring no resource leaks even when assertions fail. Used as a fixture by
+    * tests that need an existing schema, such as the delete tests.
     *
     * @param name
     *   The name for the test schema. Defaults to "Test Schema".
@@ -101,39 +102,10 @@ object MetadataSchemaApiMutationsTestHelper {
       name: String = "Test Schema",
       description: Option[String] = Some("A test schema")
   )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
-    withTestSchemaUsing(MetadataSchemaApi.add)(name, description)(test)
-
-  /** Loan-pattern helper that creates a locked test schema, runs the test body, and guarantees
-    * cleanup.
-    *
-    * Like [[withTestSchema]] but keeps the schema locked for editing after creation. Use this when
-    * the test needs to perform further edit operations without a separate `startEdit` call.
-    *
-    * @param name
-    *   The name for the test schema. Defaults to "Test Schema".
-    * @param description
-    *   Optional description. Defaults to Some("A test schema").
-    * @param test
-    *   The test body, receiving the newly created schema reference.
-    * @param cfg
-    *   The client configuration.
-    */
-  def withTestSchemaLocked(
-      name: String = "Test Schema",
-      description: Option[String] = Some("A test schema")
-  )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
-    withTestSchemaUsing(MetadataSchemaApi.addAndLock)(name, description)(test)
-
-  private def withTestSchemaUsing(
-      addFn: MetadataSchemaEditView => Either[List[ApiError], BaseEntityReferenceView]
-  )(
-      name: String,
-      description: Option[String]
-  )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
     BaseEntityApiTestHelper.withTestEntity(
       MetadataSchemaApi.startCreate _,
       buildNewSchemaDetails(_, name = name, description = description),
-      addFn,
+      MetadataSchemaApi.add,
       MetadataSchemaApi.cancelEditForced,
       MetadataSchemaApi.delete
     )(test)

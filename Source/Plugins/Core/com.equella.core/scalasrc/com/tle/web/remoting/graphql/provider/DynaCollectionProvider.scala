@@ -21,6 +21,7 @@ package com.tle.web.remoting.graphql.provider
 import com.tle.beans.entity.{DynaCollection => DynaCollectionEntity}
 import com.tle.common.dynacollection.RemoteDynaCollectionService
 import com.tle.core.dynacollection.DynaCollectionService
+import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.SecureEntity
 import com.tle.web.remoting.graphql.schema.conversion.DynaCollectionConverter
@@ -32,14 +33,19 @@ import javax.inject.{Inject, Singleton}
   *
   * @param dynaCollectionService
   *   the dynamic collection service used to interact with dynamic collections.
+  * @param stagingService
+  *   used by the creation operations to stage a new dynamic collection.
   */
 @Bind
 @Singleton
 @SecureEntity(RemoteDynaCollectionService.ENTITY_TYPE)
-class DynaCollectionProvider @Inject() (dynaCollectionService: DynaCollectionService)
-    extends AbstractBaseEntityProvider[DynaCollectionEntity, DynaCollection](
+class DynaCollectionProvider @Inject() (
+    dynaCollectionService: DynaCollectionService,
+    stagingService: StagingService
+) extends AbstractBaseEntityProvider[DynaCollectionEntity, DynaCollection](
       entityName = "Dynamic collection",
       service = dynaCollectionService,
+      stagingService = stagingService,
       toGraphQL = DynaCollection.apply,
       fromGraphQL = DynaCollectionConverter.toDynaCollection
     )
