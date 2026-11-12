@@ -91,7 +91,6 @@ public class JQueryTimeAgo implements JavascriptModule, PreRenderable {
       info.addReadyStatements(statement);
     }
   }
-  ;
 
   private static final IncludeFile TIMEAGO_JS =
       new VendoredPluginInclude("timeago/jquery.timeago.js");

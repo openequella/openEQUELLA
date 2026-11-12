@@ -78,7 +78,7 @@ public class RecipientSelectorPage extends AbstractPage<RecipientSelectorPage> {
     private TypeValue(int value) {
       this.value = value;
     }
-  };
+  }
 
   @Override
   protected WebElement findLoadedElement() {

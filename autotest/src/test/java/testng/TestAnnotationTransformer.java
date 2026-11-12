@@ -6,12 +6,9 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 import org.testng.IAnnotationTransformer;
 import org.testng.annotations.ITestAnnotation;
-import testng.annotation.NewUIOnly;
 import testng.annotation.OldUIOnly;
 
 public class TestAnnotationTransformer implements IAnnotationTransformer {
-  private static final String OLD_TEST_NEWUI = "OLD_TEST_NEWUI";
-
   @Override
   public void transform(
       ITestAnnotation annotation, Class testClass, Constructor testConstructor, Method testMethod) {
@@ -30,17 +27,10 @@ public class TestAnnotationTransformer implements IAnnotationTransformer {
     }
   }
 
-  // Check if a method is annotated with 'NewUIOnly'
+  // Skip tests annotated with 'OldUIOnly', as the New UI is the only UI mode (OEQ-3032).
   private void checkSkipTestAnnotation(ITestAnnotation annotation, Method testMethod) {
-    NewUIOnly newUIOnly = resolveAnnotation(testMethod, NewUIOnly.class);
     OldUIOnly oldUIOnly = resolveAnnotation(testMethod, OldUIOnly.class);
-
-    // Read the configuration of using new UI or not from environment variable.
-    boolean isNewUIEnabled = Boolean.parseBoolean(System.getenv(OLD_TEST_NEWUI));
-    // Skip tests that should not run against Old UI when CI is running in Old UI
-    // and also skip tests that should not run against New UI when CI is running in New UI.
-    if ((newUIOnly != null && newUIOnly.value() && !isNewUIEnabled)
-        || (oldUIOnly != null && oldUIOnly.value() && isNewUIEnabled)) {
+    if (oldUIOnly != null && oldUIOnly.value()) {
       annotation.setEnabled(false);
     }
   }

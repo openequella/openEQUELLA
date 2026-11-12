@@ -10,7 +10,7 @@
     "src"
   ],
   "engines": {
-    "node": "24.22.1"
+    "node": "24.22.2"
   },
   "scripts": {
     "prepare": "cd gen-io-ts && npm ci && npm run gen && cd -",
@@ -36,13 +36,13 @@
     "lodash": "4.18.1",
     "monocle-ts": "2.3.13",
     "newtype-ts": "0.3.5",
-    "query-string": "9.5.1"
+    "query-string": "10.0.0"
   },
   "devDependencies": {
-    "@types/lodash": "4.17.25",
-    "@types/node": "24.13.5",
-    "@typescript-eslint/eslint-plugin": "8.71.2",
-    "@typescript-eslint/parser": "8.71.2",
+    "@types/lodash": "4.17.27",
+    "@types/node": "26.6.6",
+    "@typescript-eslint/eslint-plugin": "8.72.1",
+    "@typescript-eslint/parser": "8.72.1",
     "@vitest/eslint-plugin": "1.6.28",
     "axios-cookiejar-support": "7.0.0",
     "eslint": "9.39.5",
@@ -50,8 +50,8 @@
     "eslint-plugin-notice": "1.0.0",
     "eslint-plugin-prettier": "5.5.7",
     "eslint-plugin-unused-imports": "4.4.1",
-    "prettier": "3.9.7",
-    "rollup": "4.63.3",
+    "prettier": "3.9.10",
+    "rollup": "4.65.0",
     "rollup-plugin-typescript2": "0.37.0",
     "tough-cookie": "6.0.2",
     "tslib": "2.8.1",

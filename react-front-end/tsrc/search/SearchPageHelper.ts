@@ -109,7 +109,7 @@ export interface SearchPageOptions extends SearchOptions {
   legacyAdvSearchCriteria?: PathValueMap;
   /**
    * Open/closed state of refine expansion panel.
-   * 'False' means the panel is expanded.
+   * `true` means the panel is expanded. `false` and `undefined` both mean it is collapsed.
    */
   filterExpansion?: boolean;
 }

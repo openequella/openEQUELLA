@@ -58,6 +58,8 @@ The [module map](architecture.md#6-module-map) covers the rest of the tree.
 - [Persistence](persistence.md) - Hibernate sessions, institution filtering, and DAO helpers
 - [React based web pages](reactjs.md) - the `react-front-end` module and its build
 - [The Main UI](mainui.md) - the SPA shell, the template contract, and adding a page
+- [New UI components in the Old UI](new-components-in-old-ui.md) - the entry points, how the server
+  serves them, and New UI pages inside Selection Sessions
 - [Unexpected errors and notifications](clienterrors.md) - how errors reach the user
 - [FreeMarker reflection](freemarker-reflection.md) - why `AbstractRenderDirective` reflects on
   FreeMarker internals

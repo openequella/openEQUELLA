@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render, RenderResult } from "@testing-library/react";
+import { act, render, RenderResult } from "@testing-library/react";
 import { findGroupsByIds } from "../../../../../../__mocks__/GroupModule.mock";
 import UnknownUserHandlingControl, {
   UnknownUserHandlingControlProps,
@@ -30,7 +30,11 @@ export const commonUnknownUserHandlingControlProps: UnknownUserHandlingControlPr
 
 /***
  * Helper to render UnknownHandlingControl.
+ *
+ * The control fetches its initial groups on mount and stores them in state. Rendering inside an
+ * async `act` lets that fetch settle first.
  */
-export const renderUnknownUserHandlingControl = (
+export const renderUnknownUserHandlingControl = async (
   props: UnknownUserHandlingControlProps = commonUnknownUserHandlingControlProps,
-): RenderResult => render(<UnknownUserHandlingControl {...props} />);
+): Promise<RenderResult> =>
+  act(async () => render(<UnknownUserHandlingControl {...props} />));
