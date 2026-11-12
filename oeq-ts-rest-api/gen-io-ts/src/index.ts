@@ -42,11 +42,7 @@ const args = yargs(hideBin(process.argv))
 
 const writeFile = ({ targetFile, content }: CodecDefinition): void => {
   console.log(`Writing codec content to ${targetFile}...`);
-  fs.writeFile(
-    `${args.dest}/${targetFile}`,
-    content,
-    flow(O.fromNullable, O.fold(constVoid, console.error))
-  );
+  fs.writeFileSync(`${args.dest}/${targetFile}`, content);
 };
 
 pipe(
