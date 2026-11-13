@@ -82,13 +82,7 @@ public class ReportResourceImpl
 
   @Override
   public Response edit(
-      UriInfo uriInfo,
-      String uuid,
-      ReportBean bean,
-      String staginguuid,
-      String packagename,
-      String lockId,
-      boolean keepLocked) {
+      UriInfo uriInfo, String uuid, ReportBean bean, String staginguuid, String packagename) {
     LOGGER.debug(
         "Beginning to edit report ["
             + uuid
@@ -98,10 +92,6 @@ public class ReportResourceImpl
             + staginguuid
             + "], packagename=["
             + packagename
-            + "], lockId=["
-            + lockId
-            + "], keepLocked=["
-            + keepLocked
             + "]");
     try {
       handlePackageAndReportName(bean, staginguuid, packagename);
@@ -109,7 +99,7 @@ public class ReportResourceImpl
       logAndThrowError(
           "Failed to edit the report [%s] - %s", ioe, bean.getUuid(), ioe.getMessage());
     }
-    return super.edit(uriInfo, uuid, bean, staginguuid, lockId, keepLocked);
+    return super.edit(uriInfo, uuid, bean, staginguuid);
   }
 
   @Override

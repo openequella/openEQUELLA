@@ -95,27 +95,10 @@ public interface ReportResource extends BaseEntityResource<ReportBean, BaseEntit
       @PathParam("uuid") String uuid,
       @ApiParam ReportBean bean,
       @ApiParam(required = false) @QueryParam("staginguuid") String staginguuid,
-      @ApiParam(required = false) @QueryParam("packagename") String packagename,
-      @ApiParam(required = false) @QueryParam("lock") String lockId,
-      @ApiParam(required = false) @QueryParam("keeplocked") boolean keepLocked);
+      @ApiParam(required = false) @QueryParam("packagename") String packagename);
 
   @DELETE
   @Path("/{uuid}")
   @ApiOperation("Delete a report")
   public Response delete(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @GET
-  @Path("/{uuid}/lock")
-  @ApiOperation("Read the lock for a report")
-  public Response getLock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @POST
-  @Path("/{uuid}/lock")
-  @ApiOperation("Lock a report")
-  public Response lock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @DELETE
-  @Path("/{uuid}/lock")
-  @ApiOperation("Unlock a report")
-  public Response unlock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
 }
