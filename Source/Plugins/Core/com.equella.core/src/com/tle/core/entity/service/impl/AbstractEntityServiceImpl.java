@@ -119,7 +119,6 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * @author Nicholas Read
  */
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractEntityServiceImpl<
         B extends EntityEditingBean, T extends BaseEntity, S extends AbstractEntityService<B, T>>
     implements AbstractEntityService<B, T>, DeleteHandler, UserChangeListener {

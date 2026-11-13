@@ -418,10 +418,6 @@ public abstract class AbstractBaseEntityResource<
     return urlLinkService.getMethodUriBuilder(getResourceClass(), "get").build(uuid);
   }
 
-  protected boolean isLocked(BE entity) {
-    return lockingService.isEntityLocked(entity, CurrentUser.getUserID(), null);
-  }
-
   protected NotFoundException entityNotFound(String uuid) {
     return new NotFoundException(getString("error.entity.notfound", uuid));
   }

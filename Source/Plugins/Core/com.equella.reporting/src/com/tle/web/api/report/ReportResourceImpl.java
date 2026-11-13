@@ -43,7 +43,6 @@ import javax.ws.rs.core.UriInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind(ReportResource.class)
 @Singleton
 public class ReportResourceImpl

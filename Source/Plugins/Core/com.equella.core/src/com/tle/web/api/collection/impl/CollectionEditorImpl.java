@@ -73,7 +73,6 @@ import java.util.Set;
 import java.util.UUID;
 import javax.inject.Inject;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinition, CollectionBean>
     implements CollectionEditor {
