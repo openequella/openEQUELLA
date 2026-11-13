@@ -1,5 +1,16 @@
 package io.github.openequella.pages.advancedsearch;
 
+import static com.codeborne.selenide.Condition.clickable;
+import static com.codeborne.selenide.Condition.exactTextCaseSensitive;
+import static com.codeborne.selenide.Condition.textCaseSensitive;
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selectors.byRole;
+import static com.codeborne.selenide.Selectors.byTagAndText;
+import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Selenide.$$;
+import static io.github.openequella.Locators.byAriaLabel;
+
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.PageContext;
 import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
@@ -8,7 +19,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class NewAdvancedSearchPage extends NewSearchPage {
 
@@ -17,32 +27,40 @@ public class NewAdvancedSearchPage extends NewSearchPage {
   }
 
   public void selectAdvancedSearch(String name) {
-    WebElement input = getAdvancedSearchInput();
+    SelenideElement input = getAdvancedSearchInput();
     input.sendKeys(name);
-    WebElement option = driver.findElement(By.xpath("//li[contains(text(), '" + name + "')]"));
+    SelenideElement option = $$(byRole("option")).findBy(textCaseSensitive(name));
     option.click();
   }
 
   public String getSelection() {
-    WebElement input = getAdvancedSearchInput();
+    SelenideElement input = getAdvancedSearchInput();
     return input.getAttribute("value");
   }
 
   public void clearSelection() {
-    WebElement input = getAdvancedSearchInput();
+    SelenideElement selector = getAdvancedSearchSelector();
     // Click the input to display the Clear icon button.
-    input.click();
+    selector.$(By.tagName("input")).click();
 
-    WebElement clearButton =
-        input.findElement(By.xpath("./following-sibling::div/button[@aria-label='Clear']"));
+    SelenideElement clearButton = selector.$(byAriaLabel("Clear"));
     clearButton.click();
   }
 
+  /**
+   * Wait until the title of a wizard control is displayed, such as one which scripting shows only
+   * for some selections.
+   *
+   * @param title The title of the control.
+   */
+  public void verifyControlTitleDisplayed(String title) {
+    $$("h6").findBy(exactTextCaseSensitive(title)).shouldBe(visible);
+  }
+
   public WebElement getAdvancedSearchFilterIcon() {
-    List<WebElement> buttons =
-        driver.findElements(By.xpath(".//button[@aria-label='Show advanced search filters']"));
-    if (buttons.size() > 0) {
-      return buttons.get(0);
+    List<WebElement> buttons = driver.findElements(byAriaLabel("Show advanced search filters"));
+    if (!buttons.isEmpty()) {
+      return buttons.getFirst();
     }
 
     return null;
@@ -50,8 +68,8 @@ public class NewAdvancedSearchPage extends NewSearchPage {
 
   public WebElement getAdvancedSearchPanel() {
     List<WebElement> divs = driver.findElements(By.id("advanced-search-panel"));
-    if (divs.size() > 0) {
-      return divs.get(0);
+    if (!divs.isEmpty()) {
+      return divs.getFirst();
     }
 
     return null;
@@ -60,7 +78,7 @@ public class NewAdvancedSearchPage extends NewSearchPage {
   public void closeAdvancedSearchPanel() {
     WebElement panel = getAdvancedSearchPanel();
     if (panel != null) {
-      WebElement closeButton = panel.findElement(By.xpath(".//button[@aria-label='Close']"));
+      WebElement closeButton = panel.findElement(byAriaLabel("Close"));
       closeButton.click();
     } else {
       throw new NoSuchElementException("Failed to find Advanced search panel");
@@ -77,90 +95,84 @@ public class NewAdvancedSearchPage extends NewSearchPage {
   }
 
   public void search() {
-    WebElement searchButton = driver.findElement(By.xpath("//button[text()='Search']"));
-    waiter.until(ExpectedConditions.elementToBeClickable(searchButton));
-    searchButton.click();
+    SelenideElement searchButton = $(byTagAndText("button", "Search"));
+    searchButton.shouldBe(clickable).click();
   }
 
   public void updateEditBox(String query) {
-    WebElement editbox = driver.findElement(By.id("wiz-3-editbox"));
+    SelenideElement editbox = $(By.id("wiz-3-editbox"));
     editbox.sendKeys(query);
   }
 
   public void selectCheckbox(String value) {
-    WebElement targetBox =
-        driver.findElement(By.xpath("//input[@type='checkbox' and @value='" + value + "']"));
+    SelenideElement targetBox = $("input[type='checkbox'][value='" + value + "']");
     targetBox.click();
   }
 
   public void selectDateRange(String[] range) {
     Optional.ofNullable(range[0])
-        .ifPresent(date -> driver.findElement(By.id("wiz-0-calendar-start")).sendKeys(date));
+        .ifPresent(date -> $(By.id("wiz-0-calendar-start")).sendKeys(date));
 
-    Optional.ofNullable(range[1])
-        .ifPresent(date -> driver.findElement(By.id("wiz-0-calendar-end")).sendKeys(date));
+    Optional.ofNullable(range[1]).ifPresent(date -> $(By.id("wiz-0-calendar-end")).sendKeys(date));
   }
 
   public void selectListbox(String value) {
-    driver.findElement(By.id("List Box-select")).click();
-    WebElement targetOption =
-        driver.findElement(By.xpath("//li[@role='option' and text()='" + value + "']"));
+    $(By.id("List Box-select")).click();
+    SelenideElement targetOption = $$(byRole("option")).findBy(exactTextCaseSensitive(value));
     targetOption.click();
   }
 
   public void selectRadio(String value) {
-    WebElement targetRadio =
-        driver.findElement(By.xpath("//input[@type='radio' and @value='" + value + "']"));
+    SelenideElement targetRadio = $("input[type='radio'][value='" + value + "']");
     targetRadio.click();
   }
 
   public void selectShuffleBox(String value) {
-    WebElement shuffleBox = driver.findElement(By.id("wiz-8-shufflebox-options"));
-    WebElement targetOption = shuffleBox.findElement(By.xpath(".//span[text()='" + value + "']"));
+    SelenideElement shuffleBox = $(By.id("wiz-8-shufflebox-options"));
+    SelenideElement targetOption = shuffleBox.$(byTagAndText("span", value));
     targetOption.click();
 
-    driver.findElement(By.xpath("//button[@aria-label='Add selected']")).click();
+    $(byAriaLabel("Add selected")).click();
   }
 
   public void updateShuffleList(String query) {
-    WebElement editbox = driver.findElement(By.id("wiz-9-shufflelist-new-entry"));
+    SelenideElement editbox = $(By.id("wiz-9-shufflelist-new-entry"));
     editbox.sendKeys(query);
     editbox.sendKeys(Keys.ENTER);
   }
 
   public void selectAutoTerm(String term) {
-    WebElement autoTerm = driver.findElement(By.id("wiz-10-termselector"));
-    WebElement editbox = autoTerm.findElement(By.tagName("input"));
+    SelenideElement autoTerm = $(By.id("wiz-10-termselector"));
+    SelenideElement editbox = autoTerm.$(By.tagName("input"));
     editbox.sendKeys(term);
     editbox.sendKeys(Keys.DOWN);
     editbox.sendKeys(Keys.ENTER);
   }
 
   public void selectUser(String username) {
-    WebElement userSelector = driver.findElement(By.id("wiz-12-userselector"));
+    SelenideElement userSelector = $(By.id("wiz-12-userselector"));
 
     // Open the dialog and search for the target user.
-    userSelector.findElement(By.tagName("button")).click();
-    WebElement dialog = driver.findElement(By.xpath("//div[@role='dialog']"));
-    WebElement input = dialog.findElement(By.tagName("input"));
+    userSelector.$(By.tagName("button")).click();
+    SelenideElement dialog = $(dialogBy);
+    SelenideElement input = dialog.$(By.tagName("input"));
     input.sendKeys(username);
     input.sendKeys(Keys.ENTER);
 
     // Select the target result.
-    WebElement targetUser =
-        waiter.until(
-            ExpectedConditions.elementToBeClickable(
-                By.xpath("//div[@role='dialog']//span[text()='" + username + "']")));
-    targetUser.click();
+    SelenideElement targetUser = dialog.$(byTagAndText("span", username));
+    targetUser.shouldBe(clickable).click();
 
     // Confirm the selection.
-    WebElement confirmButton = dialog.findElement(By.xpath(".//button[text()='Select']"));
-    waiter.until(ExpectedConditions.elementToBeClickable(confirmButton));
-    confirmButton.click();
+    SelenideElement confirmButton = dialog.$(byTagAndText("button", "Select"));
+    confirmButton.shouldBe(clickable).click();
   }
 
-  private WebElement getAdvancedSearchInput() {
-    WebElement advSearchSelector = getRefineControl("AdvancedSearchSelector");
-    return advSearchSelector.findElement(By.tagName("input"));
+  private SelenideElement getAdvancedSearchSelector() {
+    return getRefineControl("AdvancedSearchSelector");
+  }
+
+  private SelenideElement getAdvancedSearchInput() {
+    return getAdvancedSearchSelector().$(By.tagName("input"));
   }
 }

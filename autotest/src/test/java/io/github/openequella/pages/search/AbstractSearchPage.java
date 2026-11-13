@@ -1,8 +1,11 @@
 package io.github.openequella.pages.search;
 
 import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selectors.byRole;
+import static com.codeborne.selenide.Selectors.byText;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
 import static io.github.openequella.Locators.byAriaLabel;
@@ -48,12 +51,14 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
 
   private static final String itemButtonXpath = itemByTitleXpath + "//button[@aria-label='%s']";
 
-  private static final By dialogBy = By.xpath("//div[@role='dialog']");
+  protected static final By dialogBy = byRole("dialog");
 
   /** The button which opens the dialog for saving the current search to favourites. */
   public static final By ADD_SEARCH_TO_FAVOURITES_BUTTON = byAriaLabel("Add search to favourites");
 
   private static final String SAVE_SEARCH_CONFIRMATION = "Search added to favourites";
+
+  private static final String NO_RESULTS_TEXT = "No results found.";
 
   public AbstractSearchPage(PageContext context) {
     super(context);
@@ -84,9 +89,9 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
     return !driver.findElements(searchResultListBy).isEmpty();
   }
 
-  /** Check if the search result list is empty. */
-  public boolean isSearchResultListEmpty() {
-    return isVisible(By.xpath("//p[text()='No results found.']"));
+  /** Wait until the search result list shows that nothing was found. */
+  public void verifyNoResults() {
+    $(byText(NO_RESULTS_TEXT)).shouldBe(visible);
   }
 
   /**
@@ -181,11 +186,9 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
     exportButton.click();
   }
 
-  /** Find the Tick icon. */
-  public WebElement getExportDoneButton() {
-    WebElement tickIcon = driver.findElement(By.id("exportCompleted"));
-    getWaiter().until(ExpectedConditions.visibilityOf(tickIcon));
-    return tickIcon;
+  /** Wait until the Tick icon shows that an export has completed. */
+  public void verifyExportCompleted() {
+    $("#exportCompleted").shouldBe(visible);
   }
 
   /**
@@ -273,8 +276,7 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
     // Click the SELECT button to open the dialog.
     WebElement selectButton = ownerSelector.findElement(By.xpath(".//button[text()='Select']"));
     selectButton.click();
-    WebElement ownerSelectDialog =
-        driver.findElement(By.xpath("//div[@id='BaseSearch']/ancestor::div[@role='dialog']"));
+    WebElement ownerSelectDialog = $(dialogBy);
     WebElement ownerQueryInput = ownerSelectDialog.findElement(By.xpath(".//input"));
     // Put a query in and press ENTER to search.
     ownerQueryInput.sendKeys(ownerName);
@@ -551,8 +553,8 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
    *
    * @param id The ID of a Refine Search control, excluding its prefix.
    */
-  protected WebElement getRefineControl(String id) {
-    return driver.findElement(By.id("RefineSearchPanel-" + id));
+  protected SelenideElement getRefineControl(String id) {
+    return $(By.id("RefineSearchPanel-" + id)).should(exist);
   }
 
   /**

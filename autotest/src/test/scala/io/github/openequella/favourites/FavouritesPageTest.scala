@@ -69,10 +69,10 @@ class FavouritesPageTest extends AbstractCleanupAutoTest {
     logon("TLE_ADMINISTRATOR", testConfig.getAdminPassword)
 
     val favouritesPage = new FavouritesPage(context).load()
-    assertTrue(favouritesPage.isSearchResultListEmpty)
+    favouritesPage.verifyNoResults()
 
-    favouritesPage.selectFavouritesSearchesType();
-    assertTrue(favouritesPage.isSearchResultListEmpty)
+    favouritesPage.selectFavouritesSearchesType()
+    favouritesPage.verifyNoResults()
   }
 
   @Test(description = "Verify switching between favourite types")

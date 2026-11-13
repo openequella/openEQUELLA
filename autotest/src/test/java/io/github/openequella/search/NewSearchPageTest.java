@@ -139,7 +139,7 @@ public class NewSearchPageTest extends AbstractIntegrationTest {
     searchPage.waitForSearchCompleted(9);
     searchPage.export();
     // Show a Tick icon to indicate an export is done.
-    assertTrue(searchPage.getExportDoneButton().isDisplayed());
+    searchPage.verifyExportCompleted();
 
     searchPage.selectCollection("hardware");
     searchPage.waitForSearchCompleted(16);
