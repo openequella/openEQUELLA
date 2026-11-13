@@ -5,7 +5,7 @@ version := "1.0"
 
 val CirceVersion  = "0.14.12"
 val Http4sVersion = "0.23.38"
-val jsoupVersion  = "1.23.2"
+val jsoupVersion  = "1.24.1"
 
 scalaVersion := "2.13.18"
 
