@@ -19,6 +19,7 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.DynaCollectionApiMutationsTestHelper._
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
   DynaCollectionEditView,
@@ -35,6 +36,7 @@ import io.github.openequella.graphql.test.TestHelper.loginToRestInstitution
 import io.github.openequella.graphql.test.behaviours.{
   BaseEntityMutationBehaviours,
   CloneBehaviourConfig,
+  CreateBehaviourConfig,
   DeleteBehaviourConfig,
   EditBehaviourConfig,
   ImportBehaviourConfig
@@ -86,6 +88,19 @@ class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
     assertChanged = saved => getEntityName(saved.details).value shouldBe RenamedDynaCollection
   )
 
+  private val createConfig = CreateBehaviourConfig[DynaCollectionEditView](
+    entityName = "dynamic collection",
+    startCreateFn = DynaCollectionApi.startCreate()(_),
+    buildDetailsFn = buildNewDynaCollectionDetails(_),
+    addFn = DynaCollectionApi.add(_)(_),
+    addAndLockFn = DynaCollectionApi.addAndLock(_)(_),
+    cancelEditForcedFn = DynaCollectionApi.cancelEditForced(_)(_),
+    deleteFn = DynaCollectionApi.delete(_)(_),
+    expectedName = "Test Dynamic Collection",
+    nameByIdFn = (id, c) => getDynaCollectionName(DynaCollectionApi.getById(id)(c).value),
+    isLockedFn = (id, c) => isDynaCollectionLockedForEditing(id)(c)
+  )
+
   describe("startEdit") {
     startEditBehaviour(editConfig)
   }
@@ -96,6 +111,14 @@ class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
 
   describe("stopEdit/stopEditAndUnlock") {
     stopEditBehaviour(editConfig)
+  }
+
+  describe("startCreate") {
+    startCreateBehaviour(createConfig)
+  }
+
+  describe("add") {
+    addBehaviour(createConfig)
   }
 
   describe("importDynaCollection") {

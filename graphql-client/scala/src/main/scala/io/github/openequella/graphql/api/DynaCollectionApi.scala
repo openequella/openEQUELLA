@@ -28,7 +28,8 @@ import io.github.openequella.graphql.api.views.conversions.{
 import io.github.openequella.graphql.api.views.{
   BaseEntityReferenceView,
   DynaCollectionEditView,
-  DynaCollectionView
+  DynaCollectionView,
+  EntitySkeletonView
 }
 import io.github.openequella.graphql.client.{
   DynaCollectionMutations,
@@ -179,6 +180,24 @@ object DynaCollectionApi
       }
     )
 
+  /** Start creating a new dynamic collection.
+    *
+    * Returns a skeleton with the owner and a fresh staging area; populate it and pass it to [[add]]
+    * or [[addAndLock]] to persist the new dynamic collection.
+    *
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or an EntitySkeletonView representing the skeleton for the new
+    *   dynamic collection.
+    */
+  def startCreate()(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], EntitySkeletonView] =
+    mutate(DynaCollectionMutations.startCreate {
+      EntitySkeletonView.selector
+    })
+
   /** Cancel editing a dynamic collection, discarding any changes and unlocking it.
     *
     * @param id
@@ -219,6 +238,56 @@ object DynaCollectionApi
       cfg: ClientConfiguration
   ): Either[List[ApiError], Unit] =
     flatMutate(DynaCollectionMutations.cancelEdit(id, Some(force)))
+
+  /** Add a new dynamic collection.
+    *
+    * Typically called after a [[startCreate]] operation, with the details for the new dynamic
+    * collection populated. The dynamic collection is not locked after creation — use [[addAndLock]]
+    * to keep it locked.
+    *
+    * @param details
+    *   The dynamic collection details to add, using the same view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a BaseEntityReferenceView for the newly created dynamic
+    *   collection.
+    * @see
+    *   [[addAndLock]] to keep the dynamic collection locked after creation.
+    */
+  def add(details: DynaCollectionEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    addDynaCollection(details, lockAfterwards = false)
+
+  /** Add a new dynamic collection, keeping it locked for further editing.
+    *
+    * Like [[add]] but keeps the dynamic collection locked after creation, allowing the caller to
+    * continue editing without a separate lock acquisition step.
+    *
+    * @param details
+    *   The dynamic collection details to add, using the same view type returned by `startEdit`.
+    * @param cfg
+    *   The client configuration.
+    * @return
+    *   Either a list of ApiError or a BaseEntityReferenceView for the newly created dynamic
+    *   collection.
+    * @see
+    *   [[add]] to create without keeping it locked.
+    */
+  def addAndLock(details: DynaCollectionEditView)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    addDynaCollection(details, lockAfterwards = true)
+
+  private def addDynaCollection(details: DynaCollectionEditView, lockAfterwards: Boolean)(implicit
+      cfg: ClientConfiguration
+  ): Either[List[ApiError], BaseEntityReferenceView] =
+    withConvertedInput(details, DynaCollectionConversions.toInput) { input =>
+      flatMutate(DynaCollectionMutations.add(input, lockAfterwards) {
+        BaseEntityReferenceView.selector
+      })
+    }
 
   /** Stop editing a dynamic collection, saving changes and keeping it locked.
     *
