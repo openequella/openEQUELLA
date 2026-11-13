@@ -5,6 +5,7 @@ import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
+import static io.github.openequella.Locators.byAriaLabel;
 
 import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.PageContext;
@@ -48,6 +49,11 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
   private static final String itemButtonXpath = itemByTitleXpath + "//button[@aria-label='%s']";
 
   private static final By dialogBy = By.xpath("//div[@role='dialog']");
+
+  /** The button which opens the dialog for saving the current search to favourites. */
+  public static final By ADD_SEARCH_TO_FAVOURITES_BUTTON = byAriaLabel("Add search to favourites");
+
+  private static final String SAVE_SEARCH_CONFIRMATION = "Search added to favourites";
 
   public AbstractSearchPage(PageContext context) {
     super(context);
@@ -399,20 +405,21 @@ public abstract class AbstractSearchPage<T extends PageObject> extends AbstractP
   }
 
   /**
-   * Save a search to Favourite.
+   * Save a search to Favourite, returning once the save is confirmed so that a caller can safely
+   * navigate away.
    *
    * @param name Name of the favourite search
    */
   public void addToFavouriteSearch(String name) {
-    WebElement favouriteButton =
-        driver.findElement(By.xpath("//button[@aria-label='Add search to favourites']"));
+    SelenideElement favouriteButton = $(ADD_SEARCH_TO_FAVOURITES_BUTTON);
     favouriteButton.click();
 
-    WebElement favouriteDialog = driver.findElement(dialogBy);
-    WebElement nameInput = favouriteDialog.findElement(By.tagName("input"));
+    SelenideElement favouriteDialog = $(dialogBy);
+    SelenideElement nameInput = favouriteDialog.$(By.tagName("input"));
     nameInput.sendKeys(name);
 
     confirmDialog();
+    verifySnackbarMessage(SAVE_SEARCH_CONFIRMATION);
   }
 
   /**
