@@ -62,11 +62,8 @@ public class DynaCollectionBeanSerializer
 
   @Override
   protected DynaCollectionEditor createExistingEditor(
-      DynaCollection entity,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      DynaCollection entity, @Nullable String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

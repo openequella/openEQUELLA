@@ -292,8 +292,7 @@ public abstract class AbstractBaseEntityResource<
     validate(uuid, bean, false);
     BE entity =
         getSerializer()
-            .deserializeEdit(
-                uuid, bean, stagingUuid, null, false, RestImportExportHelper.isImport(uriInfo));
+            .deserializeEdit(uuid, bean, stagingUuid, RestImportExportHelper.isImport(uriInfo));
     if (entity == null) {
       throw entityNotFound(uuid);
     }

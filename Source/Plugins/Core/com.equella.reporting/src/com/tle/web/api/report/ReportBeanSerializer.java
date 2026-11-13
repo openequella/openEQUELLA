@@ -52,8 +52,8 @@ public class ReportBeanSerializer
 
   @Override
   protected ReportEditor createExistingEditor(
-      Report entity, String stagingUuid, String lockId, boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      Report entity, String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

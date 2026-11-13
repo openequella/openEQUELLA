@@ -41,10 +41,9 @@ public class CourseEditorImpl extends AbstractBaseEntityEditor<CourseInfo, Cours
   public CourseEditorImpl(
       @Assisted CourseInfo course,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(course, stagingUuid, lockId, editing, importing);
+    super(course, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -52,7 +51,7 @@ public class CourseEditorImpl extends AbstractBaseEntityEditor<CourseInfo, Cours
       @Assisted CourseInfo course,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(course, stagingUuid, null, false, importing);
+    this(course, stagingUuid, false, importing);
   }
 
   @Override
@@ -93,7 +92,6 @@ public class CourseEditorImpl extends AbstractBaseEntityEditor<CourseInfo, Cours
     CourseEditorImpl createExistingEditor(
         @Assisted CourseInfo course,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 
