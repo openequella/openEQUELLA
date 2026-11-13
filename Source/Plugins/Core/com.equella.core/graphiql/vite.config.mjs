@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import react from "@vitejs/plugin-react";
-import {defineConfig} from "vite";
+import { defineConfig } from "vite";
 import $monacoEditorPlugin from "vite-plugin-monaco-editor";
 
 const monacoEditorPlugin = $monacoEditorPlugin.default ?? $monacoEditorPlugin;
@@ -29,6 +29,20 @@ export default defineConfig(({ mode }) => ({
       mode === "development"
         ? "../target/scala-2.13/classes/graphql-ui"
         : "dist",
+    // Sized just above monaco-editor (~2.8MB), the largest chunk. GraphiQL is
+    // a developer tool page and ships Monaco whole, so warning about it is
+    // noise - but anything bigger still gets flagged.
+    chunkSizeWarningLimit: 3000,
+    rolldownOptions: {
+      // Since rolldown 1.2.9 every module-level directive other than
+      // "use strict" is reported, because a directive only applies to the top
+      // of its own file and is lost once modules are concatenated into a
+      // chunk. graphiql depends on react-compiler-runtime, which starts with
+      // React Compiler's "use no memo". That directive only matters when the
+      // compiler runs over source, which our build does not do, so dropping it
+      // is harmless.
+      checks: { moduleLevelDirective: false },
+    },
   },
   plugins: [
     react(),
