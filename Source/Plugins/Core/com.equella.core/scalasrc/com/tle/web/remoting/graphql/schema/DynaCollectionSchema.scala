@@ -27,7 +27,8 @@ import com.tle.web.remoting.graphql.provider.DynaCollectionProvider
 import com.tle.web.remoting.graphql.schema.types.{
   BaseEntityReference,
   DynaCollection,
-  EditableEntity
+  EditableEntity,
+  EditableEntitySkeleton
 }
 
 import javax.inject.{Inject, Singleton}
@@ -56,7 +57,9 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
   private val mutations = Mutations(
     dynaCollection = DynaCollectionMutationOps(
       startEdit = args => dynaCollectionProvider.startEdit(args.id),
+      startCreate = () => dynaCollectionProvider.startCreate(),
       cancelEdit = args => dynaCollectionProvider.cancelEdit(args.id, args.force.getOrElse(false)),
+      add = args => dynaCollectionProvider.add(args.details, args.lockAfterwards),
       stopEdit = args => dynaCollectionProvider.stopEdit(args.details, args.unlock),
       delete = args => dynaCollectionProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneDynaCollection = args => dynaCollectionProvider.clone(args.id),
@@ -121,10 +124,20 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
       )
       startEdit: DynaCollectionStartEditArgs => ResultWithErrors[EditableEntity[DynaCollection]],
       @GQLDescription(
+        "Start creating a new dynamic collection. Typically followed by an add operation with " +
+          "details for the new dynamic collection."
+      )
+      startCreate: () => EditableEntitySkeleton,
+      @GQLDescription(
         "Cancel editing a dynamic collection - discarding any changes made and unlocking the " +
           "dynamic collection."
       )
       cancelEdit: DynaCollectionCancelEditArgs => ResultWithErrors[Unit],
+      @GQLDescription(
+        "Add a new dynamic collection - typically after a startCreate operation, with details " +
+          "for the new dynamic collection."
+      )
+      add: DynaCollectionAddArgs => ResultWithErrors[BaseEntityReference],
       @GQLDescription(
         "Stop editing a dynamic collection - saving changes and optionally unlocking."
       )
@@ -159,6 +172,15 @@ class DynaCollectionSchema @Inject() (dynaCollectionProvider: DynaCollectionProv
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."
       )
       force: Option[Boolean] = None
+  )
+
+  case class DynaCollectionAddArgs(
+      @GQLDescription("Details of the dynamic collection to add")
+      details: EditableEntity[DynaCollection],
+      @GQLDescription(
+        "Whether the newly added dynamic collection should be locked for editing after creation"
+      )
+      lockAfterwards: Boolean
   )
 
   case class DynaCollectionStopEditArgs(
