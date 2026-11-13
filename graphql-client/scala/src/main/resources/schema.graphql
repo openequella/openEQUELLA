@@ -797,8 +797,12 @@ type DynaCollection {
 type DynaCollectionMutations {
   "Start editing an existing dynamic collection - locking it and creating a staging area. Expected that it will be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no dynamic collection has that ID, or LOCKED if it is being edited in another session."
   startEdit("ID of the dynamic collection to edit" id: Long!): EditableEntityDynaCollection
+  "Start creating a new dynamic collection. Typically followed by an add operation with details for the new dynamic collection."
+  startCreate: EditableEntitySkeleton!
   "Cancel editing a dynamic collection - discarding any changes made and unlocking the dynamic collection."
   cancelEdit("ID of the dynamic collection to cancel editing" id: Long!, "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided." force: Boolean): Unit
+  "Add a new dynamic collection - typically after a startCreate operation, with details for the new dynamic collection."
+  add("Details of the dynamic collection to add" details: EditableEntityDynaCollectionInput!, "Whether the newly added dynamic collection should be locked for editing after creation" lockAfterwards: Boolean!): BaseEntityReference
   "Stop editing a dynamic collection - saving changes and optionally unlocking."
   stopEdit("Details of the dynamic collection to save" details: EditableEntityDynaCollectionInput!, "Whether to unlock the dynamic collection after saving, if false, keeps it locked for continued editing" unlock: Boolean!): DynaCollection
   "Delete a dynamic collection - with consideration to references controllable by args. Returns NOT_FOUND if no dynamic collection has that ID, or IN_USE if it is referenced and references are checked."
