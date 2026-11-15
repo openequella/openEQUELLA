@@ -147,10 +147,10 @@ class WorkflowApiMutationsTest extends GraphQLApiSpec with BaseEntityMutationBeh
       DeleteBehaviourConfig(
         entityName = "workflow",
         withEntityToDelete = withClonedWorkflow,
-        referencedEntityIdFn = () => aReferencedWorkflowId,
         getByIdFn = WorkflowApi.getById(_)(_),
         deleteFn = WorkflowApi.delete(_)(_),
-        deleteWithReferenceCheckFn = WorkflowApi.deleteWithReferenceCheck(_)(_)
+        deleteWithReferenceCheckFn = WorkflowApi.deleteWithReferenceCheck(_)(_),
+        referencedEntityIdFn = Some(() => aReferencedWorkflowId)
       )
     )
   }

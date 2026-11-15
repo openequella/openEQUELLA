@@ -142,7 +142,6 @@ class DynaCollectionApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
       DeleteBehaviourConfig(
         entityName = "dynamic collection",
         withEntityToDelete = withClonedDynaCollection,
-        referencedEntityIdFn = () => None,
         getByIdFn = DynaCollectionApi.getById(_)(_),
         deleteFn = DynaCollectionApi.delete(_)(_),
         deleteWithReferenceCheckFn = DynaCollectionApi.deleteWithReferenceCheck(_)(_)

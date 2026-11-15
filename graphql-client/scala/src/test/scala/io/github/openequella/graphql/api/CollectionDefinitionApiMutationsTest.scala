@@ -213,7 +213,6 @@ class CollectionDefinitionApiMutationsTest
       DeleteBehaviourConfig(
         entityName = "collection",
         withEntityToDelete = withTestCollection(name = "Collection to Delete"),
-        referencedEntityIdFn = () => None,
         getByIdFn = CollectionDefinitionApi.getById(_)(_),
         deleteFn = CollectionDefinitionApi.delete(_)(_),
         deleteWithReferenceCheckFn = CollectionDefinitionApi.deleteWithReferenceCheck(_)(_)

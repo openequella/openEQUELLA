@@ -36,9 +36,6 @@ import io.github.openequella.graphql.test.TestHelper.{
   * @param withEntityToDelete
   *   Loan function which provides an entity the test may delete, and cleans it up afterwards if the
   *   test has not. The caller's implicit [[ClientConfiguration]] is captured at the call site.
-  * @param referencedEntityIdFn
-  *   Returns the ID of an entity which another entity references, or None if the institution has
-  *   none, in which case the reference check test is cancelled.
   * @param getByIdFn
   *   Lookup by ID, taking the ID and the session to run it against, used to check whether the
   *   entity still exists.
@@ -47,14 +44,19 @@ import io.github.openequella.graphql.test.TestHelper.{
   *   Called both as the authenticated user and, for the access check, as an unauthenticated one.
   * @param deleteWithReferenceCheckFn
   *   Delete function with the reference check, taking the ID and the session to run it against.
+  * @param referencedEntityIdFn
+  *   For entity types that can be referenced by other entities, returns the ID of an entity known
+  *   to be referenced in the test institution. The reference check test fails if this returns None.
+  *   Leave it as None for entity types that cannot be referenced, in which case the test is not
+  *   registered.
   */
 case class DeleteBehaviourConfig(
     entityName: String,
     withEntityToDelete: (BaseEntityReferenceView => Unit) => Unit,
-    referencedEntityIdFn: () => Option[Long],
     getByIdFn: (Long, ClientConfiguration) => Either[List[ApiError], _],
     deleteFn: (Long, ClientConfiguration) => Either[List[ApiError], Unit],
-    deleteWithReferenceCheckFn: (Long, ClientConfiguration) => Either[List[ApiError], Unit]
+    deleteWithReferenceCheckFn: (Long, ClientConfiguration) => Either[List[ApiError], Unit],
+    referencedEntityIdFn: Option[() => Option[Long]] = None
 )
 
 /** ScalaTest shared behaviour mixin for entity delete tests.
@@ -65,7 +67,7 @@ case class DeleteBehaviourConfig(
 trait DeleteTestBehaviours {
   self: GraphQLApiSpec =>
 
-  /** Registers five `it` blocks covering the standard delete scenarios.
+  /** Registers the `it` blocks covering the standard delete scenarios.
     *
     * @param config
     *   Entity-specific configuration for the delete tests.
@@ -97,20 +99,22 @@ trait DeleteTestBehaviours {
       deletesUsing(config.deleteWithReferenceCheckFn)
     }
 
-    it(s"refuses to delete a referenced ${config.entityName} when references are checked") {
-      Given(s"a ${config.entityName} which another entity references")
-      val referencedId = config.referencedEntityIdFn()
-      assume(referencedId.isDefined, s"Test requires a referenced ${config.entityName}")
-      val entityId = referencedId.value
+    config.referencedEntityIdFn.foreach { referencedIdFn =>
+      it(s"refuses to delete a referenced ${config.entityName} when references are checked") {
+        Given(s"a ${config.entityName} which another entity references")
+        val entityId = referencedIdFn().getOrElse(
+          fail(s"Test institution has no referenced ${config.entityName}")
+        )
 
-      When(s"deleting the ${config.entityName} with references checked")
-      val result = config.deleteWithReferenceCheckFn(entityId, cfg)
+        When(s"deleting the ${config.entityName} with references checked")
+        val result = config.deleteWithReferenceCheckFn(entityId, cfg)
 
-      Then("returns an InUseError indicating references exist")
-      checkApiError(result) shouldBe a[InUseError]
+        Then("returns an InUseError indicating references exist")
+        checkApiError(result) shouldBe a[InUseError]
 
-      And(s"the ${config.entityName} still exists")
-      config.getByIdFn(entityId, cfg).isRight shouldBe true
+        And(s"the ${config.entityName} still exists")
+        config.getByIdFn(entityId, cfg).isRight shouldBe true
+      }
     }
 
     it(s"returns a NotFoundError for an invalid ${config.entityName} ID") {
