@@ -22,10 +22,8 @@ var WorkflowBulkOpDnd = {
 		$("#uploaded").append(
 				" <span id='" + itemhtmlid + "'><a target='_blank' href='" + fileUrl + "'>" + file.name + "</a> "
 						+ WorkflowBulkOpDnd.getDeleteButton(linkid) + "</span>");
-		$("#" + linkid).click(function(e)
-		{
-			removeCb(function()
-			{
+		$("#" + linkid).on("click", () => {
+			removeCb(() => {
 				$('#' + itemhtmlid).remove();
 				WorkflowBulkOpDnd.uploads--;
 			}, file.name);
@@ -37,8 +35,8 @@ var WorkflowBulkOpDnd = {
 		{
 			if ($messageField.length > 0)
 			{
-				var text = $.trim($messageField.val());
-				if ( text === '' )
+				const text = String($messageField.val() ?? "").trim();
+				if (text === '')
 				{
 					alert(alertText);
 					return false;

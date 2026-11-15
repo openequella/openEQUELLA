@@ -40,12 +40,12 @@ function finish(noResponseStatus)
 	$("a.droparrow").toggleClass("wait-hide");
 	$("table.services-table").parent().toggleClass("wait-hide");
 	setupAccordian();
-	$("a.droparrow").click();
+	$("a.droparrow").trigger("click");
 }
 
 function setupAccordian()
 {
-	$("a.droparrow").click(function(e)
+	$("a.droparrow").on("click", function(e)
 	{
 		$(this).toggleClass("down");
 		// a -> td -> tr -> next tr

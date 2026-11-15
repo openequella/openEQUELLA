@@ -46,12 +46,11 @@
             				});
             			};
             	};
-			$(options.addButton).click(function()
-			{
+			$(options.addButton).on("click", () => {
 				options.addAjax(add(false), false);
 			});
-			$(options.addTopButton).click(function()
-			{
+
+			$(options.addTopButton).on("click", () => {
 				options.addAjax(add(true), true);
 			});
 

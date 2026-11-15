@@ -2,8 +2,8 @@
 function setupFileDrop(filedrag, options)
 {
     var $file = $('#'+filedrag.id+"_file");
-    $(filedrag).bind('click', function(e) {
-        $file.click();
+    $(filedrag).on('click', () => {
+        $file.trigger('click');
     });
 
     var FileDragHover = function(e) {
@@ -34,5 +34,5 @@ function setupFileDrop(filedrag, options)
     filedrag.addEventListener("dragover", FileDragHover, false);
     filedrag.addEventListener("dragleave", FileDragHover, false);
     filedrag.addEventListener("drop", FileSelectHandler, false);
-    $file.bind('change', FileSelectHandler);
+    $file.on('change', FileSelectHandler);
 }

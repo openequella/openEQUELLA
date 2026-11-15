@@ -126,8 +126,8 @@ var CourseList = {
     $(document).ready(function () {
       setTimeout(CourseList.resize, 50);
     });
-    $(window).resize(CourseList.resize);
-    $(document).bind("equella_searchresults.courselist", CourseList.resize);
+    $(window).on("resize", CourseList.resize);
+    $(document).on("equella_searchresults.courselist", CourseList.resize);
   },
 
   /**
@@ -139,9 +139,9 @@ var CourseList = {
   prepareDraggableAndBind: function (selector, forItem) {
     var dragHandler = CourseList.prepareDraggable(selector);
     if (forItem) {
-      $(document).bind("equella_searchresults.courselist", dragHandler);
+      $(document).on("equella_searchresults.courselist", dragHandler);
     } else {
-      $(document).bind("equella_showattachments.courselist", dragHandler);
+      $(document).on("equella_showattachments.courselist", dragHandler);
     }
   },
 
@@ -214,7 +214,7 @@ var CourseList = {
         });
     };
     $(courseListWatcher);
-    $(document).bind("equella_courselistupdate.courselist", courseListWatcher);
+    $(document).on("equella_courselistupdate.courselist", courseListWatcher);
   },
 
   updateTargetFolder: function (ajax, folderId, eventArgs, ajaxIds) {

@@ -11,7 +11,7 @@ function parseFragment(markup, keepScripts = true) {
 
 $(function() {
   // FIXME: these are english strings...
-  $(document).ajaxError(function(event, response, settings, exception) {
+  $(document).on("ajaxError", (event, response, settings, exception)=> {
     $("BODY").removeClass("waitcursor");
     if (response) {
       var mimetype = response.getResponseHeader("content-type") || "";
@@ -67,7 +67,7 @@ function postAjaxEvent(action, formData, name, params, callback) {
   var successCallback;
   var errorCallback;
 
-  if ($.isArray(callback)) {
+  if (Array.isArray(callback)) {
     successCallback = callback[0];
     errorCallback = callback[1];
   } else {
@@ -77,7 +77,7 @@ function postAjaxEvent(action, formData, name, params, callback) {
   for (var i = 0; i < params.length; i++) {
     var val = params[i];
 
-    if ($.isArray(val) || $.isPlainObject(val)) {
+    if (Array.isArray(val) || $.isPlainObject(val)) {
       val = JSON.stringify(val);
     }
     // handle dropped files
@@ -430,7 +430,7 @@ function closeAjaxDialog(elemId, closeCall) {
   $dialogParent.empty();
   closeCall();
   if (focusOnClose) {
-    focusOnClose.focus();
+    focusOnClose.trigger("focus");
   }
 }
 

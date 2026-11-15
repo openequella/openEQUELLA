@@ -36,8 +36,8 @@ jQuery.fn.oeqTooltip = function(settings)
 	var y = 0;
 	var mousePos = settings.mousePosition;
 
-	$t.hover(
-		function(e)
+	$t.on(
+		"mouseenter", function(e)
 		{
 			var $this = $(this);
 			if (mousePos)
@@ -54,25 +54,18 @@ jQuery.fn.oeqTooltip = function(settings)
 			pauseTimer = setTimeout(function(){
 				applyCss({top: x, left: y}).fadeIn("fast");
 				}, settings.delay);
-	    },
-	    function()
-	    {
-	    	if (pauseTimer)
-	    	{
-	    		clearTimeout(pauseTimer);
-	    	}
-	    	$tipelement.fadeOut("fast");
-	    }
-	).mousemove(
-		function(e)
-		{
-			if (mousePos)
-			{
-				x = e.pageX;
-				y = e.pageY;
-			}
-		}
-	);
+	    }).on("mouseleave", () => {
+    if (pauseTimer) {
+      clearTimeout(pauseTimer);
+    }
+    $tipelement.fadeOut("fast");
+  })
+    .on("mousemove", (e) => {
+      if (mousePos) {
+        x = e.pageX;
+        y = e.pageY;
+      }
+    });
 
 	function applyCss()
 	{

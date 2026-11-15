@@ -1,33 +1,26 @@
-var AutoSubmit = 
+var AutoSubmit =
 {
-	setupAutoSubmit: function(field, button)
-	{
-		$(field).keypress(function(evt)
-		{
-			if (AutoSubmit.isEnter(evt))
-			{
-				return false;
-			}	
-		});
-		$(field).keydown(function(evt)
-		{
-			if (AutoSubmit.isEnter(evt))
-			{
-				$(button).click();
-				return false;
-			}
-			return true;
-		});
-		$(field).bind("focus", function()
-		{
-			$(button).addClass("autoselect");
-		});
-		$(field).bind("blur", function()
-		{
-			$(button).removeClass("autoselect");
-		});
-	},
-	
+  setupAutoSubmit(field, button) {
+    const $field = $(field);
+    const $button = $(button);
+
+    $field.on({
+      "keydown keypress": (evt) => {
+        if (!AutoSubmit.isEnter(evt)) {
+          return;
+        }
+
+        if (evt.type === "keydown") {
+          $button.trigger("click");
+        }
+
+        return false;
+      },
+      focus: () => $button.addClass("autoselect"),
+      blur: () => $button.removeClass("autoselect"),
+    });
+  },
+
 	isEnter: function(evt)
 	{
 		var key = 0;
@@ -39,7 +32,7 @@ var AutoSubmit =
 		{
 			key = evt.which;
 		}
-			
+
 		if (key == 13)
 		{
 			return true;

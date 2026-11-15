@@ -33,7 +33,7 @@ function cancelPopup($other) {
 		return;
 	}
 	$other.hide();
-	$("body").unbind("click.closepopup");
+	$("body").off("click.closepopup");
 }
 
 function handlerDispatcher($dd, handlers) {

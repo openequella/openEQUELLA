@@ -296,7 +296,7 @@ var Attachments = (function () {
             }
           },
         )
-        .focus();
+        .trigger("focus");
       $modalCancel.on(
         "click.attachments_modal_cancel keydown.attachments_modal_cancel",
         function (e) {
@@ -307,15 +307,15 @@ var Attachments = (function () {
       );
 
       $overlay.on("mousedown.attachments_overlay", function (e) {
-        var $focused = $(":focus");
+        const $focused = $(":focus");
         if (confirm(warningString)) {
           finishWithCallback($ul, $attachDiv, sortingOkCallback);
         }
         e.preventDefault();
         stopProp(e);
-        $focused.focus();
+        $focused.trigger("focus");
       });
-      $attachDiv.focus();
+      $attachDiv.trigger("focus");
       var $tabbables = $attachDiv
         .find(":tabbable")
         .add($modalSave)
@@ -325,8 +325,8 @@ var Attachments = (function () {
       $modalCancel.on("keydown", captureTab);
 
       function captureTab(event) {
-        var $firstTabbable = $tabbables.filter(":first");
-        var $lastTabbable = $tabbables.filter(":last");
+        var $firstTabbable = $tabbables.first();
+        var $lastTabbable = $tabbables.last();
 
         if (event.keyCode !== $.ui.keyCode.TAB) {
           return;
@@ -414,7 +414,7 @@ var Attachments = (function () {
               }
               $toReplace.after($current);
               hideFirstLast($ul);
-              $ul.find("a:first").focus();
+              $ul.find("a").first().trigger("focus");
               stopProp(e);
             }
           },
@@ -433,14 +433,14 @@ var Attachments = (function () {
               }
               $toReplace.before($current);
               hideFirstLast($ul);
-              $ul.find("a:first").focus();
+              $ul.find("a").first().trigger("focus");
               stopProp(e);
             }
           },
         );
 
         hideFirstLast($ul);
-        $ul.find("a:first").focus();
+        $ul.find("a").first().trigger("focus");
       }
 
       // hides first up arrow, last down arrow

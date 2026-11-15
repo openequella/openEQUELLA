@@ -20,7 +20,7 @@
 	</#if>
 
 	var hideNavBar = <#if m.hideNavControls>true<#else>false</#if>;
-	$(window).resize(function() {
+	$(window).on("resize", () => {
 		resizeCols(true, hideNavBar);
 		positionDivider(true, hideNavBar);
 		resizeContent(hideNavBar);
@@ -31,7 +31,7 @@
 		var divider = $('#pv-divider');
 		if( divider.length != 0 ) {
 			positionDivider(false, hideNavBar);
-			divider.click(function() {
+			divider.on("click", () => {
 				$('#pv-content').toggleClass('collapsed');
 				resizeContent(hideNavBar);
 			});

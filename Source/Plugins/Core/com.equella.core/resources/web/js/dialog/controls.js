@@ -49,7 +49,7 @@ function getTexts(multi)
 
 		if (text != null && value != "")
 		{
-			fulltext += $.trim(text);
+			fulltext += String(text).trim();
 		}
 	}
 
@@ -66,18 +66,17 @@ function resetControls(multi)
 	}
 }
 
-function validateControls(multi)
-{
-	var controls = multi.controls;
-	var ncont = controls.length;
-	for ( var i = 0; i < ncont; i++)
-	{
-		var val2 = controls[i].value();
-		if (controls[i].mandatory && $.trim(controls[i].value()) == "")
-		{
-			return false;
-		}
-	}
+function validateControls(multi) {
+  const controls = multi.controls;
 
-	return true;
+  for (let i = 0; i < controls.length; i++) {
+    const control = controls[i];
+    const value = control.value();
+
+    if (control.mandatory && String(value ?? "").trim() === "") {
+      return false;
+    }
+  }
+
+  return true;
 }
