@@ -78,7 +78,8 @@ public class ButtonRenderer extends AbstractInputRenderer implements JSDisableab
           event,
           Js.handler(
               Js.statement(
-                  JQuerySelector.methodCallExpression(Type.ID, getResetId(), Js.function("click"))),
+                  JQuerySelector.methodCallExpression(
+                      Type.ID, getResetId(), Js.function("trigger"), "click")),
               handler.getStatements()));
       return;
     }

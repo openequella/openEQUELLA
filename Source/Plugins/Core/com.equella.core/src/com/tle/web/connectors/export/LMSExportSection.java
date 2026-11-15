@@ -419,13 +419,15 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     JSExpression boundKeyup =
         Js.methodCall(
             Jq.$(filterBox),
-            Js.function("keyup"),
+            Js.function("on"),
+            "keyup",
             Js.function(Js.call_s(FUNCTION_FILTER_COURSES, Jq.$(folderTree), Jq.$(filterBox))));
     ScriptVariable event = Js.var("event");
     JSExpression boundKeydownAndKeyup =
         Js.methodCall(
             boundKeyup,
-            Js.function("keydown"),
+            Js.function("on"),
+            "keydown",
             Js.function(Js.call_s(FUNCTION_SWALLOW_ENTER, event), event));
     filterBox.addReadyStatements(Js.statement(boundKeydownAndKeyup));
     filterBox.addTagProcessor(new JQueryTextFieldHint(LABEL_FILTER_COURSES, filterBox));
@@ -433,7 +435,8 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     JSExpression boundClick =
         Js.methodCall(
             Jq.$(selectAllAttachments),
-            Js.function("click"),
+            Js.function("on"),
+            "click",
             Js.function(Js.call_s(FUNCTION_SELECT_ALL_ATTACHMENTS, Jq.$(selectAllAttachments))));
     selectAllAttachments.addReadyStatements(Js.statement(boundClick));
 

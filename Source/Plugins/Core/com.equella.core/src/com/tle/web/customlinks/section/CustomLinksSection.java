@@ -250,7 +250,7 @@ public class CustomLinksSection extends OneColumnLayout<CustomLinksModel> {
     componentFactory.registerComponent(id, "selector", tree, selector);
 
     displayNameField.addReadyStatements(
-        new JQueryStatement(displayNameField, new FunctionCallExpression("focus")));
+        new JQueryStatement(displayNameField, new FunctionCallExpression("trigger", "focus")));
 
     TagState tag = new TagState();
     tag.addReadyStatements(

@@ -122,7 +122,8 @@ public class FileRenderer extends AbstractInputRenderer implements JSDisableable
           Js.statement(
               Js.methodCall(
                   Jq.$(header.getFormExpression()),
-                  Js.function("submit"),
+                  Js.function("on"),
+                  "submit",
                   Js.function(setupCall))));
     }
   }
