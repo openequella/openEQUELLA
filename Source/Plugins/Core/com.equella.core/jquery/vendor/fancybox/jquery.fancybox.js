@@ -174,7 +174,7 @@
         return;
       }
 
-      title = $.isFunction(currentOpts.titleFormat)
+      title = (typeof currentOpts.titleFormat === "function")
         ? currentOpts.titleFormat(
             title,
             currentArray,
@@ -348,7 +348,7 @@
         ).appendTo(inner);
       }
 
-      if ($.isFunction(currentOpts.onComplete)) {
+      if ((typeof currentOpts.onComplete === "function")) {
         currentOpts.onComplete(currentArray, currentIndex, currentOpts);
       }
 
@@ -432,7 +432,7 @@
     fancybox_show = function() {
       loading.hide();
 
-      if (wrap.is(":visible") && $.isFunction(currentOpts.onCleanup)) {
+      if (wrap.is(":visible") && (typeof currentOpts.onCleanup === "function")) {
         if (
           currentOpts.onCleanup(currentArray, currentIndex, currentOpts) ===
           false
@@ -633,8 +633,8 @@
       title = obj.title || $(obj).title || selectedOpts.title || "";
 
       if (obj.nodeName && !selectedOpts.orig) {
-        selectedOpts.orig = $(obj).children("img:first").length
-          ? $(obj).children("img:first")
+        selectedOpts.orig = $(obj).children("img").first().length
+          ? $(obj).children("img").first()
           : $(obj);
       }
 
@@ -702,7 +702,7 @@
         selectedOpts.showCloseButton = false;
       }
 
-      if ($.isFunction(selectedOpts.onStart)) {
+      if ((typeof selectedOpts.onStart === "function")) {
         if (
           selectedOpts.onStart(selectedArray, selectedIndex, selectedOpts) ===
           false
@@ -877,15 +877,15 @@
         ))
       );
 
-      close.click($.fancybox.close);
-      loading.click($.fancybox.cancel);
+      close.on("click", $.fancybox.close);
+      loading.on("click", $.fancybox.cancel);
 
-      nav_left.click(function(e) {
+      nav_left.on("click", function(e) {
         e.preventDefault();
         $.fancybox.prev();
       });
 
-      nav_right.click(function(e) {
+      nav_right.on("click", function(e) {
         e.preventDefault();
         $.fancybox.next();
       });
@@ -934,7 +934,7 @@
 
         var $this = $(this);
         //debug('calling fb on ' + serialise($this));
-        $this.blur();
+        $this.trigger("blur");
 
         selectedArray = [];
         selectedIndex = 0;
@@ -994,7 +994,7 @@
     selectedArray = [];
     selectedIndex = opts.index || 0;
 
-    if ($.isArray(obj)) {
+    if (Array.isArray(obj)) {
       for (var i = 0, j = obj.length; i < j; i++) {
         if (typeof obj[i] == "object") {
           $(obj[i]).data("fancybox", $.extend({}, opts, obj[i]));
@@ -1080,7 +1080,7 @@
 
     fancybox_abort();
 
-    if (selectedOpts && $.isFunction(selectedOpts.onCancel)) {
+    if (selectedOpts && (typeof selectedOpts.onCancel === "function")) {
       selectedOpts.onCancel(selectedArray, selectedIndex, selectedOpts);
     }
 
@@ -1098,7 +1098,7 @@
 
     busy = true;
 
-    if (currentOpts && $.isFunction(currentOpts.onCleanup)) {
+    if (currentOpts && (typeof currentOpts.onCleanup === "function")) {
       if (
         currentOpts.onCleanup(currentArray, currentIndex, currentOpts) === false
       ) {
@@ -1142,7 +1142,7 @@
       currentIndex = selectedIndex = 0;
       currentOpts = selectedOpts = {};
 
-      if ($.isFunction(onClose)) {
+      if (typeof onClose === "function") {
         onClose(oldArray, oldIndex, oldOpts);
       }
     }

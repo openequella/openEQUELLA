@@ -1,6 +1,6 @@
 /*
  * Treeview 1.4 - jQuery plugin to hide and show branches of a tree
- * 
+ *
  * http://bassistance.de/jquery-plugins/jquery-plugin-treeview/
  * http://docs.jquery.com/Plugins/Treeview
  *
@@ -28,9 +28,10 @@
 		},
 		hoverClass: function(className) {
 			className = className || "hover";
-			return this.hover(function() {
+			return this.on("mouseenter", function() {
 				$(this).addClass(className);
-			}, function() {
+			}).on("mouseleave",
+			function() {
 				$(this).removeClass(className);
 			});
 		},
@@ -49,7 +50,7 @@
 			} else {
 				this.hide();
 				if (callback)
-					this.each(callback);				
+					this.each(callback);
 			}
 		},
 		prepareBranches: function(settings) {
@@ -63,11 +64,11 @@
 			return this.filter(":has(>ul)");
 		},
 		applyClasses: function(settings, toggler) {
-			this.filter(":has(>ul):not(:has(>a))").find(">span").click(function(event) {
+			this.filter(":has(>ul):not(:has(>a))").find(">span").on("click", function(event) {
 				if ( this == event.target )
 					toggler.apply($(this).next());
 			}).add( $("a", this) ).hoverClass();
-			
+
 			if (!settings.prerendered) {
 				// FIX BY TLE: The generic jquery selector :hidden proved ineffective in this
 				// context. Worked on first load but not after any nodes added or removed from tree.
@@ -76,12 +77,12 @@
 				this.children("ul").filter(function() {return $(this).css('display') == 'none';}).parent()
 						.addClass(CLASSES.expandable)
 						.replaceClass(CLASSES.last, CLASSES.lastExpandable);
-						
+
 				// handle open ones - note that the original selector was unreliable: this.not(":has(>ul:hidden)")
 				this.children("ul").filter(function() {return $(this).css('display') != 'none';}).parent()
 						.addClass(CLASSES.collapsable)
 						.replaceClass(CLASSES.last, CLASSES.lastCollapsable);
-						
+
 	            // create hitarea
 				this.prepend("<a href=\"javascript:void(0);\" onclick=\"return false;\" class=\"" + CLASSES.hitarea + "\"/>").find("a." + CLASSES.hitarea).each(function() {
 					var classes = "";
@@ -91,26 +92,26 @@
 					$(this).addClass( classes );
 				});
 			}
-			
+
 			// apply event to hitarea
-			this.find("a." + CLASSES.hitarea).click( toggler );
+			this.find("a." + CLASSES.hitarea).on("click", toggler);
 		},
 		treeview: function(settings) {
 			settings = $.extend({
 				cookieId: "treeview"
 			}, settings);
-			
+
 			if (settings.add) {
 				return this.trigger("add", [settings.add]);
 			}
-			
+
 			if ( settings.toggle ) {
 				var callback = settings.toggle;
 				settings.toggle = function() {
 					return callback.apply($(this).parent()[0], arguments);
 				};
 			}
-		
+
 			function attachKeyHandlers()
 			{
 				$('span a.add, a.viewterm').on("keyup", function(event)
@@ -118,20 +119,20 @@
 					var hitarea = $(this).parent().siblings()[0];
 					if(hitarea != undefined)
 					{
-						if(event.which == "107" && hitarea.classList.contains("expandable-hitarea")) 
+						if(event.which == "107" && hitarea.classList.contains("expandable-hitarea"))
 						{
 							hitarea.click();
 						}
-						else if(event.which == "109" && hitarea.classList.contains("collapsable-hitarea")) 
+						else if(event.which == "109" && hitarea.classList.contains("collapsable-hitarea"))
 						{
 							hitarea.click();
 						}
 					}
 				});
 			}
-			
+
 			attachKeyHandlers();
-			
+
 			// factory for treecontroller
 			function treeController(tree, control) {
 				// factory for click handlers
@@ -147,13 +148,13 @@
 					};
 				}
 				// click on first element to collapse tree
-				$("a:eq(0)", control).click( handler(CLASSES.collapsable) );
+				$("a", control).eq(0).on("click", handler(CLASSES.collapsable));
 				// click on second to expand tree
-				$("a:eq(1)", control).click( handler(CLASSES.expandable) );
+				$("a", control).eq(1).on("click", handler(CLASSES.expandable));
 				// click on third to toggle tree
-				$("a:eq(2)", control).click( handler() ); 
+				$("a", control).eq(2).on("click", handler());
 			}
-		
+
 			// handle toggle event
 			function toggler() {
 				$(this)
@@ -187,7 +188,7 @@
 					attachKeyHandlers();
 				}, 250);
 			}
-			
+
 			function serialize() {
 				function binary(arg) {
 					return arg ? 1 : 0;
@@ -198,7 +199,7 @@
 				});
 				$.cookie(settings.cookieId, data.join("") );
 			}
-			
+
 			function deserialize() {
 				var stored = $.cookie(settings.cookieId);
 				if ( stored ) {
@@ -208,13 +209,13 @@
 					});
 				}
 			}
-			
+
 			// add treeview class to activate styles
 			this.addClass("treeview");
-			
+
 			// prepare branches and find all tree items with child lists
 			var branches = this.find("li").prepareBranches(settings);
-			
+
 			switch(settings.persist) {
 			case "cookie":
 				var toggleCallback = settings.toggle;
@@ -233,16 +234,16 @@
 				}
 				break;
 			}
-			
+
 			branches.applyClasses(settings, toggler);
-				
+
 			// if control option is set, create the treecontroller and show it
 			if ( settings.control ) {
 				treeController(this, settings.control);
 				$(settings.control).show();
 			}
-			
-			return this.bind("add", function(event, branches) {
+
+			return this.on("add", function(event, branches) {
 				$(branches).prev()
 					.removeClass(CLASSES.last)
 					.removeClass(CLASSES.lastCollapsable)
@@ -271,10 +272,10 @@
 		last: "last",
 		hitarea: "hitarea"
 	};
-	
+
 	// provide backwards compability
 	$.fn.Treeview = $.fn.treeview;
-	
+
 })(jQuery);
 
 

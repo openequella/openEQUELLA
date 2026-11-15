@@ -117,11 +117,11 @@
 			{
 				return words;
 			}
-			return $.trim([ prefix, words, suffix ].join(" "));
+			return [ prefix, words, suffix ].join(" ").trim();
 		},
 		parse : function(iso8601)
 		{
-			var s = $.trim(iso8601);
+			var s = String(iso8601 == null ? "" : iso8601).trim();
 			s = s.replace(/-/, "/").replace(/-/, "/");
 			s = s.replace(/T/, " ").replace(/Z/, " UTC");
 			s = s.replace(/([\+-]\d\d)\:?(\d\d)/, " $1$2"); // -04:00 -> -0400
@@ -188,7 +188,7 @@
 			element.data("timeago", {
 				datetime : $t.datetime(element)
 			});
-			var text = $.trim(element.text());
+			var text = element.text().trim();
 			if (text.length > 0)
 				element.attr("title", text);
 		}
@@ -207,7 +207,7 @@
 
 	function substitute(stringOrFunction, value)
 	{
-		var string = $.isFunction(stringOrFunction) ? stringOrFunction(value) : stringOrFunction;
+		var string = (typeof stringOrFunction === "function") ? stringOrFunction(value) : stringOrFunction;
 		return string.replace(/%d/i, value);
 	}
 

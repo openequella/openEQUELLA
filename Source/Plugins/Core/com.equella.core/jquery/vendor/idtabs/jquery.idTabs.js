@@ -73,8 +73,8 @@
 
         //Bind idTabs
         var list = $("a[href*='#']", tabs)
-          .unbind(s.event, showId)
-          .bind(s.event, showId);
+          .off(s.event, showId)
+          .on(s.event, showId);
         list.each(function () {
           $("#" + this.href.split("#")[1]).hide();
         });

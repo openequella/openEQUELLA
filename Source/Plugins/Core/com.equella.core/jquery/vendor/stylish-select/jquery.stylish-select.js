@@ -63,7 +63,7 @@ Dual licensed under the MIT and GPL licenses.
 			return $(this).find(':selected').val();
 		},
 		setSSValue: function(value){
-			$(this).val(value).change();
+			$(this).val(value).trigger("change");
 			return this;
 		},
 		//added by Justin Beasley
@@ -75,7 +75,7 @@ Dual licensed under the MIT and GPL licenses.
 			{
 				$next.remove();
 				//unbind all events and redraw
-				$this.unbind('.sSelect');
+				$this.off('.sSelect');
 			}
 			$this.sSelect($this.data('ssOpts'));
 		}
@@ -142,7 +142,7 @@ Dual licensed under the MIT and GPL licenses.
                 $input.children().each(function(i){
                     var option = $(this).html();
                     var key = $(this).val();
-                    var disabled = $(this).attr('disabled');
+                    var disabled = $(this).prop('disabled');
                     //add first letter of each word to array
                     keys.push(option.charAt(0).toLowerCase());
                     if ($(this).prop('selected')){
@@ -175,7 +175,7 @@ Dual licensed under the MIT and GPL licenses.
                         ++itemIndex;
                         var option = $(this).html();
                         var key = $(this).val();
-                        var disabled = $(this).attr('disabled');
+                        var disabled = $(this).prop('disabled');
                         //add first letter of each word to array
                         keys.push(option.charAt(0).toLowerCase());
                         if ($(this).prop('selected')){
@@ -256,10 +256,10 @@ Dual licensed under the MIT and GPL licenses.
             }
 
             function isDisabled() {
-            	return $input.attr('disabled');
+            	return $input.prop('disabled');
             }
 
-            $containerDivText.bind('click.sSelect',function(event){
+            $containerDivText.on('click.sSelect',function(event){
                 event.stopPropagation();
 
                 if( isDisabled() )
@@ -296,7 +296,7 @@ Dual licensed under the MIT and GPL licenses.
                 //scroll list to selected item
                 try
                 {
-                    $newLi.eq(currentIndex).focus();
+                    $newLi.eq(currentIndex).trigger("focus");
                 }
                 catch(ex)
                 {
@@ -304,7 +304,7 @@ Dual licensed under the MIT and GPL licenses.
                 }
             });
 
-            $newLi.bind('click.sSelect',function(e){
+            $newLi.on('click.sSelect',function(e){
                 var $clickedLi = $(e.target);
                 if (!$clickedLi.hasClass('disabled-entry'))
                 {
@@ -323,7 +323,7 @@ Dual licensed under the MIT and GPL licenses.
                 return false;
             });
 
-            $newLi.bind('mouseenter.sSelect',
+            $newLi.on('mouseenter.sSelect',
 				function(e) {
 					var $hoveredLi = $(e.target);
 					if (!$hoveredLi.hasClass('disabled-entry'))
@@ -331,7 +331,7 @@ Dual licensed under the MIT and GPL licenses.
 						$hoveredLi.addClass('newListHover');
 					}
 				}
-			).bind('mouseleave.sSelect',
+			).on('mouseleave.sSelect',
 				function(e) {
 				var $hoveredLi = $(e.target);
 					if (!$hoveredLi.hasClass('disabled-entry'))
@@ -351,7 +351,7 @@ Dual licensed under the MIT and GPL licenses.
                 if ($newUl.is(':visible')){
                 	try
                 	{
-                		$newLi.eq(currentIndex).focus();
+                		$newLi.eq(currentIndex).trigger("focus");
                 	}
                 	catch(ex)
                 	{
@@ -381,13 +381,13 @@ Dual licensed under the MIT and GPL licenses.
 				    $input[0].selectedIndex = currentIndex;
 				}
 
-                $input.change();
+                $input.trigger("change");
                 $containerDivText.text(text);
                 //need to find the element that is focused and change the title attribute here to be read out by screen reader
                 $('div.newListSelected:focus').attr('title', text);
             }
 
-            $input.bind('change.sSelect',function(event){
+            $input.on('change.sSelect',function(event){
                 $targetInput = $(event.target);
                 //stop change function from firing
                 if (prevented == true){
@@ -408,7 +408,7 @@ Dual licensed under the MIT and GPL licenses.
                 	return false;
 
                 //when keys are pressed
-                $(element).unbind('keydown.sSelect').bind('keydown.sSelect',function(e){
+                $(element).off('keydown.sSelect').on('keydown.sSelect',function(e){
                     if( isDisabled() )
                     	return false;
 
@@ -489,22 +489,22 @@ Dual licensed under the MIT and GPL licenses.
                 navigateList(currentIndex);
             }
 
-            $containerDiv.bind('click.sSelect',function(e){
+            $containerDiv.on('click.sSelect',function(e){
                 e.stopPropagation();
                 keyPress(this);
             });
 
-            $containerDiv.bind('focus.sSelect',function(){
+            $containerDiv.on('focus.sSelect',function(){
                 $(this).addClass('newListSelFocus');
                 keyPress(this);
             });
 
-            $containerDiv.bind('blur.sSelect',function(){
+            $containerDiv.on('blur.sSelect',function(){
                 $(this).removeClass('newListSelFocus');
             });
 
             //hide list on blur
-            $(document).bind('click.sSelect',function(){
+            $(document).on('click.sSelect',function(){
                 $containerDiv.removeClass('newListSelFocus');
                 $newUl.hide();
                 $containerDiv.removeClass('showUp');
@@ -512,12 +512,12 @@ Dual licensed under the MIT and GPL licenses.
             });
 
             //add classes on hover
-            $containerDivText.bind('mouseenter.sSelect',
+            $containerDivText.on('mouseenter.sSelect',
 				function(e) {
 					var $hoveredTxt = $(e.target);
 					$hoveredTxt.parent().addClass('newListSelHover');
 				}
-			).bind('mouseleave.sSelect',
+			).on('mouseleave.sSelect',
 				function(e) {
 					var $hoveredTxt = $(e.target);
 					$hoveredTxt.parent().removeClass('newListSelHover');
