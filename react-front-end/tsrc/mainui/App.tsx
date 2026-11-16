@@ -123,22 +123,6 @@ export const AppContext = React.createContext<AppContextProps>({
   refreshUser: () => Promise.resolve(),
 });
 
-/**
- * HOC function to inject what AppContext provides to a component. Typically used with a class component.
- * For functional components, use `use` to access the Context.
- *
- * @param Page A class component
- */
-export const withAppContext =
-  <T,>(
-    Page: React.ComponentType<T & AppContextProps>,
-  ): ((props: T) => React.JSX.Element) =>
-  (props: T) => (
-    <AppContext.Consumer>
-      {(appContextProps) => <Page {...props} {...appContextProps} />}
-    </AppContext.Consumer>
-  );
-
 const App = ({ entryPage }: AppProps): React.JSX.Element => {
   console.debug("START: <App!!>");
 

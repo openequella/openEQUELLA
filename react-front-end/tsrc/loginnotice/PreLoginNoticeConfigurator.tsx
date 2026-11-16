@@ -32,7 +32,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AxiosError, AxiosResponse } from "axios";
 import { DateTime } from "luxon";
 import * as React from "react";
-import { ChangeEvent } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import SettingsListHeading from "../components/SettingsListHeading";
 import {
   clearPreLoginNotice,
@@ -44,224 +44,193 @@ import {
   unMarshallPreLoginNotice,
   uploadPreLoginNoticeImage,
 } from "../modules/LoginNoticeModule";
+import { LoginNoticeConfiguratorProps } from "./LoginNoticeConfigurator";
 
 const RichTextEditor = React.lazy(() => import("../components/RichTextEditor"));
 
-interface PreLoginNoticeConfiguratorProps {
-  handleError: (axiosError: AxiosError) => void;
-  preventNav: (prevNav: boolean) => void;
+const dateInputFormat = "d MMM yyyy - h:mm a";
+
+const emptyNotice = (): PreLoginNotice => ({
+  notice: "",
+  scheduleSettings: ScheduleTypeSelection.ON,
+  startDate: new Date(),
+  endDate: new Date(),
+});
+
+const isChanged = (db: PreLoginNotice, current: PreLoginNotice): boolean =>
+  db.scheduleSettings !== current.scheduleSettings ||
+  db.endDate !== current.endDate ||
+  db.startDate !== current.startDate ||
+  db.notice !== current.notice;
+
+interface ScheduleSettingsProps {
+  /**
+   * The notice being edited.
+   */
+  notice: PreLoginNotice;
+  /**
+   * Handler for changes to the notice's schedule.
+   */
+  onChange: (update: Partial<PreLoginNotice>) => void;
 }
 
-interface PreLoginNoticeConfiguratorState {
-  current: PreLoginNotice;
-  db: PreLoginNotice;
-}
+/**
+ * Controls for when the notice is shown: always, never, or between two dates.
+ */
+const ScheduleSettings = ({
+  notice: { scheduleSettings, startDate, endDate },
+  onChange,
+}: ScheduleSettingsProps) => {
+  // eslint-disable-next-line @eslint-react/purity -- whether the notice has expired is checked as of each render
+  const isNoticeCurrent = endDate.getTime() > new Date().getTime();
 
-class PreLoginNoticeConfigurator extends React.Component<
-  PreLoginNoticeConfiguratorProps,
-  PreLoginNoticeConfiguratorState
-> {
-  constructor(props: PreLoginNoticeConfiguratorProps) {
-    super(props);
-    this.state = {
-      current: {
-        notice: "",
-        scheduleSettings: ScheduleTypeSelection.ON,
-        startDate: new Date(),
-        endDate: new Date(),
-      },
-      db: {
-        notice: "",
-        scheduleSettings: ScheduleTypeSelection.ON,
-        startDate: new Date(),
-        endDate: new Date(),
-      },
-    };
-  }
+  const handleScheduleTypeSelectionChange = (
+    _: React.ChangeEvent<object>,
+    value: string,
+  ) =>
+    onChange({
+      scheduleSettings: ScheduleTypeSelection[value as ScheduleTypeSelection],
+    });
 
-  // eslint-disable-next-line @eslint-react/no-unused-class-component-members -- called by LoginNoticeConfigPage through a ref
-  save = async () =>
-    (this.state.current.notice
-      ? submitPreLoginNotice(this.state.current)
-      : clearPreLoginNotice()
-    ).then(() => this.setState({ db: this.state.current }));
+  const handleStartDateChange = (date: DateTime | null) => {
+    if (date) {
+      onChange({ startDate: date.toJSDate() });
+    }
+  };
 
-  componentDidMount = () => {
+  const handleEndDateChange = (date: DateTime | null) => {
+    if (date) {
+      onChange({ endDate: new Date(date.toJSDate()) });
+    }
+  };
+
+  return (
+    <FormControl>
+      <Typography color="textSecondary" variant="subtitle1">
+        {strings.scheduling.title}
+      </Typography>
+      <RadioGroup
+        row
+        value={ScheduleTypeSelection[scheduleSettings]}
+        onChange={handleScheduleTypeSelectionChange}
+      >
+        <FormControlLabel
+          value={ScheduleTypeSelection[ScheduleTypeSelection.ON]}
+          label={strings.scheduling.alwayson}
+          control={<Radio id="onRadioButton" />}
+        />
+        <FormControlLabel
+          value={ScheduleTypeSelection[ScheduleTypeSelection.SCHEDULED]}
+          label={strings.scheduling.scheduled}
+          control={<Radio id="scheduledRadioButton" />}
+        />
+        <FormControlLabel
+          value={ScheduleTypeSelection[ScheduleTypeSelection.OFF]}
+          label={strings.scheduling.disabled}
+          control={<Radio id="offRadioButton" />}
+        />
+      </RadioGroup>
+
+      <div hidden={scheduleSettings !== ScheduleTypeSelection.SCHEDULED}>
+        <div hidden={isNoticeCurrent}>
+          <Typography color="error" variant="subtitle1">
+            {strings.scheduling.expired}
+          </Typography>
+        </div>
+        <Typography color="textSecondary" variant="subtitle1">
+          {strings.scheduling.start}
+        </Typography>
+        <LocalizationProvider dateAdapter={AdapterLuxon}>
+          <DateTimePicker
+            slotProps={{
+              textField: { id: "startDatePicker" },
+              toolbar: {
+                hidden: false,
+              },
+            }}
+            onChange={handleStartDateChange}
+            format={dateInputFormat}
+            value={DateTime.fromJSDate(startDate)}
+          />
+
+          <Typography color="textSecondary" variant="subtitle1">
+            {strings.scheduling.end}
+          </Typography>
+
+          <DateTimePicker
+            slotProps={{
+              textField: { id: "endDatePicker" },
+            }}
+            onChange={handleEndDateChange}
+            format={dateInputFormat}
+            value={DateTime.fromJSDate(endDate)}
+          />
+        </LocalizationProvider>
+      </div>
+    </FormControl>
+  );
+};
+
+/**
+ * Edits the notice shown on the login page, and when it is shown.
+ */
+const PreLoginNoticeConfigurator = ({
+  handleError,
+  preventNav,
+  ref,
+}: LoginNoticeConfiguratorProps) => {
+  const [current, setCurrent] = useState<PreLoginNotice>(emptyNotice);
+  const [db, setDb] = useState<PreLoginNotice>(emptyNotice);
+
+  useEffect(() => {
     getPreLoginNotice()
       .then((response: AxiosResponse<PreLoginNotice>) => {
-        const preLoginNotice: PreLoginNotice = unMarshallPreLoginNotice(
-          response.data,
-        );
+        const preLoginNotice = unMarshallPreLoginNotice(response.data);
         if (preLoginNotice.notice !== undefined) {
-          this.setState({
-            db: preLoginNotice,
-            current: preLoginNotice,
-          });
+          setDb(preLoginNotice);
+          setCurrent(preLoginNotice);
         }
       })
-      .catch((error: AxiosError) => {
-        this.props.handleError(error);
-      });
+      .catch((error: AxiosError) => handleError(error));
+  }, [handleError]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      save: () =>
+        (current.notice
+          ? submitPreLoginNotice(current)
+          : clearPreLoginNotice()
+        ).then(() => setDb(current)),
+    }),
+    [current],
+  );
+
+  const updateCurrent = (update: Partial<PreLoginNotice>) => {
+    const updated = { ...current, ...update };
+    setCurrent(updated);
+    preventNav(isChanged(db, updated));
   };
 
-  setPreventNav = () => {
-    this.props.preventNav(
-      this.state.db.scheduleSettings !== this.state.current.scheduleSettings ||
-        this.state.db.endDate !== this.state.current.endDate ||
-        this.state.db.startDate !== this.state.current.startDate ||
-        this.state.db.notice !== this.state.current.notice,
-    );
-  };
-
-  handleEditorChange = (html: string) => {
-    this.setState(
-      {
-        current: { ...this.state.current, notice: html },
-      },
-      () => this.setPreventNav(),
-    );
-  };
-
-  isNoticeCurrent = (): boolean => {
-    return this.state.current.endDate.getTime() > new Date().getTime();
-  };
-
-  handleStartDateChange = (startDate: DateTime | null) => {
-    if (startDate) {
-      this.setState(
-        { current: { ...this.state.current, startDate: startDate.toJSDate() } },
-        () => this.setPreventNav(),
-      );
-    }
-  };
-
-  handleEndDateChange = (endDate: DateTime | null) => {
-    if (endDate) {
-      this.setState(
-        {
-          current: {
-            ...this.state.current,
-            endDate: new Date(endDate.toJSDate()),
-          },
-        },
-        () => this.setPreventNav(),
-      );
-    }
-  };
-
-  handleScheduleTypeSelectionChange = (
-    event: ChangeEvent<object>,
-    value: string,
-  ) => {
-    this.setState(
-      {
-        current: {
-          ...this.state.current,
-          scheduleSettings:
-            ScheduleTypeSelection[value as ScheduleTypeSelection],
-        },
-      },
-      () => this.setPreventNav(),
-    );
-  };
-
-  ScheduleSettings = () => {
-    const dateInputFormat = "d MMM yyyy - h:mm a";
-
-    return (
-      <FormControl>
-        <Typography color="textSecondary" variant="subtitle1">
-          {strings.scheduling.title}
-        </Typography>
-        <RadioGroup
-          row
-          value={ScheduleTypeSelection[this.state.current.scheduleSettings]}
-          onChange={this.handleScheduleTypeSelectionChange}
-        >
-          <FormControlLabel
-            value={ScheduleTypeSelection[ScheduleTypeSelection.ON]}
-            label={strings.scheduling.alwayson}
-            control={<Radio id="onRadioButton" />}
-          />
-          <FormControlLabel
-            value={ScheduleTypeSelection[ScheduleTypeSelection.SCHEDULED]}
-            label={strings.scheduling.scheduled}
-            control={<Radio id="scheduledRadioButton" />}
-          />
-          <FormControlLabel
-            value={ScheduleTypeSelection[ScheduleTypeSelection.OFF]}
-            label={strings.scheduling.disabled}
-            control={<Radio id="offRadioButton" />}
-          />
-        </RadioGroup>
-
-        <div
-          hidden={
-            this.state.current.scheduleSettings !==
-            ScheduleTypeSelection.SCHEDULED
-          }
-        >
-          <div hidden={this.isNoticeCurrent()}>
-            <Typography color="error" variant="subtitle1">
-              {strings.scheduling.expired}
-            </Typography>
-          </div>
-          <Typography color="textSecondary" variant="subtitle1">
-            {strings.scheduling.start}
-          </Typography>
-          <LocalizationProvider dateAdapter={AdapterLuxon}>
-            <DateTimePicker
-              slotProps={{
-                textField: { id: "startDatePicker" },
-                toolbar: {
-                  hidden: false,
-                },
-              }}
-              onChange={this.handleStartDateChange}
-              format={dateInputFormat}
-              value={DateTime.fromJSDate(this.state.current.startDate)}
-            />
-
-            <Typography color="textSecondary" variant="subtitle1">
-              {strings.scheduling.end}
-            </Typography>
-
-            <DateTimePicker
-              slotProps={{
-                textField: { id: "endDatePicker" },
-              }}
-              onChange={this.handleEndDateChange}
-              format={dateInputFormat}
-              value={DateTime.fromJSDate(this.state.current.endDate)}
-            />
-          </LocalizationProvider>
-        </div>
-      </FormControl>
-    );
-  };
-
-  render() {
-    const ScheduleSettings = this.ScheduleSettings;
-    return (
-      <Card>
-        <CardContent>
-          <SettingsListHeading heading={strings.preLogin.title} />
-          <Stack id="preLoginConfig" spacing={2}>
-            <Box>
-              <React.Suspense fallback={<div>Loading editor...</div>}>
-                <RichTextEditor
-                  htmlInput={this.state.current.notice}
-                  onStateChange={this.handleEditorChange}
-                  imageUploadCallBack={uploadPreLoginNoticeImage}
-                />
-              </React.Suspense>
-            </Box>
-            <ScheduleSettings />
-          </Stack>
-        </CardContent>
-      </Card>
-    );
-  }
-}
+  return (
+    <Card>
+      <CardContent>
+        <SettingsListHeading heading={strings.preLogin.title} />
+        <Stack id="preLoginConfig" spacing={2}>
+          <Box>
+            <React.Suspense fallback={<div>Loading editor...</div>}>
+              <RichTextEditor
+                htmlInput={current.notice}
+                onStateChange={(notice) => updateCurrent({ notice })}
+                imageUploadCallBack={uploadPreLoginNoticeImage}
+              />
+            </React.Suspense>
+          </Box>
+          <ScheduleSettings notice={current} onChange={updateCurrent} />
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+};
 
 export default PreLoginNoticeConfigurator;
