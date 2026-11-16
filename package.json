@@ -28,7 +28,6 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@babel/eslint-parser": "8.0.7",
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@typescript-eslint/eslint-plugin": "8.72.1",
@@ -36,7 +35,6 @@
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-import": "2.32.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-notice": "1.0.0",
     "eslint-plugin-prettier": "5.5.7",
