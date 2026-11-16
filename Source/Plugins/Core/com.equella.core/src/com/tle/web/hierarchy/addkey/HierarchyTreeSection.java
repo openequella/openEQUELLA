@@ -121,8 +121,8 @@ public class HierarchyTreeSection extends AbstractContentSection<Object> {
   @EventHandlerMethod
   public void addToHierarchy(SectionInfo info) {
     final ItemSectionInfo itemInfo = ParentViewItemSectionUtils.getItemInfo(info);
-    hierarchyService.updateKeyResourceTopics(
-        itemInfo.getItemId(), topicSelections.getCheckedSet(info));
+    hierarchyService.updateTopicKeyResourcesForItem(
+        topicSelections.getCheckedSet(info), itemInfo.getItemId());
     receiptService.setReceipt(new KeyLabel(RECEIPT_SINGLE_KEY));
   }
 

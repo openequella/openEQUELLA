@@ -208,23 +208,23 @@ public interface HierarchyService extends RemoteHierarchyService {
   Collection<String> getTopicIdsWithKeyResource(Item item);
 
   /**
-   * Replaces the topics an item is a key resource of with the given selection, limited to the
-   * topics the current user has MODIFY_KEY_RESOURCE on.
+   * Updates the topics in which the given item is a key resource.
    *
    * <ul>
-   *   <li>A selected topic the item is not yet a key resource of is added.
-   *   <li>An unselected topic the item is a key resource of is removed, but only if the user can
-   *       modify it. Topics the user cannot modify are never offered for selection, so their
-   *       absence is not a request to remove them.
-   *   <li>If the user cannot modify any topic to be added, nothing is changed.
+   *   <li>Adds the item to any new topics in {@code topicIds}.
+   *   <li>Removes the item from topics not in {@code topicIds}, but only if the user has
+   *       MODIFY_KEY_RESOURCE permission on those topics. Other topics are preserved.
+   *   <li>If the user lacks permission to add the item to any new topic, the entire update is
+   *       rejected without making changes.
    * </ul>
    *
-   * @param itemId The item whose key resource topics are being set.
-   * @param selectedTopicIds The compound UUIDs of the selected topics, in the legacy format.
+   * @param topicIds The compound UUIDs, in the legacy format, of the topics the item should be a
+   *     key resource of.
+   * @param itemId The item to update the topics of.
    * @throws com.tle.exceptions.PrivilegeRequiredException if the user lacks MODIFY_KEY_RESOURCE on
-   *     any topic to be added.
+   *     any topic the item would be added to.
    */
-  void updateKeyResourceTopics(ItemKey itemId, Set<String> selectedTopicIds);
+  void updateTopicKeyResourcesForItem(Set<String> topicIds, ItemKey itemId);
 
   /** Used only for ExportTask. Do not use. */
   XStream getXStream();

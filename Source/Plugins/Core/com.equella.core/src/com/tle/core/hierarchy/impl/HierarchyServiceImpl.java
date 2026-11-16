@@ -844,15 +844,16 @@ public class HierarchyServiceImpl
 
   @Override
   @Transactional
-  public void updateKeyResourceTopics(ItemKey itemId, Set<String> selectedTopicIds) {
-    final KeyResourceChanges changes = calculateKeyResourceChanges(itemId, selectedTopicIds);
+  public void updateTopicKeyResourcesForItem(Set<String> topicIds, ItemKey itemId) {
+    final TopicKeyResourceChanges changes =
+        calculateTopicKeyResourceChangesForItem(topicIds, itemId);
     // Check every change before making any, so that a failure leaves nothing partly applied.
-    ensureCanApplyKeyResourceChanges(changes);
-    applyKeyResourceChanges(itemId, changes);
+    ensureCanApplyTopicKeyResourceChanges(changes);
+    applyTopicKeyResourceChangesForItem(changes, itemId);
   }
 
   /** The topics to add an item to and remove it from as a key resource. */
-  record KeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
+  record TopicKeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
     /** Returns every topic to be added to or removed from. */
     Stream<String> allTopics() {
       return Stream.concat(toAdd.stream(), toRemove.stream());
@@ -860,43 +861,41 @@ public class HierarchyServiceImpl
   }
 
   /**
-   * Works out the changes needed to bring an item's key resource topics in line with a selection.
+   * Calculates the topics to add or remove for an item's key resources.
    *
-   * <ul>
-   *   <li>Topics to add are the selected topics the item is not yet a key resource of. They are
-   *       deliberately not filtered by permission: topics the user cannot modify are never offered
-   *       for selection, so selecting one means the request was tampered with. It is left in so
-   *       that {@link #ensureCanApplyKeyResourceChanges} rejects the whole update, rather than
-   *       being silently skipped.
-   *   <li>Topics to remove are the unselected topics the item is a key resource of and the user can
-   *       modify. Topics the user cannot modify are filtered out, because they were never offered
-   *       for selection, so their absence is not a request to remove them.
-   * </ul>
+   * <p>Topics to add are those in {@code topicIds} but not in the existing topics. They are not
+   * filtered by permission, so that {@link #ensureCanApplyTopicKeyResourceChanges} can reject the
+   * entire update if the user lacks permission to modify any of them.
+   *
+   * <p>Topics to remove are those in the existing topics but not in {@code topicIds}. Only topics
+   * the user can modify are included; others are preserved.
    */
-  KeyResourceChanges calculateKeyResourceChanges(ItemKey itemId, Set<String> selectedTopicIds) {
+  TopicKeyResourceChanges calculateTopicKeyResourceChangesForItem(
+      Set<String> topicIds, ItemKey itemId) {
     final Set<String> existingTopicIds = getTopicIdsWithKeyResource(itemId);
 
     final Set<String> toAdd =
-        selectedTopicIds.stream()
+        topicIds.stream()
             .filter(topicId -> !existingTopicIds.contains(topicId))
             .collect(Collectors.toSet());
     final Set<String> toRemove =
         existingTopicIds.stream()
-            .filter(topicId -> !selectedTopicIds.contains(topicId))
+            .filter(topicId -> !topicIds.contains(topicId))
             .filter(this::hasModifyKeyResourceAccess)
             .collect(Collectors.toSet());
 
-    return new KeyResourceChanges(toAdd, toRemove);
+    return new TopicKeyResourceChanges(toAdd, toRemove);
   }
 
   /** Checks the user has MODIFY_KEY_RESOURCE on every topic to be added to or removed from. */
-  private void ensureCanApplyKeyResourceChanges(KeyResourceChanges changes) {
+  private void ensureCanApplyTopicKeyResourceChanges(TopicKeyResourceChanges changes) {
     if (!changes.allTopics().allMatch(this::hasModifyKeyResourceAccess)) {
       throw new PrivilegeRequiredException(Privilege.MODIFY_KEY_RESOURCE.name());
     }
   }
 
-  private void applyKeyResourceChanges(ItemKey itemId, KeyResourceChanges changes) {
+  private void applyTopicKeyResourceChangesForItem(
+      TopicKeyResourceChanges changes, ItemKey itemId) {
     changes.toRemove().stream()
         .map(HierarchyCompoundUuid::applyWithLegacyFormat)
         .forEach(compoundUuid -> removeKeyResource(compoundUuid, itemId));
