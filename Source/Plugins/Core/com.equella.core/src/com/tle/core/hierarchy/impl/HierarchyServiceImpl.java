@@ -101,7 +101,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Singleton
-@SuppressWarnings("nls")
 @Bindings({@Bind(HierarchyService.class), @Bind(HierarchyServiceImpl.class)})
 public class HierarchyServiceImpl
     implements HierarchyService,
