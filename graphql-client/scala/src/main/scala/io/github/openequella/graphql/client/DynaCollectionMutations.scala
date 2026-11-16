@@ -36,6 +36,14 @@ object DynaCollectionMutations {
       arguments = List(Argument("id", id, "Long!"))
     )
 
+  /** Start creating a new dynamic collection. Typically followed by an add operation with details
+    * for the new dynamic collection.
+    */
+  def startCreate[A](
+      innerSelection: SelectionBuilder[EditableEntitySkeleton, A]
+  ): SelectionBuilder[DynaCollectionMutations, A] =
+    _root_.caliban.client.SelectionBuilder.Field("startCreate", Obj(innerSelection))
+
   /** Cancel editing a dynamic collection - discarding any changes made and unlocking the dynamic
     * collection.
     */
@@ -47,6 +55,24 @@ object DynaCollectionMutations {
       "cancelEdit",
       OptionOf(Scalar()),
       arguments = List(Argument("id", id, "Long!"), Argument("force", force, "Boolean"))
+    )
+
+  /** Add a new dynamic collection - typically after a startCreate operation, with details for the
+    * new dynamic collection.
+    */
+  def add[A](details: EditableEntityDynaCollectionInput, lockAfterwards: Boolean)(
+      innerSelection: SelectionBuilder[BaseEntityReference, A]
+  )(implicit
+      encoder0: ArgEncoder[EditableEntityDynaCollectionInput],
+      encoder1: ArgEncoder[Boolean]
+  ): SelectionBuilder[DynaCollectionMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "add",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(
+        Argument("details", details, "EditableEntityDynaCollectionInput!"),
+        Argument("lockAfterwards", lockAfterwards, "Boolean!")
+      )
     )
 
   /** Stop editing a dynamic collection - saving changes and optionally unlocking.

@@ -115,10 +115,10 @@ class MetadataSchemaApiMutationsTest extends GraphQLApiSpec with BaseEntityMutat
       DeleteBehaviourConfig(
         entityName = "metadata schema",
         withEntityToDelete = withTestSchema(name = "Schema to Delete"),
-        referencedEntityIdFn = () => aReferencedSchemaId,
         getByIdFn = MetadataSchemaApi.getById(_)(_),
         deleteFn = MetadataSchemaApi.delete(_)(_),
-        deleteWithReferenceCheckFn = MetadataSchemaApi.deleteWithReferenceCheck(_)(_)
+        deleteWithReferenceCheckFn = MetadataSchemaApi.deleteWithReferenceCheck(_)(_),
+        referencedEntityIdFn = Some(() => aReferencedSchemaId)
       )
     )
   }
