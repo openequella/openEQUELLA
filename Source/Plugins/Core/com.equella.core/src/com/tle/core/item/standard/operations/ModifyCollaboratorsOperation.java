@@ -21,13 +21,16 @@ package com.tle.core.item.standard.operations;
 import com.google.inject.assistedinject.Assisted;
 import com.google.inject.assistedinject.AssistedInject;
 import com.tle.beans.item.Item;
+import com.tle.core.security.impl.SecureOnCall;
 import java.util.HashSet;
 import java.util.Set;
 
-// Sonar maintains that 'Class cannot be instantiated and does not provide any
-// static methods or fields', but methinks thats bunkum
-public final class ModifyCollaboratorsOperation extends AbstractStandardWorkflowOperation // NOSONAR
-{
+/**
+ * Collaborators are part of an item's ownership, so modifying them requires the same privilege as
+ * reassigning ownership.
+ */
+@SecureOnCall(priv = "REASSIGN_OWNERSHIP_ITEM")
+public final class ModifyCollaboratorsOperation extends AbstractStandardWorkflowOperation {
   private boolean remove;
   private boolean bulkAdd;
   private String user;

@@ -25,13 +25,13 @@ val cxfVersion                = "3.6.13"
 val fs2Version                = "3.14.0"
 val guiceVersion              = "6.0.0"
 val jsassVersion              = "5.11.1"
-val jsoupVersion              = "1.23.2"
+val jsoupVersion              = "1.24.1"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
 val tikaVersion               = "3.3.3"
-val luceneVersion             = "10.5.2"
-val nettyVersion              = "4.2.19.Final"
+val luceneVersion             = "10.6.0"
+val nettyVersion              = "4.2.20.Final"
 val rampartVersion            = "1.8.0"
 
 libraryDependencies ++= Seq(
@@ -51,7 +51,7 @@ libraryDependencies ++= Seq(
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
   "com.auth0" % "java-jwt" % "4.6.2",
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 // Libraries needed for GraphQL
@@ -254,7 +254,7 @@ libraryDependencies ++= Seq(
   "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.199",
+  "io.github.classgraph"          % "classgraph"               % "4.8.200",
   "com.fasterxml"                 % "classmate"                % "1.8.0",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",

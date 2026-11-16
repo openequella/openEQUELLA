@@ -5,7 +5,7 @@ version := "1.0"
 
 val CirceVersion  = "0.14.12"
 val Http4sVersion = "0.23.38"
-val jsoupVersion  = "1.23.2"
+val jsoupVersion  = "1.24.1"
 
 scalaVersion := "2.13.18"
 
@@ -30,7 +30,7 @@ libraryDependencies ++= Seq(
   "com.google.guava" % "guava"             % "33.7.2-jre",
   jacksonDataBind,
   jacksonModuleScala,
-  "com.auth0" % "jwks-rsa" % "0.24.1",
+  "com.auth0" % "jwks-rsa" % "0.24.2",
   "com.auth0" % "java-jwt" % "4.6.2"
 )
 
