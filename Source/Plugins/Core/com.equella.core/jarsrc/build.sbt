@@ -1,4 +1,4 @@
-val guiceVersion = "5.1.0"
+val guiceVersion = "6.0.0"
 val slf4jVersion = "2.0.20"
 val sttpVersion  = "3.11.0"
 
