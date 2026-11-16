@@ -31,7 +31,7 @@ import * as O from "fp-ts/Option";
 import { not } from "fp-ts/Predicate";
 import * as S from "fp-ts/string";
 import * as React from "react";
-import { forwardRef, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import { languageStrings } from "../../util/langstrings";
 
@@ -58,6 +58,8 @@ const StyledPaper = styled(Paper)({
 });
 
 export interface SearchBarProps {
+  ref?: React.Ref<HTMLDivElement>;
+
   /** Query supplied by the parent (typically `searchPageOptions.query`) */
   query: string;
 
@@ -126,97 +128,93 @@ const deriveNextQuery = (localQuery: string, propQuery: string): string => {
  * that should be done in the parent component in response to the
  * onXyzChange callbacks and the doSearch.
  */
-const SearchBar = forwardRef(
-  (
-    {
-      query,
-      onQueryChange,
-      doSearch,
-      advancedSearchFilter,
-      wildcardSearch,
-    }: SearchBarProps,
-    ref: React.ForwardedRef<HTMLDivElement>,
-  ) => {
-    const [localQuery, setLocalQuery] = useState(query);
+const SearchBar = ({
+  ref,
+  query,
+  onQueryChange,
+  doSearch,
+  advancedSearchFilter,
+  wildcardSearch,
+}: SearchBarProps) => {
+  const [localQuery, setLocalQuery] = useState(query);
 
-    const search = useCallback(
-      (query: string) => {
-        setLocalQuery(query);
-        onQueryChange(query);
-      },
-      [onQueryChange],
-    );
+  const search = useCallback(
+    (query: string) => {
+      setLocalQuery(query);
+      onQueryChange(query);
+    },
+    [onQueryChange],
+  );
 
-    useEffect(() => {
-      setLocalQuery((currentQuery) => deriveNextQuery(currentQuery, query));
-    }, [query]);
+  useEffect(() => {
+    setLocalQuery((currentQuery) => deriveNextQuery(currentQuery, query));
+  }, [query]);
 
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === "Escape" && localQuery) {
-        // if there is a current query, clear it out and trigger a search
-        search("");
-      }
-    };
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape" && localQuery) {
+      // if there is a current query, clear it out and trigger a search
+      search("");
+    }
+  };
 
-    const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-      search(event.target.value);
-    };
+  const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    search(event.target.value);
+  };
 
-    return (
-      <StyledPaper ref={ref} className={classes.root}>
-        <IconButton
-          onClick={doSearch}
-          aria-label={searchStrings.title}
-          size="large"
+  return (
+    <StyledPaper ref={ref} className={classes.root}>
+      <IconButton
+        onClick={doSearch}
+        aria-label={searchStrings.title}
+        size="large"
+      >
+        <SearchIcon />
+      </IconButton>
+      <InputBase
+        id="searchBar"
+        className={classes.input}
+        onKeyDown={handleKeyDown}
+        onChange={handleOnChange}
+        value={localQuery}
+        placeholder={searchStrings.searchBarPlaceholder}
+        inputProps={{
+          "aria-label": searchStrings.title,
+        }}
+      />
+      {advancedSearchFilter && (
+        <TooltipIconButton
+          title={searchStrings.showAdvancedSearchFilter}
+          onClick={advancedSearchFilter.onClick}
         >
-          <SearchIcon />
-        </IconButton>
-        <InputBase
-          id="searchBar"
-          className={classes.input}
-          onKeyDown={handleKeyDown}
-          onChange={handleOnChange}
-          value={localQuery}
-          placeholder={searchStrings.searchBarPlaceholder}
-          inputProps={{
-            "aria-label": searchStrings.title,
-          }}
-        />
-        {advancedSearchFilter && (
-          <TooltipIconButton
-            title={searchStrings.showAdvancedSearchFilter}
-            onClick={advancedSearchFilter.onClick}
-          >
-            <TuneIcon
-              color={advancedSearchFilter.accent ? "secondary" : "inherit"}
-            />
-          </TooltipIconButton>
-        )}
-        {wildcardSearch && (
-          <>
-            <Divider className={classes.divider} orientation="vertical" />
-            <FormControlLabel
-              style={{ opacity: 0.6 }}
-              label={searchStrings.wildcardSearch}
-              control={
-                <Switch
-                  id="wildcardSearch"
-                  onChange={(event) =>
-                    wildcardSearch.onWildcardModeChange(event.target.checked)
-                  }
-                  value={wildcardSearch.wildcardMode}
-                  checked={wildcardSearch.wildcardMode}
-                  name={searchStrings.wildcardSearch}
-                  size="small"
-                  color="secondary"
-                />
-              }
-            />
-          </>
-        )}
-      </StyledPaper>
-    );
-  },
-);
+          <TuneIcon
+            color={advancedSearchFilter.accent ? "secondary" : "inherit"}
+          />
+        </TooltipIconButton>
+      )}
+      {wildcardSearch && (
+        <>
+          <Divider className={classes.divider} orientation="vertical" />
+          <FormControlLabel
+            style={{ opacity: 0.6 }}
+            label={searchStrings.wildcardSearch}
+            control={
+              <Switch
+                id="wildcardSearch"
+                onChange={(event) =>
+                  wildcardSearch.onWildcardModeChange(event.target.checked)
+                }
+                value={wildcardSearch.wildcardMode}
+                checked={wildcardSearch.wildcardMode}
+                name={searchStrings.wildcardSearch}
+                size="small"
+                color="secondary"
+              />
+            }
+          />
+        </>
+      )}
+    </StyledPaper>
+  );
+};
 
 export default SearchBar;

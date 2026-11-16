@@ -21,7 +21,7 @@ import { Card, CardContent, IconButton, List, Typography } from "@mui/material";
 import * as A from "fp-ts/Array";
 import { constVoid, constTrue, pipe, flow } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import { ReactElement, useContext, useEffect, useState } from "react";
+import { ReactElement, use, useEffect, useState } from "react";
 import MessageDialog from "../../../components/MessageDialog";
 import SettingPageTemplate from "../../../components/SettingPageTemplate";
 import SettingsCardActions from "../../../components/SettingsCardActions";
@@ -67,7 +67,7 @@ const FacetedSearchSettingsPage = ({ updateTemplate }: TemplateUpdateProps) => {
     FacetedSearchClassificationWithFlags | undefined
   >();
   const [reset, setReset] = useState<boolean>(true);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const listOfUpdates: FacetedSearchClassificationWithFlags[] = facets.filter(
     (facet) => facet.updated && !facet.deleted,

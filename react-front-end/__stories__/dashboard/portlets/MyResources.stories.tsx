@@ -39,7 +39,7 @@ const Template: StoryFn<StoryProps> = ({
   currentUser = getCurrentUserMock,
   ...args
 }) => (
-  <AppContext.Provider
+  <AppContext
     value={{
       appErrorHandler: () => {},
       currentUser,
@@ -47,7 +47,7 @@ const Template: StoryFn<StoryProps> = ({
     }}
   >
     <PortletMyResources {...args} />
-  </AppContext.Provider>
+  </AppContext>
 );
 
 const mockMyResourcesTypeProvider = async (

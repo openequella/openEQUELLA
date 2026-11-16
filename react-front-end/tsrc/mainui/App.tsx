@@ -78,7 +78,7 @@ let entryPageRouter: ReturnType<typeof createBrowserRouter> | undefined;
 
 const getEntryPageRouter = () =>
   (entryPageRouter ??= createBrowserRouter(
-    [{ path: "*", Component: () => React.useContext(NewPageContent) }],
+    [{ path: "*", Component: () => React.use(NewPageContent) }],
     { basename: getRouterBaseName() },
   ));
 
@@ -125,7 +125,7 @@ export const AppContext = React.createContext<AppContextProps>({
 
 /**
  * HOC function to inject what AppContext provides to a component. Typically used with a class component.
- * For functional components, use `useContext` to access the Context.
+ * For functional components, use `use` to access the Context.
  *
  * @param Page A class component
  */
@@ -218,7 +218,7 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
     );
 
   return (
-    <AppContext.Provider value={{ appErrorHandler, currentUser, refreshUser }}>
+    <AppContext value={{ appErrorHandler, currentUser, refreshUser }}>
       {error && (
         <MessageInfo
           open
@@ -228,7 +228,7 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
         />
       )}
       {appContent()}
-    </AppContext.Provider>
+    </AppContext>
   );
 };
 

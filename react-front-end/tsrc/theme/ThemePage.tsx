@@ -26,7 +26,7 @@ import {
 import { styled } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { API_BASE_URL } from "../AppConfig";
 import SettingPageTemplate from "../components/SettingPageTemplate";
 import SettingsList from "../components/SettingsList";
@@ -88,7 +88,7 @@ interface LogoSettings {
 }
 
 export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const mapSettingsToColors = (
     settings: OEQ.Theme.ThemeSettings,

@@ -23,7 +23,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { ReactNode, useContext, useMemo, useState } from "react";
+import { ReactNode, use, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Lightbox, { LightboxProps } from "../components/Lightbox";
@@ -97,7 +97,7 @@ const {
  * 3. preparing a function for the customised initial search.
  */
 export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
   const navigate = useNavigate();
   const location = useLocation();
   const myResourcesHistoryState = location.state as

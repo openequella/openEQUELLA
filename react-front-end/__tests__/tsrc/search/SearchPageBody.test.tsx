@@ -97,7 +97,7 @@ describe("<SearchPageBody />", () => {
     const page = render(
       <MemoryRouter>
         <TrackLocation tracker={locationTracker} />
-        <SearchContext.Provider
+        <SearchContext
           value={{
             search: mockSearch,
             searchState: state,
@@ -112,7 +112,7 @@ describe("<SearchPageBody />", () => {
           <ThemeProvider theme={createTheme()}>
             <SearchPageBody {...props} />
           </ThemeProvider>
-        </SearchContext.Provider>
+        </SearchContext>
       </MemoryRouter>,
     );
 

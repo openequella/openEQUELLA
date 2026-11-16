@@ -41,7 +41,7 @@ import clsx, { ClassValue } from "clsx";
 import { To } from "react-router";
 import { isEqual } from "lodash";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { Link } from "react-router";
 import { ErrorResponse } from "../api/errors";
 import { TooltipIconButton } from "../components/TooltipIconButton";
@@ -323,7 +323,7 @@ export const Template = ({
   titleExtra,
   metaTags,
 }: TemplateProps) => {
-  const currentUser = useContext(AppContext).currentUser ?? guestUser;
+  const currentUser = use(AppContext).currentUser ?? guestUser;
   const [menuAnchorEl, setMenuAnchorEl] = React.useState<HTMLElement>();
   const [navMenuOpen, setNavMenuOpen] = React.useState(false);
 

@@ -21,7 +21,7 @@ import * as E from "fp-ts/Either";
 import { pipe } from "fp-ts/function";
 import * as TE from "../../../../util/TaskEither.extended";
 import * as React from "react";
-import { useContext, useState } from "react";
+import { use, useState } from "react";
 import { useParams } from "react-router";
 import LoadingCircle from "../../../../components/LoadingCircle";
 import MessageInfo from "../../../../components/MessageInfo";
@@ -96,7 +96,7 @@ const EditLti13Platform = ({
 }: EditLti13PlatformProps) => {
   const { platformIdBase64 } = useParams();
 
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
   const [platform, setPlatform] = useState<
     OEQ.LtiPlatform.LtiPlatform | undefined
   >();

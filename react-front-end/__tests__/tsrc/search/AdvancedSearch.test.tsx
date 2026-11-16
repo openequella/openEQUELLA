@@ -96,7 +96,7 @@ const renderAdvancedSearchPage = async () => {
           "/page/advancedsearch/4be6ae54-68ca-4d8b-acd0-0ca96fc39280",
         ]}
       >
-        <AppContext.Provider
+        <AppContext
           value={{
             appErrorHandler: vi.fn(),
             refreshUser: vi.fn(),
@@ -104,7 +104,7 @@ const renderAdvancedSearchPage = async () => {
           }}
         >
           <AdvancedSearchPage updateTemplate={vi.fn()} />
-        </AppContext.Provider>
+        </AppContext>
       </MemoryRouter>
     </ThemeProvider>,
   );

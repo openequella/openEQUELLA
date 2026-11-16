@@ -26,7 +26,7 @@ import * as O from "fp-ts/Option";
 import * as T from "fp-ts/Task";
 
 import * as TE from "fp-ts/TaskEither";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { sprintf } from "sprintf-js";
 import { TooltipCustomComponent } from "../components/TooltipCustomComponent";
 import { AppContext } from "../mainui/App";
@@ -56,7 +56,7 @@ const { editDashboard: editDashboardLabel } = languageStrings.dashboard.editor;
 const { errors: dashboardErrors } = languageStrings.dashboard;
 
 export const DashboardPage = () => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [isLoading, setIsLoading] = useState(true);
   const [dashboardDetails, setDashboardDetails] =
@@ -287,7 +287,7 @@ export const DashboardPage = () => {
   return isLoading ? (
     <Skeleton variant="rounded" height="100%" />
   ) : (
-    <DashboardPageContext.Provider
+    <DashboardPageContext
       value={{
         closePortlet,
         deletePortlet,
@@ -300,6 +300,6 @@ export const DashboardPage = () => {
     >
       {renderDashboardContent()}
       {renderDashboardEditor()}
-    </DashboardPageContext.Provider>
+    </DashboardPageContext>
   );
 };

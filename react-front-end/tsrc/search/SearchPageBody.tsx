@@ -25,14 +25,7 @@ import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import { isEqual } from "lodash";
 import * as React from "react";
-import {
-  ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { ReactNode, use, useCallback, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { getBaseUrl } from "../AppConfig";
 import { DateRangeSelector } from "../components/DateRangeSelector";
@@ -223,12 +216,12 @@ export const SearchPageBody = ({
     searchState: state,
     searchSettings,
     searchPageErrorHandler,
-  } = useContext(SearchContext);
+  } = use(SearchContext);
 
   const { options: searchPageOptions } = state;
   const { advancedSearches } = searchSettings;
 
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
   const navigate = useNavigate();
   const location = useLocation();
   const searchBarRef = useRef<HTMLDivElement>(null);

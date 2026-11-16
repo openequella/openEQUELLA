@@ -20,7 +20,7 @@ import { constFalse, pipe } from "fp-ts/function";
 import { isEqual } from "lodash";
 import * as O from "fp-ts/Option";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { flushSync } from "react-dom";
 import {
   ErrorResponse,
@@ -130,7 +130,7 @@ export const LegacyContent = React.memo(function LegacyContent({
   const submittingForm = React.useRef<LegacyContentSubmission>({
     submitting: false,
   });
-  const { appErrorHandler, refreshUser } = useContext(AppContext);
+  const { appErrorHandler, refreshUser } = use(AppContext);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {

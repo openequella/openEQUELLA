@@ -33,14 +33,14 @@ export default {
 export const buildDashboardPageContextDecorator =
   (details?: OEQ.Dashboard.DashboardDetails): Decorator =>
   (Story) => (
-    <DashboardPageContext.Provider
+    <DashboardPageContext
       value={{
         ...defaultDashboardPageContextValue,
         dashboardDetails: details,
       }}
     >
       {Story()}
-    </DashboardPageContext.Provider>
+    </DashboardPageContext>
   );
 
 export const WithDashboardDetails: StoryFn = () => <DashboardLayout />;

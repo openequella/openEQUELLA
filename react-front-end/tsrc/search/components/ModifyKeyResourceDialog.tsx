@@ -31,7 +31,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { constFalse, constTrue, pipe } from "fp-ts/function";
 import * as TE from "fp-ts/TaskEither";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import HierarchyTree from "../../hierarchy/components/HierarchyTree";
 import HierarchyTreeSkeleton from "../../hierarchy/components/HierarchyTreeSkeleton";
@@ -91,7 +91,7 @@ const ModifyKeyResourceDialog = ({
   getHierarchiesProvider = getRootHierarchies,
   getHierarchyIdsWithKeyResourceProvider = getHierarchyIdsWithKeyResource,
 }: ModifyKeyResourceDialogProps) => {
-  const { searchPageErrorHandler } = useContext(SearchContext);
+  const { searchPageErrorHandler } = use(SearchContext);
   const [isLoading, setIsLoading] = useState(true);
   // The UUIDs of the hierarchy that is currently being updated.
   const [updatingList, setUpdatingList] = useState<string[]>([]);

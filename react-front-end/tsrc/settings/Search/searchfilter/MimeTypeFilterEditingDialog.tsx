@@ -25,7 +25,7 @@ import {
 } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { AppContext } from "../../../mainui/App";
 import { getMIMETypesFromServer } from "../../../modules/MimeTypesModule";
 import { validateMimeTypeName } from "../../../modules/SearchFilterSettingsModule";
@@ -82,7 +82,7 @@ const MimeTypeFilterEditingDialog = ({
   const [selectedMimeTypes, setSelectedMimeTypes] = useState<string[]>(
     mimeTypeFilter ? mimeTypeFilter.mimeTypes : [],
   );
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const isNameValid = validateMimeTypeName(filterName);
 

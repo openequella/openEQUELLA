@@ -17,7 +17,7 @@
  */
 import { isEmpty } from "fp-ts/string";
 import * as React from "react";
-import { useContext, useLayoutEffect } from "react";
+import { use, useLayoutEffect } from "react";
 import ReactGA from "react-ga4";
 import {
   createBrowserRouter,
@@ -255,7 +255,7 @@ const newUIRoutes = (): OEQRouteNewUI[] =>
  * error as the user navigates away from it.
  */
 function IndexPageShell() {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
   const navigate = useNavigate();
   const [fullPageError, setFullPageError] = React.useState<ErrorResponse>();
   const errorShowing = React.useRef(false);

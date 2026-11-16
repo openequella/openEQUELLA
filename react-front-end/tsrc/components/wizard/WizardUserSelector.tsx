@@ -168,7 +168,7 @@ export const WizardUserSelector = ({
     ReadonlySet<OEQ.UserQuery.UserDetails>
   >(new Set());
 
-  const { handleError } = React.useContext(WizardErrorContext);
+  const { handleError } = React.use(WizardErrorContext);
 
   // Update `fullUsers` when `users` changes
   React.useEffect(() => {
