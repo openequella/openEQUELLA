@@ -63,7 +63,7 @@ interface NewPageProps {
  * Supplies the page an entry point is showing to the route below, so that the router itself can be
  * built once and never rebuilt.
  */
-const NewPageContent = React.createContext<ReactNode>(null);
+const NewPageContentContext = React.createContext<ReactNode>(null);
 
 /**
  * The router for an Old UI entry page, created on first use and reused thereafter.
@@ -78,15 +78,15 @@ let entryPageRouter: ReturnType<typeof createBrowserRouter> | undefined;
 
 const getEntryPageRouter = () =>
   (entryPageRouter ??= createBrowserRouter(
-    [{ path: "*", Component: () => React.use(NewPageContent) }],
+    [{ path: "*", Component: () => React.use(NewPageContentContext) }],
     { basename: getRouterBaseName() },
   ));
 
 const NewPage = ({ children }: NewPageProps) => (
   <ThemeProvider theme={getOeqTheme()}>
-    <NewPageContent.Provider value={children}>
+    <NewPageContentContext value={children}>
       <RouterProvider router={getEntryPageRouter()} />
-    </NewPageContent.Provider>
+    </NewPageContentContext>
   </ThemeProvider>
 );
 

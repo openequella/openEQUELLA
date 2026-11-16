@@ -90,7 +90,7 @@ export default function SchemaNodeSelector({
   setSelectedNode,
   expandControls,
 }: SchemaNodeSelectorProps) {
-  const [selectedNode, setSelected] = React.useState("");
+  const [selectedTreeNode, setSelectedTreeNode] = React.useState("");
   const [expanded, setExpanded] = React.useState<string[]>([]);
   const [renderedTree, setRenderedTree] = React.useState<React.JSX.Element>(
     <div />,
@@ -143,11 +143,11 @@ export default function SchemaNodeSelector({
       <SimpleTreeView
         className={classes.treeView}
         slots={{ expandIcon: Add, collapseIcon: Remove }}
-        selectedItems={selectedNode}
+        selectedItems={selectedTreeNode}
         expandedItems={expanded}
         onExpandedItemsChange={(_, paths) => setExpanded(paths)}
         onItemSelectionToggle={(_, nodePath) => {
-          setSelected(nodePath);
+          setSelectedTreeNode(nodePath);
           setSelectedNode(nodePath);
         }}
       >

@@ -170,12 +170,12 @@ const topBarString = coreStrings.topbar.link;
 
 declare const logoURL: string;
 
-interface useFullscreenProps {
+interface FullscreenOptions {
   fullscreenMode?: FullscreenMode;
   hideAppBar?: boolean;
 }
 
-function useFullscreen({ fullscreenMode, hideAppBar }: useFullscreenProps) {
+function isFullscreen({ fullscreenMode, hideAppBar }: FullscreenOptions) {
   const modeIsFullscreen = (function () {
     switch (fullscreenMode) {
       case "YES":
@@ -540,7 +540,7 @@ export const Template = ({
     );
   }
 
-  const fullScreen = useFullscreen({ fullscreenMode, hideAppBar });
+  const fullScreen = isFullscreen({ fullscreenMode, hideAppBar });
 
   const layoutAppBar = !fullScreen && (
     <AppBar className={classes.appBar}>

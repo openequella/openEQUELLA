@@ -21,6 +21,7 @@ import * as mockData from "./__mocks__/versioncheck_mock_data";
 
 // versioncheck.js is a plain browser script with no exports.
 // Load the browser script in a VM context to access its global functions.
+// eslint-disable-next-line @eslint-react/naming-convention-context-name -- node:vm context, not a React context
 const context = createContext({ console });
 const script = readFileSync(
   new URL("../../resources/web/js/versioncheck.js", import.meta.url),

@@ -67,6 +67,7 @@ class PostLoginNoticeConfigurator extends React.Component<
     };
   }
 
+  // eslint-disable-next-line @eslint-react/no-unused-class-component-members -- called by LoginNoticeConfigPage through a ref
   save = async () =>
     (this.state.postNotice
       ? submitPostLoginNotice(this.state.postNotice)

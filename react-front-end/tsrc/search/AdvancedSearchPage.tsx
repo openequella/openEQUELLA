@@ -65,7 +65,7 @@ export const AdvancedSearchPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const [openAdvSearchPanel, setOpenAdvSearchPanel] = useState(true);
 
   const location = useLocation();
-  const [advancedSearchId] = useState(
+  const [advancedSearchId] = useState(() =>
     getAdvancedSearchIdFromLocation(location),
   );
   const { appErrorHandler } = use(AppContext);

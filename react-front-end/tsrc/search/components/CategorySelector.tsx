@@ -86,9 +86,10 @@ export const CategorySelector = ({
   const [expandedClassifications, setExpandedClassifications] = useState<
     Map<number, boolean>
   >(
-    new Map(
-      classifications.map((classification) => [classification.id, false]),
-    ),
+    () =>
+      new Map(
+        classifications.map((classification) => [classification.id, false]),
+      ),
   );
 
   /**

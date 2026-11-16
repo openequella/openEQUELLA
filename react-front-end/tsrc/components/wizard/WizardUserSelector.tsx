@@ -166,7 +166,7 @@ export const WizardUserSelector = ({
     React.useState<boolean>(false);
   const [fullUsers, setFullUsers] = React.useState<
     ReadonlySet<OEQ.UserQuery.UserDetails>
-  >(new Set());
+  >(() => new Set());
 
   const { handleError } = React.use(WizardErrorContext);
 

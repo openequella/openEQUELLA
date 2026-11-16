@@ -208,7 +208,7 @@ const ConfigureLti13Platform = ({
   // initialize general details value, using the default values and replacing those
   // in the retrieved 'platform' value.
   const [ltiGeneralDetails, setLtiGeneralDetails] =
-    React.useState<LtiGeneralDetails>(
+    React.useState<LtiGeneralDetails>(() =>
       pipe(
         defaultGeneralDetails,
         R.mapWithIndex((key, defaultValue) => {

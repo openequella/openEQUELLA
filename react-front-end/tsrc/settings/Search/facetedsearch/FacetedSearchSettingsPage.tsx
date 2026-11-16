@@ -58,7 +58,7 @@ const facetedsearchsettingStrings =
 const FacetedSearchSettingsPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const [showSnackBar, setShowSnackBar] = useState<boolean>(false);
   const [showResultDialog, setShowResultDialog] = useState<boolean>(false);
-  const [resultMessages, setResultMessagesMessages] = useState<string[]>([]);
+  const [resultMessages, setResultMessages] = useState<string[]>([]);
   const [showEditingDialog, setShowEditingDialog] = useState<boolean>(false);
   const [facets, setFacets] = useState<FacetedSearchClassificationWithFlags[]>(
     [],
@@ -147,7 +147,7 @@ const FacetedSearchSettingsPage = ({ updateTemplate }: TemplateUpdateProps) => {
       .then((messages) => {
         const errorMessages = messages.flat();
         if (errorMessages.length > 0) {
-          setResultMessagesMessages(errorMessages);
+          setResultMessages(errorMessages);
           setShowResultDialog(true);
         } else {
           setShowSnackBar(true);

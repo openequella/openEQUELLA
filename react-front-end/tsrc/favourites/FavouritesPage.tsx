@@ -77,7 +77,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const location = useLocation();
   const favouritesHistoryState = location.state as
     SearchPageHistoryState<FavouritesType> | undefined;
-  const [favouritesType, setFavouritesType] = useState<FavouritesType>(
+  const [favouritesType, setFavouritesType] = useState<FavouritesType>(() =>
     getInitialFavouritesType(favouritesHistoryState, location.search),
   );
 

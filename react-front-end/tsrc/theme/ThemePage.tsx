@@ -126,7 +126,7 @@ export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
     fileName: "",
   });
 
-  const [themeColors, setThemeColors] = useState<ThemeColors>(
+  const [themeColors, setThemeColors] = useState<ThemeColors>(() =>
     mapSettingsToColors(themeSettings),
   );
   const [isChangesUnsaved, setIsChangesUnsaved] = useState(false);
