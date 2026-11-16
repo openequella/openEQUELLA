@@ -27,7 +27,7 @@ import js from "@eslint/js";
 import { FlatCompat } from "@eslint/eslintrc";
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
-import jsxA11y from "eslint-plugin-jsx-a11y";
+import jsxA11yX from "eslint-plugin-jsx-a11y-x";
 import vitest from "@vitest/eslint-plugin";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -45,10 +45,10 @@ export default defineConfig([
         "eslint:recommended",
         "plugin:@typescript-eslint/eslint-recommended",
         "plugin:@typescript-eslint/recommended",
-        "plugin:jsx-a11y/recommended",
         "plugin:prettier/recommended",
       ),
       eslintReact.configs["recommended-typescript"],
+      jsxA11yX.configs.recommended,
     ],
 
     plugins: {
@@ -56,7 +56,6 @@ export default defineConfig([
       notice,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
-      "jsx-a11y": jsxA11y,
     },
 
     languageOptions: {
@@ -86,7 +85,7 @@ export default defineConfig([
         },
       ],
       "@typescript-eslint/no-unused-expressions": "off",
-      "jsx-a11y/no-autofocus": "off",
+      "jsx-a11y-x/no-autofocus": "off",
       "notice/notice": [
         "error",
         {
