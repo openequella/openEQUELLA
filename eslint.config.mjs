@@ -25,6 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
 import { FlatCompat } from "@eslint/eslintrc";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import vitest from "@vitest/eslint-plugin";
@@ -39,17 +40,16 @@ const compat = new FlatCompat({
 
 export default defineConfig([
   {
-    extends: compat.extends(
-      "eslint:recommended",
-      "plugin:@typescript-eslint/eslint-recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:react/recommended",
-      // Matches tsconfig's `"jsx": "react-jsx"` - the automatic runtime injects
-      // the JSX factory itself, so React no longer needs to be in scope.
-      "plugin:react/jsx-runtime",
-      "plugin:jsx-a11y/recommended",
-      "plugin:prettier/recommended",
-    ),
+    extends: [
+      ...compat.extends(
+        "eslint:recommended",
+        "plugin:@typescript-eslint/eslint-recommended",
+        "plugin:@typescript-eslint/recommended",
+        "plugin:jsx-a11y/recommended",
+        "plugin:prettier/recommended",
+      ),
+      eslintReact.configs["recommended-typescript"],
+    ],
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
@@ -71,12 +71,6 @@ export default defineConfig([
         },
       },
       parser: tsParser,
-    },
-
-    settings: {
-      react: {
-        version: "19",
-      },
     },
 
     rules: {
@@ -107,16 +101,13 @@ export default defineConfig([
           message: "Use namespace import to import React",
         },
       ],
-      "react/display-name": "off",
-      "react/jsx-key": "off",
-      "react/jsx-boolean-value": "error",
-      "react/jsx-curly-brace-presence": "error",
-      "react/jsx-fragments": "error",
-      "react/jsx-no-useless-fragment": "error",
-      "react/prefer-stateless-function": "error",
+      "@eslint-react/no-missing-key": "off",
+      "@eslint-react/jsx-no-useless-fragment": "error",
+      "@eslint-react/no-class-component": "error",
+      // eslint-plugin-react-hooks already reports this rule.
+      "@eslint-react/exhaustive-deps": "off",
       "react-hooks/exhaustive-deps": "error",
       "unused-imports/no-unused-imports": "error",
-      "react/no-unescaped-entities": "off",
     },
   },
   // Overrides for files in react-front-end.

@@ -36,7 +36,6 @@ export default {
 } as Meta<PortletMyResourcesProps>;
 
 const Template: StoryFn<StoryProps> = ({
-  // eslint-disable-next-line react/prop-types
   currentUser = getCurrentUserMock,
   ...args
 }) => (
