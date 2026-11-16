@@ -62,8 +62,14 @@ public class AddOrDeleteKeyResourceLink extends AbstractPrototypeSection<Object>
 
   @TreeLookup private TopicDisplaySection topicDisplay;
   @EventFactory private EventGenerator events;
-  @Inject private HierarchyService hierarchyService;
-  @Inject private TLEAclManager aclManager;
+  private final HierarchyService hierarchyService;
+  private final TLEAclManager aclManager;
+
+  @Inject
+  public AddOrDeleteKeyResourceLink(HierarchyService hierarchyService, TLEAclManager aclManager) {
+    this.hierarchyService = hierarchyService;
+    this.aclManager = aclManager;
+  }
 
   @Override
   public ProcessEntryCallback<Item, ItemListEntry> processEntries(

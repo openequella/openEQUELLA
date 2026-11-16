@@ -20,6 +20,7 @@ package com.tle.web.hierarchy.itemlist
 
 import com.tle.beans.item.ItemId
 import com.tle.core.hierarchy.HierarchyService
+import com.tle.core.security.TLEAclManager
 import com.tle.exceptions.PrivilegeRequiredException
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid
 import com.tle.web.sections.SectionInfo
@@ -34,14 +35,8 @@ class AddOrDeleteKeyResourceLinkTest extends AnyFunSpec {
   private val TopicUuid   = "ec053096-1957-43aa-89f4-2494edf09888"
   private val ItemIdValue = new ItemId("9168dc37-e536-e888-a29f-a153409f9031", 1)
 
-  private def mockSection(hierarchyService: HierarchyService): AddOrDeleteKeyResourceLink = {
-    val section               = new AddOrDeleteKeyResourceLink()
-    val hierarchyServiceField =
-      classOf[AddOrDeleteKeyResourceLink].getDeclaredField("hierarchyService")
-    hierarchyServiceField.setAccessible(true)
-    hierarchyServiceField.set(section, hierarchyService)
-    section
-  }
+  private def mockSection(hierarchyService: HierarchyService): AddOrDeleteKeyResourceLink =
+    new AddOrDeleteKeyResourceLink(hierarchyService, mock(classOf[TLEAclManager]))
 
   private def mockHierarchyService(hasPermission: Boolean): HierarchyService = {
     val hierarchyService = mock(classOf[HierarchyService])
