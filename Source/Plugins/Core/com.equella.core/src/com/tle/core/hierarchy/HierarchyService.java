@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * In the context of Hierarchy, a hierarchy represents a tree structure for all the topics. And a
@@ -201,7 +202,29 @@ public interface HierarchyService extends RemoteHierarchyService {
   /** Delete key resource by the given itemId from the given hierarchy. */
   void deleteKeyResources(HierarchyCompoundUuid hierarchyCompoundUuid, ItemKey itemId);
 
+  /**
+   * Get the compound UUIDs of the topics the given item is a key resource of, in the legacy format.
+   */
   Collection<String> getTopicIdsWithKeyResource(Item item);
+
+  /**
+   * Replaces the topics an item is a key resource of with the given selection, limited to the
+   * topics the current user has MODIFY_KEY_RESOURCE on.
+   *
+   * <ul>
+   *   <li>A selected topic the item is not yet a key resource of is added.
+   *   <li>An unselected topic the item is a key resource of is removed, but only if the user can
+   *       modify it. Topics the user cannot modify are never offered for selection, so their
+   *       absence is not a request to remove them.
+   *   <li>If the user cannot modify any topic to be added, nothing is changed.
+   * </ul>
+   *
+   * @param itemId The item whose key resource topics are being set.
+   * @param selectedTopicIds The compound UUIDs of the selected topics, in the legacy format.
+   * @throws com.tle.exceptions.PrivilegeRequiredException if the user lacks MODIFY_KEY_RESOURCE on
+   *     any topic to be added.
+   */
+  void updateKeyResourceTopics(ItemKey itemId, Set<String> selectedTopicIds);
 
   /** Used only for ExportTask. Do not use. */
   XStream getXStream();

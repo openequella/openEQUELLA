@@ -78,6 +78,7 @@ import com.tle.core.services.TaskStatus;
 import com.tle.core.services.impl.BeanClusteredTask;
 import com.tle.core.xml.service.XmlService;
 import com.tle.exceptions.AccessDeniedException;
+import com.tle.exceptions.PrivilegeRequiredException;
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid;
 import java.io.Serializable;
 import java.net.URL;
@@ -189,6 +190,10 @@ public class HierarchyServiceImpl
   @Override
   @Transactional(propagation = Propagation.REQUIRED)
   public void addKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
+    saveKeyResource(compoundUuid, itemId);
+  }
+
+  private void saveKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
     HierarchyTopicKeyResource newKeyResources = new HierarchyTopicKeyResource();
     newKeyResources.setHierarchyCompoundUuid(compoundUuid.buildLegacyFormatString());
     newKeyResources.setItemUuid(itemId.getUuid());
@@ -230,6 +235,10 @@ public class HierarchyServiceImpl
   @Override
   @Transactional
   public void deleteKeyResources(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
+    removeKeyResource(compoundUuid, itemId);
+  }
+
+  private void removeKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
     dao.deleteKeyResource(
         compoundUuid.buildLegacyFormatString(), itemId.getUuid(), itemId.getVersion());
   }
@@ -803,15 +812,75 @@ public class HierarchyServiceImpl
 
   @Override
   public Collection<String> getTopicIdsWithKeyResource(Item item) {
-    Collection<String> ids = new ArrayList<String>();
+    return getTopicIdsWithKeyResource(item.getItemId());
+  }
 
-    String uuid = item.getUuid();
-    int version = item.getVersion();
-    List<HierarchyTopicKeyResource> keyResources =
-        dao.getKeyResources(uuid, version, CurrentInstitution.get());
+  private Set<String> getTopicIdsWithKeyResource(ItemKey itemId) {
+    return dao
+        .getKeyResources(itemId.getUuid(), itemId.getVersion(), CurrentInstitution.get())
+        .stream()
+        .map(HierarchyTopicKeyResource::getHierarchyCompoundUuid)
+        .collect(Collectors.toSet());
+  }
 
-    keyResources.forEach(k -> ids.add(k.getHierarchyCompoundUuid()));
-    return ids;
+  @Override
+  @Transactional
+  public void updateKeyResourceTopics(ItemKey itemId, Set<String> selectedTopicIds) {
+    final KeyResourceChanges changes = calculateKeyResourceChanges(itemId, selectedTopicIds);
+    // Check every change before making any, so that a failure leaves nothing partly applied.
+    ensureCanApplyKeyResourceChanges(changes);
+    applyKeyResourceChanges(itemId, changes);
+  }
+
+  /** The topics to add an item to and remove it from as a key resource. */
+  private record KeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
+    /** Returns every topic to be added to or removed from. */
+    Stream<String> allTopics() {
+      return Stream.concat(toAdd.stream(), toRemove.stream());
+    }
+  }
+
+  /**
+   * Works out the changes needed to bring an item's key resource topics in line with a selection.
+   *
+   * <ul>
+   *   <li>Topics to add are the selected topics the item is not yet a key resource of.
+   *   <li>Topics to remove are the unselected topics the item is a key resource of and the user can
+   *       modify. Topics the user cannot modify are left out, as they were not offered for
+   *       selection.
+   * </ul>
+   */
+  private KeyResourceChanges calculateKeyResourceChanges(
+      ItemKey itemId, Set<String> selectedTopicIds) {
+    final Set<String> existingTopicIds = getTopicIdsWithKeyResource(itemId);
+
+    final Set<String> toAdd =
+        selectedTopicIds.stream()
+            .filter(topicId -> !existingTopicIds.contains(topicId))
+            .collect(Collectors.toSet());
+    final Set<String> toRemove =
+        existingTopicIds.stream()
+            .filter(topicId -> !selectedTopicIds.contains(topicId))
+            .filter(this::hasModifyKeyResourceAccess)
+            .collect(Collectors.toSet());
+
+    return new KeyResourceChanges(toAdd, toRemove);
+  }
+
+  /** Checks the user has MODIFY_KEY_RESOURCE on every topic to be added to or removed from. */
+  private void ensureCanApplyKeyResourceChanges(KeyResourceChanges changes) {
+    if (!changes.allTopics().allMatch(this::hasModifyKeyResourceAccess)) {
+      throw new PrivilegeRequiredException(Privilege.MODIFY_KEY_RESOURCE.name());
+    }
+  }
+
+  private void applyKeyResourceChanges(ItemKey itemId, KeyResourceChanges changes) {
+    changes.toRemove().stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> removeKeyResource(compoundUuid, itemId));
+    changes.toAdd().stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> saveKeyResource(compoundUuid, itemId));
   }
 
   /**
