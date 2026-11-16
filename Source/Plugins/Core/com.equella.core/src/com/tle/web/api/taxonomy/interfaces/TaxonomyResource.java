@@ -22,7 +22,6 @@ import com.tle.annotation.NonNullByDefault;
 import com.tle.beans.taxonomy.TaxonomyBean;
 import com.tle.beans.taxonomy.TermBean;
 import com.tle.web.api.interfaces.BaseEntityResource;
-import com.tle.web.api.interfaces.beans.EntityLockBean;
 import com.tle.web.api.interfaces.beans.PagingBean;
 import com.tle.web.api.interfaces.beans.security.BaseEntitySecurityBean;
 import io.swagger.annotations.Api;
@@ -104,31 +103,7 @@ public interface TaxonomyResource extends BaseEntityResource<TaxonomyBean, BaseE
       @ApiParam(value = "Taxonomy UUID") @PathParam("uuid") String uuid,
       @ApiParam TaxonomyBean bean,
       @ApiParam(required = false, value = "Staging area UUID") @QueryParam("file")
-          String stagingUuid,
-      @ApiParam(required = false, value = "The lock UUID if locked") @QueryParam("lock")
-          String lockId,
-      @ApiParam(value = "Unlock taxonomy after edit") @QueryParam("keeplocked") boolean keepLocked);
-
-  @GET
-  @Path("/{uuid}/lock")
-  @ApiOperation(value = "Read the lock for a taxonomy", response = EntityLockBean.class)
-  Response getLock(
-      @Context UriInfo uriInfo, @ApiParam(value = "Taxonomy UUID") @PathParam("uuid") String uuid);
-
-  @POST
-  @Path("/{uuid}/lock")
-  @ApiOperation(
-      value = "Lock a taxonomy",
-      notes = "A taxonomy lock will prevent others from editing it while locked",
-      response = EntityLockBean.class)
-  Response lock(
-      @Context UriInfo uriInfo, @ApiParam(value = "Taxonomy UUID") @PathParam("uuid") String uuid);
-
-  @DELETE
-  @Path("/{uuid}/lock")
-  @ApiOperation("Unlock a taxonomy")
-  Response unlock(
-      @Context UriInfo uriInfo, @ApiParam(value = "Taxonomy UUID") @PathParam("uuid") String uuid);
+          String stagingUuid);
 
   @GET
   @Path("/{uuid}/search")

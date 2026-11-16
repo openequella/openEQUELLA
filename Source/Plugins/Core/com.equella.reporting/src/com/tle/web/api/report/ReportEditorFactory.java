@@ -28,7 +28,6 @@ public interface ReportEditorFactory {
   ReportEditorImpl createExistingEditor(
       @Assisted Report report,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing);
 
