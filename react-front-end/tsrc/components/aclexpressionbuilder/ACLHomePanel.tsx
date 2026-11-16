@@ -38,7 +38,6 @@ import {
   userToRecipient,
 } from "../../modules/ACLRecipientModule";
 import { languageStrings } from "../../util/langstrings";
-import { simpleUnionMatch } from "../../util/match";
 import GroupSearch from "../securityentitysearch/GroupSearch";
 import RoleSearch from "../securityentitysearch/RoleSearch";
 import UserSearch from "../securityentitysearch/UserSearch";
@@ -121,6 +120,48 @@ const ACLHomePanel = ({
     enableMultiSelection: true,
   };
 
+  const searches: Record<SearchFilterType, React.JSX.Element> = {
+    Users: (
+      <UserSearch
+        mode={{
+          type: "one_click",
+          onAdd: (user) => handleOnAdded(RSET.singleton(user), userToRecipient),
+        }}
+        {...sharedProps}
+        search={searchUserProvider}
+        onSelectAll={(users) => handleOnAdded(users, userToRecipient)}
+        showHelpText
+      />
+    ),
+    Groups: (
+      <GroupSearch
+        mode={{
+          type: "one_click",
+          onAdd: (group) =>
+            handleOnAdded(RSET.singleton(group), groupToRecipient),
+        }}
+        {...sharedProps}
+        search={searchGroupProvider}
+        onSelectAll={(groups) => handleOnAdded(groups, groupToRecipient)}
+        showHelpText
+      />
+    ),
+    Roles: (
+      <RoleSearch
+        mode={{
+          type: "one_click",
+          onAdd: (role) => handleOnAdded(RSET.singleton(role), roleToRecipient),
+        }}
+        {...sharedProps}
+        search={searchRoleProvider}
+        onSelectAll={(roles) => handleOnAdded(roles, roleToRecipient)}
+        listHeight={367}
+        groupFilterEditable={false}
+        showHelpText
+      />
+    ),
+  };
+
   return (
     <FormControl fullWidth component="fieldset">
       <Grid spacing={4} container direction="row" sx={{ alignItems: "center" }}>
@@ -145,55 +186,7 @@ const ACLHomePanel = ({
           </RadioGroup>
         </Grid>
       </Grid>
-      {pipe(
-        activeSearchFilterType,
-        simpleUnionMatch<SearchFilterType, React.JSX.Element>({
-          Users: () => (
-            <UserSearch
-              key={activeSearchFilterType}
-              mode={{
-                type: "one_click",
-                onAdd: (user) =>
-                  handleOnAdded(RSET.singleton(user), userToRecipient),
-              }}
-              {...sharedProps}
-              search={searchUserProvider}
-              onSelectAll={(users) => handleOnAdded(users, userToRecipient)}
-              showHelpText
-            />
-          ),
-          Groups: () => (
-            <GroupSearch
-              key={activeSearchFilterType}
-              mode={{
-                type: "one_click",
-                onAdd: (group) =>
-                  handleOnAdded(RSET.singleton(group), groupToRecipient),
-              }}
-              {...sharedProps}
-              search={searchGroupProvider}
-              onSelectAll={(groups) => handleOnAdded(groups, groupToRecipient)}
-              showHelpText
-            />
-          ),
-          Roles: () => (
-            <RoleSearch
-              key={activeSearchFilterType}
-              mode={{
-                type: "one_click",
-                onAdd: (role) =>
-                  handleOnAdded(RSET.singleton(role), roleToRecipient),
-              }}
-              {...sharedProps}
-              search={searchRoleProvider}
-              onSelectAll={(roles) => handleOnAdded(roles, roleToRecipient)}
-              listHeight={367}
-              groupFilterEditable={false}
-              showHelpText
-            />
-          ),
-        }),
-      )}
+      {searches[activeSearchFilterType]}
     </FormControl>
   );
 };

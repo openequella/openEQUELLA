@@ -40,6 +40,44 @@ interface UploadListProps {
   noFileSelectedText?: string;
 }
 
+interface ListItemContentProps {
+  /**
+   * The file to show.
+   */
+  file: UploadingFile | UploadedFile;
+}
+
+/**
+ * The content of each ListItem. Directly show the content for any UploadedFile that does not have
+ * any error message. For other cases, show the file name as primary text and other information as
+ * secondary text.
+ */
+const ListItemContent = ({ file }: ListItemContentProps) => {
+  const primaryText = (
+    <UploadFileName
+      fileName={file.fileEntry.name}
+      indented={isUploadedFile(file) ? file.indented : false}
+      link={isUploadedFile(file) ? file.fileEntry.link : undefined}
+    />
+  );
+  const secondaryText = isUploadedFile(file) ? (
+    <div role="alert" style={{ color: "red" }}>
+      {file.errorMessage}
+    </div>
+  ) : (
+    <UploadInfo file={file} />
+  );
+
+  return isUploadedFile(file) && !file.errorMessage ? (
+    primaryText
+  ) : (
+    <Stack spacing={1}>
+      {primaryText}
+      {secondaryText}
+    </Stack>
+  );
+};
+
 /**
  * Show selected files in a MUI List, or a text indicating no files selected.
  * In each ListItem, the primary text is used to show file name. The secondary
@@ -55,37 +93,6 @@ export const UploadList = ({
     {files.length > 0 ? (
       files.map((file) => {
         const fileId = isUploadedFile(file) ? file.fileEntry.id : file.localId;
-
-        /**
-         * Build the content of each ListItem. Directly show the content for any UploadedFile that
-         * does not have any error message. For other cases, use ListItemText to wrap the content,
-         * that's, file name as primary text and other information as secondary text.
-         */
-        const ListItemContent = () => {
-          const primaryText = (
-            <UploadFileName
-              fileName={file.fileEntry.name}
-              indented={isUploadedFile(file) ? file.indented : false}
-              link={isUploadedFile(file) ? file.fileEntry.link : undefined}
-            />
-          );
-          const secondaryText = isUploadedFile(file) ? (
-            <div role="alert" style={{ color: "red" }}>
-              {file.errorMessage}
-            </div>
-          ) : (
-            <UploadInfo file={file} />
-          );
-
-          return isUploadedFile(file) && !file.errorMessage ? (
-            primaryText
-          ) : (
-            <Stack spacing={1}>
-              {primaryText}
-              {secondaryText}
-            </Stack>
-          );
-        };
 
         // Use "div" as the ListItem component to avoid EBP styles which apply to "li".
         return (
@@ -104,7 +111,7 @@ export const UploadList = ({
                 }}
                 sx={{ overflowWrap: "break-word" }}
               >
-                <ListItemContent />
+                <ListItemContent file={file} />
               </Grid>
               <Grid
                 size={{

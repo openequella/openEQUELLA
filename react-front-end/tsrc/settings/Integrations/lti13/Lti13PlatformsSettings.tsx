@@ -78,6 +78,21 @@ const {
   delete: deleteLabel,
 } = languageStrings.common.action;
 
+/**
+ * Lists the configuration details shared by all LTI 1.3 platforms.
+ */
+const SharedConfigurationList = () => (
+  <List>
+    {pipe(
+      providerDetails,
+      R.toEntries,
+      A.map(([_, { name, value }]) => (
+        <SettingsListConfiguration key={name} title={name} value={value} />
+      )),
+    )}
+  </List>
+);
+
 export interface Lti13PlatformsSettingsProps extends TemplateUpdateProps {
   /**
    * Function to provide a list of platforms.
@@ -225,18 +240,6 @@ const Lti13PlatformsSettings = ({
         </ListItemButton>
       );
     });
-
-  const SharedConfigurationList = () => (
-    <List>
-      {pipe(
-        providerDetails,
-        R.toEntries,
-        A.map(([_, { name, value }]) => (
-          <SettingsListConfiguration key={name} title={name} value={value} />
-        )),
-      )}
-    </List>
-  );
 
   const handleOnSave = async () => {
     const deletePlatformsTask = (): TE.TaskEither<string, string[]> => {
