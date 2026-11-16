@@ -113,15 +113,35 @@ public class HierarchyServiceImpl
   private static final Collection<String> EDIT_PRIV_LIST =
       Collections.singleton("EDIT_HIERARCHY_TOPIC");
 
-  @Inject private HierarchyDao dao;
-  @Inject private EntityRegistry registry;
-  @Inject private TLEAclManager aclManager;
-  @Inject private FreeTextService freeTextService;
-  @Inject private ItemService itemService;
-  @Inject private SearchSetService searchSetService;
-  @Inject private TaskService taskService;
-  @Inject private XmlService xmlService;
+  private final HierarchyDao dao;
+  private final EntityRegistry registry;
+  private final TLEAclManager aclManager;
+  private final FreeTextService freeTextService;
+  private final ItemService itemService;
+  private final SearchSetService searchSetService;
+  private final TaskService taskService;
+  private final XmlService xmlService;
   private XStream xstream;
+
+  @Inject
+  public HierarchyServiceImpl(
+      HierarchyDao dao,
+      EntityRegistry registry,
+      TLEAclManager aclManager,
+      FreeTextService freeTextService,
+      ItemService itemService,
+      SearchSetService searchSetService,
+      TaskService taskService,
+      XmlService xmlService) {
+    this.dao = dao;
+    this.registry = registry;
+    this.aclManager = aclManager;
+    this.freeTextService = freeTextService;
+    this.itemService = itemService;
+    this.searchSetService = searchSetService;
+    this.taskService = taskService;
+    this.xmlService = xmlService;
+  }
 
   @Override
   @SecureOnReturn(priv = "VIEW_HIERARCHY_TOPIC")
@@ -833,7 +853,7 @@ public class HierarchyServiceImpl
   }
 
   /** The topics to add an item to and remove it from as a key resource. */
-  private record KeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
+  record KeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
     /** Returns every topic to be added to or removed from. */
     Stream<String> allTopics() {
       return Stream.concat(toAdd.stream(), toRemove.stream());
@@ -844,14 +864,17 @@ public class HierarchyServiceImpl
    * Works out the changes needed to bring an item's key resource topics in line with a selection.
    *
    * <ul>
-   *   <li>Topics to add are the selected topics the item is not yet a key resource of.
+   *   <li>Topics to add are the selected topics the item is not yet a key resource of. They are
+   *       deliberately not filtered by permission: topics the user cannot modify are never offered
+   *       for selection, so selecting one means the request was tampered with. It is left in so
+   *       that {@link #ensureCanApplyKeyResourceChanges} rejects the whole update, rather than
+   *       being silently skipped.
    *   <li>Topics to remove are the unselected topics the item is a key resource of and the user can
-   *       modify. Topics the user cannot modify are left out, as they were not offered for
-   *       selection.
+   *       modify. Topics the user cannot modify are filtered out, because they were never offered
+   *       for selection, so their absence is not a request to remove them.
    * </ul>
    */
-  private KeyResourceChanges calculateKeyResourceChanges(
-      ItemKey itemId, Set<String> selectedTopicIds) {
+  KeyResourceChanges calculateKeyResourceChanges(ItemKey itemId, Set<String> selectedTopicIds) {
     final Set<String> existingTopicIds = getTopicIdsWithKeyResource(itemId);
 
     final Set<String> toAdd =
