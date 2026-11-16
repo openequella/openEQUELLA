@@ -84,42 +84,42 @@ class HierarchyServiceImplTest extends AnyFunSpec with Matchers {
       when(aclManager.hasPrivilege(topic, Privilege.MODIFY_KEY_RESOURCE)).thenReturn(granted)
     }
 
-    /** The topics to add and to remove, as calculated for the given selection. */
-    def select(selectedTopics: Set[String]): (Set[String], Set[String]) = {
-      val changes = service.calculateKeyResourceChanges(ITEM_ID, selectedTopics.asJava)
+    /** The topics to add and to remove, as calculated for the given topics. */
+    def changesFor(topics: Set[String]): (Set[String], Set[String]) = {
+      val changes = service.calculateTopicKeyResourceChangesForItem(topics.asJava, ITEM_ID)
       (changes.toAdd.asScala.toSet, changes.toRemove.asScala.toSet)
     }
   }
 
-  describe("calculateKeyResourceChanges") {
-    it("adds newly selected topics") {
+  describe("calculateTopicKeyResourceChangesForItem") {
+    it("adds topics the item is not yet a key resource of") {
       val f = new Fixture(existingTopics = Set.empty, permissions = Map(TOPIC_UUID -> true))
 
-      f.select(Set(TOPIC_UUID)) shouldBe (Set(TOPIC_UUID), Set.empty)
+      f.changesFor(Set(TOPIC_UUID)) shouldBe (Set(TOPIC_UUID), Set.empty)
     }
 
-    it("removes unselected topics the user can modify") {
+    it("removes absent topics the user can modify") {
       val f = new Fixture(existingTopics = Set(TOPIC_UUID), permissions = Map(TOPIC_UUID -> true))
 
-      f.select(Set.empty) shouldBe (Set.empty, Set(TOPIC_UUID))
+      f.changesFor(Set.empty) shouldBe (Set.empty, Set(TOPIC_UUID))
     }
 
-    it("leaves out unselected topics the user cannot modify") {
+    it("keeps absent topics the user cannot modify") {
       val f = new Fixture(existingTopics = Set(TOPIC_UUID), permissions = Map(TOPIC_UUID -> false))
 
-      f.select(Set.empty) shouldBe (Set.empty, Set.empty)
+      f.changesFor(Set.empty) shouldBe (Set.empty, Set.empty)
     }
 
-    it("changes nothing for topics that are still selected") {
+    it("changes nothing for topics the item is already a key resource of") {
       val f = new Fixture(existingTopics = Set(TOPIC_UUID), permissions = Map(TOPIC_UUID -> true))
 
-      f.select(Set(TOPIC_UUID)) shouldBe (Set.empty, Set.empty)
+      f.changesFor(Set(TOPIC_UUID)) shouldBe (Set.empty, Set.empty)
     }
 
-    it("adds newly selected topics regardless of permission, leaving that to the check") {
+    it("adds topics regardless of permission, leaving that to the check") {
       val f = new Fixture(existingTopics = Set.empty, permissions = Map(TOPIC_UUID -> false))
 
-      f.select(Set(TOPIC_UUID)) shouldBe (Set(TOPIC_UUID), Set.empty)
+      f.changesFor(Set(TOPIC_UUID)) shouldBe (Set(TOPIC_UUID), Set.empty)
     }
 
     it("works out additions and removals together") {
@@ -128,7 +128,7 @@ class HierarchyServiceImplTest extends AnyFunSpec with Matchers {
         permissions = Map(TOPIC_UUID -> true, OTHER_TOPIC_UUID -> true)
       )
 
-      f.select(Set(OTHER_TOPIC_UUID)) shouldBe (Set(OTHER_TOPIC_UUID), Set(TOPIC_UUID))
+      f.changesFor(Set(OTHER_TOPIC_UUID)) shouldBe (Set(OTHER_TOPIC_UUID), Set(TOPIC_UUID))
     }
   }
 }
