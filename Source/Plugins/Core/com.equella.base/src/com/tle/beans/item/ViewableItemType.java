@@ -24,8 +24,7 @@ import com.tle.annotation.NonNullByDefault;
 public enum ViewableItemType {
   ITEMS("items"),
   PREVIEW("preview"),
-  GENERIC("integ/gen"),
-  BLACKBOARD("integ/bb");
+  GENERIC("integ/gen");
 
   private final String context;
 

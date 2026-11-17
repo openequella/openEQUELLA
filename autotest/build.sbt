@@ -206,12 +206,10 @@ autotestInstallerZip := {
 sourceZip := optPath(autotestBuildConfig.value, "install.sourcezip")
 
 lazy val relevantClasses: Seq[String] => Boolean = {
-  case Seq("com", "tle", "admin", _*)                                          => false
-  case Seq("com", "dytech", "edge", "admin", _*)                               => false
-  case Seq("com", "dytech", "gui", _*)                                         => false
-  case Seq("com", "blackboard", _*)                                            => false
-  case Seq("com", "tle", "core", "connectors", "blackboard", "webservice", _*) => false
-  case _                                                                       => true
+  case Seq("com", "tle", "admin", _*)            => false
+  case Seq("com", "dytech", "edge", "admin", _*) => false
+  case Seq("com", "dytech", "gui", _*)           => false
+  case _                                         => true
 }
 
 coverageJar := {

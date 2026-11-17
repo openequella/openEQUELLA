@@ -18,7 +18,6 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.16"
 val TomcatVersion             = "9.0.123"
-val axis2Version              = "2.0.2"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.13"
@@ -32,7 +31,6 @@ val sttpVersion               = "3.11.0"
 val tikaVersion               = "3.3.3"
 val luceneVersion             = "10.6.0"
 val nettyVersion              = "4.2.20.Final"
-val rampartVersion            = "1.8.0"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core",
@@ -142,10 +140,6 @@ libraryDependencies ++= Seq(
   "net.sf.ezmorph"     % "ezmorph"                  % "1.0.6",
   "net.sf.json-lib"    % "json-lib"                 % "2.4" classifier "jdk15",
   "net.sf.transmorph"  % "transmorph"               % "3.1.3",
-  "org.apache.axis2"   % "axis2-kernel"             % axis2Version,
-  "org.apache.axis2"   % "axis2-adb"                % axis2Version,
-  "org.apache.axis2"   % "axis2-transport-http"     % axis2Version,
-  "org.apache.axis2"   % "axis2-transport-local"    % axis2Version,
   "org.apache.commons" % "commons-compress"         % "1.28.0",
   "org.apache.curator" % "curator-client"           % curatorVersion,
   "org.apache.curator" % "curator-framework"        % curatorVersion,
@@ -177,29 +171,15 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "com.sun.xml.fastinfoset"),
     ExclusionRule(organization = "net.sf.ehcache")
   ),
-  "org.apache.httpcomponents" % "httpclient"             % "4.5.14",
-  "org.apache.httpcomponents" % "httpcore"               % "4.4.16",
-  "org.apache.lucene"         % "lucene-core"            % luceneVersion,
-  "org.apache.lucene"         % "lucene-analysis-common" % luceneVersion,
-  "org.apache.lucene"         % "lucene-queryparser"     % luceneVersion,
-  "org.apache.lucene"         % "lucene-queries"         % luceneVersion,
-  "org.apache.lucene"         % "lucene-backward-codecs" % luceneVersion,
-  "org.apache.rampart"        % "rampart-core"           % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces"),
-    ExclusionRule(organization = "org.bouncycastle")
-  ),
-  "org.apache.rampart" % "rampart-policy" % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces")
-  ),
-  "org.apache.rampart" % "rampart-trust" % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces"),
-    ExclusionRule(organization = "org.bouncycastle")
-  ),
-  "org.apache.tika" % "tika-core"                     % tikaVersion,
-  "org.apache.tika" % "tika-parsers-standard-package" % tikaVersion excludeAll (
+  "org.apache.httpcomponents" % "httpclient"                    % "4.5.14",
+  "org.apache.httpcomponents" % "httpcore"                      % "4.4.16",
+  "org.apache.lucene"         % "lucene-core"                   % luceneVersion,
+  "org.apache.lucene"         % "lucene-analysis-common"        % luceneVersion,
+  "org.apache.lucene"         % "lucene-queryparser"            % luceneVersion,
+  "org.apache.lucene"         % "lucene-queries"                % luceneVersion,
+  "org.apache.lucene"         % "lucene-backward-codecs"        % luceneVersion,
+  "org.apache.tika"           % "tika-core"                     % tikaVersion,
+  "org.apache.tika"           % "tika-parsers-standard-package" % tikaVersion excludeAll (
     ExclusionRule(organization = "org.apache.logging.log4j"),
     ExclusionRule(organization = "org.bouncycastle")
   ),
@@ -393,7 +373,6 @@ run := {
       ) =>
     MergeStrategy.last
   case PathList("META-INF", "jdom-info.xml")   => MergeStrategy.first
-  case PathList("META-INF", "axiom.xml")       => MergeStrategy.first
   case PathList("javax", "wsdl", _*)           => MergeStrategy.last
   case PathList("javax", "xml", "soap", _*)    => MergeStrategy.first
   case PathList("javax", "transaction", _*)    => MergeStrategy.first
@@ -415,8 +394,6 @@ run := {
   case PathList("javax", "activation", _*)                  => MergeStrategy.first
   case PathList("org", "xmlpull", "v1", _*)                 => MergeStrategy.first
   case PathList("junit", _*)                                => MergeStrategy.discard
-  case PathList("org", "apache", "axis2", "transport", "http", "util", "ComplexPart.class") =>
-    MergeStrategy.first
   // Three duplicate classes caused by upgrading tika to version 2.
   case PathList("org", "slf4j", "impl", "StaticMDCBinder.class")    => MergeStrategy.first
   case PathList("org", "slf4j", "impl", "StaticLoggerBinder.class") => MergeStrategy.first
@@ -429,13 +406,6 @@ run := {
   // ...
   // As per https://github.com/johnrengelman/shadow/issues/309 , combining the files.
   case PathList("META-INF", "cxf", "bus-extensions.txt") => MergeStrategy.filterDistinctLines
-
-  // Rampart/WSS4J upgrade introduces duplicate schema resources via CXF policy and WSS4J stax.
-  // Keep one deterministic set to avoid assembly deduplicate failures.
-  case PathList("schemas", "xml.xsd")                                     => MergeStrategy.first
-  case PathList("schemas", "oasis-200401-wss-wssecurity-secext-1.0.xsd")  => MergeStrategy.first
-  case PathList("schemas", "oasis-200401-wss-wssecurity-utility-1.0.xsd") => MergeStrategy.first
-  case PathList("schemas", "xmldsig-core-schema.xsd")                     => MergeStrategy.first
 
   // Due to the error: deduplicate: different file contents found in the following:
   // ...

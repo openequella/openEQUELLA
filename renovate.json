@@ -74,18 +74,6 @@
       "overrideDatasource": "maven"
     },
     {
-      "groupName": "Apache Axiom packages",
-      "matchPackageNames": [
-        "/^org.apache.ws.commons.axiom/"
-      ]
-    },
-    {
-      "groupName": "Apache Axis 2 packages",
-      "matchPackageNames": [
-        "/^org.apache.axis2/"
-      ]
-    },
-    {
       "groupName": "Apache Curator packages",
       "matchPackageNames": [
         "/^org.apache.curator/"
@@ -107,12 +95,6 @@
       "groupName": "Apache Lucene packages",
       "matchPackageNames": [
         "/^org.apache.lucene/"
-      ]
-    },
-    {
-      "groupName": "Apache Rampart packages",
-      "matchPackageNames": [
-        "/^org.apache.rampart/"
       ]
     },
     {

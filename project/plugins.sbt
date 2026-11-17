@@ -40,16 +40,6 @@ libraryDependencies ++= Seq(
   "io.circe" %% "circe-parser"  % circeVersion
 )
 
-val axis2Version = "2.0.2"
-libraryDependencies ++= Seq(
-  "org.apache.axis2" % "axis2-kernel"      % axis2Version,
-  "org.apache.axis2" % "axis2-java2wsdl"   % axis2Version,
-  "org.apache.axis2" % "axis2-adb"         % axis2Version,
-  "org.apache.axis2" % "axis2-adb-codegen" % axis2Version,
-  "org.apache.axis2" % "axis2-codegen"     % axis2Version,
-  "org.apache.axis2" % "axis2-xmlbeans"    % axis2Version
-)
-
 libraryDependencies ++= Seq(
   "com.typesafe"           % "config"                % "1.4.9",
   "org.jacoco"             % "org.jacoco.report"     % "0.8.15",
