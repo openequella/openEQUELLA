@@ -56,7 +56,7 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for GraphQL
 libraryDependencies ++= Seq(
-  "com.github.ghostdogpr" %% "caliban" % "3.2.0"
+  "com.github.ghostdogpr" %% "caliban" % "3.2.1"
 )
 
 // Jackson dependencies
