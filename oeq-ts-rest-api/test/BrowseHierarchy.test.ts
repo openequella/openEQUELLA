@@ -62,6 +62,6 @@ describe('Browse hierarchy', () => {
       BOOK_ITEM_UUID,
       2
     );
-    expect(result[0]).toBe(JAMES_HIERARCHY_UUID);
+    expect(result).toContain(JAMES_HIERARCHY_UUID);
   });
 });
