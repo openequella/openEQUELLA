@@ -21,7 +21,6 @@ package com.tle.web.api.collection.interfaces;
 import com.tle.web.api.collection.interfaces.beans.AllCollectionsSecurityBean;
 import com.tle.web.api.collection.interfaces.beans.CollectionBean;
 import com.tle.web.api.interfaces.BaseEntityResource;
-import com.tle.web.api.interfaces.beans.EntityLockBean;
 import com.tle.web.api.interfaces.beans.PagingBean;
 import io.swagger.annotations.*;
 import java.util.List;
@@ -93,33 +92,5 @@ public interface CollectionResource
       @ApiParam(value = "Collection UUID") @PathParam("uuid") String uuid,
       @ApiParam CollectionBean bean,
       @ApiParam(required = false, value = "Staging area UUID") @QueryParam("file")
-          String stagingUuid,
-      @ApiParam(required = false, value = "The lock UUID if locked") @QueryParam("lock")
-          String lockId,
-      @ApiParam(value = "Unlock collection after edit") @QueryParam("keeplocked")
-          boolean keepLocked);
-
-  @GET
-  @Path("/{uuid}/lock")
-  @ApiOperation(value = "Read the lock for a collection", response = EntityLockBean.class)
-  public Response getLock(
-      @Context UriInfo uriInfo,
-      @ApiParam(value = "Collection UUID") @PathParam("uuid") String uuid);
-
-  @POST
-  @Path("/{uuid}/lock")
-  @ApiOperation(
-      value = "Lock a collection",
-      notes = "A collection lock will prevent others from editing it while locked",
-      response = EntityLockBean.class)
-  public Response lock(
-      @Context UriInfo uriInfo,
-      @ApiParam(value = "Collection UUID") @PathParam("uuid") String uuid);
-
-  @DELETE
-  @Path("/{uuid}/lock")
-  @ApiOperation("Unlock a collection")
-  public Response unlock(
-      @Context UriInfo uriInfo,
-      @ApiParam(value = "Collection UUID") @PathParam("uuid") String uuid);
+          String stagingUuid);
 }

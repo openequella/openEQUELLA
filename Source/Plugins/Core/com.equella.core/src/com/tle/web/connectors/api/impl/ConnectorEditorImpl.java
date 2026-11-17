@@ -40,10 +40,9 @@ public class ConnectorEditorImpl extends AbstractBaseEntityEditor<Connector, Con
   public ConnectorEditorImpl(
       @Assisted Connector entity,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(entity, stagingUuid, lockId, editing, importing);
+    super(entity, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -51,7 +50,7 @@ public class ConnectorEditorImpl extends AbstractBaseEntityEditor<Connector, Con
       @Assisted Connector entity,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(entity, stagingUuid, null, false, importing);
+    this(entity, stagingUuid, false, importing);
   }
 
   @Override
@@ -70,7 +69,6 @@ public class ConnectorEditorImpl extends AbstractBaseEntityEditor<Connector, Con
     ConnectorEditorImpl createExistingEditor(
         @Assisted Connector connector,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 

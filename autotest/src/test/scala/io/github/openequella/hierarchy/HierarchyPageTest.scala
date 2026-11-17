@@ -177,7 +177,7 @@ import testng.annotation.NewUIOnly
     // Check the saved search on favourites page
     val favouritesPage = new FavouritesPage(context).load
     favouritesPage.selectFavouritesSearchesType()
-    favouritesPage.hasSearch(searchName)
+    assertTrue(favouritesPage.hasSearch(searchName))
     favouritesPage.selectSearch(searchName)
 
     // Make sure current hierarchy is A_TOPIC hierarchy and is loaded.

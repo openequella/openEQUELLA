@@ -73,7 +73,6 @@ import java.util.Set;
 import java.util.UUID;
 import javax.inject.Inject;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinition, CollectionBean>
     implements CollectionEditor {
@@ -92,10 +91,9 @@ public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinitio
   public CollectionEditorImpl(
       @Assisted ItemDefinition collection,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(collection, stagingUuid, lockId, editing, importing);
+    super(collection, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -103,7 +101,7 @@ public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinitio
       @Assisted ItemDefinition collection,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(collection, stagingUuid, null, false, importing);
+    this(collection, stagingUuid, false, importing);
   }
 
   @Override
@@ -310,7 +308,6 @@ public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinitio
     CollectionEditorImpl createExistingEditor(
         @Assisted ItemDefinition collection,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 

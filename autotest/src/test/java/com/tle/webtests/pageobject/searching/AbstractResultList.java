@@ -43,7 +43,6 @@ public abstract class AbstractResultList<
                 By.xpath("id('searchresults')[div[@class='itemlist'] or h3]"))),
         this);
   }
-  ;
 
   // The result locators below are instance methods so that a result list can override them for a
   // different page, such as the New UI search page.

@@ -35,10 +35,9 @@ public class ReportEditorImpl extends AbstractBaseEntityEditor<Report, ReportBea
   public ReportEditorImpl(
       @Assisted Report report,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(report, stagingUuid, lockId, editing, importing);
+    super(report, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -46,7 +45,7 @@ public class ReportEditorImpl extends AbstractBaseEntityEditor<Report, ReportBea
       @Assisted Report report,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(report, stagingUuid, null, false, importing);
+    this(report, stagingUuid, false, importing);
   }
 
   @Override

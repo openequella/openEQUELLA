@@ -65,29 +65,17 @@ public abstract class AbstractBaseEntityEditor<BE extends BaseEntity, BEB extend
   protected final boolean editing;
   protected final boolean importing;
   @Nullable protected final String stagingUuid;
-  @Nullable protected final String lockId;
-  protected boolean keepLocked;
   @Nullable private TargetList targetList;
   @Nullable private Map<Object, TargetList> otherTargetLists;
 
   protected abstract AbstractEntityService<?, BE> getEntityService();
 
   protected AbstractBaseEntityEditor(
-      BE entity,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean editing,
-      boolean importing) {
+      BE entity, @Nullable String stagingUuid, boolean editing, boolean importing) {
     this.entity = entity;
     this.editing = editing;
     this.stagingUuid = stagingUuid;
-    this.lockId = lockId;
     this.importing = importing;
-  }
-
-  @Override
-  public void setKeepLocked(boolean keepLocked) {
-    this.keepLocked = keepLocked;
   }
 
   protected void copyCustomFields(BEB bean) {
@@ -226,7 +214,7 @@ public abstract class AbstractBaseEntityEditor<BE extends BaseEntity, BEB extend
 
   @Override
   public void finishEditing() {
-    getEntityService().save(entity, targetList, otherTargetLists, stagingUuid, lockId, keepLocked);
+    getEntityService().save(entity, targetList, otherTargetLists, stagingUuid);
     if (editing) {
       auditLogService.logEntityModified(entity.getId());
     } else {

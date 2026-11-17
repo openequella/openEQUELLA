@@ -145,16 +145,6 @@ public class EntityLockingServiceImpl
     return lock;
   }
 
-  /**
-   * From REST calls, we may not care about who or how a lock was set- just return it if it exists
-   */
-  @Override
-  @Transactional
-  public EntityLock getLockUnbound(BaseEntity entity) {
-    EntityLock lock = entityLockDao.findByCriteria(Restrictions.eq("entity", entity));
-    return lock;
-  }
-
   @Override
   public boolean isEntityLocked(BaseEntity entity, String userId, String sessionId) {
     List<Criterion> crit = Lists.newArrayList();

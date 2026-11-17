@@ -119,7 +119,6 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * @author Nicholas Read
  */
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractEntityServiceImpl<
         B extends EntityEditingBean, T extends BaseEntity, S extends AbstractEntityService<B, T>>
     implements AbstractEntityService<B, T>, DeleteHandler, UserChangeListener {
@@ -1315,30 +1314,29 @@ public abstract class AbstractEntityServiceImpl<
       T entity,
       @Nullable TargetList targetList,
       @Nullable Map<Object, TargetList> otherTargetLists,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked)
+      @Nullable String stagingUuid)
       throws LockedException {
     if (entity.getId() == 0) {
       final EntityPack<T> pack = new EntityPack<T>(entity, stagingUuid);
       pack.setTargetList(targetList);
       pack.setOtherTargetLists(otherTargetLists);
-      doAdd(pack, null, keepLocked);
+      doAdd(pack, null, false);
     } else {
-      doStopEditWithLock(entity, targetList, otherTargetLists, stagingUuid, lockId, !keepLocked);
+      doStopEditWithLock(entity, targetList, otherTargetLists, stagingUuid);
     }
   }
 
-  /** Purely for the REST save */
+  /**
+   * Purely for the REST save. Takes the entity lock, saves, and releases the lock again, so the
+   * save fails with a {@link LockedException} if another session is editing the entity.
+   */
   @SecureOnReturn(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
   @Transactional(propagation = Propagation.REQUIRED)
   public T doStopEditWithLock(
       T entity,
       @Nullable TargetList targetList,
       @Nullable Map<Object, TargetList> otherTargetLists,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean unlock) {
+      @Nullable String stagingUuid) {
     entity.setDateModified(new Date());
     // FIXME: should not be edited via REST
     // newEntity.setDateCreated(persistedEntity.getDateCreated());
@@ -1348,14 +1346,10 @@ public abstract class AbstractEntityServiceImpl<
 
     final EntityPack<T> fakePack = new EntityPack<T>(entity, stagingUuid);
 
-    if (lockId != null) {
-      lockingService.getLock(entity, lockId);
-    } else {
-      lockingService.lockEntity(entity);
-    }
+    lockingService.lockEntity(entity);
 
     // Ensure we call this *after* we know we have the entity lock.
-    beforeStopEdit(fakePack, entity, unlock);
+    beforeStopEdit(fakePack, entity, true);
 
     entityDao.clear();
     // newEntity.setName(LanguageBundle.edit(persistedEntity.getName(),
@@ -1390,7 +1384,7 @@ public abstract class AbstractEntityServiceImpl<
 
     entityDao.flush();
 
-    saveFiles(fakePack, unlock, unlock, false, entity);
+    saveFiles(fakePack, true, true, false, entity);
 
     auditLogService.logEntityModified(entity.getId());
     afterStopEdit(fakePack, entity);

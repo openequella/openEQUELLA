@@ -49,8 +49,8 @@ libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.21.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.49.0",
-  "com.codeborne"             % "selenide"             % "7.18.2",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.52.0",
+  "com.codeborne"             % "selenide"             % "7.19.1",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
@@ -65,10 +65,10 @@ libraryDependencies ++= Seq(
   "org.http4s" %% "http4s-blaze-client" % "0.23.18", // The latest version of blzae client is still 0.23.17 by 13/05/2025.
   "org.http4s"    %% "http4s-circe"      % http4sVersion,
   "org.typelevel" %% "cats-free"         % catsVersion,
-  "com.unboundid"  % "unboundid-ldapsdk" % "7.0.5",
+  "com.unboundid"  % "unboundid-ldapsdk" % "7.0.6",
   jacksonDataBind,
   jacksonDataFormatYaml,
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 enablePlugins(TestNGPlugin)

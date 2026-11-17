@@ -4,9 +4,11 @@ When the new UI is turned on, openEQUELLA runs in a Single Page App (SPA) style 
 
 The entrypoint for the SPA is located at [mainui/index.tsx](../../react-front-end/tsrc/mainui/index.tsx).
 
-Routing uses [react-router](https://v5.reactrouter.com/) (still v5), with the
-pages declared in [mainui/routes.tsx](../../react-front-end/tsrc/mainui/routes.tsx) and rendered by
-[mainui/IndexPage.tsx](../../react-front-end/tsrc/mainui/IndexPage.tsx).
+Routing uses [React Router](https://reactrouter.com/) v8, with the pages declared in
+[mainui/routes.tsx](../../react-front-end/tsrc/mainui/routes.tsx) and rendered by
+[mainui/IndexPage.tsx](../../react-front-end/tsrc/mainui/IndexPage.tsx). `IndexPage` creates the
+router once with `createBrowserRouter`, which makes it a _data router_ - the kind that some React
+Router features, such as `useBlocker`, require.
 
 New UI pages live under `/page/...`. A path which matches no route is **not** a 404 - it falls
 through to [LegacyContent](../../react-front-end/tsrc/legacycontent/LegacyContent.tsx), which renders
@@ -48,11 +50,7 @@ The full set of properties a routed page is given is `BaseOEQRouteComponentProps
 
 - `updateTemplate` - as above.
 - `redirect` - navigate to another location.
-- `setPreventNavigation` - block navigation away from unsaved work.
 - `isReloadNeeded` - true when the New UI is being displayed but is not actually enabled.
-
-`IndexPage` also spreads react-router's own `RouteComponentProps` into what it passes down, so
-`match`, `location` and `history` are available at runtime if a page declares them.
 
 Two things that are **not** props, and are reached with `useContext(AppContext)` instead - see
 [App.tsx](../../react-front-end/tsrc/mainui/App.tsx):
@@ -107,12 +105,19 @@ ContentIndexSettings: {
 },
 ```
 
+### Protecting unsaved work
+
+To stop the user leaving a page with unsaved work, render
+[NavigationGuard](../../react-front-end/tsrc/components/NavigationGuard.tsx) with `when` set while
+there are unsaved changes. It asks the user to confirm before leaving, and also covers closing or
+reloading the browser tab. [SettingPageTemplate](../../react-front-end/tsrc/components/SettingPageTemplate.tsx)
+already does this for settings pages.
+
 ### Linking to it
 
 Where a route takes parameters, it also carries a `to` function which builds the path, so callers
 never assemble URLs by hand. `EditLti13Platform` is a good example - its `to` base64-encodes the
 platform id before interpolating it.
 
-Please see [react-router](https://v5.reactrouter.com/)
-for examples of route specific functionality (e.g. linking to other pages and extracting parameters
-from urls).
+Please see [React Router](https://reactrouter.com/) for examples of route specific functionality
+(e.g. linking to other pages and extracting parameters from urls).

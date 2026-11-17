@@ -47,7 +47,6 @@ import javax.inject.Inject;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public class SchemaEditorImpl extends AbstractBaseEntityEditor<Schema, SchemaBean>
     implements SchemaEditor {
@@ -59,10 +58,9 @@ public class SchemaEditorImpl extends AbstractBaseEntityEditor<Schema, SchemaBea
   public SchemaEditorImpl(
       @Assisted Schema schema,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(schema, stagingUuid, lockId, editing, importing);
+    super(schema, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -70,7 +68,7 @@ public class SchemaEditorImpl extends AbstractBaseEntityEditor<Schema, SchemaBea
       @Assisted Schema schema,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(schema, stagingUuid, null, false, importing);
+    this(schema, stagingUuid, false, importing);
   }
 
   @Override
@@ -298,7 +296,6 @@ public class SchemaEditorImpl extends AbstractBaseEntityEditor<Schema, SchemaBea
     SchemaEditorImpl createExistingEditor(
         @Assisted Schema schema,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 

@@ -81,22 +81,5 @@ public interface OAuthResource extends BaseEntityResource<OAuthClientBean, BaseE
       @PathParam("uuid") String uuid,
       @ApiParam OAuthClientBean bean,
       @ApiParam(required = false, value = "Staging area UUID") @QueryParam("file")
-          String stagingUuid,
-      @ApiParam(required = false) @QueryParam("lock") String lockId,
-      @ApiParam(required = false) @QueryParam("keeplocked") boolean keepLocked);
-
-  @GET
-  @Path("/{uuid}/lock")
-  @ApiOperation("Read the lock for an oauth client")
-  public Response getLock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @POST
-  @Path("/{uuid}/lock")
-  @ApiOperation("Lock an oauth client")
-  public Response lock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @DELETE
-  @Path("/{uuid}/lock")
-  @ApiOperation("Unlock an oauth client")
-  public Response unlock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
+          String stagingUuid);
 }
