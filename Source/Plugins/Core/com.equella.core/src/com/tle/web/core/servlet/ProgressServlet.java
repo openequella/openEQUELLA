@@ -29,7 +29,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import net.sf.json.JSONSerializer;
-import org.apache.commons.fileupload2.core.ProgressListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,10 +51,6 @@ public class ProgressServlet extends HttpServlet {
   public void addCallback(String id, ProgressCallback callback) {
     // TODO: Callback needs to be immutable
     sessionService.setAttribute(getKey(id), callback);
-  }
-
-  public void addListener(String id, ProgressListener listener) {
-    sessionService.setAttribute(getKey(id), listener);
   }
 
   @Override

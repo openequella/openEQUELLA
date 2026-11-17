@@ -141,7 +141,6 @@ libraryDependencies ++= Seq(
   "net.sf.json-lib"    % "json-lib"                 % "2.4" classifier "jdk15",
   "net.sf.transmorph"  % "transmorph"               % "3.1.3",
   "org.apache.commons" % "commons-compress"         % "1.28.0",
-  "org.apache.commons" % "commons-fileupload2-core" % "2.0.0-M5",
   "org.apache.curator" % "curator-client"           % curatorVersion,
   "org.apache.curator" % "curator-framework"        % curatorVersion,
   "org.apache.curator" % "curator-recipes"          % curatorVersion,
