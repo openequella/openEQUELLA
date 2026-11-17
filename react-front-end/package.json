@@ -29,7 +29,7 @@
     "@mui/x-tree-view": "9.15.0",
     "@openequella/rest-api-client": "file:../oeq-ts-rest-api",
     "@tinymce/tinymce-react": "6.3.1",
-    "axios": "1.21.0",
+    "axios": "1.21.1",
     "clsx": "2.1.1",
     "fp-ts": "2.16.11",
     "fp-ts-contrib": "0.1.29",
