@@ -3,7 +3,7 @@ package io.github.openequella.security
 import io.github.openequella.Asserts.assertForbidden
 import io.github.openequella.AutoTestUsers
 import io.github.openequella.rest.RestApiTestSuite
-import org.apache.commons.httpclient.methods.PostMethod
+import io.github.openequella.security.LegacyContentHelper.postItemSummaryEvent
 import org.scalatest.funspec.AnyFunSpec
 
 /** Regression test ensuring a user without REASSIGN_OWNERSHIP_ITEM cannot change an item's
@@ -24,18 +24,16 @@ class ItemCollaboratorSecurityTest extends AnyFunSpec with RestApiTestSuite {
     loginAsLowPrivilegeUser()
   }
 
-  // Posts a ChangeOwnershipContentSection event to the item's submit endpoint as the New UI does.
-  private def postCollaboratorEvent(event: String, param: String): Int = {
-    val endpoint =
-      s"${session.institutionUrl}api/content/submit/items/$ITEM_UUID/$ITEM_VERSION/"
-
-    val payload = session.mapper.createObjectNode()
-    payload.putArray("event__").add(s"$CHANGE_OWNERSHIP_SECTION_ID.$event")
-    payload.putArray("eventp__0").add(param)
-    payload.putArray("is.summaryId").add(CHANGE_OWNERSHIP_SECTION_ID)
-
-    post(new PostMethod(endpoint), payload).getStatusCode
-  }
+  // Posts a ChangeOwnershipContentSection event.
+  private def postCollaboratorEvent(event: String, param: String): Int =
+    postItemSummaryEvent(
+      session = session,
+      itemUuid = ITEM_UUID,
+      itemVersion = ITEM_VERSION,
+      sectionId = CHANGE_OWNERSHIP_SECTION_ID,
+      event = event,
+      params = Map("eventp__0" -> Seq(param))
+    )
 
   describe("A user without REASSIGN_OWNERSHIP_ITEM") {
     it("cannot add a collaborator via the legacy content event") {

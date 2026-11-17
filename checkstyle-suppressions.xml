@@ -9,4 +9,6 @@
   <suppress files="Equella\/(.*\/)*build\/" checks=".*"/>
   <!-- ResourcesService is bound as a Guice eager singleton and cannot have a private constructor -->
   <suppress files="ResourcesService\.java" checks="HideUtilityClassConstructor"/>
+  <!-- HierarchyServiceImpl takes its eight Guice dependencies through its constructor -->
+  <suppress files="HierarchyServiceImpl\.java" checks="ParameterNumber"/>
 </suppressions>
