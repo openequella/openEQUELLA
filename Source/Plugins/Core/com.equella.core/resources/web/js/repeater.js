@@ -34,9 +34,8 @@
             					options.disablers.forEach(function(dis){dis(results.disabled);});
             					if (top)
             					{
-            						var $first = $newhtml.first();
-            						$newhtml = $newhtml.not($first);
-            						$newhtml.show();
+            						const $first = $newhtml.first();
+            						$newhtml.not($first).show();
             						$first.slideDown(checkInsertButton);
             					}
             					else
