@@ -87,6 +87,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -839,7 +840,8 @@ public class HierarchyServiceImpl
         .getKeyResources(itemId.getUuid(), itemId.getVersion(), CurrentInstitution.get())
         .stream()
         .map(HierarchyTopicKeyResource::getHierarchyCompoundUuid)
-        .collect(Collectors.toSet());
+        // Keep the original order.
+        .collect(Collectors.toCollection(LinkedHashSet::new));
   }
 
   @Override
