@@ -32,8 +32,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-public interface WorkflowService
-    extends AbstractEntityService<EntityEditingBean, Workflow>, RemoteWorkflowService {
+public interface WorkflowService extends AbstractEntityService<EntityEditingBean, Workflow> {
   String ENTITY_TYPE = "WORKFLOW";
 
   /**
