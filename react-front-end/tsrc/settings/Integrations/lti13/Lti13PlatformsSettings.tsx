@@ -35,7 +35,7 @@ import * as O from "fp-ts/Option";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { shallowEqual } from "shallow-equal-object";
 import MessageDialog from "../../../components/MessageDialog";
@@ -116,7 +116,7 @@ const Lti13PlatformsSettings = ({
 
   const [errorMessages, setErrorMessages] = React.useState<string[]>([]);
 
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const setupPlatformRelatedState = useCallback(
     () =>

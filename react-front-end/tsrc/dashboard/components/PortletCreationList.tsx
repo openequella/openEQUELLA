@@ -19,7 +19,7 @@ import { Alert, List, ListItem, ListItemText } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import AddIcon from "@mui/icons-material/Add";
 import { pipe } from "fp-ts/function";
-import { useCallback, useContext } from "react";
+import { use, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
@@ -50,7 +50,7 @@ export const PortletCreationList = ({
   creatablePortletTypes,
 }: PortletCreationListProps) => {
   const navigate = useNavigate();
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const createPortlet = useCallback(
     (portletType: OEQ.Dashboard.PortletType) =>

@@ -18,14 +18,7 @@
 import { Card, CardContent, Divider, Grid } from "@mui/material";
 import { flow, identity, pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
-import {
-  memo,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  useReducer,
-} from "react";
+import { memo, use, useCallback, useEffect, useState, useReducer } from "react";
 import { CustomRolesMappings } from "../../../components/CustomRoleHelper";
 import CustomRolesMappingControl from "../../../components/CustomRolesMappingControl";
 import {
@@ -94,7 +87,7 @@ const MemoCustomRolesMappingControl = memo(CustomRolesMappingControl);
 export type OidcSettingsProps = TemplateUpdateProps;
 
 const OidcSettings = ({ updateTemplate }: OidcSettingsProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
   const [showSnackBar, setShowSnackBar] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 

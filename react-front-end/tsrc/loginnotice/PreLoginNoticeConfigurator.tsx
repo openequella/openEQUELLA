@@ -79,6 +79,7 @@ class PreLoginNoticeConfigurator extends React.Component<
     };
   }
 
+  // eslint-disable-next-line @eslint-react/no-unused-class-component-members -- called by LoginNoticeConfigPage through a ref
   save = async () =>
     (this.state.current.notice
       ? submitPreLoginNotice(this.state.current)

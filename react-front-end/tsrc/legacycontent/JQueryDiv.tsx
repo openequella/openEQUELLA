@@ -36,14 +36,14 @@ export interface JQueryDivProps extends React.HTMLAttributes<HTMLDivElement> {
  * clear.
  */
 const JQueryDiv = React.memo(({ html, ...withoutOthers }: JQueryDivProps) => {
-  const divElem = React.useRef<HTMLElement>(null);
+  const divRef = React.useRef<HTMLElement>(null);
 
   // Just a clean-up effect to clear out the div at un-mount time.
   // This is key for supporting the AJAXy stuff.
   React.useEffect(
     () => () => {
-      if (divElem.current) {
-        $(divElem.current).empty();
+      if (divRef.current) {
+        $(divRef.current).empty();
       }
     },
     [],
@@ -54,7 +54,7 @@ const JQueryDiv = React.memo(({ html, ...withoutOthers }: JQueryDivProps) => {
       {...withoutOthers}
       ref={(e) => {
         if (e) {
-          divElem.current = e;
+          divRef.current = e;
           $(e).html(html);
         }
       }}

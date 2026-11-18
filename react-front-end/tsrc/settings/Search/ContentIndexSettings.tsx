@@ -19,7 +19,7 @@ import { Card, CardContent, Slider } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
-import { useCallback, useContext } from "react";
+import { use, useCallback } from "react";
 import { shallowEqual } from "shallow-equal-object";
 import SettingPageTemplate from "../../components/SettingPageTemplate";
 import SettingsList from "../../components/SettingsList";
@@ -57,7 +57,7 @@ const ContentIndexSettings = ({ updateTemplate }: TemplateUpdateProps) => {
   const [loadSettings, setLoadSettings] = React.useState<boolean>(true);
   const [showSuccess, setShowSuccess] = React.useState<boolean>(false);
   const [disableSettings, setDisableSettings] = React.useState<boolean>(false);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const setError = useCallback(
     (error: string | Error) => {

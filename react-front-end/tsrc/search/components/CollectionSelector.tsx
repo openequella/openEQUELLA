@@ -29,7 +29,7 @@ import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as ORD from "fp-ts/Ord";
 import * as S from "fp-ts/string";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { TooltipChip } from "../../components/TooltipChip";
 import {
   Collection,
@@ -75,7 +75,7 @@ export const CollectionSelector = ({
   value,
 }: CollectionSelectorProps) => {
   const [collections, setCollections] = useState<Collection[]>([]);
-  const { searchPageErrorHandler } = useContext(SearchContext);
+  const { searchPageErrorHandler } = use(SearchContext);
 
   useEffect(() => {
     collectionListSummary([OEQ.Acl.ACL_SEARCH_COLLECTION])

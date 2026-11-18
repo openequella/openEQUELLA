@@ -23,7 +23,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { ReactNode, useContext, useMemo, useState } from "react";
+import { ReactNode, use, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Lightbox, { LightboxProps } from "../components/Lightbox";
@@ -97,7 +97,7 @@ const {
  * 3. preparing a function for the customised initial search.
  */
 export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
   const navigate = useNavigate();
   const location = useLocation();
   const myResourcesHistoryState = location.state as
@@ -105,14 +105,16 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const [resourceType, setResourceType] = useState<MyResourcesType>(
     // Data saved in browser history takes precedence over query params.
     // But if both are undefined, default to 'Published'.
-    myResourcesHistoryState?.customData?.["myResourcesType"] ??
+    () =>
+      myResourcesHistoryState?.customData?.["myResourcesType"] ??
       getMyResourcesTypeFromQueryParam(location) ??
       "Published",
   );
 
   // The sub-statuses refer to Item statuses that can be selected from Moderation queue and All resources.
   const [subStatus, setSubStatus] = useState<OEQ.Common.ItemStatus[]>(
-    myResourcesHistoryState?.searchPageOptions?.status ??
+    () =>
+      myResourcesHistoryState?.searchPageOptions?.status ??
       getSubStatusFromQueryParam(location) ??
       [],
   );
@@ -126,7 +128,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
 
   const [lightBoxProps, setLightBoxProps] = useState<LightboxProps>();
   // Used to control whether to show a spinner while retrieving Scrapbook viewer configuration.
-  const [showSpinner, setShowsSpinner] = useState(false);
+  const [showSpinner, setShowSpinner] = useState(false);
 
   const initialSearchConfig = useMemo<InitialSearchConfig>(() => {
     const optionsFromStorage = getSearchPageOptionsFromStorage(location);
@@ -216,8 +218,8 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
             config,
           });
 
-        setShowsSpinner(true);
-        viewScrapbook(item, openLightbox).finally(() => setShowsSpinner(false));
+        setShowSpinner(true);
+        viewScrapbook(item, openLightbox).finally(() => setShowSpinner(false));
       },
     );
 

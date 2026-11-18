@@ -92,7 +92,7 @@ describe("<PortletContainer />", () => {
     portlets = mockPortlets,
   ) => {
     const result = render(
-      <AppContext.Provider
+      <AppContext
         value={{
           appErrorHandler: () => {},
           currentUser: getCurrentUserMock,
@@ -102,7 +102,7 @@ describe("<PortletContainer />", () => {
         <MemoryRouter>
           <PortletContainer portlets={portlets} layout={layout} />
         </MemoryRouter>
-      </AppContext.Provider>,
+      </AppContext>,
     );
 
     // Wait for all skeletons to disappear, indicating portlets have finished loading

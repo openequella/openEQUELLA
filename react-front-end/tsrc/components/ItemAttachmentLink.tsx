@@ -21,7 +21,7 @@ import * as O from "fp-ts/Option";
 import { ItemDrmContext } from "../search/components/SearchResult";
 import { pfTernaryTypeGuard } from "../util/pointfree";
 import * as React from "react";
-import { SyntheticEvent, useContext, useState } from "react";
+import { SyntheticEvent, use, useState } from "react";
 import {
   AttachmentAndViewerConfig,
   isViewerLightboxConfig,
@@ -58,7 +58,7 @@ const ItemAttachmentLink = ({
 }: ItemAttachmentLinkProps) => {
   const { attachmentLink } = languageStrings.searchpage.searchResult;
   const [lightBoxProps, setLightBoxProps] = useState<LightboxProps>();
-  const { checkDrmPermission } = useContext(ItemDrmContext);
+  const { checkDrmPermission } = use(ItemDrmContext);
 
   const buildSimpleLink = ({ url }: ViewerLinkConfig): React.JSX.Element => (
     <Link

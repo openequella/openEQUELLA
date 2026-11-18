@@ -95,10 +95,6 @@ class LoginNoticeConfigPage extends React.Component<
     }
   };
 
-  clearNotifications = () => {
-    this.setState({ notificationOpen: false });
-  };
-
   save = async () => {
     try {
       await this.preLoginNoticeConfigurator.current?.save();

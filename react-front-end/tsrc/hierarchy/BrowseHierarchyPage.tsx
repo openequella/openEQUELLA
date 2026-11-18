@@ -21,7 +21,7 @@ import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
 import * as TE from "fp-ts/TaskEither";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import LoadingCircle from "../components/LoadingCircle";
 import { AppContext } from "../mainui/App";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
@@ -36,7 +36,7 @@ const noHierarchyText = languageStrings.hierarchy.noHierarchy;
  * Child topics are collapsed by default.
  */
 const BrowseHierarchyPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [isLoading, setIsLoading] = useState(true);
   const [hierarchies, setHierarchies] = useState<

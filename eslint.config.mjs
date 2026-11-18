@@ -25,8 +25,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
 import { FlatCompat } from "@eslint/eslintrc";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
-import jsxA11y from "eslint-plugin-jsx-a11y";
+import jsxA11yX from "eslint-plugin-jsx-a11y-x";
 import vitest from "@vitest/eslint-plugin";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -39,24 +40,22 @@ const compat = new FlatCompat({
 
 export default defineConfig([
   {
-    extends: compat.extends(
-      "eslint:recommended",
-      "plugin:@typescript-eslint/eslint-recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:react/recommended",
-      // Matches tsconfig's `"jsx": "react-jsx"` - the automatic runtime injects
-      // the JSX factory itself, so React no longer needs to be in scope.
-      "plugin:react/jsx-runtime",
-      "plugin:jsx-a11y/recommended",
-      "plugin:prettier/recommended",
-    ),
+    extends: [
+      ...compat.extends(
+        "eslint:recommended",
+        "plugin:@typescript-eslint/eslint-recommended",
+        "plugin:@typescript-eslint/recommended",
+        "plugin:prettier/recommended",
+      ),
+      eslintReact.configs["recommended-typescript"],
+      jsxA11yX.configs.recommended,
+    ],
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
       notice,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
-      "jsx-a11y": jsxA11y,
     },
 
     languageOptions: {
@@ -73,12 +72,6 @@ export default defineConfig([
       parser: tsParser,
     },
 
-    settings: {
-      react: {
-        version: "19",
-      },
-    },
-
     rules: {
       "no-eval": "error",
       // Some legacy code uses require() to import modules.
@@ -92,7 +85,7 @@ export default defineConfig([
         },
       ],
       "@typescript-eslint/no-unused-expressions": "off",
-      "jsx-a11y/no-autofocus": "off",
+      "jsx-a11y-x/no-autofocus": "off",
       "notice/notice": [
         "error",
         {
@@ -107,16 +100,16 @@ export default defineConfig([
           message: "Use namespace import to import React",
         },
       ],
-      "react/display-name": "off",
-      "react/jsx-key": "off",
-      "react/jsx-boolean-value": "error",
-      "react/jsx-curly-brace-presence": "error",
-      "react/jsx-fragments": "error",
-      "react/jsx-no-useless-fragment": "error",
-      "react/prefer-stateless-function": "error",
+      "@eslint-react/no-missing-key": "off",
+      "@eslint-react/jsx-no-useless-fragment": "error",
+      "@eslint-react/no-class-component": "warn",
+      "@eslint-react/no-access-state-in-setstate": "warn",
+      "@eslint-react/no-nested-component-definitions": "warn",
+      "@eslint-react/static-components": "warn",
+      // eslint-plugin-react-hooks already reports this rule.
+      "@eslint-react/exhaustive-deps": "off",
       "react-hooks/exhaustive-deps": "error",
       "unused-imports/no-unused-imports": "error",
-      "react/no-unescaped-entities": "off",
     },
   },
   // Overrides for files in react-front-end.

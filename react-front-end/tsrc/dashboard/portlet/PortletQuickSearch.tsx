@@ -162,6 +162,7 @@ export const PortletQuickSearch = ({
       e.key,
       simpleMatch({
         Enter: goToSearchPage,
+        // eslint-disable-next-line @eslint-react/set-state-in-render -- runs in the key handler, not during render
         Escape: () => setQuery(""),
         _: () => {
           // No action for other keys

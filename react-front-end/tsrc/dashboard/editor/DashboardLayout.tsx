@@ -23,7 +23,7 @@ import * as O from "fp-ts/Option";
 import * as T from "fp-ts/Task";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { AppContext } from "../../mainui/App";
 import {
   batchUpdatePortletPreferences,
@@ -43,9 +43,8 @@ const { dashboardLayout: strings } = languageStrings.dashboard.editor;
  * This component provides the UI for a user to select a new layout for their dashboard.
  */
 export const DashboardLayout = () => {
-  const { dashboardDetails, refreshDashboard } =
-    useContext(DashboardPageContext);
-  const { appErrorHandler } = useContext(AppContext);
+  const { dashboardDetails, refreshDashboard } = use(DashboardPageContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [activeLayout, setActiveLayout] = React.useState<
     OEQ.Dashboard.DashboardLayout | undefined

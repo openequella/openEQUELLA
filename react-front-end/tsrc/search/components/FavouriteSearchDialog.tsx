@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import { TextField } from "@mui/material";
-import { useContext, useState } from "react";
+import { use, useState } from "react";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { languageStrings } from "../../util/langstrings";
 import { SearchContext } from "../SearchPageHelper";
@@ -48,7 +48,7 @@ export const FavouriteSearchDialog = ({
   closeDialog,
 }: FavouriteSearchDialogProps) => {
   const [searchName, setSearchName] = useState<string>("");
-  const { searchPageErrorHandler } = useContext(SearchContext);
+  const { searchPageErrorHandler } = use(SearchContext);
   const confirmHandler = () =>
     onConfirm(searchName).catch(searchPageErrorHandler).finally(closeDialog);
 
