@@ -46,7 +46,7 @@ function _bindW3C(event, forId, handler)
 {
 	if (forId == null)
 	{
-		$(window).bind(event, handler);
+		$(window).on(event, handler);
 	}
 	else
 	{
@@ -55,13 +55,13 @@ function _bindW3C(event, forId, handler)
 		{
 			return;
 		}
-		target.bind(event, handler);
+		target.on(event, handler);
 		var handlerKey = "_delegateHandler" + event;
 		if (!target.data(handlerKey))
 		{
 			if (!_globalEvents[event])
 			{
-				$(window).bind(event + ".delegate", _delegateHandler);
+				$(window).on(event + ".delegate", _delegateHandler);
 				_globalEvents[event] = new Array();
 			}
 			target.data(handlerKey, true);
@@ -95,7 +95,7 @@ function _delegateHandler(event)
 	}
 	if (!delegates.length)
 	{
-		$(window).unbind(type + ".delegate");
+		$(window).off(type + ".delegate");
 		_globalEvents[type] = undefined;
 	}
 	return result;

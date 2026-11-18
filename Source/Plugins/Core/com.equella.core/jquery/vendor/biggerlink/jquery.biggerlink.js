@@ -17,42 +17,40 @@
 			 return $('a',this).length > 0;
 
 		}).addClass(settings.clickableclass).each(function(i){
-		
+
 			// Add title of first link with title to parent
-			$(this).attr('title', $('a[title]:first',this).attr('title'));
-			
+			$(this).attr('title', $('a[title]',this).first().attr('title'));
+
 			// hover and trigger contained anchor event on click
 			$(this)
-			.mouseover(function(){
-				window.status = $('a:first',this).attr('href');
+			.on("mouseover", function(){
 				$(this).addClass(settings.hoverclass);
 			})
-			.mouseout(function(){
-				window.status = '';
+			.on("mouseout", function(){
 				$(this).removeClass(settings.hoverclass);
 			})
-			.bind('click',function(){
-				$(this).find('a:first').trigger('click');
+			.on('click',function(){
+				$(this).find('a').first().trigger('click');
 			})
-			
+
 			// triggerable events on anchor itself
-			
-			.find('a').bind('focus',function(){
+
+			.find('a').on('focus',function(){
 				$(this).parents('.'+ settings.clickableclass).addClass(settings.hoverclass);
-			}).bind('blur',function(){
+			}).on('blur',function(){
 				$(this).parents('.'+ settings.clickableclass).removeClass(settings.hoverclass);
 			}).end()
-			
-			.find('a:first').bind('click',function(e){
+
+			.find('a').first().on('click',function(e){
 				if(settings.follow == true)
 				{
 					window.location = this.href;
 				}
 				e.stopPropagation(); // stop event bubbling to parent
-			}).end()
-			
-			.find('a',this).not(':first').bind('click',function(){
-				$(this).parents('.'+ settings.clickableclass).find('a:first').trigger('click');
+			}).end().end()
+
+			.find('a',this).slice(1).on('click',function(){
+				$(this).parents('.'+ settings.clickableclass).find('a').first().trigger('click');
 				return false;
 			});
 		});

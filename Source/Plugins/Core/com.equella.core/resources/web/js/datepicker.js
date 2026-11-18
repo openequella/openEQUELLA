@@ -67,8 +67,7 @@ function setupPicker($jelem, $hiddenElem, timezoneOffset, changeFunc, $otherCale
 		$jelem.datepicker("option", "dateFormat", "dd __MM yy__");
 		$jelem.datepicker("option", "showButtonPanel", true);
 
-		$jelem.focusin(function()
-		{
+		$jelem.on("focusin", () => {
 			$(".ui-datepicker-calendar").css("display", "none");
 		});
 		$jelem.datepicker("option", "onClose", function(date, inst)
@@ -80,8 +79,7 @@ function setupPicker($jelem, $hiddenElem, timezoneOffset, changeFunc, $otherCale
 
 			selectDate($jelem, tzOff, $otherCalendar, primary, changeFunc);
 		});
-		$jelem.keydown(function()
-		{
+		$jelem.on("keydown", ()=> {
 			$(".ui-datepicker-calendar").css("display", "none");
 		});
 	}
@@ -92,7 +90,7 @@ function setupPicker($jelem, $hiddenElem, timezoneOffset, changeFunc, $otherCale
 		$jelem.datepicker("option", "showButtonPanel", true);
 		$jelem.datepicker("option", "stepMonths", 12);
 
-		$jelem.focusin(function()
+		$jelem.on("focusin", ()=>
 		{
 			$(".ui-datepicker-calendar").css("display", "none");
 			$(".ui-datepicker-month").css("display", "none");
@@ -105,7 +103,7 @@ function setupPicker($jelem, $hiddenElem, timezoneOffset, changeFunc, $otherCale
 
 			selectDate($jelem, tzOff, $otherCalendar, primary, changeFunc);
 		});
-		$jelem.keydown(function()
+		$jelem.on("keydown", ()=>
 		{
 			$(".ui-datepicker-calendar").css("display", "none");
 			$(".ui-datepicker-month").css("display", "none");

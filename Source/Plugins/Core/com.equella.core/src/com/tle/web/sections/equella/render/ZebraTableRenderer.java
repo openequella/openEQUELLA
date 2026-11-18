@@ -137,14 +137,16 @@ public class ZebraTableRenderer extends TableRenderer implements JSTableComponen
               Js.call_s(FILTER_FUNCTION, Jq.$(state), Jq.$val(ts)),
               Js.call_s(FILTER_FUNCTION, Jq.$(state), Js.str("")));
 
-      JSExpression boundKeyup = Js.methodCall(Jq.$(ts), Js.function("keyup"), Js.function(ife));
+      JSExpression boundKeyup =
+          Js.methodCall(Jq.$(ts), Js.function("on"), "keyup", Js.function(ife));
 
       ScriptVariable event = Js.var("event");
 
       JSExpression boundKeydownAndKeyup =
           Js.methodCall(
               boundKeyup,
-              Js.function("keydown"),
+              Js.function("on"),
+              "keydown",
               Js.function(Js.call_s(SWALLOW_ENTER_FUNCTION, event), event));
 
       ts.addReadyStatements(Js.statement(boundKeydownAndKeyup));

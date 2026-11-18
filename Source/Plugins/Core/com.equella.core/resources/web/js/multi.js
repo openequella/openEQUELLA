@@ -5,7 +5,6 @@
 		return this.each(function()
 		{
 			var container = $(this);
-			var select = $(multi.list);
 			var addbutton = $(multi.addbutton);
 			var edit = multi.edit;
 			var controls = multi.controls;
@@ -14,11 +13,10 @@
 			var dellabel = multi.dellabel;
 			var editIndex = -1;
 
-			container.bind('addMulti', addMulti);
+			container.on('addMulti', addMulti);
 
 			// Add all the list items on page load
-			select.ready(function()
-			{
+			$(() => {
 				var nopts = multi.list.options.length;
 				for(var i = 0; i < nopts; i++)
 				{
@@ -117,7 +115,7 @@
 				return true;
 			}
 
-			container.delegate('.shuffle-edit', 'click', function()
+			container.on('click', '.shuffle-edit', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
@@ -132,7 +130,7 @@
 				}
 			});
 
-			container.delegate('.shuffle-remove', 'click', function()
+			container.on('click', '.shuffle-remove', function()
 			{
 				if (!container.hasClass('disabled'))
 				{

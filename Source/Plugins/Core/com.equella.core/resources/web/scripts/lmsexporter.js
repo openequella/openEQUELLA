@@ -1,26 +1,20 @@
 function makeClickable($ul, callback)
 {
-	$ul.delegate('.lineItem', 'click',
-			function(event)
-			{
-					var $checkbox = $(this).find('.selection');
-					$checkbox.prop('checked', !$checkbox.prop('checked'));
-					if (callback)
-					{
-						callback();
-					}
-			});
+	$ul.on('click', '.lineItem', function() {
+    var $checkbox = $(this).find('.selection');
+    $checkbox.prop('checked', !$checkbox.prop('checked'));
+    if (callback) {
+      callback();
+    }
+  });
 
 
-	$ul.delegate('.selection', 'click',
-			function(event)
-			{
-				if (callback)
-				{
-					callback();
-				}
-				event.stopPropagation();
-			});
+	$ul.on('click', '.selection', (event) => {
+    if (callback) {
+      callback();
+    }
+    event.stopPropagation();
+  });
 
 }
 
@@ -106,7 +100,7 @@ function doFilter($tree, $boxId, noAnimate)
 			$(this).children(".hitarea").removeClass("lastExpandable-hitarea").removeClass("lastCollapsable-hitarea");
 		});
 
-		var last = $tree.children("li.filtered-in:last");
+		var last = $tree.children("li.filtered-in").last();
 		if (last.hasClass("expandable"))
 		{
 			last.addClass("lastExpandable");

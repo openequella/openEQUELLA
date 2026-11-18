@@ -32,7 +32,7 @@ jQuery.fn.fakeselect = function () {
       jQuery("<li></li>")
         .text(jQuery(this).text())
         .appendTo(list)
-        .click(function () {
+        .on("click", function () {
           jQuery(this)
             .siblings("li.selected")
             .removeClass("selected")

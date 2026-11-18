@@ -135,9 +135,9 @@ function setupGsivThumbnail(viewer, thumbnailSelector, thumbnailControl, hideTex
 
 	function hideThumbnail() {
 		thumb.uninstall();
-		control.text(showText).unbind().bind("click", function() {
+		control.text(showText).off().on("click", function() {
 			thumb.install();
-			control.text(hideText).unbind().bind("click", hideThumbnail);
+			control.text(hideText).off().on("click", hideThumbnail);
 		});
 	}
 

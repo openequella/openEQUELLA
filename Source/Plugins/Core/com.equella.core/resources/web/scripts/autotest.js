@@ -10,21 +10,24 @@ window.confirm = function(msg) {
 
 $(function()
 {
-	$(document).ajaxStart(function()
-	{
-		_ajaxBusy = true;
-	}).ajaxStop(function()
-	{
-		_ajaxBusy = false;
+	$(document).on({
+		ajaxStart: () => {
+			_ajaxBusy = true;
+		},
+		ajaxStop: () => {
+			_ajaxBusy = false;
+		}
 	});
 
 	window.onerror = function(msg, url, line)
 	{
-		$("body").attr("jserror-msg", msg);
-		$("body").attr("jserror-url", url);
-		$("body").attr("jserror-line", line);
-		alertDiv("msg: " + msg + " \nurl:" + url + " \nline:" + line);
-	}
+		$("body").attr({
+			"jserror-msg": msg,
+			"jserror-url": url,
+			"jserror-line": line
+		});
+    alertDiv("msg: " + msg + " \nurl:" + url + " \nline:" + line);
+	};
 
 });
 

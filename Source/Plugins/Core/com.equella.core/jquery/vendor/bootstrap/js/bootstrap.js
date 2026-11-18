@@ -59,7 +59,7 @@
         $parent.toggleClass('open')
       }
 
-      $this.focus()
+      $this.trigger('focus')
 
       return false
     }
@@ -86,8 +86,8 @@
       isActive = $parent.hasClass('open')
 
       if (!isActive || (isActive && e.keyCode == 27)) {
-        if (e.which == 27) $parent.find(toggle).focus()
-        return $this.click()
+        if (e.which == 27) $parent.find(toggle).trigger('focus')
+        return $this.trigger('click')
       }
 
       $items = $('[role=menu] li:not(.divider):visible a', $parent)
@@ -102,7 +102,7 @@
 
       $items
         .eq(index)
-        .focus()
+        .trigger('focus')
     }
 
   }
@@ -199,8 +199,8 @@
   var Affix = function (element, options) {
     this.options = $.extend({}, $.fn.affix.defaults, options)
     this.$window = $(window)
-      .on('scroll.affix.data-api', $.proxy(this.checkPosition, this))
-      .on('click.affix.data-api',  $.proxy(function () { setTimeout($.proxy(this.checkPosition, this), 1) }, this))
+      .on('scroll.affix.data-api', this.checkPosition.bind(this))
+      .on('click.affix.data-api',  function () { setTimeout(this.checkPosition.bind(this), 1) }.bind(this))
     this.$element = $(element)
     this.checkPosition()
   }
@@ -432,7 +432,7 @@
     setTimeout(function () {
       state == 'loadingText' ?
         $el.addClass(d).attr(d, d) :
-        $el.removeClass(d).removeAttr(d)
+        $el.removeClass(d).prop(d, false).removeAttr(d)
     }, 0)
   }
 
@@ -543,12 +543,12 @@
       for (i = triggers.length; i--;) {
         trigger = triggers[i]
         if (trigger == 'click') {
-          this.$element.on('click.' + this.type, this.options.selector, $.proxy(this.toggle, this))
+          this.$element.on('click.' + this.type, this.options.selector, this.toggle.bind(this))
         } else if (trigger != 'manual') {
           eventIn = trigger == 'hover' ? 'mouseenter' : 'focus'
           eventOut = trigger == 'hover' ? 'mouseleave' : 'blur'
-          this.$element.on(eventIn + '.' + this.type, this.options.selector, $.proxy(this.enter, this))
-          this.$element.on(eventOut + '.' + this.type, this.options.selector, $.proxy(this.leave, this))
+          this.$element.on(eventIn + '.' + this.type, this.options.selector, this.enter.bind(this))
+          this.$element.on(eventOut + '.' + this.type, this.options.selector, this.leave.bind(this))
         }
       }
 

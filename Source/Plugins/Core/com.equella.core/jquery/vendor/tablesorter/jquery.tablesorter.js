@@ -86,6 +86,10 @@
  */
 
 (function($) {
+	function trimText(value) {
+		return String(value == null ? "" : value).trim();
+	}
+
 	$.extend({
 		tablesorter: new function() {
 
@@ -168,7 +172,7 @@
 			function detectParserForColumn(table,node) {
 				var l = parsers.length;
 				for(var i=1; i < l; i++) {
-					if(parsers[i].is($.trim(getElementText(table.config,node)),table,node)) {
+					if(parsers[i].is(trimText(getElementText(table.config,node)),table,node)) {
 						return parsers[i];
 					}
 				}
@@ -407,7 +411,7 @@
 				var c = table.config;
 				if(c.widthFixed) {
 					var colgroup = $('<colgroup>');
-					$("tr:first td",table.tBodies[0]).each(function() {
+					$("tr",table.tBodies[0]).first().find("td").each(function() {
 						colgroup.append($('<col>').css('width',$(this).width()));
 					});
 					$(table).prepend(colgroup);
@@ -517,7 +521,7 @@
 
 					// apply event handling to headers
 					// this is to big, perhaps break it out?
-					$headers.click(function(e) {
+					$headers.on("click", function(e) {
 
 						$this.trigger("sortStart");
 
@@ -581,7 +585,7 @@
 							return false;
 						}
 					// cancel selection
-					}).mousedown(function() {
+					}).on("mousedown", function() {
 						if(config.cancelSelection) {
 							this.onselectstart = function() {return false};
 							return false;
@@ -589,7 +593,7 @@
 					});
 
 					// apply easy methods that trigger binded events
-					$this.bind("update",function() {
+					$this.on("update",function() {
 
 						// rebuild parsers.
 						this.config.parsers = buildParserCache(this,$headers);
@@ -597,7 +601,7 @@
 						// rebuild the cache map
 						cache = buildCache(this);
 
-					}).bind("sorton",function(e,list) {
+					}).on("sorton",function(e,list) {
 
 						$(this).trigger("sortStart");
 
@@ -616,15 +620,15 @@
 						// sort the table and append it to the dom
 						appendToTable(this,multisort(this,sortList,cache));
 
-					}).bind("appendCache",function() {
+					}).on("appendCache",function() {
 
 						appendToTable(this,cache);
 
-					}).bind("applyWidgetId",function(e,id) {
+					}).on("applyWidgetId",function(e,id) {
 
 						getWidgetById(id).format(this);
 
-					}).bind("applyWidgets",function() {
+					}).on("applyWidgets",function() {
 						// apply widgets
 						applyWidget(this);
 					});
@@ -668,7 +672,7 @@
 			this.isDigit = function(s,config) {
 				var DECIMAL = '\\' + config.decimal;
 				var exp = '/(^[+]?0(' + DECIMAL +'0+)?$)|(^([-+]?[1-9][0-9]*)$)|(^([-+]?((0?|[1-9][0-9]*)' + DECIMAL +'(0*[1-9][0-9]*)))$)|(^[-+]?[1-9]+[0-9]*' + DECIMAL +'0+$)/';
-				return RegExp(exp).test($.trim(s));
+				return RegExp(exp).test(trimText(s));
 			};
 
 			this.clearTableBody = function(table) {
@@ -691,7 +695,7 @@
 			return true;
 		},
 		format: function(s) {
-			return $.trim(s.toLowerCase());
+			return trimText(s.toLowerCase());
 		},
 		type: "text"
 	});
@@ -745,7 +749,7 @@
 			return /^(https?|ftp|file):\/\/$/.test(s);
 		},
 		format: function(s) {
-			return jQuery.trim(s.replace(new RegExp(/(https?|ftp|file):\/\//),''));
+			return trimText(s.replace(new RegExp(/(https?|ftp|file):\/\//),''));
 		},
 		type: "text"
 	});
@@ -764,7 +768,7 @@
 	ts.addParser({
 		id: "percent",
 		is: function(s) {
-			return /\%$/.test($.trim(s));
+			return /\%$/.test(trimText(s));
 		},
 		format: function(s) {
 			return $.tablesorter.formatFloat(s.replace(new RegExp(/%/g),""));
@@ -835,9 +839,9 @@
 		format: function(table) {
 			if(table.config.debug) { var time = new Date(); }
 			$("tr:visible",table.tBodies[0])
-	        .filter(':even')
+	        .even()
 	        .removeClass(table.config.widgetZebra.css[1]).addClass(table.config.widgetZebra.css[0])
-	        .end().filter(':odd')
+	        .end().odd()
 	        .removeClass(table.config.widgetZebra.css[0]).addClass(table.config.widgetZebra.css[1]);
 			if(table.config.debug) { $.tablesorter.benchmark("Applying Zebra widget", time); }
 		}

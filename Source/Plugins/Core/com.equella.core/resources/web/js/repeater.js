@@ -34,9 +34,8 @@
             					options.disablers.forEach(function(dis){dis(results.disabled);});
             					if (top)
             					{
-            						var $first = $newhtml.first();
-            						$newhtml = $newhtml.not($first);
-            						$newhtml.show();
+            						const $first = $newhtml.first();
+            						$newhtml.not($first).show();
             						$first.slideDown(checkInsertButton);
             					}
             					else
@@ -46,12 +45,11 @@
             				});
             			};
             	};
-			$(options.addButton).click(function()
-			{
+			$(options.addButton).on("click", () => {
 				options.addAjax(add(false), false);
 			});
-			$(options.addTopButton).click(function()
-			{
+
+			$(options.addTopButton).on("click", () => {
 				options.addAjax(add(true), true);
 			});
 

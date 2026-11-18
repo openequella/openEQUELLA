@@ -320,16 +320,14 @@ TreeNavControl.prototype.selectionChangedCallback = function(old)
 	var isNewOne = newone ? true : false;
 
 	this.nodeDisplayNameTextField.val(isNewOne ? newone.textvalue : "");
-	this.nodeDisplayNameTextField.attr("disabled", !isNewOne || this.disabled);
-	this.tabAddButton.attr("disabled", !isNewOne || this.disabled);
+	this.nodeDisplayNameTextField.prop("disabled", !isNewOne || this.disabled);
+	this.tabAddButton.prop("disabled", !isNewOne || this.disabled);
 	this.nodeChanged(old, newone);
 
 	// It is understood that 'newone' may be null here
 	this.refreshTabs(newone);
 
-	this.tabAddButton.unbind().on("click", this,
-		function (event)
-		{
+	this.tabAddButton.off().on("click", this, (event) => {
 			var tree = event.data;
 			var tab = tree.createTab(tree.selected, 'Tab ' + (tree.selected.tabs.length+1));
 			tree.startEditTab(tree.selected, tab, true);
@@ -379,7 +377,7 @@ TreeNavControl.prototype.refreshTabs = function(currentNode)
 {
 	var tree = this;
 
-	$("li", tree.tabs).unbind().remove();
+	$("li", tree.tabs).off().remove();
 	if (!currentNode || !currentNode.tabs)
 	{
 		return;
@@ -492,9 +490,7 @@ TreeNavControl.prototype.startEditTab = function(node, tab, isNew)
 
 	var viewer = tab.viewer;
 	var viewerSetter = this.multiViewerSetterCallback;
-	popup.attachment.change(
-			function ()
-			{
+	popup.attachment.on("change", () =>	{
 				if (viewer == null)
 				{
 					viewer = popup.viewer.val();
@@ -508,21 +504,20 @@ TreeNavControl.prototype.startEditTab = function(node, tab, isNew)
 				);
 			}
 	);
-	popup.attachment.change();
+	popup.attachment.trigger("change");
 
 	if (this.popupSaveButton)
 	{
-		this.popupSaveButton.unbind().click(
-			function ()
-			{
+		this.popupSaveButton.off().on(
+			"click", () => {
 				tree.stopEditTab(node, tab);
 			}
 		);
 	}
 	if (this.popupCancelButton)
 	{
-		this.popupCancelButton.unbind().click(
-			function ()
+		this.popupCancelButton.off().on(
+			"click", function ()
 			{
 				if (isNew)
 				{

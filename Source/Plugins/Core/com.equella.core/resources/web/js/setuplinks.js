@@ -31,7 +31,7 @@ function setupLinks(ajaxCallbacks, listId)
 		}
 	});
 
-	links.mousedown(function( )
+	links.on("mousedown", function( )
 	{
 		links.removeClass("highlight");
 		$(this).addClass("highlight");

@@ -21,28 +21,28 @@ $.fn.hint = function (blurClass) {
             // Note this is a one liner
 
             // on blur, set value to title attr if text is blank
-            $$.blur(function () {
+            $$.on("blur", function () {
                 if ($$.val() == '') {
                     $$.val(title).addClass(blurClass);
                 }
             })
 
             // on focus, set value to blank if current value matches title attr
-            .focus(function () {
+            .on("focus", function () {
                 if ($$.val() == title && $$.hasClass(blurClass)) {
                     $$.val('').removeClass(blurClass);
                 }
             })
 
             // clear the pre-defined text when form is submitted
-            .parents('form:first').submit(function () {
+            .parents('form').first().on("submit", function () {
                 if ($$.val() == title && $$.hasClass(blurClass)) {
                     $$.val('').removeClass(blurClass);
                 }
-            }).end()
+            }).end().end()
 
             // now change all inputs to title
-            .blur();
+            .trigger("blur");
         }
     });
 };

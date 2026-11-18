@@ -302,8 +302,7 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
 
   public static void addFormSubmitBinding(FormTag form) {
     form.addReadyStatements(
-        new JQueryStatement(
-            form, "bind('submit', function(){if (!g_bSubmitting) return false; })"));
+        new JQueryStatement(form, "on('submit', function(){if (!g_bSubmitting) return false; })"));
   }
 
   private TemplateResult selectInnerLayout(RenderContext info, TemplateResult templateResult)

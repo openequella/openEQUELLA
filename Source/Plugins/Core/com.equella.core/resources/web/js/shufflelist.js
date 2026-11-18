@@ -24,8 +24,7 @@
 			});
 
 			// Add from single control
-			addbutton.click(function()
-			{
+			addbutton.on("click", () => {
 				if (control.val().length > 0 && !container.hasClass('disabled'))
 				{
 					var value = control.val();
@@ -78,7 +77,7 @@
 				return { row, table: row.closest('table.shuffle') };
 			}
 
-			container.delegate('.shuffle-remove', 'click', function()
+			container.on('click', '.shuffle-remove', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
@@ -89,7 +88,7 @@
 				}
 			});
 
-			container.delegate('.shuffle-edit', 'click', function()
+			container.on('click', '.shuffle-edit', function()
 			{
 				const { row, table } = locateRow(this);
 

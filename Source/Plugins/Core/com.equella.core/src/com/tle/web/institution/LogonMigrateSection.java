@@ -117,7 +117,7 @@ public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSe
     loginButton.setClickHandler(events.getNamedHandler("checkPassword"));
     waitForStatus = ajax.getAjaxFunction("waitForStatus");
     waitForMigration = ajax.getAjaxFunction("waitForMigration");
-    password.addReadyStatements(new JQueryStatement(password, "focus()"));
+    password.addReadyStatements(new JQueryStatement(password, "trigger('focus')"));
     retryButton.setClickHandler(events.getNamedHandler("retrySystem"));
   }
 

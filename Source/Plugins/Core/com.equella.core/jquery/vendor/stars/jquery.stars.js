@@ -75,8 +75,8 @@
           o.disabled =
             o.disabled ||
             (o.isSelect
-              ? $(self.$selec).attr("disabled")
-              : $(this).attr("disabled"));
+              ? $(self.$selec).prop("disabled")
+              : $(this).prop("disabled"));
         }
 
         /*
@@ -174,9 +174,9 @@
           o.title = o.id2title[i];
 
           if (o.disabled) {
-            self.$value.attr({ disabled: "disabled" }).val(o.value);
+            self.$value.prop("disabled", true).val(o.value);
           } else {
-            self.$value.removeAttr("disabled");
+            self.$value.prop("disabled", false);
             self.$value.val(o.value);
           }
 
@@ -221,7 +221,7 @@
 
           //FIXME: works for radios?
           self.$value.val(o.value);
-          o.disableValue && self.$value.attr({ disabled: "disabled" });
+          o.disableValue && self.$value.prop("disabled", true);
 
           fillNone();
           self._disableCancel();
