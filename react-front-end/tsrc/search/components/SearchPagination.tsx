@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createTheme, styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import {
   Grid,
   IconButton,
@@ -51,7 +51,6 @@ const PaginationActions = ({
   rowsPerPage,
   onPageChange,
 }: TablePaginationActionsProps) => {
-  const theme = createTheme();
   const numberOfPages = Math.ceil(count / rowsPerPage);
   const lastPage = Math.max(0, numberOfPages - 1);
 
@@ -63,7 +62,7 @@ const PaginationActions = ({
       container
       direction="row"
       wrap="nowrap"
-      sx={{ justifyContent: "center", marginLeft: theme.spacing(2) }}
+      sx={{ justifyContent: "center", marginLeft: 2 }}
     >
       <Grid>
         <IconButton
