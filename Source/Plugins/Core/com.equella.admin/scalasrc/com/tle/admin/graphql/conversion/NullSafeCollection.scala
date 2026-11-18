@@ -20,26 +20,31 @@ package com.tle.admin.graphql.conversion
 
 import scala.jdk.CollectionConverters._
 
-/** Wraps a potentially null Java `List` to allow null-safe conversion of its elements with infix
-  * notation.
+/** Wraps a potentially null Java collection to allow null-safe conversion of its elements, into a
+  * Scala `List`, with infix notation.
   *
-  * Legacy Java beans often have `List` fields that may be null rather than empty. This wrapper
-  * encapsulates the `Option`/`getOrElse` boilerplate, allowing concise conversion such as:
+  * Legacy Java beans often have `List` or `Set` fields that may be null rather than empty. This
+  * wrapper encapsulates the `Option`/`getOrElse` boilerplate, allowing concise conversion such as:
   * {{{
-  * NullSafeList(schema.getExportTransforms) convert fromSchemaTransform
+  * NullSafeCollection(schema.getExportTransforms) convert fromSchemaTransform
   * }}}
   *
   * @param underlying
-  *   A potentially null Java List
+  *   A potentially null Java collection
   */
-class NullSafeList[A](val underlying: java.util.List[A]) {
+class NullSafeCollection[A](val underlying: java.util.Collection[A]) {
 
-  /** Converts each element using `f`, returning `List.empty` if the underlying list is null.
+  /** Converts each element using `f`, returning `List.empty` if the underlying collection is null.
     */
   def convert[B](f: A => B): List[B] =
     Option(underlying).map(_.asScala.map(f).toList).getOrElse(List.empty)
+
+  /** The elements as they are, or `List.empty` if the underlying collection is null. */
+  def toList: List[A] = convert(identity)
 }
 
-object NullSafeList {
-  def apply[A](list: java.util.List[A]): NullSafeList[A] = new NullSafeList(list)
+object NullSafeCollection {
+  def apply[A](collection: java.util.Collection[A]): NullSafeCollection[A] = new NullSafeCollection(
+    collection
+  )
 }

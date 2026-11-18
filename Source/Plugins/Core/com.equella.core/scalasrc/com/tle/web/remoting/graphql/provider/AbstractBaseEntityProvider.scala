@@ -68,7 +68,8 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     toGraphQL: E => T,
     fromGraphQL: T => E
 ) {
-  private val LOGGER = LoggerFactory.getLogger(classOf[AbstractBaseEntityProvider[_, _]])
+  // Strip Guice's generated subclass suffix so logs use the concrete provider name (e.g. WorkflowProvider).
+  private val LOGGER = LoggerFactory.getLogger(getClass.getName.split("\\$\\$").head)
 
   private def notFoundById(id: Long): String = s"$entityName with ID of $id not found"
 

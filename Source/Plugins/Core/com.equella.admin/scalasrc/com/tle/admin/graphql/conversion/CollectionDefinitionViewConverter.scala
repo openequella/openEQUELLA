@@ -99,9 +99,10 @@ object CollectionDefinitionViewConverter {
       wizard = Option(itemDef.getWizard).map(fromWizard),
       searchDetails = Option(itemDef.getSearchDetails).map(fromSearchDetails),
       metadataMapping = Option(itemDef.getMetadataMapping).map(fromMetadataMapping),
-      itemMetadataRules = NullSafeList(itemDef.getItemMetadataRules) convert fromItemMetadataRule,
+      itemMetadataRules =
+        NullSafeCollection(itemDef.getItemMetadataRules) convert fromItemMetadataRule,
       dynamicMetadataRules =
-        NullSafeList(itemDef.getDynamicMetadataRules) convert fromDynamicMetadataRule,
+        NullSafeCollection(itemDef.getDynamicMetadataRules) convert fromDynamicMetadataRule,
       itemSummaryDisplayTemplate =
         Option(itemDef.getItemSummaryDisplayTemplate).map(fromSummaryDisplayTemplate)
     )

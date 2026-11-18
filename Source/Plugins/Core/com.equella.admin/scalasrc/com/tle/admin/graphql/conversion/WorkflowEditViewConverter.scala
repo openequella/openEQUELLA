@@ -18,7 +18,9 @@
 
 package com.tle.admin.graphql.conversion
 
-import com.tle.admin.graphql.conversion.WorkflowViewConverter.toWorkflow
+import com.tle.admin.graphql.conversion.OtherTargetListViewConverter.fromTargetListMap
+import com.tle.admin.graphql.conversion.TargetListConverter.fromTargetList
+import com.tle.admin.graphql.conversion.WorkflowViewConverter.{fromWorkflow, toWorkflow}
 import com.tle.common.EntityPack
 import com.tle.common.workflow.Workflow
 import io.github.openequella.graphql.api.views.WorkflowEditView
@@ -31,4 +33,18 @@ object WorkflowEditViewConverter {
       .withTargetList(view.targetList)
       .withOtherTargetList(view.otherTargetLists)
       .build()
+
+  def fromEntityPack(pack: EntityPack[Workflow]): WorkflowEditView = {
+    val workflow         = pack.getEntity convert fromWorkflow
+    val targetList       = pack.getTargetList convert fromTargetList
+    val otherTargetLists = pack.getOtherTargetLists convert fromTargetListMap
+
+    WorkflowEditView(
+      workflow = workflow,
+      stagingId = pack.getStagingID,
+      version = Option(pack.getVersion),
+      targetList = targetList,
+      otherTargetLists = otherTargetLists
+    )
+  }
 }
