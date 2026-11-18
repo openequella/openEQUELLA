@@ -43,6 +43,6 @@ object CollectionSearchDetailsViewConverter {
       disableThumbnail = searchDetails.isDisableThumbnail,
       standardOpen = searchDetails.isStandardOpen,
       integrationOpen = searchDetails.isIntegrationOpen,
-      displayNodes = NullSafeList(searchDetails.getDisplayNodes) convert fromDisplayNode
+      displayNodes = NullSafeCollection(searchDetails.getDisplayNodes) convert fromDisplayNode
     )
 }

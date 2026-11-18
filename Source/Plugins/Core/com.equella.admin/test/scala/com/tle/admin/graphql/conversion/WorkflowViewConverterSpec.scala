@@ -31,8 +31,10 @@ import com.tle.common.workflow.node.{
 import io.github.openequella.graphql.api.views.{
   LanguageBundleView,
   WorkflowDecisionView,
+  WorkflowNodeView,
   WorkflowScriptView,
-  WorkflowTaskView
+  WorkflowTaskView,
+  WorkflowView
 }
 import io.github.openequella.graphql.client.WorkflowNodeType
 import org.scalatest.GivenWhenThen
@@ -44,9 +46,9 @@ import org.scalatest.prop.TableDrivenPropertyChecks._
 import scala.jdk.CollectionConverters._
 import scala.reflect.ClassTag
 
-/** Tests conversion from the GraphQL workflow view to the workflow entity model, including node
-  * type mapping, restoration of parent references from UUIDs, and the tree the entity rebuilds from
-  * them. Mirrors the server's `WorkflowConverterTest`.
+/** Tests conversion between the GraphQL workflow view and the workflow entity model, in both
+  * directions, including node type mapping, parent references by UUID, and the tree the entity
+  * rebuilds from them. The view to entity direction mirrors the server's `WorkflowConverterTest`.
   */
 class WorkflowViewConverterSpec
     extends AnyFunSpec
@@ -116,11 +118,7 @@ class WorkflowViewConverterSpec
       val actual = getNode(WorkflowViewConverter.toWorkflow(from), expected.uuid)
 
       Then("the common node fields are mapped")
-      actual.getId shouldBe expected.id
-      actual.getUuid shouldBe expected.uuid
-      actual.getChildIndex shouldBe expected.childIndex
-      actual.isRejectPoint shouldBe expected.rejectPoint
-      actual.getName should matchLanguageBundle(expected.name.get)
+      actual should matchNode(expected)
     }
 
     it("restores parent references from parent UUIDs") {
@@ -268,11 +266,158 @@ class WorkflowViewConverterSpec
     }
   }
 
+  describe("WorkflowViewConverter.fromWorkflow") {
+
+    it("maps workflow fields") {
+      Given("a workflow with all workflow-level fields populated")
+      val from = WorkflowViewConverter.toWorkflow(workflow(List(rootNode), moveLive = true))
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("the Base Entity fields are mapped")
+      from should matchBaseEntityDetails(result.details)
+
+      And("the workflow-specific fields are mapped")
+      result.moveLive shouldBe from.isMovelive
+
+      And("the workflow nodes are mapped")
+      result.nodes should have size 1
+    }
+
+    it("maps each entity type to its corresponding node type") {
+      Given("a workflow containing every node type")
+      val from = WorkflowViewConverter.toWorkflow(
+        workflow(
+          List(
+            rootNode,
+            parallelNode,
+            taskNode(parentUuid = Some(rootNodeUuid)),
+            scriptNode(parentUuid = Some(rootNodeUuid)),
+            decisionNode(parentUuid = Some(rootNodeUuid))
+          )
+        )
+      )
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("each node has the corresponding node type")
+      getViewNode(result, rootNodeUuid).nodeType shouldBe WorkflowNodeType.SERIAL
+      getViewNode(result, parallelNodeUuid).nodeType shouldBe WorkflowNodeType.PARALLEL
+      getViewNode(result, taskNodeUuid).nodeType shouldBe WorkflowNodeType.TASK
+      getViewNode(result, scriptNodeUuid).nodeType shouldBe WorkflowNodeType.SCRIPT
+      getViewNode(result, decisionNodeUuid).nodeType shouldBe WorkflowNodeType.DECISION
+    }
+
+    it("maps fields common to all node types") {
+      Given("a node with all common fields populated")
+      val from = WorkflowViewConverter.toWorkflow(
+        workflow(
+          List(
+            node(
+              uuid = rootNodeUuid,
+              nodeType = WorkflowNodeType.SERIAL,
+              id = 42L,
+              childIndex = 2,
+              name = Some(nameBundle),
+              rejectPoint = true
+            )
+          )
+        )
+      )
+      val expected = getNode(from, rootNodeUuid)
+
+      When("it is converted to a workflow view")
+      val actual = getViewNode(WorkflowViewConverter.fromWorkflow(from), rootNodeUuid)
+
+      Then("the common node fields are mapped")
+      expected should matchNode(actual)
+    }
+
+    it("references each node's parent by UUID") {
+      Given("a workflow with a child node of the root")
+      val childNodeUuid = "child"
+      val from          = WorkflowViewConverter.toWorkflow(
+        workflow(List(rootNode, taskNode(uuid = childNodeUuid, parentUuid = Some(rootNodeUuid))))
+      )
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("the child references its parent by UUID")
+      getViewNode(result, childNodeUuid).parentUuid shouldBe Some(rootNodeUuid)
+
+      And("the root has no parent")
+      getViewNode(result, rootNodeUuid).parentUuid shouldBe None
+    }
+
+    it("lists no nodes for a workflow which has none yet") {
+      Given("a new workflow, whose nodes are null until its tree is first saved")
+      val from = new Workflow()
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("it has no nodes")
+      result.nodes shouldBe empty
+    }
+
+    it("maps task fields") {
+      Given("a workflow containing a fully populated task")
+      val from = WorkflowViewConverter.toWorkflow(workflow(List(taskNode())))
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("the task fields are mapped")
+      getNodeAs[WorkflowItem](from, taskNodeUuid) should matchTask(
+        getViewNode(result, taskNodeUuid).task.getOrElse(fail("The task fields were not mapped"))
+      )
+    }
+
+    it("maps script fields") {
+      Given("a workflow containing a fully populated script node")
+      val from = WorkflowViewConverter.toWorkflow(workflow(List(scriptNode())))
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("the script fields are mapped")
+      getNodeAs[ScriptNode](from, scriptNodeUuid) should matchScript(
+        getViewNode(result, scriptNodeUuid).script.getOrElse(
+          fail("The script fields were not mapped")
+        )
+      )
+    }
+
+    it("maps decision fields") {
+      Given("a workflow containing a fully populated decision node")
+      val from = WorkflowViewConverter.toWorkflow(workflow(List(decisionNode())))
+
+      When("it is converted to a workflow view")
+      val result = WorkflowViewConverter.fromWorkflow(from)
+
+      Then("the decision fields are mapped")
+      getNodeAs[DecisionNode](from, decisionNodeUuid) should matchDecision(
+        getViewNode(result, decisionNodeUuid).decision.getOrElse(
+          fail("The decision fields were not mapped")
+        )
+      )
+    }
+  }
+
   // Finds the workflow node with the given UUID, failing the test if no such node exists.
   private def getNode(workflow: Workflow, uuid: String): WorkflowNode =
     workflow.getNodes.asScala
       .find(_.getUuid == uuid)
       .getOrElse(fail(s"No node with UUID '$uuid' was found in the workflow entity."))
+
+  // Finds the view node with the given UUID, failing the test if no such node exists.
+  private def getViewNode(workflow: WorkflowView, uuid: String): WorkflowNodeView =
+    workflow.nodes
+      .find(_.uuid == uuid)
+      .getOrElse(fail(s"No node with UUID '$uuid' was found in the workflow view."))
 
   // As [[getNode]], but also asserts the entity type of the node so that type-specific fields can
   // be checked.
@@ -319,7 +464,11 @@ class WorkflowViewConverterSpec
           actual.getDueDateSchemaUuid,
           expected.dueDateSchemaUuid
         )
-      ).flatten ++ descriptionMismatches(actual.getDescription, expected.description)
+      ).flatten ++ optionalLanguageBundleMismatches(
+        "description",
+        actual.getDescription,
+        expected.description
+      )
     }
 
   private def matchScript(expected: WorkflowScriptView): Matcher[ScriptNode] =
@@ -349,7 +498,11 @@ class WorkflowViewConverterSpec
           actual.getGroupsNotifyOnError,
           expected.groupsNotifyOnError
         )
-      ).flatten ++ descriptionMismatches(actual.getDescription, expected.description)
+      ).flatten ++ optionalLanguageBundleMismatches(
+        "description",
+        actual.getDescription,
+        expected.description
+      )
     }
 
   private def matchDecision(expected: WorkflowDecisionView): Matcher[DecisionNode] =
@@ -360,13 +513,27 @@ class WorkflowViewConverterSpec
       ).flatten
     }
 
-  private def descriptionMismatches(
+  private def matchNode(expected: WorkflowNodeView): Matcher[WorkflowNode] =
+    fieldsMatcher[WorkflowNode]("Node") { actual =>
+      List(
+        mismatch("id", actual.getId, expected.id),
+        mismatch("uuid", actual.getUuid, expected.uuid),
+        mismatch("childIndex", actual.getChildIndex, expected.childIndex),
+        mismatch("rejectPoint", actual.isRejectPoint, expected.rejectPoint)
+      ).flatten ++ optionalLanguageBundleMismatches("name", actual.getName, expected.name)
+    }
+
+  // Compares an optional bundle, where `actual` is the entity's nullable Java value and `expected`
+  // the view's Option.
+  private def optionalLanguageBundleMismatches(
+      field: String,
       actual: LanguageBundleEntity,
       expected: Option[LanguageBundleView]
   ): List[String] =
-    expected.toList.flatMap(b =>
-      mismatchWithFieldPrefix("description", languageBundleMismatches(actual, b))
-    )
+    expected match {
+      case Some(bundle) => mismatchWithFieldPrefix(field, languageBundleMismatches(actual, bundle))
+      case None         => Option(actual).map(_ => s"$field was present but expected none").toList
+    }
 
   // As `mismatch`, but ignores order while still counting duplicates, as `theSameElementsAs` does.
   private def unorderedMismatch(

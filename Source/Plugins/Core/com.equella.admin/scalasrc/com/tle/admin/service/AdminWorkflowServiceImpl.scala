@@ -18,16 +18,18 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.graphql.conversion.Converter
-import com.tle.admin.graphql.conversion.WorkflowEditViewConverter.toEntityPack
+import com.tle.admin.graphql.conversion.BaseEntityReferenceViewConverter.toBaseEntityLabel
+import com.tle.admin.graphql.conversion.WorkflowEditViewConverter.{fromEntityPack, toEntityPack}
 import com.tle.admin.graphql.conversion.WorkflowViewConverter.toWorkflow
-import com.tle.admin.helper.GraphQLQueryHelper.getEntityOrNotFound
+import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
+import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNotFound}
 import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.common.EntityPack
 import com.tle.common.workflow.Workflow
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.WorkflowApi
+import io.github.openequella.graphql.api.views.WorkflowEditView
 import org.slf4j.{Logger, LoggerFactory}
 
 import java.util
@@ -44,11 +46,17 @@ class AdminWorkflowServiceImpl @Inject() (implicit
 
   override def entityDescription: String = "workflow"
 
+  override def get(id: Long): Workflow =
+    getEntityOrNotFound("Workflow [by id]", id, WorkflowApi.getById) convert toWorkflow
+
+  override def listEditable(): util.List[BaseEntityLabel] =
+    listAll()
+
   override def listAll(): util.List[BaseEntityLabel] =
     listAllFrom(WorkflowApi.listWorkflows())
 
-  override def get(id: Long): Workflow =
-    getEntityOrNotFound("Workflow [by id]", id, WorkflowApi.getById) convert toWorkflow
+  override def identifyByUuid(uuid: String): Long =
+    idByUuid(WorkflowApi.getIdByUuid)(uuid)
 
   override def exportEntity(id: Long, withSecurity: Boolean): Array[Byte] =
     exportWith(WorkflowApi.exportWorkflow, WorkflowApi.exportWorkflowWithSecurity)(
@@ -58,4 +66,40 @@ class AdminWorkflowServiceImpl @Inject() (implicit
 
   override def importEntity(zip: Array[Byte]): EntityPack[Workflow] =
     importWith(WorkflowApi.importWorkflow)(_ convert toEntityPack)(zip)
+
+  override def startEdit(id: Long): EntityPack[Workflow] =
+    startEditWith(WorkflowApi.startEdit)(_ convert toEntityPack)(id)
+
+  override def startCreate(): EntityPack[Workflow] =
+    executeOrThrow("starting creation of new workflow")(
+      WorkflowApi.startCreate()
+    ) convert EntitySkeletonViewConverter.toEntityPack(new Workflow)
+
+  override def cancelEdit(id: Long, force: Boolean): Unit =
+    cancelEditWith(WorkflowApi.cancelEdit, WorkflowApi.cancelEditForced)(id, force)
+
+  override def stopEdit(pack: EntityPack[Workflow], unlock: Boolean): Workflow =
+    stopEditWith(WorkflowApi.stopEdit, WorkflowApi.stopEditAndUnlock)(
+      _ convert fromEntityPack
+    )(_ convert toWorkflow)(pack, unlock)
+
+  override def delete(entityid: Long, checkReferences: Boolean): Unit =
+    deleteWith(WorkflowApi.delete, WorkflowApi.deleteWithReferenceCheck)(
+      entityid,
+      checkReferences
+    )
+
+  override def add(pack: EntityPack[Workflow], lockAfterwards: Boolean): BaseEntityLabel = {
+    val details: WorkflowEditView = pack convert fromEntityPack
+
+    executeOrThrow("adding new workflow")(
+      if (lockAfterwards) WorkflowApi.addAndLock(details)
+      else WorkflowApi.add(details)
+    ) convert toBaseEntityLabel
+  }
+
+  override def clone(id: Long): BaseEntityLabel =
+    cloneWith(WorkflowApi.clone)(id)
+
+  override def isStartCreateSupported: Boolean = true
 }

@@ -23,7 +23,7 @@ import scala.jdk.CollectionConverters._
 /** Wraps a potentially null Java `Map` to allow null-safe conversion of its values with infix
   * notation.
   *
-  * Similar to [[NullSafeList]], but for Java `Map` fields where only the values need to be
+  * Similar to [[NullSafeCollection]], but for Java `Map` fields where only the values need to be
   * converted and the keys can be discarded. Usage:
   * {{{
   * NullSafeMapValues(bundle.getStrings) convert fromLanguageString

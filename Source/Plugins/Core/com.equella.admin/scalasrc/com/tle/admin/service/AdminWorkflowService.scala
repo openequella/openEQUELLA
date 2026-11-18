@@ -24,3 +24,8 @@ import com.tle.core.remoting.RemoteAbstractEntityService
 /** Service class for admin operations on workflows via the GraphQL library.
   */
 trait AdminWorkflowService extends RemoteAbstractEntityService[Workflow]
+
+object AdminWorkflowService {
+  // The entity type workflows are secured by on the server.
+  val ENTITY_TYPE: String = "WORKFLOW"
+}

@@ -18,7 +18,7 @@
 
 package com.tle.web.remoting.graphql.provider
 
-import com.tle.common.workflow.{RemoteWorkflowService, Workflow => WorkflowEntity}
+import com.tle.common.workflow.{Workflow => WorkflowEntity}
 import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.guice.Bind
 import com.tle.core.security.impl.SecureEntity
@@ -39,7 +39,7 @@ import javax.inject.{Inject, Singleton}
   */
 @Bind
 @Singleton
-@SecureEntity(RemoteWorkflowService.ENTITY_TYPE)
+@SecureEntity(WorkflowService.ENTITY_TYPE)
 class WorkflowProvider @Inject() (
     workflowService: WorkflowService,
     stagingService: StagingService

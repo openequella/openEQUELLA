@@ -41,7 +41,7 @@ object CollectionSummaryDisplayTemplateViewConverter {
       template: SummaryDisplayTemplate
   ): CollectionSummaryDisplayTemplateView =
     CollectionSummaryDisplayTemplateView(
-      configList = NullSafeList(template.getConfigList) convert fromSummarySectionConfig,
+      configList = NullSafeCollection(template.getConfigList) convert fromSummarySectionConfig,
       hideOwner = template.isHideOwner,
       hideCollaborators = template.isHideCollaborators
     )
