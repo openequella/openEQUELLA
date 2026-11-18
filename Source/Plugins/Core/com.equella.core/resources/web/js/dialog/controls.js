@@ -67,16 +67,7 @@ function resetControls(multi)
 }
 
 function validateControls(multi) {
-  const controls = multi.controls;
-
-  for (let i = 0; i < controls.length; i++) {
-    const control = controls[i];
-    const value = control.value();
-
-    if (control.mandatory && String(value ?? "").trim() === "") {
-      return false;
-    }
-  }
-
-  return true;
+  return multi.controls
+    .filter(control => control.mandatory)
+    .every(control => String(control.value() ?? "").trim() !== "");
 }
