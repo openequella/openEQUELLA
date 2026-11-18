@@ -52,14 +52,14 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@storybook/addon-a11y": "10.6.5",
-    "@storybook/addon-docs": "10.6.5",
-    "@storybook/cli": "10.6.5",
-    "@storybook/react-vite": "10.6.5",
+    "@storybook/addon-a11y": "10.6.7",
+    "@storybook/addon-docs": "10.6.7",
+    "@storybook/cli": "10.6.7",
+    "@storybook/react-vite": "10.6.7",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.8",
+    "@testing-library/user-event": "14.6.9",
     "@types/css-mediaquery": "0.1.4",
     "@types/jquery": "4.0.1",
     "@types/lodash": "4.17.27",
@@ -80,10 +80,10 @@
     "npm-run-all2": "9.0.4",
     "punycode": "2.3.1",
     "rewire": "9.0.1",
-    "storybook": "10.6.5",
+    "storybook": "10.6.7",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.3.8",
     "vitest": "5.1.0"
   }
 }
