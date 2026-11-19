@@ -21,32 +21,19 @@ import notice from "eslint-plugin-notice";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11yX from "eslint-plugin-jsx-a11y-x";
 import vitest from "@vitest/eslint-plugin";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
+import prettierRecommended from "eslint-plugin-prettier/recommended";
 
 export default defineConfig([
   {
     extends: [
-      ...compat.extends(
-        "eslint:recommended",
-        "plugin:@typescript-eslint/eslint-recommended",
-        "plugin:@typescript-eslint/recommended",
-        "plugin:prettier/recommended",
-      ),
+      js.configs.recommended,
+      typescriptEslint.configs["flat/recommended"],
+      prettierRecommended,
       eslintReact.configs["recommended-typescript"],
       jsxA11yX.configs.recommended,
     ],
