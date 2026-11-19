@@ -15,13 +15,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import AddCircleIcon from "@mui/icons-material/AddCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { Box, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { getRenderData } from "../AppConfig";
-import { LabelledIconButton } from "../components/LabelledIconButton";
 import {
   AjaxFileEntry,
   cancelUpload,
@@ -42,6 +39,7 @@ import {
   replaceElement,
 } from "../util/ImmutableArrayUtil";
 import { buildOEQServerString } from "../util/TextUtils";
+import { FileUploaderAddButton } from "./FileUploaderAddButton";
 import { UploadAction } from "./UploadActions";
 import { UploadList } from "./UploadList";
 
@@ -325,28 +323,6 @@ export const InlineFileUploader = ({
     }
   };
 
-  // Build an Icon button for adding resources. In Old UI, this is achieved by legacy CSS styles.
-  // In New UI, use component LabelledIconButton. The reason for using '<a>' for Old UI is because
-  // the legacy style 'add' only applies to '<a>'.
-  const AddResourceButton = () => {
-    const commonProps = {
-      id: `${ctrlId}_addLink`,
-      onClick: () => openDialog("", ""),
-    };
-    return getRenderData()?.newUI ? (
-      <LabelledIconButton
-        buttonText={strings.add}
-        icon={<AddCircleIcon />}
-        color="primary"
-        {...commonProps}
-      />
-    ) : (
-      <a className="add" {...commonProps}>
-        {strings.add}
-      </a>
-    );
-  };
-
   return (
     <Stack id={`${ctrlId}universalresources`} className="universalresources">
       <UploadList
@@ -358,7 +334,11 @@ export const InlineFileUploader = ({
       {editable &&
         (maxAttachments === null || attachmentCount < maxAttachments) && (
           <Box>
-            <AddResourceButton />
+            <FileUploaderAddButton
+              id={`${ctrlId}_addLink`}
+              onClick={() => openDialog("", "")}
+              text={strings.add}
+            />
             {canUploadFile && (
               <div {...getRootProps({ className: "dropzone" })}>
                 <input id={`${ctrlId}_fileUpload_file`} {...getInputProps()} />

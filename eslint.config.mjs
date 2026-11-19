@@ -105,7 +105,7 @@ export default defineConfig([
       "@eslint-react/no-class-component": "warn",
       "@eslint-react/no-access-state-in-setstate": "warn",
       "@eslint-react/no-nested-component-definitions": "warn",
-      "@eslint-react/static-components": "warn",
+      "@eslint-react/static-components": "error",
       // eslint-plugin-react-hooks already reports this rule.
       "@eslint-react/exhaustive-deps": "off",
       "react-hooks/exhaustive-deps": "error",
