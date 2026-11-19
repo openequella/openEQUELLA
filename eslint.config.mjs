@@ -150,21 +150,6 @@ export default defineConfig([
       ],
     },
   },
-  // The REST client's tests run under Vitest. The REST client lints with its own config, but
-  // lint-staged runs from the root and ESLint 9 looks up the config from the working directory, so
-  // applies this one. This block mirrors the test rules in oeq-ts-rest-api/eslint.config.mjs.
-  // ESLint 10 looks the config up from each file instead, after which this block can go.
-  {
-    files: ["oeq-ts-rest-api/test/**/*.test.ts"],
-    extends: [vitest.configs.recommended, vitest.configs.env],
-    rules: {
-      // Several tests assert through helpers named `expect...`, such as `expectResultHasSearch`.
-      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect*"] }],
-      // It is useful in tests to be able to use non-null-assertions - especially for values
-      // which will then be checked with expect matchers.
-      "@typescript-eslint/no-non-null-assertion": "off",
-    },
-  },
   {
     ignores: [
       "**/node_modules",
