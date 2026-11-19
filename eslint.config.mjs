@@ -17,7 +17,7 @@
  */
 import { defineConfig } from "eslint/config";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import notice from "eslint-plugin-notice";
+import headers from "eslint-plugin-headers";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";
@@ -40,7 +40,7 @@ export default defineConfig([
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
-      notice,
+      headers,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
     },
@@ -73,10 +73,13 @@ export default defineConfig([
       ],
       "@typescript-eslint/no-unused-expressions": "off",
       "jsx-a11y-x/no-autofocus": "off",
-      "notice/notice": [
+      "headers/header-format": [
         "error",
         {
-          templateFile: "licenseHeader.txt",
+          source: "file",
+          path: "licenseHeader.txt",
+          blockPrefix: "\n",
+          blockSuffix: "\n ",
         },
       ],
       "no-restricted-syntax": [

@@ -17,18 +17,14 @@
  */
 import { defineConfig } from 'eslint/config';
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
-import notice from 'eslint-plugin-notice';
+import headers from 'eslint-plugin-headers';
 import unusedImports from 'eslint-plugin-unused-imports';
 import vitest from '@vitest/eslint-plugin';
 import globals from 'globals';
 import tsParser from '@typescript-eslint/parser';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export default defineConfig([
   {
@@ -40,7 +36,7 @@ export default defineConfig([
 
     plugins: {
       '@typescript-eslint': typescriptEslint,
-      notice,
+      headers,
       'unused-imports': unusedImports,
     },
 
@@ -57,10 +53,13 @@ export default defineConfig([
 
     rules: {
       'unused-imports/no-unused-imports': 'error',
-      'notice/notice': [
+      'headers/header-format': [
         'error',
         {
-          templateFile: `${path.resolve(__dirname)}/../licenseHeader.txt`,
+          source: 'file',
+          path: path.resolve(import.meta.dirname, '../licenseHeader.txt'),
+          blockPrefix: '\n',
+          blockSuffix: '\n ',
         },
       ],
     },
