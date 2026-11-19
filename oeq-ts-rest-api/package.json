@@ -45,7 +45,7 @@
     "@typescript-eslint/parser": "8.72.1",
     "@vitest/eslint-plugin": "1.6.28",
     "axios-cookiejar-support": "7.0.0",
-    "eslint": "9.39.5",
+    "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-notice": "1.0.0",
     "eslint-plugin-prettier": "5.5.7",
