@@ -102,9 +102,9 @@ export default defineConfig([
       ],
       "@eslint-react/no-missing-key": "off",
       "@eslint-react/jsx-no-useless-fragment": "error",
-      "@eslint-react/no-class-component": "warn",
-      "@eslint-react/no-access-state-in-setstate": "warn",
-      "@eslint-react/no-nested-component-definitions": "warn",
+      "@eslint-react/no-class-component": "error",
+      "@eslint-react/no-access-state-in-setstate": "error",
+      "@eslint-react/no-nested-component-definitions": "error",
       "@eslint-react/static-components": "error",
       // eslint-plugin-react-hooks already reports this rule.
       "@eslint-react/exhaustive-deps": "off",
