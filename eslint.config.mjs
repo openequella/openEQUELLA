@@ -76,7 +76,7 @@ export default defineConfig([
       "notice/notice": [
         "error",
         {
-          templateFile: "licenseHeader.js",
+          templateFile: "licenseHeader.txt",
         },
       ],
       "no-restricted-syntax": [
