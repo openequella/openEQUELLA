@@ -1807,6 +1807,19 @@
     <aclPriority>0</aclPriority>
   </com.tle.beans.security.AccessEntry>
   <com.tle.beans.security.AccessEntry>
+    <id>1683610</id>
+    <expression>
+      <id>3629</id>
+      <dynamic>false</dynamic>
+    </expression>
+    <targetObject>B:116541</targetObject>
+    <privilege>MANAGE_WORKFLOW</privilege>
+    <aggregateOrdering>2000 0000 G</aggregateOrdering>
+    <grantRevoke>G</grantRevoke>
+    <aclOrder>0</aclOrder>
+    <aclPriority>0</aclPriority>
+  </com.tle.beans.security.AccessEntry>
+  <com.tle.beans.security.AccessEntry>
     <id>849471</id>
     <expression>
       <id>821085</id>
