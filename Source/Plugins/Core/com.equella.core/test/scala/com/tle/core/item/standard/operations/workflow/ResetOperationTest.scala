@@ -100,6 +100,7 @@ class ResetOperationTest extends AnyFunSpec with Matchers with CurrentUserFixtur
       resetOf(item, aclGrantingEverything).execute()
 
       item.getStatus shouldBe ItemStatus.LIVE
+      item.isModerating shouldBe false
     }
   }
 

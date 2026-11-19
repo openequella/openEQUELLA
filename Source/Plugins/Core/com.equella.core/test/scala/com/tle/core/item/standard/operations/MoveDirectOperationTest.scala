@@ -57,7 +57,7 @@ class MoveDirectOperationTest
       queuedOperations(operation) shouldBe empty
     }
 
-    it("restarts the workflow without needing MANAGE_WORKFLOW") {
+    it("queues an insecure reset of the workflow, granted only CREATE_ITEM") {
       asOrdinaryUser()
       val item      = itemIn(collectionWithWorkflow(sourceWorkflowId), ItemStatus.MODERATING)
       val target    = collectionWithWorkflow(targetWorkflowId)
