@@ -114,7 +114,7 @@ export const reorder = (
   endIndex: number,
 ): FacetedSearchClassificationWithFlags[] =>
   facets.map((facet) => {
-    let newOrderIndex = 0;
+    let newOrderIndex: number;
     if (facet.deleted) {
       return { ...facet };
     }

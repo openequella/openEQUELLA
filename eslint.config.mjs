@@ -17,43 +17,30 @@
  */
 import { defineConfig } from "eslint/config";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import notice from "eslint-plugin-notice";
+import headers from "eslint-plugin-headers";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
 import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11yX from "eslint-plugin-jsx-a11y-x";
 import vitest from "@vitest/eslint-plugin";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
+import prettierRecommended from "eslint-plugin-prettier/recommended";
 
 export default defineConfig([
   {
     extends: [
-      ...compat.extends(
-        "eslint:recommended",
-        "plugin:@typescript-eslint/eslint-recommended",
-        "plugin:@typescript-eslint/recommended",
-        "plugin:prettier/recommended",
-      ),
+      js.configs.recommended,
+      typescriptEslint.configs["flat/recommended"],
+      prettierRecommended,
       eslintReact.configs["recommended-typescript"],
       jsxA11yX.configs.recommended,
     ],
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
-      notice,
+      headers,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
     },
@@ -86,10 +73,13 @@ export default defineConfig([
       ],
       "@typescript-eslint/no-unused-expressions": "off",
       "jsx-a11y-x/no-autofocus": "off",
-      "notice/notice": [
+      "headers/header-format": [
         "error",
         {
-          templateFile: "licenseHeader.js",
+          source: "file",
+          path: "licenseHeader.txt",
+          blockPrefix: "\n",
+          blockSuffix: "\n ",
         },
       ],
       "no-restricted-syntax": [
@@ -158,21 +148,6 @@ export default defineConfig([
           assertFunctionNames: ["expect*"],
         },
       ],
-    },
-  },
-  // The REST client's tests run under Vitest. The REST client lints with its own config, but
-  // lint-staged runs from the root and ESLint 9 looks up the config from the working directory, so
-  // applies this one. This block mirrors the test rules in oeq-ts-rest-api/eslint.config.mjs.
-  // ESLint 10 looks the config up from each file instead, after which this block can go.
-  {
-    files: ["oeq-ts-rest-api/test/**/*.test.ts"],
-    extends: [vitest.configs.recommended, vitest.configs.env],
-    rules: {
-      // Several tests assert through helpers named `expect...`, such as `expectResultHasSearch`.
-      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect*"] }],
-      // It is useful in tests to be able to use non-null-assertions - especially for values
-      // which will then be checked with expect matchers.
-      "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
   {
