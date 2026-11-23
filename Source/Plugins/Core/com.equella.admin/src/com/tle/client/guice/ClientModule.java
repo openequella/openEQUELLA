@@ -31,6 +31,8 @@ import com.tle.admin.service.AdminCollectionDefinitionService;
 import com.tle.admin.service.AdminCollectionDefinitionServiceImpl;
 import com.tle.admin.service.AdminConsolePluginService;
 import com.tle.admin.service.AdminConsolePluginServiceImpl;
+import com.tle.admin.service.AdminDynaCollectionService;
+import com.tle.admin.service.AdminDynaCollectionServiceImpl;
 import com.tle.admin.service.AdminJavaScriptService;
 import com.tle.admin.service.AdminJavaScriptServiceImpl;
 import com.tle.admin.service.AdminKeepAliveService;
@@ -72,6 +74,7 @@ public class ClientModule extends AbstractModule {
     bind(AdminBaseEntityService.class).to(AdminBaseEntityServiceImpl.class);
     bind(AdminCollectionDefinitionService.class).to(AdminCollectionDefinitionServiceImpl.class);
     bind(AdminConsolePluginService.class).to(AdminConsolePluginServiceImpl.class);
+    bind(AdminDynaCollectionService.class).to(AdminDynaCollectionServiceImpl.class);
     bind(AdminJavaScriptService.class).to(AdminJavaScriptServiceImpl.class);
     bind(AdminKeepAliveService.class).to(AdminKeepAliveServiceImpl.class);
     bind(AdminLanguageService.class).to(AdminLanguageServiceImpl.class);
