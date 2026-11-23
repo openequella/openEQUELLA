@@ -77,7 +77,7 @@ public class GenericIntegrationService
   @Override
   public boolean select(
       SectionInfo info, final GenericIntegrationData data, SelectionSession session) {
-    if (session.isSelectMultiple() || session.isForcePost() || data.messageReturn != null) {
+    if (requiresJsonPayload(session, data)) {
       final Collection<SelectedResource> selectedResources = session.getSelectedResources();
       final Set<IntegrationSessionExtension> extensions = getExtensions();
       final ObjectMapper mapper = objectMapperService.createObjectMapper(JaxbMapperExtension.NAME);
@@ -102,7 +102,7 @@ public class GenericIntegrationService
 
       RenderContext renderContext = info.getRootRenderContext();
       Decorations.getDecorations(info).setExcludeForm(true);
-      if (data.messageReturn != null) {
+      if (usesMessageReturn(data)) {
         renderContext.setRenderedBody(data.messageReturn.render(mapper, resources));
         return false;
       }
@@ -134,6 +134,17 @@ public class GenericIntegrationService
     }
 
     return false;
+  }
+
+  /** Whether the selected links go back as one JSON list, by form POST or by postMessage. */
+  private static boolean requiresJsonPayload(
+      SelectionSession session, GenericIntegrationData data) {
+    return session.isSelectMultiple() || session.isForcePost() || usesMessageReturn(data);
+  }
+
+  /** Whether the LMS asked for the selection to come back by postMessage. */
+  private static boolean usesMessageReturn(GenericIntegrationData data) {
+    return data.messageReturn != null;
   }
 
   @Override
