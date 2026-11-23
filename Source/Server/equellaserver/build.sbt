@@ -198,7 +198,6 @@ libraryDependencies ++= Seq(
   "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.87",
   "org.ccil.cowan.tagsoup"          % "tagsoup"                        % "1.2.1",
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
-  "org.dspace"                      % "cql-java"                       % "1.0",
   "org.omegat"                      % "jmyspell-core"                  % "1.0.0-beta-2",
   "org.freemarker"                  % "freemarker"                     % "2.3.35",
   "com.github.equella.legacy"       % "hurl"                           % "1.1",
