@@ -21,6 +21,7 @@ package com.tle.web.integration;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.common.Check;
 import com.tle.web.integration.generic.GenericIntegrationService.GenericIntegrationData;
+import com.tle.web.integration.generic.SelectionMessageReturn;
 import com.tle.web.integration.guice.IntegrationModule;
 import com.tle.web.integration.service.IntegrationService;
 import com.tle.web.sections.SectionContext;
@@ -62,6 +63,9 @@ public class SingleSignonAction extends AbstractPrototypeSection<SingleSignonFor
             info.getRequest().getHeader("Referer"),
             formData.getAction(),
             true);
+    SelectionMessageReturn.fromLaunch(
+            formData.getReturnmethod(), formData.getReturnstate(), formData.getReturnurl())
+        .ifPresent(data::setMessageReturn);
     data.setCourseInfoCode(
         integrationService.getCourseInfoCode(formData.getCourseId(), formData.getCourseCode()));
 

@@ -77,7 +77,7 @@ public class GenericIntegrationService
   @Override
   public boolean select(
       SectionInfo info, final GenericIntegrationData data, SelectionSession session) {
-    if (session.isSelectMultiple() || session.isForcePost()) {
+    if (session.isSelectMultiple() || session.isForcePost() || data.messageReturn != null) {
       final Collection<SelectedResource> selectedResources = session.getSelectedResources();
       final Set<IntegrationSessionExtension> extensions = getExtensions();
       final ObjectMapper mapper = objectMapperService.createObjectMapper(JaxbMapperExtension.NAME);
@@ -102,6 +102,10 @@ public class GenericIntegrationService
 
       RenderContext renderContext = info.getRootRenderContext();
       Decorations.getDecorations(info).setExcludeForm(true);
+      if (data.messageReturn != null) {
+        renderContext.setRenderedBody(data.messageReturn.render(mapper, resources));
+        return false;
+      }
       try {
         FormTag form = new FormTag();
         form.setAction(new SimpleFormAction(data.getCallbackURL()));
@@ -241,6 +245,7 @@ public class GenericIntegrationService
     private final String action;
     private final String template;
     private final boolean forSelection;
+    private SelectionMessageReturn messageReturn;
     private String courseInfoCode;
 
     public GenericIntegrationData(
@@ -275,6 +280,11 @@ public class GenericIntegrationService
         return url;
       }
       return null;
+    }
+
+    /** Opt in to returning the selection to the launcher's embedded chooser. */
+    public void setMessageReturn(SelectionMessageReturn messageReturn) {
+      this.messageReturn = messageReturn;
     }
 
     public String getAction() {

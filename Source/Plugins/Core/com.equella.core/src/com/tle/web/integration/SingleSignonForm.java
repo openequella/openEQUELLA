@@ -32,6 +32,12 @@ public class SingleSignonForm {
   private String returnurl;
 
   @Bookmarked(stateful = false)
+  private String returnmethod;
+
+  @Bookmarked(stateful = false)
+  private String returnstate;
+
+  @Bookmarked(stateful = false)
   private String returnprefix;
 
   @Bookmarked(stateful = false)
@@ -91,6 +97,22 @@ public class SingleSignonForm {
 
   public void setAction(String action) {
     this.action = action;
+  }
+
+  public String getReturnmethod() {
+    return returnmethod;
+  }
+
+  public void setReturnmethod(String returnmethod) {
+    this.returnmethod = returnmethod;
+  }
+
+  public String getReturnstate() {
+    return returnstate;
+  }
+
+  public void setReturnstate(String returnstate) {
+    this.returnstate = returnstate;
   }
 
   public String getReturnprefix() {
