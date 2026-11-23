@@ -23,10 +23,10 @@ import com.tle.admin.Driver;
 import com.tle.admin.controls.EntityShuffler;
 import com.tle.admin.controls.universal.UniversalControlSettingPanel;
 import com.tle.admin.service.AdminCollectionDefinitionService;
+import com.tle.admin.service.AdminDynaCollectionService;
 import com.tle.common.NameValue;
 import com.tle.common.Pair;
 import com.tle.common.applet.gui.AppletGuiUtils;
-import com.tle.common.dynacollection.RemoteDynaCollectionService;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.wizard.controls.resource.ResourceSettings;
 import com.tle.common.wizard.controls.resource.ResourceSettings.AllowedSelection;
@@ -43,7 +43,6 @@ import javax.swing.*;
 import org.java.plugin.registry.Extension;
 import org.java.plugin.registry.Extension.Parameter;
 
-@SuppressWarnings("nls")
 public class ResourceSettingsPanel extends UniversalControlSettingPanel {
   private final JCheckBox skipCheckoutPage;
   private final JComboBox<RelationType> relationType;
@@ -88,7 +87,7 @@ public class ResourceSettingsPanel extends UniversalControlSettingPanel {
     restrictions.add(
         new RestrictEntities(
             strings.key("restrict.dynacollection"),
-            RemoteDynaCollectionService.class,
+            AdminDynaCollectionService.class,
             ResourceSettings.KEY_RESTRICT_DYNACOLLECTION));
     restrictions.add(
         new RestrictEntities(
