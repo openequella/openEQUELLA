@@ -32,6 +32,7 @@ import scala.util.Try
 @SerialVersionUID(1L)
 final class SelectionMessageReturn private (val origin: String, val state: String)
     extends Serializable {
+  import SelectionMessageReturn.{MESSAGE_TYPE, MESSAGE_VERSION}
 
   /** Render a script that posts the selection to the LMS page once the page is ready. */
   def render(mapper: ObjectMapper, links: ArrayNode): DivRenderer = {
@@ -41,15 +42,24 @@ final class SelectionMessageReturn private (val origin: String, val state: Strin
     new DivRenderer(tag)
   }
 
-  /** The version 1 `oeq.selection` message that the LMS page listens for. */
+  /** The message that the LMS page listens for. */
   private def messageJson(mapper: ObjectMapper, links: ArrayNode): String = {
-    val message =
-      mapper.createObjectNode().put("type", "oeq.selection").put("version", 1).put("state", state)
+    val message = mapper
+      .createObjectNode()
+      .put("type", MESSAGE_TYPE)
+      .put("version", MESSAGE_VERSION)
+      .put("state", state)
     mapper.writeValueAsString(message.set[ObjectNode]("links", links))
   }
 }
 
 object SelectionMessageReturn {
+
+  // Values shared with the LMS integration, so they must match what it sends and expects.
+  private val POST_MESSAGE_V1      = "postmessage-v1"
+  private val RETURN_STATE_PATTERN = "[0-9a-f]{32}"
+  private val MESSAGE_TYPE         = "oeq.selection"
+  private val MESSAGE_VERSION      = 1
 
   /** Read the return settings from a launch. Empty when no returnmethod is sent, which keeps the
     * legacy form POST. Takes the raw callback URL, not the legacy copy that gets "http://" prefixed
@@ -61,9 +71,12 @@ object SelectionMessageReturn {
       callback: String
   ): Optional[SelectionMessageReturn] =
     method match {
-      case null             => Optional.empty()
-      case "postmessage-v1" =>
-        require(state != null && state.matches("[0-9a-f]{32}"), "Invalid selection returnstate")
+      case null            => Optional.empty()
+      case POST_MESSAGE_V1 =>
+        require(
+          state != null && state.matches(RETURN_STATE_PATTERN),
+          "Invalid selection returnstate"
+        )
         Optional.of(new SelectionMessageReturn(parseOrigin(callback), state))
       case _ => throw new IllegalArgumentException("Unsupported selection returnmethod")
     }
