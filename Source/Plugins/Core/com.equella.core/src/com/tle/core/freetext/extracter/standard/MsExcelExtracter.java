@@ -19,15 +19,12 @@
 package com.tle.core.freetext.extracter.standard;
 
 import com.tle.beans.mime.MimeEntry;
+import com.tle.core.freetext.extracter.TikaParsing;
 import com.tle.core.guice.Bind;
 import java.io.IOException;
 import java.io.InputStream;
 import javax.inject.Singleton;
-import org.apache.tika.config.TikaConfig;
 import org.apache.tika.metadata.Metadata;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.Parser;
 import org.apache.tika.sax.BodyContentHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,10 +47,8 @@ public class MsExcelExtracter extends AbstractTextExtracterExtension {
       throws IOException {
     // Ignore parseDuration for now.
     try {
-      Metadata meta = new Metadata();
       ContentHandler handler = new BodyContentHandler();
-      Parser parser = new AutoDetectParser(new TikaConfig(getClass().getClassLoader()));
-      parser.parse(input, handler, meta, new ParseContext());
+      TikaParsing.parse(input, handler, new Metadata());
 
       String content = handler.toString();
 
