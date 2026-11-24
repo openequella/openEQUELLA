@@ -20,7 +20,13 @@ import * as t from 'io-ts';
 import { repackageError } from './Errors';
 import { validate } from './Utils';
 
-const axios = Axios.create();
+/**
+ * openEQUELLA's XSRF protection does not use the `XSRF-TOKEN` cookie that Axios looks for, so the
+ * lookup is disabled. Where the browser offers the asynchronous Cookie Store API, Axios defers
+ * sending every same-origin request until that lookup resolves, and a request issued just before
+ * navigating away would then never be sent.
+ */
+const axios = Axios.create({ withXSRFToken: false });
 
 /**
  * Provides the AxiosInstance used for all calls in the library.

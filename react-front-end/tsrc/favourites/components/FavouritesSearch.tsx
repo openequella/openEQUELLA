@@ -43,7 +43,7 @@ import SearchOptionSkeleton from "./SearchOptionsSkeleton";
 import * as OEQ from "@openequella/rest-api-client";
 import * as T from "fp-ts/Task";
 
-const { useEffect, useState, useContext } = React;
+const { useEffect, useState, use } = React;
 
 const {
   addedAt: addedAtLabel,
@@ -90,7 +90,7 @@ const FavouritesSearch = ({
     FavouriteSearchOptionsSummary | undefined
   >(undefined);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   useEffect(() => {
     pipe(

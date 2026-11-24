@@ -32,12 +32,7 @@ public interface BaseEntitySerializer<BE extends BaseEntity, BEB extends BaseEnt
 
   @Nullable
   BE deserializeEdit(
-      @Nullable String uuid,
-      BEB bean,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked,
-      boolean importing)
+      @Nullable String uuid, BEB bean, @Nullable String stagingUuid, boolean importing)
       throws LockedException, AccessDeniedException, InvalidDataException;
 
   BE deserializeNew(BEB bean, @Nullable String stagingUuid, boolean importing)

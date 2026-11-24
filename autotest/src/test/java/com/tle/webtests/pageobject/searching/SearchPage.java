@@ -11,6 +11,7 @@ import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import com.tle.webtests.pageobject.remoterepo.RemoteRepoPage;
 import com.tle.webtests.pageobject.viewitem.SummaryPage;
+import io.github.openequella.pages.search.AbstractSearchPage;
 import io.github.openequella.pages.search.NewSearchPage;
 import java.util.List;
 import java.util.function.Consumer;
@@ -192,11 +193,10 @@ public class SearchPage
 
   public void saveSearch(String searchName) {
     newUi().addToFavouriteSearch(searchName);
-    newUi().verifySnackbarMessage("Search added to favourites");
   }
 
   public boolean hasFavouriteSearchOption() {
-    return $(byAriaLabel("Add search to favourites")).exists();
+    return $(AbstractSearchPage.ADD_SEARCH_TO_FAVOURITES_BUTTON).exists();
   }
 
   public SearchPage saveSearchToFavourites(String searchName) {

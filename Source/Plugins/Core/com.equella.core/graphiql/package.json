@@ -8,19 +8,19 @@
     "build": "vite build --mode production"
   },
   "dependencies": {
-    "@graphiql/toolkit": "0.12.1",
+    "@graphiql/toolkit": "1.0.0",
     "graphiql": "5.4.0",
-    "graphql": "17.0.2",
+    "graphql": "17.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.1.1",
+    "@vitejs/plugin-react": "6.3.0",
     "esbuild": "0.28.2",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.3.8",
     "vite-plugin-monaco-editor": "1.1.0"
   }
 }

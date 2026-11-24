@@ -30,7 +30,7 @@ import MUILink from "@mui/material/Link";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getBaseUrl, getRouterBaseName } from "../AppConfig";
 import { AppContext } from "../mainui/App";
@@ -76,6 +76,60 @@ interface SettingsPageProps extends TemplateUpdateProps {
   useFullPageLinks?: boolean;
 }
 
+interface SettingLinkProps {
+  /**
+   * An oEQ general setting.
+   */
+  setting: OEQ.Settings.GeneralSetting;
+  /**
+   * Whether to link to the setting's page with a full page load rather than through the router.
+   */
+  useFullPageLinks: boolean;
+  /**
+   * Handler for clicking the link of the Admin Console download setting.
+   */
+  onAdminConsoleDownloadClick: () => void;
+}
+
+/**
+ * A link to a setting's page.
+ */
+const SettingLink = ({
+  setting,
+  useFullPageLinks,
+  onAdminConsoleDownloadClick,
+}: SettingLinkProps) => {
+  let link = <div />;
+  if (setting.links.route) {
+    const route = setting.links.route;
+    link = useFullPageLinks ? (
+      <MUILink href={`${getRouterBaseName()}${route}`}>{setting.name}</MUILink>
+    ) : (
+      <Link to={route}>{setting.name}</Link>
+    );
+  } else if (setting.links.href) {
+    link = <MUILink href={setting.links.href}>{setting.name}</MUILink>;
+  } else if (setting.id === languageStrings.adminconsoledownload.id) {
+    link = (
+      <MUILink
+        style={{ cursor: "pointer" }}
+        onClick={(
+          e:
+            | React.MouseEvent<HTMLAnchorElement>
+            | React.MouseEvent<HTMLSpanElement>,
+        ) => {
+          e.preventDefault();
+          onAdminConsoleDownloadClick();
+        }}
+      >
+        {setting.name}
+      </MUILink>
+    );
+  }
+
+  return link;
+};
+
 const SettingsPage = ({
   updateTemplate,
   isReloadNeeded,
@@ -84,7 +138,7 @@ const SettingsPage = ({
   const [adminDialogOpen, setAdminDialogOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [settingGroups, setSettingGroups] = useState<SettingGroup[]>([]);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   React.useEffect(() => {
     if (isReloadNeeded) {
@@ -127,7 +181,13 @@ const SettingsPage = ({
         {settingGroup.settings.map((setting) => (
           <ListItem key={setting.id}>
             <ListItemText
-              primary={<SettingLink {...setting} />}
+              primary={
+                <SettingLink
+                  setting={setting}
+                  useFullPageLinks={useFullPageLinks}
+                  onAdminConsoleDownloadClick={() => setAdminDialogOpen(true)}
+                />
+              }
               secondary={setting.description}
             />
           </ListItem>
@@ -135,45 +195,6 @@ const SettingsPage = ({
       </List>
     </AccordionDetails>
   );
-
-  /**
-   * Create a link for each setting
-   * @param {GeneralSetting} setting - A oEQ general setting
-   * @returns {ReactElement} A link to the setting's page
-   */
-  const SettingLink = (setting: OEQ.Settings.GeneralSetting) => {
-    let link = <div />;
-    if (setting.links.route) {
-      const route = setting.links.route;
-      link = useFullPageLinks ? (
-        <MUILink href={`${getRouterBaseName()}${route}`}>
-          {setting.name}
-        </MUILink>
-      ) : (
-        <Link to={route}>{setting.name}</Link>
-      );
-    } else if (setting.links.href) {
-      link = <MUILink href={setting.links.href}>{setting.name}</MUILink>;
-    } else if (setting.id === languageStrings.adminconsoledownload.id) {
-      link = (
-        <MUILink
-          style={{ cursor: "pointer" }}
-          onClick={(
-            e:
-              | React.MouseEvent<HTMLAnchorElement>
-              | React.MouseEvent<HTMLSpanElement>,
-          ) => {
-            e.preventDefault();
-            setAdminDialogOpen(true);
-          }}
-        >
-          {setting.name}
-        </MUILink>
-      );
-    }
-
-    return link;
-  };
 
   return (
     <Root id="settingsPage">

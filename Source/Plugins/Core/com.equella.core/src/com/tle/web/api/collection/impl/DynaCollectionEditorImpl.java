@@ -41,10 +41,9 @@ public class DynaCollectionEditorImpl
   public DynaCollectionEditorImpl(
       @Assisted DynaCollection collection,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(collection, stagingUuid, lockId, editing, importing);
+    super(collection, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -52,7 +51,7 @@ public class DynaCollectionEditorImpl
       @Assisted DynaCollection collection,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(collection, stagingUuid, null, false, importing);
+    this(collection, stagingUuid, false, importing);
   }
 
   @Override
@@ -72,7 +71,6 @@ public class DynaCollectionEditorImpl
     DynaCollectionEditorImpl createExistingEditor(
         @Assisted DynaCollection collection,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 

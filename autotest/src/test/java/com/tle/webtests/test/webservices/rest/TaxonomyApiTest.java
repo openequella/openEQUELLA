@@ -11,7 +11,6 @@ import com.tle.annotation.Nullable;
 import com.tle.common.PathUtils;
 import java.io.IOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.text.Collator;
 import java.util.ArrayList;
@@ -20,7 +19,6 @@ import java.util.Locale;
 import java.util.UUID;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
 import org.testng.annotations.Test;
 
 public class TaxonomyApiTest extends AbstractRestApiTest {
@@ -53,10 +51,7 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
   }
 
   @Test
-  public void testInsertAndDeleteTerm() throws IOException, URISyntaxException {
-    unlock(TAXONOMY_UUID);
-    lock(TAXONOMY_UUID);
-
+  public void testInsertAndDeleteTerm() throws IOException {
     final String termValue = "TEST TERM NODE";
     final String termUrl = createTerm(TAXONOMY_UUID, null, termValue, null, 0);
 
@@ -64,15 +59,10 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
     assertEquals(termValue, termNode.get("term").asText());
     HttpResponse response = deleteResource(termUrl, getToken());
     assertResponse(response, 200, "failed to delete term");
-
-    unlock(TAXONOMY_UUID);
   }
 
   @Test
-  public void testMoveTerm() throws IOException, URISyntaxException {
-    unlock(TAXONOMY_UUID);
-    lock(TAXONOMY_UUID);
-
+  public void testMoveTerm() throws IOException {
     final String termValue = "TEST TERM NODE";
     final String termUrl = createTerm(TAXONOMY_UUID, null, termValue, null, 0);
 
@@ -83,8 +73,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
 
     HttpResponse response = deleteResource(termUrl, getToken());
     assertResponse(response, 200, "failed to delete term");
-
-    unlock(TAXONOMY_UUID);
   }
 
   @Test
@@ -116,9 +104,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
     // Create a new taxonomy
     createTaxononmy(taxonomyUuid, "Sort Roots Test Taxonomy");
 
-    // Lock
-    lock(taxonomyUuid);
-
     final List<String> rootTerms = new ArrayList<>();
     for (int i = 0; i < 10; i++) {
       final String termName = randomString(8);
@@ -137,8 +122,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
     final List<String> returnedSortedRootTerms = getNodeNames(arrayNode);
     assertEquals(rootTerms, returnedSortedRootTerms);
 
-    unlock(taxonomyUuid);
-
     // Delete the taxonomy
     final String taxonomyUri =
         PathUtils.urlPath(context.getBaseUrl(), API_TAXONOMY_PATH, taxonomyUuid);
@@ -151,9 +134,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
     final String taxonomyUuid = UUID.randomUUID().toString();
     // Create a new taxonomy
     createTaxononmy(taxonomyUuid, "Sort Children Test Taxonomy");
-
-    // Lock
-    lock(taxonomyUuid);
 
     final List<String> firstLevelTerms = new ArrayList<>();
     final List<String> secondLevelTerms = new ArrayList<>();
@@ -232,8 +212,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
 
     assertEquals(childNodeNames, sortedChildNodeNames);
 
-    unlock(taxonomyUuid);
-
     // Delete the taxonomy
     final String taxonomyUri =
         PathUtils.urlPath(context.getBaseUrl(), API_TAXONOMY_PATH, taxonomyUuid);
@@ -269,8 +247,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
     // Validate the ordering against what we have sorted ourselves
     validateTaxonomyOrdering(taxonomyUuid, rootTermNames, levelTermData, nodesPerLevel);
 
-    unlock(taxonomyUuid);
-
     // Delete the taxonomy
     final String taxonomyUri =
         PathUtils.urlPath(context.getBaseUrl(), API_TAXONOMY_PATH, taxonomyUuid);
@@ -286,9 +262,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
       throws Exception {
     // Create a new taxonomy
     createTaxononmy(taxonomyUuid, "Sort Whole Taxonomy Test Taxonomy");
-
-    // Lock
-    lock(taxonomyUuid);
 
     // Various terms at different levels
     for (int i = 0; i < levelCount; i++) {
@@ -552,19 +525,6 @@ public class TaxonomyApiTest extends AbstractRestApiTest {
         getToken(),
         true,
         varargs);
-  }
-
-  private void unlock(String taxonomyUuid) throws IOException {
-    final String uri =
-        PathUtils.urlPath(context.getBaseUrl(), API_TAXONOMY_PATH, taxonomyUuid, "lock");
-    deleteResource(uri, getToken(), "force", true);
-  }
-
-  private void lock(String taxonomyUuid) throws IOException, URISyntaxException {
-    final String uri =
-        PathUtils.urlPath(context.getBaseUrl(), API_TAXONOMY_PATH, taxonomyUuid, "lock");
-    final HttpPost request = new HttpPost(new URI(uri));
-    execute(request, true, getToken());
   }
 
   @Test

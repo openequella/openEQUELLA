@@ -30,6 +30,7 @@ import com.tle.beans.item.ItemPack;
 import com.tle.beans.item.ItemStatus;
 import com.tle.common.Check;
 import com.tle.common.i18n.CurrentLocale;
+import com.tle.common.security.Privilege;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.workflow.Workflow;
 import com.tle.core.collection.service.ItemDefinitionService;
@@ -39,24 +40,24 @@ import com.tle.core.item.helper.ItemHelper;
 import com.tle.core.item.helper.ItemHelper.ItemHelperSettings;
 import com.tle.core.item.standard.ItemOperationFactory;
 import com.tle.core.schema.service.SchemaService;
+import com.tle.core.security.TLEAclManager;
 import com.tle.core.security.impl.SecureItemStatus;
 import com.tle.core.security.impl.SecureOnCall;
+import com.tle.exceptions.PrivilegeRequiredException;
 import java.util.Objects;
 import javax.inject.Inject;
 
-// Sonar maintains that 'Class cannot be instantiated and does not provide any
-// static methods or fields', but methinks thats bunkum
 @SecureOnCall(priv = SecurityConstants.MOVE_ITEM)
 @SecureItemStatus(
     value = {ItemStatus.PERSONAL},
     not = true)
-public final class MoveDirectOperation extends AbstractStandardWorkflowOperation
-    implements MetadataTransformingOperation // NOSONAR
-{
+public class MoveDirectOperation extends AbstractStandardWorkflowOperation
+    implements MetadataTransformingOperation {
   @Inject private ItemHelper itemHelper;
   @Inject private SchemaService schemaService;
-  @Inject private ItemOperationFactory workflowFactory;
 
+  private final TLEAclManager aclManager;
+  private final ItemOperationFactory workflowFactory;
   private final String newItemdefUuid;
   private final boolean copyFiles;
 
@@ -66,8 +67,13 @@ public final class MoveDirectOperation extends AbstractStandardWorkflowOperation
   private boolean forWizard;
 
   @AssistedInject
-  private MoveDirectOperation(
-      @Assisted final String newItemdefUuid, @Assisted final boolean copyFiles) {
+  MoveDirectOperation(
+      TLEAclManager aclManager,
+      ItemOperationFactory workflowFactory,
+      @Assisted final String newItemdefUuid,
+      @Assisted final boolean copyFiles) {
+    this.aclManager = aclManager;
+    this.workflowFactory = workflowFactory;
     this.newItemdefUuid = newItemdefUuid;
     this.copyFiles = copyFiles;
   }
@@ -79,15 +85,18 @@ public final class MoveDirectOperation extends AbstractStandardWorkflowOperation
 
   @Override
   public boolean execute() {
+    final ItemDefinition newItemdef = itemdefService.getByUuid(newItemdefUuid);
+    ensureMayContributeTo(newItemdef);
+
     final Item item = getItem();
     final ItemDefinition oldItemdef = item.getItemDefinition();
-    final ItemDefinition newItemdef = itemdefService.getByUuid(newItemdefUuid);
 
     if (!forWizard && item.isModerating()) {
       Workflow oldWorkflow = oldItemdef.getWorkflow();
       Workflow newWorkflow = newItemdef.getWorkflow();
       if (workflowId(oldWorkflow) != workflowId(newWorkflow)) {
-        params.addOperation(workflowFactory.reset());
+        // Authorised by MOVE_ITEM and CREATE_ITEM on the target, not MANAGE_WORKFLOW.
+        params.addOperation(workflowFactory.insecureReset());
       }
     }
     // use the transform, if any
@@ -103,8 +112,7 @@ public final class MoveDirectOperation extends AbstractStandardWorkflowOperation
         getItemPack().setXml(newXml);
       } catch (final Exception p) {
         throw new WorkflowException(
-            CurrentLocale.get("com.tle.core.workflow.operations.clone.error.transforming"),
-            p); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.core.workflow.operations.clone.error.transforming"), p);
       }
     }
     item.setItemDefinition(newItemdef);
@@ -122,6 +130,17 @@ public final class MoveDirectOperation extends AbstractStandardWorkflowOperation
     }
 
     return true;
+  }
+
+  /**
+   * Moving an item into a collection amounts to contributing to it, and can restart or skip that
+   * collection's workflow. The UI only offers collections the user may contribute to, but the
+   * target arrives as a request parameter, so it is enforced here.
+   */
+  private void ensureMayContributeTo(ItemDefinition collection) {
+    if (!aclManager.hasPrivilege(collection, Privilege.CREATE_ITEM)) {
+      throw new PrivilegeRequiredException(Privilege.CREATE_ITEM.name());
+    }
   }
 
   private void copyFiles(Item item, ItemDefinition oldCollection, ItemDefinition newCollection) {

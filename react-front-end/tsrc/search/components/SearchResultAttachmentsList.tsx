@@ -201,7 +201,9 @@ export const SearchResultAttachmentsList = ({
       } catch (error) {
         const cause =
           error instanceof Error ? error.message : (error as string);
-        throw new Error(`${stringGetViewerDetailsFailure}: ${cause}`);
+        throw new Error(`${stringGetViewerDetailsFailure}: ${cause}`, {
+          cause: error,
+        });
       }
     };
 

@@ -50,6 +50,7 @@ export default React.memo(function ScreenOptions({
         open={Boolean(optionsAnchor)}
         marginThreshold={64}
         keepMounted
+        // eslint-disable-next-line @eslint-react/purity -- the legacy page form is static for the page's lifetime
         container={document.getElementById("eqpageForm")}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         anchorEl={optionsAnchor}

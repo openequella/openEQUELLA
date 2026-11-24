@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import * as React from "react";
-import { useContext, useEffect } from "react";
+import { use, useEffect } from "react";
 import { AppContext } from "../mainui/App";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
 import { languageStrings } from "../util/langstrings";
@@ -30,7 +30,7 @@ const { title } = languageStrings.dashboard;
  * welcome board or the regular dashboard page based on the current user type.
  */
 const Dashboard: React.FC<TemplateUpdateProps> = ({ updateTemplate }) => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
 
   useEffect(() => {
     updateTemplate((tp) => ({

@@ -77,6 +77,7 @@ const SettingPageTemplate = ({
         <Grid container spacing={2} size={9} sx={{ mb: 2 }}>
           {
             // Put each child in this nested Grid
+            // eslint-disable-next-line @eslint-react/no-children-map -- wraps each child, so it needs to see them individually
             React.Children.map(children, (child) => (
               <Grid size={12}>{child}</Grid>
             ))

@@ -88,24 +88,7 @@ public interface WorkflowResource extends BaseEntityResource<WorkflowBean, BaseE
       @Context UriInfo uriInfo,
       @ApiParam @PathParam("uuid") String uuid,
       @ApiParam WorkflowBean bean,
-      @ApiParam(required = false) @QueryParam("file") String stagingUuid,
-      @ApiParam(required = false) @QueryParam("lock") String lockId,
-      @ApiParam(required = false) @QueryParam("keeplocked") boolean keepLocked);
-
-  @GET
-  @Path("/{uuid}/lock")
-  @ApiOperation("Read the lock for a workflow")
-  public Response getLock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @POST
-  @Path("/{uuid}/lock")
-  @ApiOperation("Lock a workflow")
-  public Response lock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
-
-  @DELETE
-  @Path("/{uuid}/lock")
-  @ApiOperation("Unlock a workflow")
-  public Response unlock(@Context UriInfo uriInfo, @PathParam("uuid") String uuid);
+      @ApiParam(required = false) @QueryParam("file") String stagingUuid);
 
   @GET
   @Path("/trends")

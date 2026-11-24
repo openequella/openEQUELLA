@@ -44,7 +44,7 @@ export const renderDashboardPage = async (
 ): Promise<RenderResult> => {
   const page = render(
     <MemoryRouter>
-      <AppContext.Provider
+      <AppContext
         value={{
           appErrorHandler: vi.fn(),
           refreshUser: vi.fn(),
@@ -52,7 +52,7 @@ export const renderDashboardPage = async (
         }}
       >
         <Dashboard updateTemplate={vi.fn()} />
-      </AppContext.Provider>
+      </AppContext>
     </MemoryRouter>,
   );
 

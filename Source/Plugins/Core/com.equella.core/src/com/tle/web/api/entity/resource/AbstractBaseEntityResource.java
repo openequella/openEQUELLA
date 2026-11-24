@@ -18,12 +18,10 @@
 
 package com.tle.web.api.entity.resource;
 
-import com.dytech.edge.common.LockedException;
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
 import com.tle.annotation.Nullable;
 import com.tle.beans.entity.BaseEntity;
-import com.tle.beans.entity.EntityLock;
 import com.tle.beans.security.AccessEntry;
 import com.tle.common.beans.exception.InvalidDataException;
 import com.tle.common.beans.exception.NotFoundException;
@@ -32,9 +30,7 @@ import com.tle.common.security.PrivilegeTree.Node;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.security.TargetList;
 import com.tle.common.security.TargetListEntry;
-import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.entity.service.AbstractEntityService;
-import com.tle.core.entity.service.EntityLockingService;
 import com.tle.core.i18n.CoreStrings;
 import com.tle.core.security.TLEAclManager;
 import com.tle.core.security.impl.RequiresPrivilege;
@@ -50,7 +46,6 @@ import com.tle.web.remoting.rest.service.UrlLinkService;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,7 +54,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.core.UriInfo;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -145,7 +139,6 @@ public abstract class AbstractBaseEntityResource<
   }
 
   @Inject protected TLEAclManager aclManager;
-  @Inject private EntityLockingService lockingService;
   @Inject private UrlLinkService urlLinkService;
 
   protected SB serializeAcls() {
@@ -251,96 +244,6 @@ public abstract class AbstractBaseEntityResource<
    * @param uuid
    * @return
    */
-  public Response getLock(UriInfo uriInfo, String uuid) {
-    final BE entity = getEntityService().getByUuid(uuid);
-    if (entity == null) {
-      throw entityNotFound(uuid);
-    }
-    final EntityLock lock = lockingService.getLockUnbound(entity);
-    if (lock == null) {
-      throw new NotFoundException(getString("error.entity.notlocked"));
-    }
-    return Response.ok().entity(convertLock(lock, entity)).build();
-  }
-
-  /**
-   * Implementation for various entity endpoints.
-   *
-   * @param uriInfo
-   * @param uuid
-   * @return
-   */
-  public Response lock(UriInfo uriInfo, String uuid) {
-    try {
-      BE entity = getEntityService().getByUuid(uuid);
-      if (entity == null) {
-        throw entityNotFound(uuid);
-      }
-      final EntityLock lock = lockingService.lockEntity(entity);
-      return Response.status(Status.CREATED).entity(convertLock(lock, entity)).build();
-    } catch (LockedException ex) {
-      throw processLocked(ex);
-    }
-  }
-
-  /**
-   * Implementation for various entity endpoints.
-   *
-   * @param uuid
-   * @return
-   */
-  public Response unlock(UriInfo uriInfo, String uuid) {
-    try {
-      BE entity = getEntityService().getByUuid(uuid);
-      if (entity == null) {
-        throw new NotFoundException(getString("error.entity.notlocked"));
-      }
-      lockingService.unlockEntity(entity, true);
-    } catch (LockedException ex) {
-      throw processLocked(ex);
-    }
-    // Should be 'no content'??
-    return Response.noContent().build();
-  }
-
-  private LockedException processLocked(LockedException ex) {
-    if (CurrentUser.getUserID().equals(ex.getUserID())) {
-      return new LockedException(
-          getString("error.entity.lockeddifferentsession"),
-          ex.getUserID(),
-          ex.getSessionID(),
-          ex.getEntityId());
-    } else {
-      return new LockedException(
-          getString("error.entity.lockeddifferentuser", ex.getUserID()),
-          ex.getUserID(),
-          ex.getSessionID(),
-          ex.getEntityId());
-    }
-  }
-
-  private EntityLockBean convertLock(EntityLock lock, BE entity) {
-    final EntityLockBean lockBean = new EntityLockBean();
-    lockBean.setOwner(new UserBean(lock.getUserID()));
-    lockBean.setUuid(lock.getUserSession());
-    final Map<String, String> links = new HashMap<>();
-    final String lockUrl =
-        urlLinkService
-            .getMethodUriBuilder(getResourceClass(), "getLock")
-            .build(entity.getUuid())
-            .toString();
-    links.put("self", lockUrl);
-    lockBean.setLinks(links);
-    return lockBean;
-  }
-
-  /**
-   * Implementation for various entity endpoints.
-   *
-   * @param uriInfo
-   * @param uuid
-   * @return
-   */
   @Transactional
   public B get(UriInfo uriInfo, String uuid) {
     final AbstractEntityService<?, BE> entityService = getEntityService();
@@ -385,18 +288,11 @@ public abstract class AbstractBaseEntityResource<
     return Response.created(getGetUri(uuid)).build();
   }
 
-  public Response edit(
-      UriInfo uriInfo, String uuid, B bean, String stagingUuid, String lockId, boolean keepLocked) {
+  public Response edit(UriInfo uriInfo, String uuid, B bean, String stagingUuid) {
     validate(uuid, bean, false);
     BE entity =
         getSerializer()
-            .deserializeEdit(
-                uuid,
-                bean,
-                stagingUuid,
-                lockId,
-                keepLocked,
-                RestImportExportHelper.isImport(uriInfo));
+            .deserializeEdit(uuid, bean, stagingUuid, RestImportExportHelper.isImport(uriInfo));
     if (entity == null) {
       throw entityNotFound(uuid);
     }
@@ -416,10 +312,6 @@ public abstract class AbstractBaseEntityResource<
 
   protected URI getGetUri(String uuid) {
     return urlLinkService.getMethodUriBuilder(getResourceClass(), "get").build(uuid);
-  }
-
-  protected boolean isLocked(BE entity) {
-    return lockingService.isEntityLocked(entity, CurrentUser.getUserID(), null);
   }
 
   protected NotFoundException entityNotFound(String uuid) {

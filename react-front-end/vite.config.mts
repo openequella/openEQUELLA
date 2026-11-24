@@ -86,6 +86,13 @@ export default defineConfig(({ mode }) => ({
     // there is currently no way to exempt specific chunks from this check.
     chunkSizeWarningLimit: 1700,
     rolldownOptions: {
+      // Since rolldown 1.2.9 every module-level directive other than
+      // "use strict" is reported, because a directive only applies to the top
+      // of its own file and is lost once modules are concatenated into a
+      // chunk. MUI ships "use client" (a React Server Components marker) at the
+      // top of nearly every ESM file, so each imported icon or component adds a
+      // warning. We do not use RSC, so dropping these directives is harmless.
+      checks: { moduleLevelDirective: false },
       input: {
         index: resolve(entrypointDir, "index.html"),
         settings: resolve(entrypointDir, "Settings.html"),

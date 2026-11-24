@@ -22,7 +22,7 @@ import { pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { Link } from "react-router";
 import { AppContext } from "../../mainui/App";
 import { routes } from "../../mainui/routes";
@@ -79,7 +79,7 @@ export const PortletFavourites = ({
   favouriteSearchesProvider = defaultSearchesProvider,
   ...restProps
 }: PortletFavouritesProps): React.JSX.Element => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
 
   const [isLoading, setIsLoading] = React.useState(true);
   const [activeTab, setActiveTab] = React.useState(0);

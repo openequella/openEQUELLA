@@ -29,7 +29,6 @@ import com.tle.core.guice.Bind;
 import com.tle.core.hierarchy.HierarchyService;
 import com.tle.core.search.VirtualisableAndValue;
 import com.tle.core.security.TLEAclManager;
-import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid;
 import com.tle.web.freemarker.FreemarkerFactory;
 import com.tle.web.freemarker.annotations.ViewFactory;
 import com.tle.web.hierarchy.TopicUtils;
@@ -70,7 +69,6 @@ import java.util.Set;
 import javax.inject.Inject;
 
 @Bind
-@SuppressWarnings("nls")
 public class HierarchyTreeSection extends AbstractContentSection<Object> {
   private static final ExternallyDefinedFunction FUNCTION_CLICKABLE_LINES =
       new ExternallyDefinedFunction(
@@ -122,19 +120,9 @@ public class HierarchyTreeSection extends AbstractContentSection<Object> {
 
   @EventHandlerMethod
   public void addToHierarchy(SectionInfo info) {
-    final ItemSectionInfo iinfo = ParentViewItemSectionUtils.getItemInfo(info);
-
-    Set<String> selectedTopics = topicSelections.getCheckedSet(info);
-
-    // delete all the key resources then save all the checked hierarchy
-    // topics
-    hierarchyService.deleteKeyResources(iinfo.getItem());
-
-    for (String topicId : selectedTopics) {
-      HierarchyCompoundUuid compoundUuid = HierarchyCompoundUuid.applyWithLegacyFormat(topicId);
-      hierarchyService.addKeyResource(compoundUuid, iinfo.getItemId());
-    }
-
+    final ItemSectionInfo itemInfo = ParentViewItemSectionUtils.getItemInfo(info);
+    hierarchyService.updateTopicKeyResourcesForItem(
+        topicSelections.getCheckedSet(info), itemInfo.getItemId());
     receiptService.setReceipt(new KeyLabel(RECEIPT_SINGLE_KEY));
   }
 

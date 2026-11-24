@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * In the context of Hierarchy, a hierarchy represents a tree structure for all the topics. And a
@@ -113,13 +114,19 @@ public interface HierarchyService extends RemoteHierarchyService {
   HierarchyTopic assertViewAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to view the hierarchy topic. */
-  Boolean hasViewAccess(HierarchyTopic topic);
+  boolean hasViewAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to edit the hierarchy topic. */
-  Boolean hasEditAccess(HierarchyTopic topic);
+  boolean hasEditAccess(HierarchyTopic topic);
 
   /** Check whether user has permission to modify KeyResource for the given hierarchy topic. */
-  Boolean hasModifyKeyResourceAccess(HierarchyTopic topic);
+  boolean hasModifyKeyResourceAccess(HierarchyTopic topic);
+
+  /**
+   * Check whether the current user has permission to modify key resources of the topic with the
+   * given (possibly virtual) compound UUID. Returns {@code false} if no such topic exists.
+   */
+  boolean hasModifyKeyResourceAccess(String topicId);
 
   HierarchyTopic getHierarchyTopic(long id);
 
@@ -195,7 +202,29 @@ public interface HierarchyService extends RemoteHierarchyService {
   /** Delete key resource by the given itemId from the given hierarchy. */
   void deleteKeyResources(HierarchyCompoundUuid hierarchyCompoundUuid, ItemKey itemId);
 
+  /**
+   * Get the compound UUIDs of the topics the given item is a key resource of, in the legacy format.
+   */
   Collection<String> getTopicIdsWithKeyResource(Item item);
+
+  /**
+   * Updates the topics in which the given item is a key resource.
+   *
+   * <ul>
+   *   <li>Adds the item to any new topics in {@code topicIds}.
+   *   <li>Removes the item from topics not in {@code topicIds}, but only if the user has
+   *       MODIFY_KEY_RESOURCE permission on those topics. Other topics are preserved.
+   *   <li>If the user lacks permission to add the item to any new topic, the entire update is
+   *       rejected without making changes.
+   * </ul>
+   *
+   * @param topicIds The compound UUIDs, in the legacy format, of the topics the item should be a
+   *     key resource of.
+   * @param itemId The item to update the topics of.
+   * @throws com.tle.exceptions.PrivilegeRequiredException if the user lacks MODIFY_KEY_RESOURCE on
+   *     any topic the item would be added to.
+   */
+  void updateTopicKeyResourcesForItem(Set<String> topicIds, ItemKey itemId);
 
   /** Used only for ExportTask. Do not use. */
   XStream getXStream();

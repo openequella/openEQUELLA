@@ -20,10 +20,19 @@ import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import GlobalStyles from "@mui/material/GlobalStyles";
+import Axios from "axios";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
 import { initStrings } from "../util/langstrings";
 import "../util/polyfill";
+
+/*
+ * openEQUELLA's XSRF protection does not use the `XSRF-TOKEN` cookie that Axios looks for, so the
+ * lookup is disabled for the modules which use the global Axios instance. Where the browser offers
+ * the asynchronous Cookie Store API, Axios defers sending every same-origin request until that
+ * lookup resolves, and a request issued just before navigating away would then never be sent.
+ */
+Axios.defaults.withXSRFToken = false;
 
 /*
  * Global CSS styles required for the self-hosting Material Icons. More details can be found

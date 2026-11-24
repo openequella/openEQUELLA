@@ -208,14 +208,11 @@ public class AdvancedSearchPageTest extends AbstractSessionTest {
 
     // Only show options for QLD cities if select the state QLD.
     advancedSearchPage.selectRadio("qld");
-    WebElement cityTitle =
-        getContext().getDriver().findElement(By.xpath("//h6[text()='Qld City']"));
-    assertNotNull(cityTitle);
+    advancedSearchPage.verifyControlTitleDisplayed("Qld City");
 
     // Now select state TAS and show TAS cities
     advancedSearchPage.selectRadio("tas");
-    cityTitle = getContext().getDriver().findElement(By.xpath("//h6[text()='Tas City']"));
-    assertNotNull(cityTitle);
+    advancedSearchPage.verifyControlTitleDisplayed("Tas City");
   }
 
   @Test(description = "Integration with favourite searches")

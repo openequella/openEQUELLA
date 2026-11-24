@@ -17,7 +17,7 @@
  */
 import { MenuItem, Select } from "@mui/material";
 import { pipe } from "fp-ts/function";
-import { useContext } from "react";
+import { use } from "react";
 import * as React from "react";
 import { AppContext } from "../../mainui/App";
 import { guestUser } from "../../modules/UserModule";
@@ -57,7 +57,7 @@ export const MyResourcesSelector = ({
   value,
   onChange,
 }: MyResourcesSelectorProps) => {
-  const { scrapbookEnabled } = useContext(AppContext).currentUser ?? guestUser;
+  const { scrapbookEnabled } = use(AppContext).currentUser ?? guestUser;
 
   const options: React.JSX.Element[] = pipe(
     defaultOptions,

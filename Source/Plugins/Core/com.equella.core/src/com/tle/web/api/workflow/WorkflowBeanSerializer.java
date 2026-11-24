@@ -131,8 +131,8 @@ public class WorkflowBeanSerializer
 
   @Override
   protected WorkflowEditor createExistingEditor(
-      Workflow entity, String stagingUuid, String lockId, boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      Workflow entity, String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

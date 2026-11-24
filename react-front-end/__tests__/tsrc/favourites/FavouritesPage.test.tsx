@@ -92,7 +92,7 @@ const renderFavouritesPage = async (
   const page = render(
     <ThemeProvider theme={createTheme()}>
       <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
-        <AppContext.Provider
+        <AppContext
           value={{
             appErrorHandler: vi.fn(),
             refreshUser: vi.fn(),
@@ -100,7 +100,7 @@ const renderFavouritesPage = async (
           }}
         >
           <FavouritesPage updateTemplate={vi.fn()} />
-        </AppContext.Provider>
+        </AppContext>
       </MemoryRouter>
     </ThemeProvider>,
   );

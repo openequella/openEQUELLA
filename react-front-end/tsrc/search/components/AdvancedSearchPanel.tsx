@@ -80,10 +80,10 @@ export const AdvancedSearchPanel = ({
   title,
 }: AdvancedSearchPanelProps) => {
   const { updateFieldValueMap, openAdvancedSearchPanel, definitionRetrieved } =
-    React.useContext(AdvancedSearchPageContext);
+    React.use(AdvancedSearchPageContext);
   const { search, searchState, searchPageErrorHandler } =
-    React.useContext(SearchContext);
-  const currentUser = React.useContext(AppContext).currentUser ?? guestUser;
+    React.use(SearchContext);
+  const currentUser = React.use(AppContext).currentUser ?? guestUser;
 
   const [currentValues, setCurrentValues] =
     React.useState<WizardHelper.FieldValueMap>(values);
@@ -179,9 +179,7 @@ export const AdvancedSearchPanel = ({
       <CardContent>
         {definitionRetrieved ? (
           <Stack id="advanced-search-form" spacing={2}>
-            <WizardErrorContext.Provider
-              value={{ handleError: searchPageErrorHandler }}
-            >
+            <WizardErrorContext value={{ handleError: searchPageErrorHandler }}>
               {WizardHelper.render(
                 wizardControls,
                 currentValues,
@@ -193,7 +191,7 @@ export const AdvancedSearchPanel = ({
                   {e}
                 </Box>
               ))}
-            </WizardErrorContext.Provider>
+            </WizardErrorContext>
             {hasRequiredFields && (
               <Typography variant="caption" color="textSecondary">
                 {languageStrings.common.required}

@@ -47,6 +47,7 @@ const legacyContentResponse: LegacyContentModule.LegacyContentResponse = {
 
 vi.mock("../../../tsrc/legacycontent/JQueryDiv", () => ({
   default: ({ html, ...otherProps }: JQueryDivProps) => (
+    // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- stands in for JQueryDiv, which renders raw HTML
     <div {...otherProps} dangerouslySetInnerHTML={{ __html: html }} />
   ),
 }));

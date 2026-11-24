@@ -78,6 +78,91 @@ export interface CategorySelectorProps {
   onSelectedCategoriesChange: (categories: SelectedCategories[]) => void;
 }
 
+interface ShowMoreButtonProps {
+  /**
+   * Whether the section of a Classification has been expanded or not.
+   */
+  expanded: boolean;
+  /**
+   * Handler for clicking the button.
+   */
+  onClick: () => void;
+}
+
+/**
+ * A button to show more/less categories for a Classification.
+ */
+const ShowMoreButton = ({ expanded, onClick }: ShowMoreButtonProps) => (
+  <ListItem>
+    <Grid container sx={{ justifyContent: "center" }}>
+      <Grid>
+        <Button variant="text" onClick={onClick} color="inherit">
+          {expanded
+            ? languageStrings.common.action.showLess
+            : languageStrings.common.action.showMore}
+        </Button>
+      </Grid>
+    </Grid>
+  </ListItem>
+);
+
+/**
+ * Texts in the format of 'term (count)' for displaying a Category.
+ */
+const CategoryLabel = ({ term: category, count }: OEQ.SearchFacets.Facet) => (
+  <>
+    <Typography sx={{ display: "inline" }}>{category}</Typography>
+    <Typography
+      color="textSecondary"
+      className={classes.categoryListItemCount}
+      sx={{ display: "inline" }}
+    >
+      {`(${count})`}
+    </Typography>
+  </>
+);
+
+interface CategoryListItemProps {
+  /**
+   * A category to be displayed
+   */
+  category: OEQ.SearchFacets.Facet;
+  /**
+   * Whether the category is selected.
+   */
+  checked: boolean;
+  /**
+   * Handler for selecting/deselecting the category.
+   */
+  onChange: () => void;
+}
+
+/**
+ * A ListItem consisting of a MUI Checkbox and a Label for a category.
+ */
+const CategoryListItem = ({
+  category,
+  checked,
+  onChange,
+}: CategoryListItemProps) => (
+  <ListItem disableGutters className={classes.classificationListItem}>
+    <FormControlLabel
+      style={{ alignItems: "flex-start" }}
+      control={
+        <Checkbox
+          style={{ paddingTop: 0, paddingBottom: 0 }}
+          checked={checked}
+          onChange={onChange}
+          TouchRippleProps={{
+            classes: { root: classes.categoryListCheckbox },
+          }}
+        />
+      }
+      label={<CategoryLabel {...category} />}
+    />
+  </ListItem>
+);
+
 export const CategorySelector = ({
   classifications,
   selectedCategories = [],
@@ -86,9 +171,10 @@ export const CategorySelector = ({
   const [expandedClassifications, setExpandedClassifications] = useState<
     Map<number, boolean>
   >(
-    new Map(
-      classifications.map((classification) => [classification.id, false]),
-    ),
+    () =>
+      new Map(
+        classifications.map((classification) => [classification.id, false]),
+      ),
   );
 
   /**
@@ -145,102 +231,16 @@ export const CategorySelector = ({
     onSelectedCategoriesChange(copiedCategoryGroups);
   };
 
-  interface ShowMoreButtonProps {
-    /**
-     * The ID of a Classification.
-     */
-    classificationID: number;
-
-    /**
-     * Whether the section of a Classification has been expanded or not.
-     */
-    expanded: boolean;
-  }
-
   /**
-   * Create a button to show more/less categories for each Classification.
+   * Whether a category has been selected under a Classification.
+   *
+   * @param classificationID The ID of a Classification
+   * @param term The term of a category
    */
-  const ShowMoreButton = ({
-    classificationID,
-    expanded,
-  }: ShowMoreButtonProps) => (
-    <ListItem>
-      <Grid container sx={{ justifyContent: "center" }}>
-        <Grid>
-          <Button
-            variant="text"
-            onClick={() => onShowMore(classificationID, !expanded)}
-            color="inherit"
-          >
-            {expanded
-              ? languageStrings.common.action.showLess
-              : languageStrings.common.action.showMore}
-          </Button>
-        </Grid>
-      </Grid>
-    </ListItem>
-  );
-
-  /**
-   * Generate texts in the format of 'term (count)' for displaying a Category.
-   * @param category The text of a category
-   * @param count The count of a category
-   */
-  const CategoryLabel = ({ term: category, count }: OEQ.SearchFacets.Facet) => (
-    <>
-      <Typography sx={{ display: "inline" }}>{category}</Typography>
-      <Typography
-        color="textSecondary"
-        className={classes.categoryListItemCount}
-        sx={{ display: "inline" }}
-      >
-        {`(${count})`}
-      </Typography>
-    </>
-  );
-
-  interface CategoryListItemProps {
-    /**
-     * The ID of a Classification
-     */
-    classificationID: number;
-    /**
-     * A category to be displayed
-     */
-    category: OEQ.SearchFacets.Facet;
-  }
-
-  /**
-   * Build a ListItem consisting of a MUI Checkbox and a Label for a category.
-   */
-  const CategoryListItem = ({
-    classificationID,
-    category,
-  }: CategoryListItemProps) => {
-    const { term } = category;
-    return (
-      <ListItem disableGutters className={classes.classificationListItem}>
-        <FormControlLabel
-          style={{ alignItems: "flex-start" }}
-          control={
-            <Checkbox
-              style={{ paddingTop: 0, paddingBottom: 0 }}
-              checked={
-                selectedCategories
-                  ?.find((c) => c.id === classificationID)
-                  ?.categories?.includes(term) ?? false
-              }
-              onChange={() => handleSelectCategories(classificationID, term)}
-              TouchRippleProps={{
-                classes: { root: classes.categoryListCheckbox },
-              }}
-            />
-          }
-          label={<CategoryLabel {...category} />}
-        />
-      </ListItem>
-    );
-  };
+  const isSelected = (classificationID: number, term: string): boolean =>
+    selectedCategories
+      .find((c) => c.id === classificationID)
+      ?.categories.includes(term) ?? false;
 
   /**
    * A category list of one Classification should include all categories that are
@@ -281,36 +281,6 @@ export const CategorySelector = ({
     return [...selectedApplicable, ...selectedNotApplicable, ...notSelected];
   };
 
-  interface ListCategoryProps {
-    /**
-     * Classification to build from
-     */
-    classification: Classification;
-    /**
-     * Whether to show more categories or not
-     */
-    expanded: boolean;
-  }
-
-  /**
-   * Build a list for a Classification's categories. Some categories may have facets
-   * not displayed due to the configured maximum display number.
-   */
-  const ListCategories = ({
-    classification: { id, categories, maxDisplay },
-    expanded,
-  }: ListCategoryProps) => (
-    <>
-      {categories.slice(0, expanded ? undefined : maxDisplay).map((facet) => (
-        <CategoryListItem
-          classificationID={id}
-          category={facet}
-          key={`${id}:${facet.term}`}
-        />
-      ))}
-    </>
-  );
-
   /**
    * Sort and build Classifications that have categories.
    * For each Classification, a scroll bar and a 'Show more' button may or may not
@@ -333,15 +303,21 @@ export const CategorySelector = ({
               {name}
             </Typography>
             <StyledList className={expanded ? classes.classificationList : ""}>
-              <ListCategories
-                classification={{
-                  ...classification,
-                  categories: orderedCategories,
-                }}
-                expanded={expanded}
-              />
+              {orderedCategories
+                .slice(0, expanded ? undefined : maxDisplay)
+                .map((category) => (
+                  <CategoryListItem
+                    key={`${id}:${category.term}`}
+                    category={category}
+                    checked={isSelected(id, category.term)}
+                    onChange={() => handleSelectCategories(id, category.term)}
+                  />
+                ))}
               {orderedCategories.length > maxDisplay && (
-                <ShowMoreButton classificationID={id} expanded={expanded} />
+                <ShowMoreButton
+                  expanded={expanded}
+                  onClick={() => onShowMore(id, !expanded)}
+                />
               )}
             </StyledList>
           </Stack>

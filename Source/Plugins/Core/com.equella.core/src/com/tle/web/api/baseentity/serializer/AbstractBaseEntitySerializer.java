@@ -59,7 +59,7 @@ public abstract class AbstractBaseEntitySerializer<
   protected abstract ED createNewEditor(BE entity, @Nullable String stagingUuid, boolean importing);
 
   protected abstract ED createExistingEditor(
-      BE entity, @Nullable String stagingUuid, @Nullable String lockId, boolean importing);
+      BE entity, @Nullable String stagingUuid, boolean importing);
 
   protected abstract BE createEntity();
 
@@ -82,49 +82,30 @@ public abstract class AbstractBaseEntitySerializer<
   @Nullable
   @Override
   public BE deserializeEdit(
-      @Nullable String uuid,
-      BEB bean,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked,
-      boolean importing)
+      @Nullable String uuid, BEB bean, @Nullable String stagingUuid, boolean importing)
       throws LockedException, AccessDeniedException {
     validateBean(bean, false);
     final BE entity = getEntity(uuid, false);
     if (entity == null) {
       return null;
     }
-    return doEdit(entity, bean, stagingUuid, lockId, keepLocked, true, importing);
+    return doEdit(entity, bean, stagingUuid, true, importing);
   }
 
   @Transactional(propagation = Propagation.REQUIRED)
   protected BE doEdit(
-      BE entity,
-      BEB bean,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked,
-      boolean editing,
-      boolean importing) {
-    ED entityEditor = getEntityEditor(entity, stagingUuid, lockId, keepLocked, editing, importing);
+      BE entity, BEB bean, @Nullable String stagingUuid, boolean editing, boolean importing) {
+    ED entityEditor = getEntityEditor(entity, stagingUuid, editing, importing);
     entityEditor.doEdits(bean);
     entityEditor.finishEditing();
     return entity;
   }
 
   private ED getEntityEditor(
-      BE entity,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked,
-      boolean editing,
-      boolean importing) {
-    if (editing) {
-      final ED editor = createExistingEditor(entity, stagingUuid, lockId, importing);
-      editor.setKeepLocked(keepLocked);
-      return editor;
-    }
-    return createNewEditor(entity, stagingUuid, importing);
+      BE entity, @Nullable String stagingUuid, boolean editing, boolean importing) {
+    return editing
+        ? createExistingEditor(entity, stagingUuid, importing)
+        : createNewEditor(entity, stagingUuid, importing);
   }
 
   @Transactional(propagation = Propagation.REQUIRED)
@@ -133,7 +114,7 @@ public abstract class AbstractBaseEntitySerializer<
       throws AccessDeniedException, InvalidDataException {
     validateBean(bean, true);
     final BE entity = createEntity();
-    return doEdit(entity, bean, stagingUuid, null, false, false, importing);
+    return doEdit(entity, bean, stagingUuid, false, importing);
   }
 
   @Nullable

@@ -23,7 +23,7 @@ import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { memo, useCallback, useContext, useState } from "react";
+import { memo, use, useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { CustomRolesMappings } from "../../../../components/CustomRoleHelper";
 import SettingPageTemplate from "../../../../components/SettingPageTemplate";
@@ -190,7 +190,7 @@ const ConfigureLti13Platform = ({
   aclEntityResolversProvider = defaultACLEntityResolvers,
   KeyRotationSection,
 }: ConfigureLti13PlatformProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
   const navigate = useNavigate();
 
   // Indicates whether the page is waiting for a save request
@@ -208,7 +208,7 @@ const ConfigureLti13Platform = ({
   // initialize general details value, using the default values and replacing those
   // in the retrieved 'platform' value.
   const [ltiGeneralDetails, setLtiGeneralDetails] =
-    React.useState<LtiGeneralDetails>(
+    React.useState<LtiGeneralDetails>(() =>
       pipe(
         defaultGeneralDetails,
         R.mapWithIndex((key, defaultValue) => {

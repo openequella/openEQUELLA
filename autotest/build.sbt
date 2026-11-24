@@ -47,7 +47,7 @@ libraryDependencies ++= Seq(
 // The Selenium framework and page-object library these suites are built on.
 libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
-  "org.apache.commons"        % "commons-lang3"        % "3.21.0",
+  "org.apache.commons"        % "commons-lang3"        % "3.22.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
   "org.seleniumhq.selenium"   % "selenium-java"        % "4.52.0",
   "com.codeborne"             % "selenide"             % "7.19.1",
@@ -57,7 +57,7 @@ libraryDependencies ++= Seq(
   "com.jcraft"                % "jsch"                 % "0.1.55",
   "org.jacoco"                % "org.jacoco.report"    % "0.8.15",
   "org.dspace"                % "oclc-harvester2"      % "1.0.0",
-  "com.typesafe"              % "config"               % "1.4.9",
+  "com.typesafe"              % "config"               % "1.4.10",
   "org.apache.logging.log4j"  % "log4j"                % log4jVersion,
   "org.apache.logging.log4j"  % "log4j-core"           % log4jVersion,
   "org.apache.logging.log4j"  % "log4j-jul"            % log4jVersion,
@@ -206,12 +206,10 @@ autotestInstallerZip := {
 sourceZip := optPath(autotestBuildConfig.value, "install.sourcezip")
 
 lazy val relevantClasses: Seq[String] => Boolean = {
-  case Seq("com", "tle", "admin", _*)                                          => false
-  case Seq("com", "dytech", "edge", "admin", _*)                               => false
-  case Seq("com", "dytech", "gui", _*)                                         => false
-  case Seq("com", "blackboard", _*)                                            => false
-  case Seq("com", "tle", "core", "connectors", "blackboard", "webservice", _*) => false
-  case _                                                                       => true
+  case Seq("com", "tle", "admin", _*)            => false
+  case Seq("com", "dytech", "edge", "admin", _*) => false
+  case Seq("com", "dytech", "gui", _*)           => false
+  case _                                         => true
 }
 
 coverageJar := {

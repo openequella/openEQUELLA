@@ -67,6 +67,7 @@ import com.tle.core.item.standard.operations.workflow.ArchiveOperation;
 import com.tle.core.item.standard.operations.workflow.AssignOperation;
 import com.tle.core.item.standard.operations.workflow.CheckStepOperation;
 import com.tle.core.item.standard.operations.workflow.InsecureArchiveOperation;
+import com.tle.core.item.standard.operations.workflow.InsecureResetOperation;
 import com.tle.core.item.standard.operations.workflow.OfflineRedraft;
 import com.tle.core.item.standard.operations.workflow.RedraftOperation;
 import com.tle.core.item.standard.operations.workflow.RejectOperation;
@@ -194,6 +195,8 @@ public interface ItemOperationFactory {
   AssignOperation assign(String taskId);
 
   ResetOperation reset();
+
+  InsecureResetOperation insecureReset();
 
   ReviewOperation review();
 

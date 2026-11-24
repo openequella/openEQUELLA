@@ -35,7 +35,7 @@ export default {
 } as Meta<PortletFavouritesProps>;
 
 const Template: StoryFn<PortletFavouritesProps> = (args) => (
-  <AppContext.Provider
+  <AppContext
     value={{
       appErrorHandler: () => {},
       currentUser: getCurrentUserMock,
@@ -43,7 +43,7 @@ const Template: StoryFn<PortletFavouritesProps> = (args) => (
     }}
   >
     <PortletFavourites {...args} />
-  </AppContext.Provider>
+  </AppContext>
 );
 
 const emptyResolver: <T>() => Promise<OEQ.Search.SearchResult<T>> = () =>

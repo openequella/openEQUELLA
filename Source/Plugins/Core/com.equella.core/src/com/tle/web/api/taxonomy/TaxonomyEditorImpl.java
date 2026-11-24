@@ -46,10 +46,9 @@ public class TaxonomyEditorImpl extends AbstractBaseEntityEditor<Taxonomy, Taxon
   public TaxonomyEditorImpl(
       @Assisted Taxonomy entity,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
-      @Assisted("lockId") @Nullable String lockId,
       @Assisted("editing") boolean editing,
       @Assisted("importing") boolean importing) {
-    super(entity, stagingUuid, lockId, editing, importing);
+    super(entity, stagingUuid, editing, importing);
   }
 
   @AssistedInject
@@ -57,7 +56,7 @@ public class TaxonomyEditorImpl extends AbstractBaseEntityEditor<Taxonomy, Taxon
       @Assisted Taxonomy entity,
       @Assisted("stagingUuid") @Nullable String stagingUuid,
       @Assisted("importing") boolean importing) {
-    this(entity, stagingUuid, null, false, importing);
+    this(entity, stagingUuid, false, importing);
   }
 
   @Override
@@ -91,7 +90,6 @@ public class TaxonomyEditorImpl extends AbstractBaseEntityEditor<Taxonomy, Taxon
     TaxonomyEditorImpl createExistingEditor(
         Taxonomy taxonomy,
         @Assisted("stagingUuid") @Nullable String stagingUuid,
-        @Assisted("lockId") @Nullable String lockId,
         @Assisted("editing") boolean editing,
         @Assisted("importing") boolean importing);
 
