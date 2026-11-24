@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 
-package com.tle.admin.service
+package com.tle.admin.service.operations
 
 import com.tle.admin.rest.{
   splitPath,
@@ -26,6 +26,7 @@ import com.tle.admin.rest.{
   StagingFileTree,
   StatusCodeError
 }
+import com.tle.admin.service.{AdminEntityService, RestRequestException}
 import com.tle.beans.entity.BaseEntity
 import com.tle.common.filesystem.FileEntry
 import sttp.model.StatusCode

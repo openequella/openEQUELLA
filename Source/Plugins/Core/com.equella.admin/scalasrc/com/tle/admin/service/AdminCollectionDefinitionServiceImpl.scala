@@ -33,6 +33,7 @@ import com.tle.admin.helper.GraphQLQueryHelper.{
   getOptionalEntityOrNotFound
 }
 import com.tle.admin.rest.RestConfiguration
+import com.tle.admin.service.operations.StagingFileOperations
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.beans.entity.itemdef.ItemDefinition
 import com.tle.common.EntityPack
