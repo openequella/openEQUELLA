@@ -32,19 +32,19 @@ class TikaExtractersTest
     with Matchers
     with GivenWhenThen
     with BeforeAndAfterAll {
-  private val UnlimitedSize       = Int.MaxValue
-  private val ParseDurationMillis = 30000L
+  private val UNLIMITED_SIZE        = Int.MaxValue
+  private val PARSE_DURATION_MILLIS = 30000L
 
-  private val WordFixture   = "msword.doc"
-  private val WordMime      = "application/msword"
-  private val WordContent   = "msword"
-  private val ExcelFixture  = "msexcel.xls"
-  private val ExcelMime     = "application/vnd.ms-excel"
-  private val ExcelContent  = "msexcel"
-  private val PdfFixture    = "quokka.pdf"
-  private val PdfMime       = "application/pdf"
-  private val PdfContent    = "The quokka is a small marsupial found in Western Australia"
-  private val TruncatedSize = 10
+  private val WORD_FIXTURE   = "msword.doc"
+  private val WORD_MIME      = "application/msword"
+  private val WORD_CONTENT   = "msword"
+  private val EXCEL_FIXTURE  = "msexcel.xls"
+  private val EXCEL_MIME     = "application/vnd.ms-excel"
+  private val EXCEL_CONTENT  = "msexcel"
+  private val PDF_FIXTURE    = "quokka.pdf"
+  private val PDF_MIME       = "application/pdf"
+  private val PDF_CONTENT    = "The quokka is a small marsupial found in Western Australia"
+  private val TRUNCATED_SIZE = 10
 
   override def beforeAll(): Unit = MockAbstractPluginService.install()
 
@@ -52,42 +52,42 @@ class TikaExtractersTest
       extracter: AbstractTextExtracterExtension,
       fixture: String,
       mimeType: String,
-      maxSize: Int = UnlimitedSize
+      maxSize: Int = UNLIMITED_SIZE
   ): String =
     Using.resource(getClass.getResourceAsStream(fixture)) { input =>
       new java.lang.StringBuilder()
-        .tap(extracter.extractText(mimeType, input, _, maxSize, ParseDurationMillis))
+        .tap(extracter.extractText(mimeType, input, _, maxSize, PARSE_DURATION_MILLIS))
         .toString
     }
 
   describe("MsWordExtracter") {
     it("extracts the body text of a Word 97-2003 document") {
-      extract(new MsWordExtracter, WordFixture, WordMime) should include(WordContent)
+      extract(new MsWordExtracter, WORD_FIXTURE, WORD_MIME) should include(WORD_CONTENT)
     }
   }
 
   describe("MsExcelExtracter") {
     it("extracts the cell text of an Excel 97-2003 workbook") {
-      extract(new MsExcelExtracter, ExcelFixture, ExcelMime) should include(ExcelContent)
+      extract(new MsExcelExtracter, EXCEL_FIXTURE, EXCEL_MIME) should include(EXCEL_CONTENT)
     }
   }
 
   describe("PdfExtracter") {
     it("extracts the text of a PDF") {
-      extract(new PdfExtracter, PdfFixture, PdfMime) should include(PdfContent)
+      extract(new PdfExtracter, PDF_FIXTURE, PDF_MIME) should include(PDF_CONTENT)
     }
 
     it("truncates to the maximum size rather than failing when the text is longer") {
-      Given(s"a PDF whose text is longer than $TruncatedSize characters")
-      PdfContent.length should be > TruncatedSize
+      Given(s"a PDF whose text is longer than $TRUNCATED_SIZE characters")
+      PDF_CONTENT.length should be > TRUNCATED_SIZE
 
       When("the text is extracted with that maximum size")
-      val text = extract(new PdfExtracter, PdfFixture, PdfMime, TruncatedSize)
+      val text = extract(new PdfExtracter, PDF_FIXTURE, PDF_MIME, TRUNCATED_SIZE)
 
       Then("only that many characters come back")
-      text.length shouldBe TruncatedSize
+      text.length shouldBe TRUNCATED_SIZE
       And("they are the start of the document's text")
-      PdfContent should startWith(text.trim)
+      PDF_CONTENT should startWith(text.trim)
     }
   }
 }

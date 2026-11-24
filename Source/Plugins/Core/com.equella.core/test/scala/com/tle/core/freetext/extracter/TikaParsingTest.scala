@@ -27,10 +27,10 @@ import org.scalatest.matchers.should.Matchers
 import scala.util.chaining.scalaUtilChainingOps
 
 class TikaParsingTest extends AnyFunSpec with Matchers with GivenWhenThen {
-  private val WordFixture   = "/com/tle/core/freetext/extracter/standard/msword.doc"
-  private val WordFileName  = "msword.doc"
-  private val WordPageCount = "1"
-  private val WordWordCount = "1"
+  private val WORD_FIXTURE    = "/com/tle/core/freetext/extracter/standard/msword.doc"
+  private val WORD_FILE_NAME  = "msword.doc"
+  private val WORD_PAGE_COUNT = "1"
+  private val WORD_WORD_COUNT = "1"
 
   private def parseWithName(fixture: String, fileName: String): Metadata =
     new Metadata().tap { metadata =>
@@ -41,13 +41,13 @@ class TikaParsingTest extends AnyFunSpec with Matchers with GivenWhenThen {
   describe("parse") {
     it("collects the document properties used as attachment metadata") {
       When("a Word document recording its page and word counts is parsed with its file name")
-      val metadata = parseWithName(WordFixture, WordFileName)
+      val metadata = parseWithName(WORD_FIXTURE, WORD_FILE_NAME)
 
       Then("those counts are collected")
-      metadata.get(Office.PAGE_COUNT) shouldBe WordPageCount
-      metadata.get(Office.WORD_COUNT) shouldBe WordWordCount
+      metadata.get(Office.PAGE_COUNT) shouldBe WORD_PAGE_COUNT
+      metadata.get(Office.WORD_COUNT) shouldBe WORD_WORD_COUNT
       And("the supplied file name is kept")
-      metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY) shouldBe WordFileName
+      metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY) shouldBe WORD_FILE_NAME
     }
   }
 }
