@@ -36,11 +36,10 @@ export default {
 } as Meta<PortletMyResourcesProps>;
 
 const Template: StoryFn<StoryProps> = ({
-  // eslint-disable-next-line react/prop-types
   currentUser = getCurrentUserMock,
   ...args
 }) => (
-  <AppContext.Provider
+  <AppContext
     value={{
       appErrorHandler: () => {},
       currentUser,
@@ -48,7 +47,7 @@ const Template: StoryFn<StoryProps> = ({
     }}
   >
     <PortletMyResources {...args} />
-  </AppContext.Provider>
+  </AppContext>
 );
 
 const mockMyResourcesTypeProvider = async (

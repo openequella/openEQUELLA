@@ -27,7 +27,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as RS from "fp-ts/ReadonlySet";
 import * as TE from "fp-ts/TaskEither";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import SelectGroupDialog, {
   SelectGroupDialogProps,
 } from "../../../../components/securityentitydialog/SelectGroupDialog";
@@ -96,7 +96,7 @@ const UnknownUserHandlingControl = ({
   searchGroupsProvider,
   findGroupsByIdsProvider = findGroupsByIds,
 }: UnknownUserHandlingControlProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [showSelectGroupDialog, setShowSelectGroupDialog] = useState(false);
   const [defaultGroups] = useState<ReadonlySet<OEQ.Common.UuidString>>(groups);

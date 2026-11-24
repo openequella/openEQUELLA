@@ -20,7 +20,7 @@ import { pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { Link } from "react-router";
 import { AppContext } from "../../mainui/App";
 import { routes } from "../../mainui/routes";
@@ -49,7 +49,7 @@ export const PortletMyResources: React.FC<PortletMyResourcesProps> = ({
   myResourcesTypeProvider = getMyResourceCategories,
   ...restProps
 }) => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
 
   const [isLoading, setIsLoading] = React.useState(true);
   const [errorMessage, setErrorMessage] = React.useState<string | undefined>(

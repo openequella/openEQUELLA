@@ -519,7 +519,7 @@ export default function SearchResult({
               </Typography>
               <List disablePadding>{customDisplayMetadata}</List>
               {showBookmarkTags && displayBookmarkTags}
-              <ItemDrmContext.Provider
+              <ItemDrmContext
                 value={{
                   checkDrmPermission,
                 }}
@@ -530,7 +530,7 @@ export default function SearchResult({
                   getItemAttachments={getItemAttachments}
                   isItemLive={isItemLive}
                 />
-              </ItemDrmContext.Provider>
+              </ItemDrmContext>
               {generateItemMetadata()}
             </>
           }

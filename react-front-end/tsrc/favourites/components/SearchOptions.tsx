@@ -74,16 +74,16 @@ const renderOptions = (
  * A component that displays the search options used in the {@link FavouritesSearch}.
  */
 const SearchOptions = ({ searchOptionsSummary }: SearchOptionsProps) => {
-  if (searchOptionsSummary === undefined) {
-    return undefined;
-  }
-
   // Since the element of the tooltip will be moved to a new place once users click the icon,
   // the open state of the tooltip has to be manually controlled. otherwise, the tooltip will not be
   // closed properly.
   const [openSearchOptionTooltip, setOpenSearchOptionTooltip] = useState(false);
 
   const [showAllSearchOptions, setShowAllSearchOptions] = useState(false);
+
+  if (searchOptionsSummary === undefined) {
+    return undefined;
+  }
 
   const {
     query,

@@ -7,7 +7,7 @@ addSbtPlugin("com.eed3si9n" % "sbt-assembly" % "2.3.1")
 addSbtPlugin("com.github.sbt" % "sbt-git" % "2.1.0")
 // Update JGit so as to support git worktrees. The bundled version in sbt-git is limited to
 // their desire to support Java 8 still. But we're on JDK 21 so we can just force a newer JGit.
-libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.0.202609011348-r"
+libraryDependencies += "org.eclipse.jgit" % "org.eclipse.jgit" % "7.8.1.202611041320-r"
 
 addSbtPlugin("com.github.sbt" % "sbt-testng-plugin" % "3.3.0")
 
@@ -40,18 +40,8 @@ libraryDependencies ++= Seq(
   "io.circe" %% "circe-parser"  % circeVersion
 )
 
-val axis2Version = "2.0.2"
 libraryDependencies ++= Seq(
-  "org.apache.axis2" % "axis2-kernel"      % axis2Version,
-  "org.apache.axis2" % "axis2-java2wsdl"   % axis2Version,
-  "org.apache.axis2" % "axis2-adb"         % axis2Version,
-  "org.apache.axis2" % "axis2-adb-codegen" % axis2Version,
-  "org.apache.axis2" % "axis2-codegen"     % axis2Version,
-  "org.apache.axis2" % "axis2-xmlbeans"    % axis2Version
-)
-
-libraryDependencies ++= Seq(
-  "com.typesafe"          % "config"                % "1.4.9",
+  "com.typesafe"          % "config"                % "1.4.10",
   "org.jacoco"            % "org.jacoco.report"     % "0.8.15",
   "org.jdom"              % "jdom2"                 % "2.0.6.1",
   "commons-logging"       % "commons-logging"       % "1.4.0",

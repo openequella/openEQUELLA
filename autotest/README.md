@@ -177,8 +177,8 @@ tests {
 ```
 
 `suites/all.yaml` is the full set. `suites/testng.xml` groups the older per-area XML suites and is
-the default. The `suites/testng-remote-*.xml` suites drive LMS integrations — Blackboard, Canvas,
-Moodle — and need those external servers, so they are run by hand rather than as part of any
+the default. The `suites/testng-remote-*.xml` suites drive LMS integrations — Canvas, Moodle —
+and need those external servers, so they are run by hand rather than as part of any
 automated run.
 
 Expect a full run to take 30-45 minutes and to open browser windows you should not touch. To avoid

@@ -25,129 +25,90 @@ import com.tle.core.services.user.UserSessionService;
 import java.io.IOException;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import net.sf.json.JSONSerializer;
-import org.apache.commons.fileupload2.core.ProgressListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Reports, as JSON, the progress of a long-running task that a section has registered under an id
+ * with {@link #addCallback}. Polled by the legacy UI's progress bars.
+ */
 @Bind
 @Singleton
 public class ProgressServlet extends HttpServlet {
-  private static final String KEY_PREFIX = "progress"; // $NON-NLS-1$
+  private static final String KEY_PREFIX = "progress";
+
+  /** Error message the client ({@code upload.js}) matches to recognise an unknown progress id. */
+  private static final String PROGRESS_ID_NOT_FOUND = "PROGRESSID_NOT_FOUND";
+
   private static final Logger LOGGER = LoggerFactory.getLogger(ProgressServlet.class);
 
   @Inject private UserSessionService sessionService;
 
   public void addCallback(String id, ProgressCallback callback) {
-    String key = getKey(id);
     // TODO: Callback needs to be immutable
-    sessionService.setAttribute(key, callback);
-  }
-
-  public void addListener(String id, ProgressListener listener) {
-    String key = getKey(id);
-    sessionService.setAttribute(key, listener);
+    sessionService.setAttribute(getKey(id), callback);
   }
 
   @Override
-  protected void service(HttpServletRequest request, HttpServletResponse resp)
-      throws ServletException, IOException {
-    final String id = request.getParameter("id"); // $NON-NLS-1$
-    final String key = getKey(id);
+  protected void service(HttpServletRequest request, HttpServletResponse resp) throws IOException {
+    final ProgressCallback callback = findCallback(getKey(request.getParameter("id")));
 
-    ProgressCallback callback = null;
-    try {
-      final Object listenerOrCallback = sessionService.getAttribute(key);
-      callback = (ProgressCallback) listenerOrCallback;
-
-      // FIXME: we need to do something about this! The progress bar can
-      // request the callback before it's been added to session,
-      // but it will also keep requesting the callback forever in cases
-      // where the session is lost. We cannot know the difference between
-      // the two...
-      if (callback == null) {
-        callback =
-            new ProgressCallback() {
-              private static final long serialVersionUID = 1L;
-
-              @Override
-              public ProgressResponse getResponse() {
-                return new ProgressResponse() {
-                  @Override
-                  public String getErrorMessage() {
-                    // Do not change!
-                    return "PROGRESSID_NOT_FOUND";
-                  }
-
-                  @Override
-                  public boolean isFinished() {
-                    return true;
-                  }
-                };
-              }
-
-              @Override
-              public boolean isFinished() {
-                return true;
-              }
-
-              @Override
-              public void setFinished() {
-                // Nothng to do here
-              }
-            };
-      }
-    } catch (final Exception e) {
-      LOGGER.error("ProgressServlet Error", e); // $NON-NLS-1$
-      callback =
-          new ProgressCallback() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public ProgressResponse getResponse() {
-              return new ProgressResponse() {
-                @Override
-                public String getErrorMessage() {
-                  return e.getMessage();
-                }
-
-                @Override
-                public boolean isFinished() {
-                  return true;
-                }
-              };
-            }
-
-            @Override
-            public boolean isFinished() {
-              return true;
-            }
-
-            @Override
-            public void setFinished() {
-              // Nothing to do here
-            }
-          };
-    }
-
-    resp.setHeader("Cache-Control", "no-cache, no-store"); // $NON-NLS-1$//$NON-NLS-2$
-    resp.setContentType("application/json"); // $NON-NLS-1$
+    resp.setHeader("Cache-Control", "no-cache, no-store");
+    resp.setContentType("application/json");
     resp.getWriter().write(JSONSerializer.toJSON(callback.getResponse()).toString());
+  }
 
-    // if( callback.isFinished() )
-    // {
-    // sessionService.setAttribute(key, null);
-    // }
+  /**
+   * FIXME: the progress bar can request the callback before it has been added to the session, but
+   * it will also keep requesting it forever when the session is lost, and the two cannot be told
+   * apart.
+   */
+  private ProgressCallback findCallback(String key) {
+    try {
+      final ProgressCallback callback = sessionService.getAttribute(key);
+      return callback != null ? callback : finishedWithError(PROGRESS_ID_NOT_FOUND);
+    } catch (final Exception e) {
+      LOGGER.error("ProgressServlet Error", e);
+      return finishedWithError(e.getMessage());
+    }
+  }
+
+  private static ProgressCallback finishedWithError(String errorMessage) {
+    return new ProgressCallback() {
+      private static final long serialVersionUID = 1L;
+
+      @Override
+      public ProgressResponse getResponse() {
+        return new ProgressResponse() {
+          @Override
+          public String getErrorMessage() {
+            return errorMessage;
+          }
+
+          @Override
+          public boolean isFinished() {
+            return true;
+          }
+        };
+      }
+
+      @Override
+      public boolean isFinished() {
+        return true;
+      }
+
+      @Override
+      public void setFinished() {
+        // Already finished
+      }
+    };
   }
 
   private String getKey(String id) {
-    if (!Check.isEmpty(id)) {
-      return KEY_PREFIX + '_' + id;
-    }
-    return KEY_PREFIX;
+    return Check.isEmpty(id) ? KEY_PREFIX : KEY_PREFIX + '_' + id;
   }
 }

@@ -41,7 +41,7 @@ import clsx, { ClassValue } from "clsx";
 import { To } from "react-router";
 import { isEqual } from "lodash";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { Link } from "react-router";
 import { ErrorResponse } from "../api/errors";
 import { TooltipIconButton } from "../components/TooltipIconButton";
@@ -170,12 +170,12 @@ const topBarString = coreStrings.topbar.link;
 
 declare const logoURL: string;
 
-interface useFullscreenProps {
+interface FullscreenOptions {
   fullscreenMode?: FullscreenMode;
   hideAppBar?: boolean;
 }
 
-function useFullscreen({ fullscreenMode, hideAppBar }: useFullscreenProps) {
+function isFullscreen({ fullscreenMode, hideAppBar }: FullscreenOptions) {
   const modeIsFullscreen = (function () {
     switch (fullscreenMode) {
       case "YES":
@@ -323,7 +323,7 @@ export const Template = ({
   titleExtra,
   metaTags,
 }: TemplateProps) => {
-  const currentUser = useContext(AppContext).currentUser ?? guestUser;
+  const currentUser = use(AppContext).currentUser ?? guestUser;
   const [menuAnchorEl, setMenuAnchorEl] = React.useState<HTMLElement>();
   const [navMenuOpen, setNavMenuOpen] = React.useState(false);
 
@@ -540,7 +540,7 @@ export const Template = ({
     );
   }
 
-  const fullScreen = useFullscreen({ fullscreenMode, hideAppBar });
+  const fullScreen = isFullscreen({ fullscreenMode, hideAppBar });
 
   const layoutAppBar = !fullScreen && (
     <AppBar className={classes.appBar}>

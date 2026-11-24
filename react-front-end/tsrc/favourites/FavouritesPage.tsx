@@ -19,13 +19,7 @@
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import {
-  type ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { type ReactNode, use, useCallback, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { AppContext } from "../mainui/App";
 import { NEW_FAVOURITES_PATH } from "../mainui/routes";
@@ -78,12 +72,12 @@ const { title: favouritesSelectorTitle } =
 const ENABLE_CLASSIFICATION = false;
 
 const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
 
   const location = useLocation();
   const favouritesHistoryState = location.state as
     SearchPageHistoryState<FavouritesType> | undefined;
-  const [favouritesType, setFavouritesType] = useState<FavouritesType>(
+  const [favouritesType, setFavouritesType] = useState<FavouritesType>(() =>
     getInitialFavouritesType(favouritesHistoryState, location.search),
   );
 

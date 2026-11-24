@@ -207,7 +207,7 @@ export const renderSearchPage = async (
       <DataMemoryRouter
         initialEntries={queryString ? [queryString] : undefined}
       >
-        <AppContext.Provider
+        <AppContext
           value={{
             appErrorHandler: vi.fn(),
             refreshUser: vi.fn(),
@@ -215,7 +215,7 @@ export const renderSearchPage = async (
           }}
         >
           <SearchPage updateTemplate={vi.fn()} />
-        </AppContext.Provider>
+        </AppContext>
       </DataMemoryRouter>
     </ThemeProvider>,
   );

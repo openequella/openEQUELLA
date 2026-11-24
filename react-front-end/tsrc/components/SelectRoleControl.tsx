@@ -21,7 +21,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as RS from "fp-ts/ReadonlySet";
 import * as TE from "fp-ts/TaskEither";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { sprintf } from "sprintf-js";
 import { AppContext } from "../mainui/App";
 import { findRolesByIds, roleIds } from "../modules/RoleModule";
@@ -85,7 +85,7 @@ const SelectRoleControl = ({
   findRolesByIdsProvider = findRolesByIds,
   searchRolesProvider,
 }: SelectRoleControlProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [roles, setRoles] = useState<ReadonlySet<OEQ.UserQuery.RoleDetails>>();
   // Show warning messages if the IDs of role details fetched form server

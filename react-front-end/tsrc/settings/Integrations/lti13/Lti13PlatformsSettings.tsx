@@ -35,7 +35,7 @@ import * as O from "fp-ts/Option";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { shallowEqual } from "shallow-equal-object";
 import MessageDialog from "../../../components/MessageDialog";
@@ -78,6 +78,21 @@ const {
   delete: deleteLabel,
 } = languageStrings.common.action;
 
+/**
+ * Lists the configuration details shared by all LTI 1.3 platforms.
+ */
+const SharedConfigurationList = () => (
+  <List>
+    {pipe(
+      providerDetails,
+      R.toEntries,
+      A.map(([_, { name, value }]) => (
+        <SettingsListConfiguration key={name} title={name} value={value} />
+      )),
+    )}
+  </List>
+);
+
 export interface Lti13PlatformsSettingsProps extends TemplateUpdateProps {
   /**
    * Function to provide a list of platforms.
@@ -116,7 +131,7 @@ const Lti13PlatformsSettings = ({
 
   const [errorMessages, setErrorMessages] = React.useState<string[]>([]);
 
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const setupPlatformRelatedState = useCallback(
     () =>
@@ -225,18 +240,6 @@ const Lti13PlatformsSettings = ({
         </ListItemButton>
       );
     });
-
-  const SharedConfigurationList = () => (
-    <List>
-      {pipe(
-        providerDetails,
-        R.toEntries,
-        A.map(([_, { name, value }]) => (
-          <SettingsListConfiguration key={name} title={name} value={value} />
-        )),
-      )}
-    </List>
-  );
 
   const handleOnSave = async () => {
     const deletePlatformsTask = (): TE.TaskEither<string, string[]> => {

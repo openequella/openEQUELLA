@@ -147,17 +147,17 @@ public interface AbstractEntityService<B extends EntityEditingBean, T extends Ba
   List<T> search(String query, boolean allowArchived, int offset, int perPage);
 
   /**
-   * For REST calls or anything not using some sort of "session" May throw a LockedException
+   * For REST calls or anything not using some sort of "session". Takes the entity lock for the
+   * duration of the save and releases it afterwards.
    *
    * @param entity
+   * @throws LockedException if another session holds the lock on an existing entity
    */
   void save(
       T entity,
       @Nullable TargetList targetList,
       @Nullable Map<Object, TargetList> otherTargetLists,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean keepLocked)
+      @Nullable String stagingUuid)
       throws LockedException;
 
   /**

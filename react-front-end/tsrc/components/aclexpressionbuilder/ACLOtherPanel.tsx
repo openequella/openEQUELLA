@@ -31,7 +31,7 @@ import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import * as t from "io-ts";
 import * as React from "react";
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useState } from "react";
 import { ACLEntityResolvers } from "../../modules/ACLEntityModule";
 import {
   ACLRecipient,
@@ -104,6 +104,24 @@ export interface ACLOtherPanelProps {
    */
   ssoTokensProvider?: () => Promise<string[]>;
 }
+
+interface OtherControlProps {
+  /** Description of the selected ACL type. */
+  title: string;
+  /** Input for the details the ACL type needs, if any. */
+  children?: ReactNode;
+}
+
+/**
+ * Lays out the description and any input for the selected ACL type.
+ */
+const OtherControl = ({ title, children }: OtherControlProps) => (
+  <Stack spacing={2}>
+    <Typography>{title}</Typography>
+
+    {children && <Box>{children}</Box>}
+  </Stack>
+);
 
 /**
  ** It provides an `other` panel for `ACLExpressionBuilder` to use,
@@ -200,54 +218,29 @@ const ACLOtherPanel = ({
     return pipe(aclType, getLabel, (label) => selection(aclType, label));
   };
 
-  const OtherControl = ({
-    title,
-    children,
-  }: {
-    title: string;
-    children?: ReactNode;
-  }) => (
-    <Stack spacing={2}>
-      <Typography>{title}</Typography>
-
-      {children && <Box>{children}</Box>}
-    </Stack>
-  );
-
   /**
    * TODO: Get all SSO selects from API
    * */
-  const buildControls = useCallback(
-    (): React.JSX.Element =>
-      pipe(
-        activeACLType,
-        simpleUnionMatch<OtherACLType, React.JSX.Element>({
-          Everyone: () => <OtherControl title={everyoneDesc} />,
-          Owner: () => <OtherControl title={ownerDesc} />,
-          Logged: () => <OtherControl title={loggedDesc} />,
-          Guest: () => <OtherControl title={guestDesc} />,
-          SSO: () => (
-            <OtherControl title={ssoDesc}>
-              <ACLSSOMenu
-                getSSOTokens={ssoTokensProvider}
-                onChange={setSSOToken}
-              />
-            </OtherControl>
-          ),
-          IP: () => (
-            <OtherControl title={ipDesc}>
-              <IPv4CIDRInput onChange={setIPAddress} />
-            </OtherControl>
-          ),
-          Referrer: () => (
-            <OtherControl title={referrerDesc}>
-              <ACLHTTPReferrerInput onChange={setHTTPReferrer} />
-            </OtherControl>
-          ),
-        }),
+  const controls: Record<OtherACLType, OtherControlProps> = {
+    Everyone: { title: everyoneDesc },
+    Owner: { title: ownerDesc },
+    Logged: { title: loggedDesc },
+    Guest: { title: guestDesc },
+    SSO: {
+      title: ssoDesc,
+      children: (
+        <ACLSSOMenu getSSOTokens={ssoTokensProvider} onChange={setSSOToken} />
       ),
-    [activeACLType, ssoTokensProvider],
-  );
+    },
+    IP: {
+      title: ipDesc,
+      children: <IPv4CIDRInput onChange={setIPAddress} />,
+    },
+    Referrer: {
+      title: referrerDesc,
+      children: <ACLHTTPReferrerInput onChange={setHTTPReferrer} />,
+    },
+  };
 
   return (
     <Stack spacing={1}>
@@ -267,7 +260,9 @@ const ACLOtherPanel = ({
         </FormControl>
       </Box>
       {/*The padding aims to align with the following `add` button's text.*/}
-      <Box style={{ padding: 25 }}>{buildControls()}</Box>
+      <Box style={{ padding: 25 }}>
+        <OtherControl {...controls[activeACLType]} />
+      </Box>
       <Box>
         <Button color="primary" onClick={handleAddButtonClicked}>
           {languageStrings.common.action.add}

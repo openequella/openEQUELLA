@@ -59,8 +59,8 @@ public class LtiConsumerBeanSerializer
 
   @Override
   protected LtiConsumerEditor createExistingEditor(
-      LtiConsumer entity, String stagingUuid, String lockId, boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      LtiConsumer entity, String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

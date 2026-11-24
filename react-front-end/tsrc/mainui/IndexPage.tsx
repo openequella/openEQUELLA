@@ -17,7 +17,7 @@
  */
 import { isEmpty } from "fp-ts/string";
 import * as React from "react";
-import { useContext, useLayoutEffect } from "react";
+import { use, useLayoutEffect } from "react";
 import ReactGA from "react-ga4";
 import {
   createBrowserRouter,
@@ -255,10 +255,10 @@ const newUIRoutes = (): OEQRouteNewUI[] =>
  * error as the user navigates away from it.
  */
 function IndexPageShell() {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser } = use(AppContext);
   const navigate = useNavigate();
   const [fullPageError, setFullPageError] = React.useState<ErrorResponse>();
-  const errorShowing = React.useRef(false);
+  const errorShowingRef = React.useRef(false);
 
   const [templateProps, setTemplateProps] = React.useState<TemplateProps>({
     title: "",
@@ -266,13 +266,13 @@ function IndexPageShell() {
     children: [],
   });
 
-  const blocker = useBlocker(errorShowing.current);
+  const blocker = useBlocker(errorShowingRef.current);
 
   // A blocked navigation away from a full page error is always allowed to proceed; the error is
   // simply cleared on the way past.
   React.useEffect(() => {
-    if (isBlocked(blocker) && errorShowing.current) {
-      errorShowing.current = false;
+    if (isBlocked(blocker) && errorShowingRef.current) {
+      errorShowingRef.current = false;
       setFullPageError(undefined);
       blocker.proceed();
     }
@@ -295,7 +295,7 @@ function IndexPageShell() {
   );
 
   const errorCallback = React.useCallback((err: ErrorResponse) => {
-    errorShowing.current = true;
+    errorShowingRef.current = true;
     setFullPageError(err);
   }, []);
 

@@ -28,7 +28,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
 import { AxiosError, AxiosResponse } from "axios";
-import * as React from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import SettingsListHeading from "../components/SettingsListHeading";
 import {
   clearPostLoginNotice,
@@ -37,126 +37,100 @@ import {
   submitPostLoginNotice,
 } from "../modules/LoginNoticeModule";
 import { commonString } from "../util/commonstrings";
+import { LoginNoticeConfiguratorProps } from "./LoginNoticeConfigurator";
 
-interface PostLoginNoticeConfiguratorProps {
-  handleError: (axiosError: AxiosError) => void;
-  preventNav: (prevNav: boolean) => void;
-}
+/**
+ * Edits the notice shown to users after they log in.
+ */
+const PostLoginNoticeConfigurator = ({
+  handleError,
+  preventNav,
+  ref,
+}: LoginNoticeConfiguratorProps) => {
+  const [postNotice, setPostNotice] = useState("");
+  const [dbPostNotice, setDbPostNotice] = useState("");
+  const [clearStaged, setClearStaged] = useState(false);
 
-interface PostLoginNoticeConfiguratorState {
-  /** What is currently in the textfield. */
-  postNotice?: string;
-
-  /** What is currently in the database. */
-  dbPostNotice?: string;
-
-  /** Whether to display the dialog to confirm clearing. */
-  clearStaged: boolean;
-}
-
-class PostLoginNoticeConfigurator extends React.Component<
-  PostLoginNoticeConfiguratorProps,
-  PostLoginNoticeConfiguratorState
-> {
-  constructor(props: PostLoginNoticeConfiguratorProps) {
-    super(props);
-    this.state = {
-      postNotice: "",
-      dbPostNotice: "",
-      clearStaged: false,
-    };
-  }
-
-  save = async () =>
-    (this.state.postNotice
-      ? submitPostLoginNotice(this.state.postNotice)
-      : clearPostLoginNotice()
-    ).then(() => this.setState({ dbPostNotice: this.state.postNotice }));
-
-  handleClearPostNotice = () => {
-    this.setState({ postNotice: "", clearStaged: false });
-    this.props.preventNav(true);
-  };
-
-  handlePostTextFieldChange = (
-    e: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
-  ) => {
-    this.setState({ postNotice: e.value });
-    this.props.preventNav(e.value !== this.state.dbPostNotice);
-  };
-
-  componentDidMount = () => {
+  useEffect(() => {
     getPostLoginNotice()
       .then((response: AxiosResponse) => {
-        this.setState({
-          dbPostNotice: response.data,
-          postNotice: response.data,
-        });
+        setDbPostNotice(response.data);
+        setPostNotice(response.data);
       })
-      .catch((error: AxiosError) => {
-        this.props.handleError(error);
-      });
+      .catch((error: AxiosError) => handleError(error));
+  }, [handleError]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      save: () =>
+        (postNotice
+          ? submitPostLoginNotice(postNotice)
+          : clearPostLoginNotice()
+        ).then(() => setDbPostNotice(postNotice)),
+    }),
+    [postNotice],
+  );
+
+  const handleClearPostNotice = () => {
+    setPostNotice("");
+    setClearStaged(false);
+    preventNav(true);
   };
 
-  stageClear = () => {
-    this.setState({ clearStaged: true });
+  const handlePostTextFieldChange = (
+    e: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+  ) => {
+    setPostNotice(e.value);
+    preventNav(e.value !== dbPostNotice);
   };
 
-  render() {
-    const { postNotice, dbPostNotice } = this.state;
-    return (
-      <>
-        <Card>
-          <CardContent>
-            <SettingsListHeading heading={strings.postLogin.title} />
-            <TextField
-              id="postNoticeField"
-              variant="outlined"
-              minRows="12"
-              maxRows="35"
-              multiline
-              fullWidth
-              placeholder={strings.postLogin.description}
-              onChange={(e) => this.handlePostTextFieldChange(e.target)}
-              value={postNotice}
-            />
-          </CardContent>
+  return (
+    <>
+      <Card>
+        <CardContent>
+          <SettingsListHeading heading={strings.postLogin.title} />
+          <TextField
+            id="postNoticeField"
+            variant="outlined"
+            minRows="12"
+            maxRows="35"
+            multiline
+            fullWidth
+            placeholder={strings.postLogin.description}
+            onChange={(e) => handlePostTextFieldChange(e.target)}
+            value={postNotice}
+          />
+        </CardContent>
 
-          <CardActions>
-            <Button
-              id="postClearButton"
-              disabled={dbPostNotice === ""}
-              onClick={this.stageClear}
-              variant="text"
-            >
-              {commonString.action.clear}
-            </Button>
-          </CardActions>
-        </Card>
+        <CardActions>
+          <Button
+            id="postClearButton"
+            disabled={dbPostNotice === ""}
+            onClick={() => setClearStaged(true)}
+            variant="text"
+          >
+            {commonString.action.clear}
+          </Button>
+        </CardActions>
+      </Card>
 
-        <Dialog
-          open={this.state.clearStaged}
-          onClose={() => this.setState({ clearStaged: false })}
-        >
-          <DialogTitle>{strings.clear.title}</DialogTitle>
-          <DialogContent>
-            <DialogContentText>{strings.clear.confirm}</DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button id="okToClear" onClick={this.handleClearPostNotice}>
-              {commonString.action.ok}
-            </Button>
-            <Button
-              id="cancelClear"
-              onClick={() => this.setState({ clearStaged: false })}
-            >
-              {commonString.action.cancel}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </>
-    );
-  }
-}
+      <Dialog open={clearStaged} onClose={() => setClearStaged(false)}>
+        <DialogTitle>{strings.clear.title}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{strings.clear.confirm}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button id="okToClear" onClick={handleClearPostNotice}>
+            {commonString.action.ok}
+          </Button>
+          <Button id="cancelClear" onClick={() => setClearStaged(false)}>
+            {commonString.action.cancel}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+};
 
 export default PostLoginNoticeConfigurator;

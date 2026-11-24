@@ -106,7 +106,7 @@ const SelectEntityDialog = <T extends BaseSecurityEntity>({
 }: SelectEntityDialogProps<T>) => {
   // State for currently selected entities.
   const [selectedEntities, setSelectedEntities] = useState<ReadonlySet<T>>(
-    new Set(),
+    () => new Set(),
   );
 
   // Indicates if the component has been initialized with provided role ids.

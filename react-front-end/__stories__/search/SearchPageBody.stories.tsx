@@ -65,9 +65,7 @@ const buildSearchContextDecorator =
     searchContextProps: SearchContextProps = defaultSearchContextProps,
   ): Decorator =>
   (Story) => (
-    <SearchContext.Provider value={searchContextProps}>
-      {Story()}
-    </SearchContext.Provider>
+    <SearchContext value={searchContextProps}>{Story()}</SearchContext>
   );
 
 export default {

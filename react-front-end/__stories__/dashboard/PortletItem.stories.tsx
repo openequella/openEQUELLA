@@ -100,5 +100,9 @@ export const HighlightTransition: StoryFn<PortletItemProps> = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  return <PortletItem {...commonProps} highlight={highlight} />;
+  return (
+    <PortletItem portlet={commonProps.portlet} highlight={highlight}>
+      {commonProps.children}
+    </PortletItem>
+  );
 };

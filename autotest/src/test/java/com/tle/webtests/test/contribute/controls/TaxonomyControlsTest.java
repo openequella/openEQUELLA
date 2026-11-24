@@ -21,11 +21,8 @@ import com.tle.webtests.pageobject.wizard.controls.AutoCompleteTermControl;
 import com.tle.webtests.pageobject.wizard.controls.PopupTermControl;
 import com.tle.webtests.pageobject.wizard.controls.RepeaterControl;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
 import org.testng.annotations.Test;
 
 @TestInstitution("fiveo")
@@ -222,7 +219,6 @@ public class TaxonomyControlsTest extends AbstractWizardControlsTest {
 
   @Test
   public void setupTaxonomy() throws Exception {
-    lock(TAX_UUID);
     String animalUuid = createTerm(TAX_UUID, null, "Animal", null);
     String vegetableUuid = createTerm(TAX_UUID, null, "Vegetable", null);
     String mineralUuid = createTerm(TAX_UUID, null, "Mineral", null);
@@ -246,7 +242,6 @@ public class TaxonomyControlsTest extends AbstractWizardControlsTest {
     String childrenUuid = createTerm(TAX_UUID, null, "Children", fewUuid);
     createTerm(TAX_UUID, null, "Last", childrenUuid);
 
-    unlock(TAX_UUID);
     setDeleteCredentials("AutoTest", "automated");
   }
 
@@ -265,20 +260,5 @@ public class TaxonomyControlsTest extends AbstractWizardControlsTest {
     assertResponse(response, 201, "failed to create term");
     final String location = response.getFirstHeader("Location").getValue();
     return location.substring(location.lastIndexOf('/') + 1);
-  }
-
-  private void unlock(String taxonomyUuid) throws IOException {
-    final String uri =
-        PathUtils.urlPath(context.getBaseUrl(), "api/taxonomy", taxonomyUuid, "lock");
-    HttpResponse response = deleteResource(uri, getToken(), "force", true);
-    assertResponse(response, 204, "failed to unlock taxonomy");
-  }
-
-  private void lock(String taxonomyUuid) throws IOException, URISyntaxException {
-    final String uri =
-        PathUtils.urlPath(context.getBaseUrl(), "api/taxonomy", taxonomyUuid, "lock");
-    final HttpPost request = new HttpPost(new URI(uri));
-    HttpResponse response = execute(request, true, getToken());
-    assertResponse(response, 201, "failed to lock taxonomy");
   }
 }

@@ -127,10 +127,10 @@ export interface HashLinkProps {
  */
 export const HashLink = ({ to, children }: HashLinkProps) => {
   const elementId = hashTargetOf(to);
-  const watch = React.useRef<AbortController>(undefined);
+  const watchRef = React.useRef<AbortController>(undefined);
 
   // The click navigates away, unmounting this link while it is still watching for the target.
-  React.useEffect(() => () => watch.current?.abort(), []);
+  React.useEffect(() => () => watchRef.current?.abort(), []);
 
   const revealHashTarget = async (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -139,10 +139,10 @@ export const HashLink = ({ to, children }: HashLinkProps) => {
       return;
     }
 
-    watch.current?.abort();
-    watch.current = new AbortController();
+    watchRef.current?.abort();
+    watchRef.current = new AbortController();
 
-    const element = await waitForElement(elementId, watch.current.signal);
+    const element = await waitForElement(elementId, watchRef.current.signal);
     if (element) {
       scrollToAndFocus(element);
     }

@@ -35,14 +35,12 @@ import com.tle.common.connectors.ConnectorFolder;
 import com.tle.common.connectors.entity.Connector;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.common.usermanagement.user.UserState;
-import com.tle.core.connectors.blackboard.BlackboardRESTConnectorConstants;
 import com.tle.core.connectors.exception.LmsUserNotFoundException;
 import com.tle.core.connectors.service.ConnectorRepositoryService;
 import com.tle.core.connectors.service.ConnectorService;
 import com.tle.core.guice.Bind;
 import com.tle.core.institution.InstitutionService;
 import com.tle.core.replicatedcache.ReplicatedCacheService;
-import com.tle.core.services.user.UserSessionService;
 import com.tle.exceptions.BadConfigurationException;
 import com.tle.web.integration.AbstractIntegrationService;
 import com.tle.web.integration.IntegrationActionInfo;
@@ -83,8 +81,6 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
 
   private static final String CONTENT_ITEM_SELECTION_REQUEST = "ContentItemSelectionRequest";
 
-  private static final String FROM_REDIRECT = "from_redirect";
-
   static {
     PluginResourceHandler.init(GenericLtiIntegration.class);
   }
@@ -108,7 +104,6 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
   @Inject private ConnectorRepositoryService connectorRepoService;
   @Inject private ReplicatedCacheService cacheService;
   @Inject private InstitutionService institutionService;
-  @Inject private UserSessionService userSessionService;
 
   private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -128,29 +123,15 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
 
   @Override
   public void setupSingleSignOn(SectionInfo info, SingleSignonForm form) {
-    GenericLtiSessionData data = null;
-    SingleSignonForm formToUse = null;
-    // 'SSO' can be from an LTI launch or from a redirect after authenticating
-    // the the external system connector (usually via REST).  If it's from a redirect,
-    // we need to pull the saved LTI launch details from the user session.
-    final String fromRedirect = info.getRequest().getParameter(FROM_REDIRECT);
-    if (!Strings.isNullOrEmpty(fromRedirect) && Boolean.valueOf(fromRedirect)) {
-      // Coming from a redirect
-      data = userSessionService.getAttribute("rehydrate_data");
-      formToUse = userSessionService.getAttribute("rehydrate_form");
-    } else {
-      // Direct LTI Launch
-      data = new GenericLtiSessionData(info.getRequest());
-      formToUse = form;
-      parseCourseValuesFromLtiLaunch(info, form, data);
-      parseCurrentContentId(info, form, data);
-    }
+    final GenericLtiSessionData data = new GenericLtiSessionData(info.getRequest());
+    parseCourseValuesFromLtiLaunch(info, form, data);
+    parseCurrentContentId(info, form, data);
 
-    IntegrationActionInfo actionInfo = findActionInfo(data, formToUse);
+    IntegrationActionInfo actionInfo = findActionInfo(data, form);
 
     LOGGER.debug("setupSingleSignOnFromLtiLaunch: about to forward - data=" + data);
     integrationService.standardForward(
-        info, convertToForward(actionInfo, formToUse), data, actionInfo, formToUse);
+        info, convertToForward(actionInfo, form), data, actionInfo, form);
   }
 
   private void parseCurrentContentId(
@@ -244,21 +225,6 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
     return forward.substring(1);
   }
 
-  private String convertToRedirect(
-      SectionInfo info,
-      GenericLtiSessionData data,
-      SelectionSession session,
-      SingleSignonForm form) {
-    userSessionService.setAttribute("rehydrate_data", data);
-    userSessionService.setAttribute("rehydrate_form", form);
-    return info.getRequest().getRequestURI()
-        + "?"
-        + info.getRequest().getQueryString()
-        + "&"
-        + FROM_REDIRECT
-        + "=true";
-  }
-
   @Override
   public void forward(SectionInfo info, GenericLtiSessionData data, SectionInfo forward) {
     info.forwardAsBookmark(forward);
@@ -283,18 +249,14 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
     // Setup the structure param before super.setupSelectionSession so the
     // extension can setup the TargetStructure
     if (structured) {
-      form.setStructure(initStructure(info, data, session, form));
+      form.setStructure(initStructure(data, form));
     }
 
     return super.setupSelectionSession(info, data, session, form);
   }
 
   @Nullable
-  private String initStructure(
-      SectionInfo info,
-      GenericLtiSessionData data,
-      SelectionSession session,
-      SingleSignonForm form) {
+  private String initStructure(GenericLtiSessionData data, SingleSignonForm form) {
     final String courseId = data.getCourseId();
     String structure = form.getStructure();
     if (structure == null) {
@@ -305,25 +267,10 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
         throw new RuntimeException(LABEL_ERROR_NO_COURSE.getText());
       }
 
-      // Check if the user needs to authenticate
-      if (connectorRepoService.isRequiresAuthentication(findConnector(data).get())) {
-        Optional<Connector> connector = findConnector(data);
-        final String connLmsType = connector.isPresent() ? connector.get().getLmsType() : "UNKNOWN";
-        if (LOGGER.isDebugEnabled()) {
-          LOGGER.debug("Need to authenticate to the " + connLmsType + " connector repository.");
-        }
-
-        if (connector.isPresent()
-            && connector
-                .get()
-                .getLmsType()
-                .equals(BlackboardRESTConnectorConstants.CONNECTOR_TYPE)) {
-          info.forwardToUrl(
-              connectorRepoService.getAuthorisationUrl(
-                  findConnector(data).get(), convertToRedirect(info, data, session, form), null));
-        } else {
-          LOGGER.error("Unknown LMS Type to authorize: " + connLmsType);
-        }
+      // Authenticating to a connector during a generic LTI launch is not supported
+      final Connector authConnector = findConnector(data).get();
+      if (connectorRepoService.isRequiresAuthentication(authConnector)) {
+        LOGGER.error("Unknown LMS Type to authorize: " + authConnector.getLmsType());
       }
 
       // Need to leverage the external system connector (usually REST-based) to populate the list.

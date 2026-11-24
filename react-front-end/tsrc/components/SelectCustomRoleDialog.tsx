@@ -180,7 +180,7 @@ const SelectCustomRoleDialog = ({
 
   const [selectedCustomRole, setSelectedCustomRole] = useState<
     CustomRole | undefined
-  >(
+  >(() =>
     defaultCustomRoleId
       ? {
           role: defaultCustomRoleId,
@@ -194,7 +194,7 @@ const SelectCustomRoleDialog = ({
 
   // state for current user selections.
   const [rolesMappings, setRolesMappings] =
-    React.useState<CustomRolesDetailsMappings>(new Map());
+    React.useState<CustomRolesDetailsMappings>(() => new Map());
 
   const hasInitialized = initialMappings !== undefined;
 

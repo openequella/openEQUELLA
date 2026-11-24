@@ -36,7 +36,7 @@ import * as RSET from "fp-ts/ReadonlySet";
 import * as S from "fp-ts/string";
 import * as T from "fp-ts/Task";
 import * as TE from "fp-ts/TaskEither";
-import { useContext, useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import { searchTaxonomyTerms } from "../../modules/TaxonomyModule";
 import { languageStrings } from "../../util/langstrings";
 import { OrdAsIs } from "../../util/Ord";
@@ -109,7 +109,7 @@ export const WizardSimpleTermSelector = ({
 
   const [loading, setLoading] = useState<boolean>(false);
 
-  const { handleError } = useContext(WizardErrorContext);
+  const { handleError } = use(WizardErrorContext);
 
   const searchTerms = useMemo(
     () =>

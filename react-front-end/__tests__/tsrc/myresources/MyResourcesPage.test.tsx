@@ -131,7 +131,7 @@ describe("<MyResourcesPage/>", () => {
     const page = render(
       <ThemeProvider theme={createTheme()}>
         <MemoryRouter initialEntries={[initialEntry]}>
-          <AppContext.Provider
+          <AppContext
             value={{
               refreshUser: vi.fn(),
               appErrorHandler: vi.fn(),
@@ -139,7 +139,7 @@ describe("<MyResourcesPage/>", () => {
             }}
           >
             <MyResourcesPage updateTemplate={vi.fn()} />
-          </AppContext.Provider>
+          </AppContext>
         </MemoryRouter>
       </ThemeProvider>,
     );

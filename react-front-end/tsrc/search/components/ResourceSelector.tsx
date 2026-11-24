@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import DoubleArrowIcon from "@mui/icons-material/DoubleArrow";
-import { useContext } from "react";
+import { use } from "react";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import { SearchContext } from "../SearchPageHelper";
 
@@ -44,7 +44,7 @@ export const ResourceSelector = ({
   onClick,
   isStopPropagation = false,
 }: ResourceSelectorProps) => {
-  const { searchPageErrorHandler } = useContext(SearchContext);
+  const { searchPageErrorHandler } = use(SearchContext);
 
   return (
     <TooltipIconButton

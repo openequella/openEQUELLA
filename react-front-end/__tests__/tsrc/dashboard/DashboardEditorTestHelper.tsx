@@ -85,7 +85,7 @@ const renderWithDashboardPageContext = (
   const mockRestorePortlet = vi.fn();
 
   const renderResult = render(
-    <DashboardPageContext.Provider
+    <DashboardPageContext
       value={{
         dashboardDetails,
         refreshDashboard: mockRefreshDashboard,
@@ -97,7 +97,7 @@ const renderWithDashboardPageContext = (
       }}
     >
       {children}
-    </DashboardPageContext.Provider>,
+    </DashboardPageContext>,
   );
 
   return { ...renderResult, mockRefreshDashboard, mockRestorePortlet };

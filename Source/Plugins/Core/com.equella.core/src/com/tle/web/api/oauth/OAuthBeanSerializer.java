@@ -52,8 +52,8 @@ public class OAuthBeanSerializer
 
   @Override
   protected OAuthEditor createExistingEditor(
-      OAuthClient entity, String stagingUuid, String lockId, boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      OAuthClient entity, String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

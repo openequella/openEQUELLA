@@ -20,8 +20,8 @@ import { identity, pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import {
   ReactNode,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useReducer,
   useState,
@@ -191,7 +191,7 @@ export const Search = ({
     defaultGeneralSearchSettings,
   );
 
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
   const searchPageErrorHandler = useCallback(
     (error: Error) => {
       dispatch({ type: "error", cause: error });
@@ -426,7 +426,7 @@ export const Search = ({
   }, [searchState]);
 
   return (
-    <SearchContext.Provider
+    <SearchContext
       value={{
         search,
         searchState,
@@ -435,6 +435,6 @@ export const Search = ({
       }}
     >
       {children}
-    </SearchContext.Provider>
+    </SearchContext>
   );
 };
