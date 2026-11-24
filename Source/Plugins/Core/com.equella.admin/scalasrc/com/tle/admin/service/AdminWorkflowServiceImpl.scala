@@ -23,7 +23,6 @@ import com.tle.admin.graphql.conversion.WorkflowEditViewConverter.{fromEntityPac
 import com.tle.admin.graphql.conversion.WorkflowViewConverter.toWorkflow
 import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNotFound}
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.common.EntityPack
 import com.tle.common.workflow.Workflow
@@ -37,8 +36,7 @@ import javax.inject.{Inject, Singleton}
 
 @Singleton
 class AdminWorkflowServiceImpl @Inject() (implicit
-    val cfg: ClientConfiguration,
-    val restCfg: RestConfiguration
+    val cfg: ClientConfiguration
 ) extends AdminEntityService[Workflow]
     with AdminWorkflowService {
 

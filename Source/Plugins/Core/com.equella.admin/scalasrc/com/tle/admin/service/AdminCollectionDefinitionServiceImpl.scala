@@ -50,6 +50,7 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
     val cfg: ClientConfiguration,
     val restCfg: RestConfiguration
 ) extends AdminEntityService[ItemDefinition]
+    with StagingFileOperations[ItemDefinition]
     with AdminCollectionDefinitionService {
   private implicit val LOGGER: Logger =
     LoggerFactory.getLogger(classOf[AdminCollectionDefinitionServiceImpl])

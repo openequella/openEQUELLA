@@ -26,7 +26,6 @@ import com.tle.admin.graphql.conversion.DynaCollectionEditViewConverter.{
 import com.tle.admin.graphql.conversion.DynaCollectionViewConverter.toDynaCollection
 import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getEntityOrNotFound}
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntityLabel, DynaCollection}
 import com.tle.common.EntityPack
 import io.github.openequella.graphql.ClientConfiguration
@@ -39,8 +38,7 @@ import javax.inject.{Inject, Singleton}
 
 @Singleton
 class AdminDynaCollectionServiceImpl @Inject() (implicit
-    val cfg: ClientConfiguration,
-    val restCfg: RestConfiguration
+    val cfg: ClientConfiguration
 ) extends AdminEntityService[DynaCollection]
     with AdminDynaCollectionService {
   private implicit val LOGGER: Logger =
