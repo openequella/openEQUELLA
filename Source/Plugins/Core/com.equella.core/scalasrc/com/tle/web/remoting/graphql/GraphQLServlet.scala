@@ -20,12 +20,13 @@ package com.tle.web.remoting.graphql
 
 import caliban.CalibanError.ExecutionError
 import caliban.{CalibanError, GraphQL, GraphQLRequest}
-import com.github.plokhotnyuk.jsoniter_scala.core.readFromString
+import com.github.plokhotnyuk.jsoniter_scala.core.{ReaderConfig, readFromString}
 import com.google.common.io.ByteStreams
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.ErrorCode.{ACCESS_DENIED, INTERNAL_ERROR, IO_ERROR}
 import com.tle.web.remoting.graphql.Errors.mapException
 import com.tle.web.remoting.graphql.GraphQLConfig.{CFG_GRAPHQL_SCHEMA, CFG_GRAPHQL_UI}
+import com.tle.web.remoting.graphql.GraphQLServlet.JsonReaderConfig
 import com.tle.web.remoting.graphql.schema.Schema
 import org.slf4j.LoggerFactory
 
@@ -114,16 +115,16 @@ class GraphQLServlet extends HttpServlet {
     try {
       val query      = Source.fromInputStream(req.getInputStream).mkString
       val processing = for {
-        gqlRequest <- Try(
-          readFromString[GraphQLRequest](query)
-        ).toEither
-        result <- execute(gqlRequest)
+        gqlRequest <- Try(readFromString[GraphQLRequest](query, JsonReaderConfig)).toEither
+        result     <- execute(gqlRequest)
       } yield result
 
       processing match {
         case Left(error) =>
           LOGGER.error("Error executing query", error)
           resp.setStatus(HttpServletResponse.SC_BAD_REQUEST)
+          resp.setContentType(MediaType.TEXT_PLAIN)
+          resp.getWriter.write(s"Failed to process GraphQL request: ${error.getMessage}")
         case Right(result) =>
           resp.setStatus(HttpServletResponse.SC_OK)
           resp.setContentType(MediaType.APPLICATION_JSON)
@@ -229,4 +230,13 @@ class GraphQLServlet extends HttpServlet {
         resp.sendError(HttpServletResponse.SC_NOT_FOUND)
     }
   }
+}
+
+object GraphQLServlet {
+
+  /** Reader configuration for GraphQL request bodies. The hex dump jsoniter appends to parse errors
+    * is turned off.
+    */
+  private[graphql] val JsonReaderConfig: ReaderConfig =
+    ReaderConfig.withAppendHexDumpToParseException(false)
 }
