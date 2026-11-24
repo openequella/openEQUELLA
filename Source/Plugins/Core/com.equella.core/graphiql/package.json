@@ -8,7 +8,7 @@
     "build": "vite build --mode production"
   },
   "dependencies": {
-    "@graphiql/toolkit": "1.0.0",
+    "@graphiql/toolkit": "1.0.1",
     "graphiql": "5.4.0",
     "graphql": "17.1.0",
     "react": "19.3.1",
