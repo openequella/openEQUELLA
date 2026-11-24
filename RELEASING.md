@@ -76,17 +76,20 @@ Starting from a `develop` which is feature complete, assuming we're aiming for v
    represent the version
 3. Update root `build.sbt` to set `equellaStream` is `RC` - for release candidate, consider even
    using `RC1` so that later you can use `RC2` etc for any rework cycles
-4. Push to git and await a build from Travis CI (which will publish a build - for now - to an S3
+4. Regenerate the third-party licence list with `./sbt dumpLicenseReport`, which rewrites
+   [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md); commit it unedited, and check the year in
+   [NOTICE.md](NOTICE.md) is current
+5. Push to git and await a build from Travis CI (which will publish a build - for now - to an S3
    bucket maintained by Edalex but which is publicly accessible and noted in build log)
-5. Download resultant build, and commence testing (and any rework - do more RCs as needed)
-6. Once agreed that code is ready for release, update root `build.sbt` so that `equellaStream` is
+6. Download resultant build, and commence testing (and any rework - do more RCs as needed)
+7. Once agreed that code is ready for release, update root `build.sbt` so that `equellaStream` is
    `Stable` and commit
-7. Now merge `release/2020.1.0` into `master` and push
-8. Await build and then do a final validation of the resultant artefacts, if all in order tag the
+8. Now merge `release/2020.1.0` into `master` and push
+9. Await build and then do a final validation of the resultant artefacts, if all in order tag the
    merge commit on master as `2020.1.0` - ensure to push the tag to git with `git push origin 2020.1.0`
-9. Now go to GitHub to publish/create the new release utilising the pushed tag
-10. Merge that tag point into develop (e.g. `git checkout develop && git pull && git merge 2020.1.0`) resolving any conflicts that may arise
-11. Last step, update root `build.sbt` on `develop` to reflect the next planned feature release and
+10. Now go to GitHub to publish/create the new release utilising the pushed tag
+11. Merge that tag point into develop (e.g. `git checkout develop && git pull && git merge 2020.1.0`) resolving any conflicts that may arise
+12. Last step, update root `build.sbt` on `develop` to reflect the next planned feature release and
     setting `equellaStream` to `Alpha`
 
 **Publishing release candidate builds:** It is possible to publish the individual RC builds on
