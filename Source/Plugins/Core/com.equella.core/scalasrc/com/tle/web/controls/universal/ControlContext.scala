@@ -23,6 +23,7 @@ import java.util.UUID
 import com.tle.beans.item.ItemId
 import com.tle.common.filesystem.handle.StagingFile
 import com.tle.common.wizard.controls.universal.handlers.FileUploadSettings
+import com.tle.core.freetext.extracter.TikaParsing
 import com.tle.core.mimetypes.MimeTypeService
 import com.tle.core.services.{FileSystemService, ZipProgress}
 import com.tle.core.workflow.thumbnail.service.ThumbnailService
@@ -30,9 +31,7 @@ import com.tle.core.workflow.video.VideoService
 import com.tle.web.controls.universal.FileStagingContext._
 import com.tle.web.controls.universal.handlers.fileupload.FileUploadState
 import com.tle.web.wizard.impl.WebRepository
-import org.apache.tika.config.TikaConfig
 import org.apache.tika.metadata.{HttpHeaders, _}
-import org.apache.tika.parser.{AutoDetectParser, ParseContext}
 import org.apache.tika.sax.BodyContentHandler
 
 import scala.util.Try
@@ -133,9 +132,7 @@ class FileStagingContext(
            val tried = Try {
              val meta = new Metadata
              meta.set(TikaCoreProperties.RESOURCE_NAME_KEY, filepath)
-             val bcHandler = new BodyContentHandler
-             val parser    = new AutoDetectParser(new TikaConfig(getClass.getClassLoader))
-             parser.parse(inp, bcHandler, meta, new ParseContext)
+             TikaParsing.parse(inp, new BodyContentHandler, meta)
              meta
            }
            inp.close()

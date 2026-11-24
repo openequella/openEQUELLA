@@ -55,6 +55,8 @@ When writing or modifying code:
 - Use functional programming patterns (immutability, pure functions, etc.)
 - Leverage Scala collections and for-comprehensions
 - Follow conventions in existing Scala code
+- Name constants in `UPPER_SNAKE_CASE` (`private val MAX_RETRIES = 3`), as in Java - not the
+  `UpperCamelCase` the Scala style guide recommends
 
 **Java:**
 

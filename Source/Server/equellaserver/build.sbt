@@ -28,7 +28,7 @@ val jsoupVersion              = "1.24.1"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
-val tikaVersion               = "3.3.3"
+val tikaVersion               = "4.2.0"
 val luceneVersion             = "10.6.0"
 val nettyVersion              = "4.2.20.Final"
 
@@ -393,6 +393,9 @@ run := {
   case PathList("javax", "activation", _*)                  => MergeStrategy.first
   case PathList("org", "xmlpull", "v1", _*)                 => MergeStrategy.first
   case PathList("junit", _*)                                => MergeStrategy.discard
+  // Each Tika 4 module jar carries its own component index; merge them like service files.
+  case PathList("META-INF", "tika", _*) => MergeStrategy.filterDistinctLines
+
   // Three duplicate classes caused by upgrading tika to version 2.
   case PathList("org", "slf4j", "impl", "StaticMDCBinder.class")    => MergeStrategy.first
   case PathList("org", "slf4j", "impl", "StaticLoggerBinder.class") => MergeStrategy.first

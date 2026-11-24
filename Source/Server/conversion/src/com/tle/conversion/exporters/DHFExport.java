@@ -24,7 +24,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -43,6 +42,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
+import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.mime.MediaType;
 import org.apache.tika.parser.AbstractParser;
 import org.apache.tika.parser.AutoDetectParser;
@@ -74,7 +74,6 @@ public class DHFExport implements Export {
       context.set(Parser.class, new ExtractParser());
       Metadata metadata = new Metadata();
       Path path = Paths.get(in);
-      InputStream stream = TikaInputStream.get(path);
 
       ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
       SAXTransformerFactory factory = (SAXTransformerFactory) SAXTransformerFactory.newInstance();
@@ -85,7 +84,9 @@ public class DHFExport implements Export {
       handler.setResult(new StreamResult(outputStream));
       ContentHandler contentHandler = new BodyContentHandler(handler);
 
-      tikaParser.parse(stream, contentHandler, metadata, context);
+      try (TikaInputStream stream = TikaInputStream.get(path)) {
+        tikaParser.parse(stream, contentHandler, metadata, context);
+      }
 
       OutputStream outputStreamFile = new FileOutputStream(out);
       outputStreamFile.write(outputStream.toByteArray());
@@ -107,12 +108,12 @@ public class DHFExport implements Export {
     }
 
     public void parse(
-        InputStream stream, ContentHandler handler, Metadata metadata, ParseContext context)
+        TikaInputStream stream, ContentHandler handler, Metadata metadata, ParseContext context)
         throws IOException, SAXException, TikaException {
 
       byte[] bytes = IOUtils.toByteArray(stream);
       String encoded = Base64.getEncoder().encodeToString(bytes);
-      embedded.put(metadata.get("resourceName"), encoded);
+      embedded.put(metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY), encoded);
     }
   }
 
