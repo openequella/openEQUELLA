@@ -18,9 +18,12 @@
 
 package com.tle.web.remoting.graphql
 
-import caliban.GraphQLRequest
-import com.github.plokhotnyuk.jsoniter_scala.core.readFromString
+import caliban.schema.ArgBuilder.auto._
+import caliban.schema.Schema.auto._
+import caliban.{GraphQL, GraphQLRequest, RootResolver, graphQL}
+import com.github.plokhotnyuk.jsoniter_scala.core.{ReaderConfig, readFromString, writeToString}
 import com.tle.web.remoting.graphql.GraphQLServlet.JsonReaderConfig
+import com.tle.web.remoting.graphql.GraphQLServletTest.TestApi
 import com.tle.web.remoting.graphql.schema.Schema
 import org.mockito.Mockito.{mock, when}
 import org.scalatest.funspec.AnyFunSpec
@@ -36,7 +39,11 @@ import scala.util.Try
 
 class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
 
-  private def servlet = new GraphQLServlet(mock(classOf[Schema]), false, false)
+  private def servlet = {
+    val schema = mock(classOf[Schema])
+    when(schema.getFullApi).thenReturn(TestApi)
+    new GraphQLServlet(schema, false, false)
+  }
 
   // A response mock which captures what is written to it.
   private class CapturedResponse {
@@ -84,5 +91,27 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
       Then("the error message carries the underlying reason")
       response.message should include(expectedDetail)
     }
+
+    it("processes a request whose query is longer than jsoniter's default maxCharBufSize") {
+      Given("a query with an argument inlined, making it longer than the default limit")
+      val text  = "x" * (ReaderConfig.maxCharBufSize + 1)
+      val query = s"""{ length(text: "$text") }"""
+      val body  = writeToString(GraphQLRequest(query = Some(query)))
+
+      When("it is posted")
+      val response = post(postRequest(body))
+
+      Then("the query is executed")
+      response.message shouldBe s"""{"data":{"length":${text.length}}}"""
+    }
   }
+
+}
+
+object GraphQLServletTest {
+  case class LengthArgs(text: String)
+  case class Queries(length: LengthArgs => Int)
+
+  /** A minimal GraphQL API used for testing: `length(text)` returns the length of `text`. */
+  val TestApi: GraphQL[Any] = graphQL(RootResolver(Queries(args => args.text.length)))
 }

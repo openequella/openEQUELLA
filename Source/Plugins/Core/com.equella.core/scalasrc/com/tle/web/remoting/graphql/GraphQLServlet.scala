@@ -26,7 +26,7 @@ import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.ErrorCode.{ACCESS_DENIED, INTERNAL_ERROR, IO_ERROR}
 import com.tle.web.remoting.graphql.Errors.mapException
 import com.tle.web.remoting.graphql.GraphQLConfig.{CFG_GRAPHQL_SCHEMA, CFG_GRAPHQL_UI}
-import com.tle.web.remoting.graphql.GraphQLServlet.JsonReaderConfig
+import com.tle.web.remoting.graphql.GraphQLServlet.readerConfigFor
 import com.tle.web.remoting.graphql.schema.Schema
 import org.slf4j.LoggerFactory
 
@@ -115,7 +115,7 @@ class GraphQLServlet extends HttpServlet {
     try {
       val query      = Source.fromInputStream(req.getInputStream).mkString
       val processing = for {
-        gqlRequest <- Try(readFromString[GraphQLRequest](query, JsonReaderConfig)).toEither
+        gqlRequest <- Try(readFromString[GraphQLRequest](query, readerConfigFor(query))).toEither
         result     <- execute(gqlRequest)
       } yield result
 
@@ -234,9 +234,17 @@ class GraphQLServlet extends HttpServlet {
 
 object GraphQLServlet {
 
-  /** Reader configuration for GraphQL request bodies. The hex dump jsoniter appends to parse errors
-    * is turned off.
-    */
+  /** Base reader configuration with hex dumps disabled in parsing errors. */
   private[graphql] val JsonReaderConfig: ReaderConfig =
     ReaderConfig.withAppendHexDumpToParseException(false)
+
+  /** Configures the reader to handle JSON strings up to the request body length.
+    *
+    * Large entities, such as collection definitions, are embedded directly in the GraphQL `query`
+    * string and can exceed jsoniter's default 4 MB `maxCharBufSize` limit. Since no JSON string can
+    * be longer than the request body, the limit is raised accordingly. The body is already held in
+    * memory, so this keeps the parsing buffer limit proportional to the request size.
+    */
+  private[graphql] def readerConfigFor(body: String): ReaderConfig =
+    JsonReaderConfig.withMaxCharBufSize(math.max(body.length, JsonReaderConfig.maxCharBufSize))
 }
