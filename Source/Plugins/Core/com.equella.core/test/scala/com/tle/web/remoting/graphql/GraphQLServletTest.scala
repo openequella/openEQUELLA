@@ -23,35 +23,38 @@ import caliban.schema.Schema.auto._
 import caliban.{GraphQL, GraphQLRequest, RootResolver, graphQL}
 import com.github.plokhotnyuk.jsoniter_scala.core.{ReaderConfig, readFromString, writeToString}
 import com.tle.web.remoting.graphql.GraphQLServlet.JsonReaderConfig
-import com.tle.web.remoting.graphql.GraphQLServletTest.TestApi
+import com.tle.web.remoting.graphql.GraphQLServletTest.{InvalidApi, TestApi}
 import com.tle.web.remoting.graphql.schema.Schema
-import org.mockito.Mockito.{mock, when}
+import org.mockito.Mockito.{mock, verify, when}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.GivenWhenThen
 
-import java.io.{ByteArrayInputStream, PrintWriter, StringWriter}
+import java.io.{ByteArrayInputStream, IOException, PrintWriter, StringWriter}
 import java.nio.charset.StandardCharsets
 import javax.servlet.http.{HttpServletRequest, HttpServletResponse}
+import javax.servlet.http.HttpServletResponse.{SC_BAD_REQUEST, SC_INTERNAL_SERVER_ERROR, SC_OK}
 import javax.servlet.{ReadListener, ServletInputStream}
 import javax.ws.rs.core.MediaType
 import scala.util.Try
 
 class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
 
-  private def servlet = {
+  private val INTERNAL_ERROR = "Error executing query"
+
+  private def servlet(api: GraphQL[Any]) = {
     val schema = mock(classOf[Schema])
-    when(schema.getFullApi).thenReturn(TestApi)
+    when(schema.getFullApi).thenReturn(api)
     new GraphQLServlet(schema, false, false)
   }
 
   // A response mock which captures what is written to it.
   private class CapturedResponse {
     val mockResponse: HttpServletResponse = mock(classOf[HttpServletResponse])
-    private val body                      = new StringWriter()
-    when(mockResponse.getWriter).thenReturn(new PrintWriter(body, true))
+    private val writer                    = new StringWriter()
+    when(mockResponse.getWriter).thenReturn(new PrintWriter(writer, true))
 
-    def message: String = body.toString
+    def body: String = writer.toString
   }
 
   private def postRequest(body: String) = {
@@ -61,6 +64,8 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
     request
   }
 
+  // Wraps the body in a ServletInputStream, which is abstract, so the servlet can read it as it
+  // would a real request.
   private def servletInputStream(body: String): ServletInputStream = {
     val in = new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8))
     new ServletInputStream {
@@ -71,15 +76,15 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
     }
   }
 
-  private def post(request: HttpServletRequest): CapturedResponse = {
+  private def post(request: HttpServletRequest, api: GraphQL[Any] = TestApi): CapturedResponse = {
     val response = new CapturedResponse
-    servlet.doPost(request, response.mockResponse)
+    servlet(api).doPost(request, response.mockResponse)
     response
   }
 
   describe("GraphQLServlet.doPost") {
 
-    it("returns the reason in the error message when the request cannot be processed") {
+    it("returns a 400 when the request cannot be parsed") {
       Given("a request whose body is not valid JSON")
       val body           = "this is not json"
       val expectedDetail =
@@ -88,8 +93,34 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
       When("it is posted")
       val response = post(postRequest(body))
 
-      Then("the error message carries the underlying reason")
-      response.message should include(expectedDetail)
+      Then("a 400 is returned with the reason")
+      verify(response.mockResponse).setStatus(SC_BAD_REQUEST)
+      response.body should include(expectedDetail)
+    }
+
+    it("returns a 500 when the request cannot be executed") {
+      Given("a request to an invalid schema")
+      val body = writeToString(GraphQLRequest(query = Some("{ something }")))
+
+      When("it is posted")
+      val response = post(postRequest(body), InvalidApi)
+
+      Then("a 500 is returned")
+      verify(response.mockResponse).setStatus(SC_INTERNAL_SERVER_ERROR)
+      response.body should include(INTERNAL_ERROR)
+    }
+
+    it("returns a 500 when an unexpected error occurs") {
+      Given("a request whose body cannot be read")
+      val request = postRequest("")
+      when(request.getInputStream).thenThrow(new IOException("connection reset"))
+
+      When("it is posted")
+      val response = post(request)
+
+      Then("a 500 is returned")
+      verify(response.mockResponse).setStatus(SC_INTERNAL_SERVER_ERROR)
+      response.body should include(INTERNAL_ERROR)
     }
 
     it("processes a request whose query is longer than jsoniter's default maxCharBufSize") {
@@ -102,7 +133,8 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
       val response = post(postRequest(body))
 
       Then("the query is executed")
-      response.message shouldBe s"""{"data":{"length":${text.length}}}"""
+      verify(response.mockResponse).setStatus(SC_OK)
+      response.body shouldBe s"""{"data":{"length":${text.length}}}"""
     }
   }
 
@@ -114,4 +146,11 @@ object GraphQLServletTest {
 
   /** A minimal GraphQL API used for testing: `length(text)` returns the length of `text`. */
   val TestApi: GraphQL[Any] = graphQL(RootResolver(Queries(args => args.text.length)))
+
+  // GraphQL reserves names starting with "__" for introspection, so this field makes the schema
+  // invalid. Caliban rejects it when building the interpreter, so every request fails to execute.
+  case class InvalidQueries(__ok: Int)
+
+  /** A GraphQL API whose schema is invalid, so no request to it can be executed. */
+  val InvalidApi: GraphQL[Any] = graphQL(RootResolver(InvalidQueries(1)))
 }

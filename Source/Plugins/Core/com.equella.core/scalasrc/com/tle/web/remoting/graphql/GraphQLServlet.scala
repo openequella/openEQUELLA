@@ -113,34 +113,51 @@ class GraphQLServlet extends HttpServlet {
     }
 
     try {
-      val query      = Source.fromInputStream(req.getInputStream).mkString
-      val processing = for {
-        gqlRequest <- Try(readFromString[GraphQLRequest](query, readerConfigFor(query))).toEither
-        result     <- execute(gqlRequest)
-      } yield result
+      val query = Source.fromInputStream(req.getInputStream).mkString
 
-      processing match {
-        case Left(error) =>
-          LOGGER.error("Error executing query", error)
-          resp.setStatus(HttpServletResponse.SC_BAD_REQUEST)
-          resp.setContentType(MediaType.TEXT_PLAIN)
-          resp.getWriter.write(s"Failed to process GraphQL request: ${error.getMessage}")
-        case Right(result) =>
-          resp.setStatus(HttpServletResponse.SC_OK)
-          resp.setContentType(MediaType.APPLICATION_JSON)
-          resp.setHeader("Access-Control-Allow-Origin", "*")
-          resp.getWriter.write(result)
+      Try(readFromString[GraphQLRequest](query, readerConfigFor(query))).toEither match {
+        case Left(error)       => writeParseError(resp, error)
+        case Right(gqlRequest) => executeAndWrite(resp, gqlRequest)
       }
     } catch {
-      case e: Exception =>
-        // UUID for easy tracking of the error in logs to client side
-        val msg = s"Error executing query (${UUID.randomUUID()})"
-        LOGGER.error(msg, e)
-
-        resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR)
-        resp.setContentType(MediaType.APPLICATION_JSON)
-        resp.getWriter.write(s"""{"errors": [{"message": "$msg"}]}""")
+      case e: Exception => writeInternalError(resp, e)
     }
+  }
+
+  // Executes a parsed request and writes its result, or a 500 if it could not be executed.
+  private def executeAndWrite(resp: HttpServletResponse, gqlRequest: GraphQLRequest): Unit =
+    execute(gqlRequest) match {
+      case Left(error)   => writeInternalError(resp, error)
+      case Right(result) => writeResult(resp, result)
+    }
+
+  // Writes a successfully executed GraphQL result.
+  private def writeResult(resp: HttpServletResponse, result: String): Unit = {
+    resp.setStatus(HttpServletResponse.SC_OK)
+    resp.setContentType(MediaType.APPLICATION_JSON)
+    resp.setHeader("Access-Control-Allow-Origin", "*")
+    resp.getWriter.write(result)
+  }
+
+  // Returns a 400 for a request body which could not be parsed.
+  private def writeParseError(resp: HttpServletResponse, error: Throwable): Unit = {
+    LOGGER.error("Error parsing request", error)
+    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST)
+    resp.setContentType(MediaType.TEXT_PLAIN)
+    resp.getWriter.write(s"Failed to parse GraphQL request: ${error.getMessage}")
+  }
+
+  /** Logs an unexpected failure and returns a 500 whose message holds only an ID, so the client can
+    * match it up with the logged error without seeing internal details.
+    */
+  private def writeInternalError(resp: HttpServletResponse, error: Throwable): Unit = {
+    // UUID for easy tracking of the error in logs to client side
+    val msg = s"Error executing query (${UUID.randomUUID()})"
+    LOGGER.error(msg, error)
+
+    resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR)
+    resp.setContentType(MediaType.APPLICATION_JSON)
+    resp.getWriter.write(s"""{"errors": [{"message": "$msg"}]}""")
   }
 
   import zio._
