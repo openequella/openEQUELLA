@@ -30,7 +30,7 @@ val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
 val tikaVersion               = "4.2.0"
 val luceneVersion             = "10.6.0"
-val nettyVersion              = "4.2.20.Final"
+val nettyVersion              = "4.2.21.Final"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core",
