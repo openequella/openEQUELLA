@@ -19,6 +19,8 @@
 package com.tle.web.remoting.graphql
 
 import caliban.CalibanError.ExecutionError
+import caliban.ResponseValue.{ListValue, ObjectValue}
+import caliban.Value.StringValue
 import caliban.{CalibanError, GraphQL, GraphQLRequest}
 import com.github.plokhotnyuk.jsoniter_scala.core.{ReaderConfig, readFromString}
 import com.google.common.io.ByteStreams
@@ -117,7 +119,7 @@ class GraphQLServlet extends HttpServlet {
 
       Try(readFromString[GraphQLRequest](query, readerConfigFor(query))).toEither match {
         case Left(error)       => writeParseError(resp, error)
-        case Right(gqlRequest) => executeAndWrite(resp, gqlRequest)
+        case Right(gqlRequest) => writeExecutionResult(resp, gqlRequest)
       }
     } catch {
       case e: Exception => writeInternalError(resp, e)
@@ -125,7 +127,7 @@ class GraphQLServlet extends HttpServlet {
   }
 
   // Executes a parsed request and writes its result, or a 500 if it could not be executed.
-  private def executeAndWrite(resp: HttpServletResponse, gqlRequest: GraphQLRequest): Unit =
+  private def writeExecutionResult(resp: HttpServletResponse, gqlRequest: GraphQLRequest): Unit =
     execute(gqlRequest) match {
       case Left(error)   => writeInternalError(resp, error)
       case Right(result) => writeResult(resp, result)
@@ -139,12 +141,15 @@ class GraphQLServlet extends HttpServlet {
     resp.getWriter.write(result)
   }
 
-  // Returns a 400 for a request body which could not be parsed.
+  // Returns a 400 for a request body which could not be parsed, with the reason, as it describes
+  // the client's own request.
   private def writeParseError(resp: HttpServletResponse, error: Throwable): Unit = {
     LOGGER.error("Error parsing request", error)
-    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST)
-    resp.setContentType(MediaType.TEXT_PLAIN)
-    resp.getWriter.write(s"Failed to parse GraphQL request: ${error.getMessage}")
+    writeError(
+      resp,
+      HttpServletResponse.SC_BAD_REQUEST,
+      s"Failed to parse GraphQL request: ${error.getMessage}"
+    )
   }
 
   /** Logs an unexpected failure and returns a 500 whose message holds only an ID, so the client can
@@ -155,9 +160,17 @@ class GraphQLServlet extends HttpServlet {
     val msg = s"Error executing query (${UUID.randomUUID()})"
     LOGGER.error(msg, error)
 
-    resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR)
+    writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, msg)
+  }
+
+  // Writes an error in the GraphQL response format: {"errors": [{"message": ...}]}.
+  private def writeError(resp: HttpServletResponse, status: Int, message: String): Unit = {
+    val body = ObjectValue(
+      List("errors" -> ListValue(List(ObjectValue(List("message" -> StringValue(message))))))
+    )
+    resp.setStatus(status)
     resp.setContentType(MediaType.APPLICATION_JSON)
-    resp.getWriter.write(s"""{"errors": [{"message": "$msg"}]}""")
+    resp.getWriter.write(body.toString)
   }
 
   import zio._
