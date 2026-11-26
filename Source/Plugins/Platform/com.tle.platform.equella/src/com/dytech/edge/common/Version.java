@@ -22,18 +22,28 @@ import com.tle.common.Check;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.MessageFormat;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Random;
 
 @SuppressWarnings("nls")
 public final class Version {
+  private static final String VERSION_PROPERTIES = "/version.properties";
+  private static final String DISPLAY_KEY = "version.display";
+  private static final String COMMIT_KEY = "version.commit";
+  private static final String TIMESTAMP_KEY = "version.timestamp";
+
   private final String displayName;
   private final String semanticVersion;
   private final String commit;
+  private final Instant buildTime;
   private boolean dev;
 
   public static Version load() {
-    try (InputStream in = Version.class.getResourceAsStream("/version.properties")) {
+    try (InputStream in = Version.class.getResourceAsStream(VERSION_PROPERTIES)) {
       Properties p = null;
       if (in != null) {
         p = new Properties();
@@ -45,20 +55,48 @@ public final class Version {
     }
   }
 
+  /**
+   * Builds a Version from the properties the build writes to {@code version.properties}, or a
+   * development version when {@code p} is null.
+   *
+   * <p>The build time comes from {@code version.timestamp} (epoch seconds). A development version,
+   * or a properties file where that key is missing or malformed, is treated as built now - the
+   * build time only dates the copyright notice, so it must never stop a version from loading.
+   */
   public static Version load(Properties p) {
     if (p == null) {
-      return new Version("dev" + new Random().nextInt(1000), "Development", "dev (dev)", true);
+      return new Version(
+          "dev" + new Random().nextInt(1000), "Development", "dev (dev)", Instant.now(), true);
     } else {
-      String displayName = p.getProperty("version.display");
+      String displayName = p.getProperty(DISPLAY_KEY);
       String semanticVersion = displayName.substring(0, displayName.indexOf("-"));
-      return new Version(semanticVersion, displayName, p.getProperty("version.commit"), false);
+      return new Version(
+          semanticVersion, displayName, p.getProperty(COMMIT_KEY), readBuildTime(p), false);
     }
   }
 
-  private Version(String semanticVersion, String displayName, String commit, boolean dev) {
+  private static Instant readBuildTime(Properties p) {
+    return Optional.ofNullable(p.getProperty(TIMESTAMP_KEY))
+        .flatMap(Version::parseEpochSeconds)
+        .orElseGet(Instant::now);
+  }
+
+  private static Optional<Instant> parseEpochSeconds(String timestamp) {
+    try {
+      long epochSeconds = Long.parseLong(timestamp);
+      Instant buildTime = Instant.ofEpochSecond(epochSeconds);
+      return Optional.of(buildTime);
+    } catch (NumberFormatException | DateTimeException e) {
+      return Optional.empty();
+    }
+  }
+
+  private Version(
+      String semanticVersion, String displayName, String commit, Instant buildTime, boolean dev) {
     this.semanticVersion = semanticVersion;
     this.displayName = displayName;
     this.commit = commit;
+    this.buildTime = buildTime;
     this.dev = dev;
   }
 
@@ -76,6 +114,11 @@ public final class Version {
 
   public String getDisplay() {
     return displayName;
+  }
+
+  /** The year, in UTC, in which this version was built. */
+  public int getBuildYear() {
+    return buildTime.atZone(ZoneOffset.UTC).getYear();
   }
 
   public String getFull() {
