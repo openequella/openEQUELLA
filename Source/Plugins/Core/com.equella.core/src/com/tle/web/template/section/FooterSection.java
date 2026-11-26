@@ -59,6 +59,7 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
     }
 
     final FooterModel model = getModel(context);
+    model.setCopyrightYear(String.valueOf(ApplicationVersion.get().getBuildYear()));
 
     boolean guest = CurrentUser.isGuest();
     if (!guest) {
@@ -96,6 +97,7 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
   public static class FooterModel {
     private String displayVersion;
     private String fullVersion;
+    private String copyrightYear;
 
     private boolean displayClusterInfo;
     private boolean withinInstitution;
@@ -150,6 +152,14 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
 
     public void setFullVersion(String fullVersion) {
       this.fullVersion = fullVersion;
+    }
+
+    public String getCopyrightYear() {
+      return copyrightYear;
+    }
+
+    public void setCopyrightYear(String copyrightYear) {
+      this.copyrightYear = copyrightYear;
     }
 
     public boolean isDisplayLinks() {

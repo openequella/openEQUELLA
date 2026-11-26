@@ -17,7 +17,7 @@
 			<div id="socialmedia">
 				<@bundlekey "footer.link.rss"/>
 				<@bundlekey "footer.link.twitter" />
-				<@bundlekey "footer.link.copyright"/>
+				<@bundlekey value="footer.link.copyright" params=[m.copyrightYear] />
 			</div>
 			
 			<div id="wcag-compliance">
