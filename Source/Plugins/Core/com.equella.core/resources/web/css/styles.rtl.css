@@ -181,15 +181,9 @@ fieldset.float {
   float: right;
 }
 
-#socialmedia {
+#footer-copyright {
   padding: 8px 30px 0 0;
   float: right;
-  background-position: 110% 0;
-}
-
-#socialmedia-rs {
-  left: auto;
-  right: 0;
 }
 
 .modal-content-background {
@@ -336,11 +330,6 @@ div.input.radio label {
 
 .icon-circle-arrow-left {
   background-position: -240px -144px;
-}
-
-#wcag-compliance {
-  float: right;
-  padding: 32px 15px 0 0;
 }
 
 ul.dropdown-menu {

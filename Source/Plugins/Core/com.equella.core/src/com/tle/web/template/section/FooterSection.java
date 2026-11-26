@@ -22,7 +22,6 @@ import com.dytech.edge.common.Version;
 import com.google.common.base.Function;
 import com.google.common.base.Joiner;
 import com.google.common.collect.Collections2;
-import com.tle.common.institution.CurrentInstitution;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.services.ApplicationVersion;
 import com.tle.core.zookeeper.ZookeeperService;
@@ -61,14 +60,12 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
     final FooterModel model = getModel(context);
     model.setCopyrightYear(String.valueOf(ApplicationVersion.get().getBuildYear()));
 
-    boolean guest = CurrentUser.isGuest();
-    if (!guest) {
+    if (!CurrentUser.isGuest()) {
       Version version = ApplicationVersion.get();
       model.setDisplayVersion(version.getDisplay());
       model.setFullVersion(
           MessageFormat.format("{0} {1}", version.getSemanticVersion(), version.getCommit()));
     }
-    model.setDisplayLinks(!guest);
 
     if (zooKeeperService.isClusterDebugging()) {
       model.setDisplayClusterInfo(true);
@@ -87,9 +84,6 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
                         }
                       })));
     }
-    // set a flag to determine if we need to tweak the credits link to
-    // operate as a normal link or as a POST parameter to institutions.do
-    model.setWithinInstitution(CurrentInstitution.get() != null);
 
     return viewFactory.createNamedResult("footer", "footer.ftl", context);
   }
@@ -100,11 +94,8 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
     private String copyrightYear;
 
     private boolean displayClusterInfo;
-    private boolean withinInstitution;
-    private boolean displayLinks;
     private String clusterNode;
     private String clusterMembers;
-    private boolean taskLeader;
 
     public String getClusterNode() {
       return clusterNode;
@@ -120,14 +111,6 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
 
     public void setDisplayClusterInfo(boolean display) {
       this.displayClusterInfo = display;
-    }
-
-    public boolean isWithinInstitution() {
-      return withinInstitution;
-    }
-
-    public void setWithinInstitution(boolean withinInstitution) {
-      this.withinInstitution = withinInstitution;
     }
 
     public String getClusterMembers() {
@@ -160,14 +143,6 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
 
     public void setCopyrightYear(String copyrightYear) {
       this.copyrightYear = copyrightYear;
-    }
-
-    public boolean isDisplayLinks() {
-      return displayLinks;
-    }
-
-    public void setDisplayLinks(boolean displayLinks) {
-      this.displayLinks = displayLinks;
     }
   }
 }
