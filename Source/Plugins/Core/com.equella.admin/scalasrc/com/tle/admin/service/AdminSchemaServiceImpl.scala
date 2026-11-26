@@ -30,7 +30,6 @@ import com.tle.admin.helper.GraphQLQueryHelper.{
   getAllUnpaginated,
   getEntityOrNotFound
 }
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntityLabel, Schema}
 import com.tle.common.EntityPack
 import io.github.openequella.graphql.ClientConfiguration
@@ -44,8 +43,7 @@ import scala.jdk.CollectionConverters._
 
 @Singleton
 class AdminSchemaServiceImpl @Inject() (implicit
-    val cfg: ClientConfiguration,
-    val restCfg: RestConfiguration
+    val cfg: ClientConfiguration
 ) extends AdminEntityService[Schema]
     with AdminSchemaService {
   private implicit val LOGGER: Logger = LoggerFactory.getLogger(classOf[AdminSchemaServiceImpl])

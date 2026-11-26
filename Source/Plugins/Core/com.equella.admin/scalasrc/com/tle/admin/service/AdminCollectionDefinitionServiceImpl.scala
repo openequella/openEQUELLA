@@ -33,6 +33,7 @@ import com.tle.admin.helper.GraphQLQueryHelper.{
   getOptionalEntityOrNotFound
 }
 import com.tle.admin.rest.RestConfiguration
+import com.tle.admin.service.operations.StagingFileOperations
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.beans.entity.itemdef.ItemDefinition
 import com.tle.common.EntityPack
@@ -50,6 +51,7 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
     val cfg: ClientConfiguration,
     val restCfg: RestConfiguration
 ) extends AdminEntityService[ItemDefinition]
+    with StagingFileOperations[ItemDefinition]
     with AdminCollectionDefinitionService {
   private implicit val LOGGER: Logger =
     LoggerFactory.getLogger(classOf[AdminCollectionDefinitionServiceImpl])
