@@ -166,9 +166,11 @@ updateLicenses := {
   * the row and end the Markdown table at that point.
   */
 def singleLineLicense(dep: DepLicense): DepLicense = {
-  def singleLine(s: String) = s.trim.replaceAll("\\s+", " ")
-  val license               = dep.license
-  dep.copy(license = license.copy(name = singleLine(license.name), url = singleLine(license.url)))
+  def collapseWhitespace(s: String) = s.trim.replaceAll("\\s+", " ")
+  val license                       = dep.license
+  dep.copy(license =
+    license.copy(name = collapseWhitespace(license.name), url = collapseWhitespace(license.url))
+  )
 }
 
 writeLanguagePack := {
