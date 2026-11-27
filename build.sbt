@@ -42,8 +42,9 @@ version := {
   val f         = target.value / "version.properties"
 
   Map(
-    "version.display" -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
-    "version.commit"  -> eqVersion.sha
+    "version.display"   -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
+    "version.commit"    -> eqVersion.sha,
+    "version.timestamp" -> (ThisBuild / buildTimestamp).value.toString
   ) foreach { case (key, value) =>
     props.put(key, value)
   }
