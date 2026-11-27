@@ -23,17 +23,17 @@ import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.prop.TableDrivenPropertyChecks._
 
-import java.time.{Instant, ZoneId, ZoneOffset}
+import java.time.{Instant, ZoneOffset}
 import java.util.Properties
 import scala.util.chaining._
 
 class VersionTest extends AnyFunSpec with Matchers with GivenWhenThen {
-  private val DISPLAY_VERSION     = "2026.2.0-Stable.OSE"
-  private val COMMIT              = "gcce2e79"
-  private val BUILD_YEAR          = 2026
-  private val LAST_MINUTE_OF_YEAR = Instant.parse("2026-12-31T23:30:00Z")
-  private val MID_YEAR_BUILD      = Instant.parse("2026-06-15T00:00:00Z")
-  private val SYDNEY              = ZoneId.of("Australia/Sydney")
+  private val DISPLAY_VERSION        = "2026.2.0-Stable.OSE"
+  private val COMMIT                 = "gcce2e79"
+  private val BUILD_YEAR             = 2026
+  private val LAST_HALF_HOUR_OF_YEAR = Instant.parse("2026-12-31T23:30:00Z")
+  private val MID_YEAR_BUILD         = Instant.parse("2026-06-15T00:00:00Z")
+  private val ZONE_AHEAD_OF_UTC      = ZoneOffset.ofHours(11)
 
   private val MALFORMED_TIMESTAMPS = Table(
     "timestamp",
@@ -70,8 +70,8 @@ class VersionTest extends AnyFunSpec with Matchers with GivenWhenThen {
 
     it("uses UTC rather than the local time zone") {
       Given("a build stamped in the last half hour of the year UTC")
-      val properties = buildProperties(Some(LAST_MINUTE_OF_YEAR))
-      LAST_MINUTE_OF_YEAR.atZone(SYDNEY).getYear should not be BUILD_YEAR
+      val properties = buildProperties(Some(LAST_HALF_HOUR_OF_YEAR))
+      LAST_HALF_HOUR_OF_YEAR.atZone(ZONE_AHEAD_OF_UTC).getYear should not be BUILD_YEAR
 
       When("the version is loaded")
       val version = Version.load(properties)
