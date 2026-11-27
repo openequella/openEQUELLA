@@ -29,7 +29,6 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.Random;
 
-@SuppressWarnings("nls")
 public final class Version {
   private static final String VERSION_PROPERTIES = "/version.properties";
   private static final String DISPLAY_KEY = "version.display";

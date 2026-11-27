@@ -42,7 +42,7 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
 
   @Override
   public String getDefaultPropertyName() {
-    return "footer"; //$NON-NLS-1$
+    return "footer";
   }
 
   @Override
@@ -51,7 +51,6 @@ public class FooterSection extends AbstractPrototypeSection<FooterSection.Footer
   }
 
   @Override
-  @SuppressWarnings("nls")
   public SectionResult renderHtml(RenderEventContext context) {
     if (!Decorations.getDecorations(context).isFooter()) {
       return null;
