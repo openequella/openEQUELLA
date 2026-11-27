@@ -16,7 +16,7 @@ libraryDependencies ++= Seq(
   springWeb,
   springAop,
   springContext,
-  "com.fifesoft"  % "rsyntaxtextarea" % "4.0.1",
+  "com.fifesoft"  % "rsyntaxtextarea" % "4.0.2",
   "com.miglayout" % "miglayout-swing" % "11.5.2",
   xstreamDep,
   "com.google.inject" % "guice" % guiceVersion excludeAll (
