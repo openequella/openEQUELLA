@@ -99,22 +99,31 @@ class StagingTokenSigner @Inject() (replicatedCacheService: ReplicatedCacheServi
   /** Checks that a token was signed by this server and has not expired.
     *
     * Verifying never creates a key, and only looks up a key for a token whose expiry is within
-    * [[MAX_TOKEN_LIFETIME]] of now - the only expiries this server issues - so a forged token
-    * cannot fill the key cache with made-up periods.
+    * [[MAX_TOKEN_LIFETIME]] of now - the only expiries this server issues. That is why the lifetime
+    * is checked before the signature: the cache remembers a missed lookup as an empty entry, and on
+    * a single node enough of those for made-up periods would evict real keys.
     *
     * @param token
     *   the token to check
     * @return
     *   `true` if the token is genuine and current
     */
-  def verify(token: StagingFileToken): Boolean = {
-    val now               = clock.instant()
-    val latestValidExpiry = now.plus(MAX_TOKEN_LIFETIME)
-    val payload           = token.payload
+  def verify(token: StagingFileToken): Boolean =
+    isWithinLifetime(token.payload.expiry, clock.instant()) && hasValidSignature(token)
 
-    now.isBefore(payload.expiry) &&
-    !payload.expiry.isAfter(latestValidExpiry) &&
-    existingKey(getSigningKeyPeriod(payload.expiry)).exists(isSignedWith(token, _))
+  /** Whether a token with this expiry is current: it has not expired, and its expiry is no later
+    * than one this server would issue now.
+    */
+  private def isWithinLifetime(expiry: Instant, now: Instant): Boolean = {
+    val notYetExpired     = now.isBefore(expiry)
+    val withinMaxLifetime = !expiry.isAfter(now.plus(MAX_TOKEN_LIFETIME))
+
+    notYetExpired && withinMaxLifetime
+  }
+
+  private def hasValidSignature(token: StagingFileToken): Boolean = {
+    val keyPeriod = getSigningKeyPeriod(token.payload.expiry)
+    existingKey(keyPeriod).exists(isSignedWith(token, _))
   }
 
   private def isSignedWith(token: StagingFileToken, key: String): Boolean =
@@ -180,16 +189,23 @@ object StagingTokenSigner {
     getKeyPeriod(expiry.minus(MAX_TOKEN_LIFETIME))
 
   private def signWithKey(payload: StagingTokenPayload, key: String): String = {
-    def decodeKey(key: String)              = Base64.getDecoder.decode(key)
-    def encodeSignature(bytes: Array[Byte]) =
-      Base64.getUrlEncoder.withoutPadding.encodeToString(bytes)
-
-    val mac = Mac.getInstance(HMAC_ALGORITHM)
-
-    val hmacKey = new SecretKeySpec(decodeKey(key), HMAC_ALGORITHM)
-    mac.init(hmacKey)
-    val signature = mac.doFinal(payload.signedContent.getBytes(UTF_8))
+    val hmacKey   = createHmacKey(key)
+    val signature = computeSignature(hmacKey, payload.signedContent)
 
     encodeSignature(signature)
   }
+
+  /** Keys are stored in standard Base64, as `newKey` writes them. */
+  private def createHmacKey(key: String): SecretKeySpec =
+    new SecretKeySpec(Base64.getDecoder.decode(key), HMAC_ALGORITHM)
+
+  private def computeSignature(hmacKey: SecretKeySpec, content: String): Array[Byte] = {
+    val mac = Mac.getInstance(HMAC_ALGORITHM)
+    mac.init(hmacKey)
+    mac.doFinal(content.getBytes(UTF_8))
+  }
+
+  /** URL-safe and unpadded, as the signature travels in a query parameter. */
+  private def encodeSignature(signature: Array[Byte]): String =
+    Base64.getUrlEncoder.withoutPadding.encodeToString(signature)
 }
