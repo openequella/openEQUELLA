@@ -16,7 +16,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 (Runtime / unmanagedClasspath) += (LocalProject("learningedge_config") / baseDirectory).value
 
 val RestEasyVersion           = "3.15.6.Final"
-val SwaggerVersion            = "1.6.16"
+val SwaggerVersion            = "1.6.17"
 val TomcatVersion             = "9.0.124"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
