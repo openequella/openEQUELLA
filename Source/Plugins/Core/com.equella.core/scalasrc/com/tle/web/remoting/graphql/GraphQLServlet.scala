@@ -28,7 +28,7 @@ import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.ErrorCode.{ACCESS_DENIED, INTERNAL_ERROR, IO_ERROR}
 import com.tle.web.remoting.graphql.Errors.mapException
 import com.tle.web.remoting.graphql.GraphQLConfig.{CFG_GRAPHQL_SCHEMA, CFG_GRAPHQL_UI}
-import com.tle.web.remoting.graphql.GraphQLServlet.readerConfigFor
+import com.tle.web.remoting.graphql.GraphQLServlet._
 import com.tle.web.remoting.graphql.schema.Schema
 import org.slf4j.LoggerFactory
 
@@ -106,31 +106,40 @@ class GraphQLServlet extends HttpServlet {
   override def doPost(req: HttpServletRequest, resp: HttpServletResponse): Unit = {
     LOGGER.debug("doPost() called")
 
-    if (req.getHeader("Content-Type") != MediaType.APPLICATION_JSON) {
-      resp.sendError(
-        HttpServletResponse.SC_BAD_REQUEST,
-        s"Content-Type must be ${MediaType.APPLICATION_JSON}"
-      )
-      return
-    }
+    val result = for {
+      _          <- requireJson(req)
+      body       <- readBody(req).left.map(ReadFailure)
+      gqlRequest <- parseRequest(body).left.map(ParseFailure)
+      output     <- execute(gqlRequest).left.map(ExecutionFailure)
+    } yield output
 
-    try {
-      val query = Source.fromInputStream(req.getInputStream).mkString
-
-      Try(readFromString[GraphQLRequest](query, readerConfigFor(query))).toEither match {
-        case Left(error)       => writeParseError(resp, error)
-        case Right(gqlRequest) => writeExecutionResult(resp, gqlRequest)
-      }
-    } catch {
-      case e: Exception => writeInternalError(resp, e)
-    }
+    result.fold(writeFailure(resp, _), writeResult(resp, _))
   }
 
-  // Executes a parsed request and writes its result, or a 500 if it could not be executed.
-  private def writeExecutionResult(resp: HttpServletResponse, gqlRequest: GraphQLRequest): Unit =
-    execute(gqlRequest) match {
-      case Left(error)   => writeInternalError(resp, error)
-      case Right(result) => writeResult(resp, result)
+  private def requireJson(req: HttpServletRequest): Either[RequestFailure, Unit] =
+    Either.cond(
+      req.getHeader("Content-Type") == MediaType.APPLICATION_JSON,
+      (),
+      UnsupportedContentType
+    )
+
+  private def readBody(req: HttpServletRequest): Either[Throwable, String] =
+    Try(Source.fromInputStream(req.getInputStream).mkString).toEither
+
+  private def parseRequest(body: String): Either[Throwable, GraphQLRequest] =
+    Try(readFromString[GraphQLRequest](body, readerConfigFor(body))).toEither
+
+  // Writes the response for a request which failed at any stage of processing.
+  private def writeFailure(resp: HttpServletResponse, failure: RequestFailure): Unit =
+    failure match {
+      case UnsupportedContentType =>
+        resp.sendError(
+          HttpServletResponse.SC_BAD_REQUEST,
+          s"Content-Type must be ${MediaType.APPLICATION_JSON}"
+        )
+      case ParseFailure(cause)     => writeParseError(resp, cause)
+      case ReadFailure(cause)      => writeInternalError(resp, cause)
+      case ExecutionFailure(cause) => writeInternalError(resp, cause)
     }
 
   // Writes a successfully executed GraphQL result.
@@ -263,6 +272,21 @@ class GraphQLServlet extends HttpServlet {
 }
 
 object GraphQLServlet {
+
+  /** The reasons a POST request can fail before a GraphQL result is produced. */
+  private[graphql] sealed trait RequestFailure
+
+  /** The request was not sent as `application/json`. */
+  private[graphql] case object UnsupportedContentType extends RequestFailure
+
+  /** The request body could not be read. */
+  private[graphql] final case class ReadFailure(cause: Throwable) extends RequestFailure
+
+  /** The request body is not a valid GraphQL request. */
+  private[graphql] final case class ParseFailure(cause: Throwable) extends RequestFailure
+
+  /** The GraphQL request could not be executed. */
+  private[graphql] final case class ExecutionFailure(cause: Throwable) extends RequestFailure
 
   /** Base reader configuration with hex dumps disabled in parsing errors. */
   private[graphql] val JsonReaderConfig: ReaderConfig =

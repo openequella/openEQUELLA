@@ -84,6 +84,19 @@ class GraphQLServletTest extends AnyFunSpec with Matchers with GivenWhenThen {
 
   describe("GraphQLServlet.doPost") {
 
+    it("returns a 400 when the request is not JSON") {
+      Given("a request sent as plain text")
+      val request = postRequest("{}")
+      when(request.getHeader("Content-Type")).thenReturn(MediaType.TEXT_PLAIN)
+
+      When("it is posted")
+      val response = post(request)
+
+      Then("a 400 is returned")
+      verify(response.mockResponse)
+        .sendError(SC_BAD_REQUEST, s"Content-Type must be ${MediaType.APPLICATION_JSON}")
+    }
+
     it("returns a 400 when the request cannot be parsed") {
       Given("a request whose body is not valid JSON")
       val body           = "this is not json"
