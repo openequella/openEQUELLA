@@ -19,7 +19,6 @@
 package com.tle.web.remoting.graphql.provider
 
 import com.tle.beans.entity.{DynaCollection => DynaCollectionEntity}
-import com.tle.common.dynacollection.RemoteDynaCollectionService
 import com.tle.core.dynacollection.DynaCollectionService
 import com.tle.core.filesystem.staging.service.StagingService
 import com.tle.core.guice.Bind
@@ -38,7 +37,7 @@ import javax.inject.{Inject, Singleton}
   */
 @Bind
 @Singleton
-@SecureEntity(RemoteDynaCollectionService.ENTITY_TYPE)
+@SecureEntity(DynaCollectionService.ENTITY_TYPE)
 class DynaCollectionProvider @Inject() (
     dynaCollectionService: DynaCollectionService,
     stagingService: StagingService
