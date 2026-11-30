@@ -43,28 +43,28 @@ function setupToolbar($available, $currents, $container,initialDirty, ajaxCallba
 	{
 		var $button = ui.item;
 		var $toolbar = $button.parent();
-		
+
 		var fromRow = $button.data('fromRow');
 		var toRow = getRow($toolbar);
 		var fromIndex = $button.data('fromIndex');
 		var toIndex  = $toolbar.children('.toolbarbutton').index($button);
-		
+
 		if (fromRow != toRow || fromIndex != toIndex)
 		{
 			if (ajaxCallbacks.movedCallback)
 			{
 				var buttonId = $button.attr('id');
-				
+
 				ajaxCallbacks.movedCallback(function(){}, toRow, toIndex, fromRow, fromIndex, buttonId);
 			}
 			$button.data('fromRow', null);
 			$button.data('fromIndex', null);
-			
+
 			if ($button.hasClass('cloneable') && fromRow > -1 && toRow == -1)
 			{
 				$button.remove();
 			}
-			
+
 			var oldDirty = dirty;
 			dirty = true;
 			if (oldDirty != dirty && ajaxCallbacks.dirtyCallback)
@@ -85,29 +85,29 @@ function setupToolbar($available, $currents, $container,initialDirty, ajaxCallba
 			}
 			$button.data('clone',null);
 		}
-		
+
 		stopCallback(event, ui);
 	};
 	var beforeStopCallback = function(event, ui)
 	{
-		if ($.browser.mozilla && ui.helper !== undefined)
+		if (ui.helper !== undefined)
 		{
 			ui.helper.css('margin-top', '');
 		}
 	};
 	var sortCallback = function(event, ui)
 	{
-		if ($.browser.mozilla && ui.helper !== undefined)
+		if (ui.helper !== undefined)
 		{
 			ui.helper.css('position','absolute').css('margin-top', $(window).scrollTop());
 		}
 	};
-	
+
 	var currentIds = '#' + $($currents[0]).attr('id')
 		+ ', #' + $($currents[1]).attr('id')
 		+ ', #' + $($currents[2]).attr('id');
 	var ids = '#' + $available.attr('id') + ', ' + currentIds;
-	
+
 	$available.sortable(
 			{
 			connectWith: currentIds,
@@ -129,7 +129,7 @@ function setupToolbar($available, $currents, $container,initialDirty, ajaxCallba
 			}
 		);
 	$available.disableSelection();
-	
+
 	$currents.sortable(
 			{
 			connectWith: ids,

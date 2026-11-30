@@ -7,7 +7,7 @@
 <#include "/com.tle.web.sections.standard@/ajax.ftl"/>
 
 <@css path="selector.css" hasRtl=true />
-<@script "bootstrap-tab.js" />
+<@script path="bootstrap/js/bootstrap-tab.js" base="vendor/" />
  
 <div class="tabbable"> 
 	<ul class="nav nav-tabs" id="myTab">

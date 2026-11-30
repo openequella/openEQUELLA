@@ -36,7 +36,7 @@ import com.tle.web.sections.events.BookmarkEvent;
 import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.AppendedElementId;
@@ -60,7 +60,6 @@ import com.tle.web.wizard.page.ControlResult;
 import java.util.ArrayList;
 import java.util.List;
 
-@SuppressWarnings("nls")
 @Bind
 public class Repeater extends GroupWebControl<Repeater.RepeaterModel> {
   private static final String CLASS_REMOVE = "repeater-remove";
@@ -81,7 +80,7 @@ public class Repeater extends GroupWebControl<Repeater.RepeaterModel> {
   private static Label CONFIRM_REMOVE;
 
   private static final IncludeFile INCJS =
-      new IncludeFile(URL_REPEATERJS, WizardJSLibrary.INCLUDE, JQueryUIEffects.SLIDE);
+      new IncludeFile(URL_REPEATERJS, WizardJSLibrary.INCLUDE, JQueryUICore.PRERENDER);
   private static ExternallyDefinedFunction REPEATER =
       new ExternallyDefinedFunction("repeater", INCJS);
 

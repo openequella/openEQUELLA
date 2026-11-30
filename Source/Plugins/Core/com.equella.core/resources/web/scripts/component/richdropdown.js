@@ -45,7 +45,7 @@
             var option = $(this).html();
             var key = $(this).val();
 
-            if ($(this).attr("selected")) {
+            if ($(this).prop("selected")) {
               $containerDivText.text($(this).text());
             }
             var $optLink = $('<a href="javascript:void(0);"></a>').html(option);
@@ -75,7 +75,7 @@
           }
           if (event.which == 27) {
             hideOptions();
-            $("#searchform-search").focus();
+            $("#searchform-search").trigger("focus");
           }
         });
 
@@ -92,7 +92,7 @@
 
         // Update the select input
         $select.val(val);
-        $select.change();
+        $select.trigger("change");
 
         // Update the selected text
         $containerDivText.text(text);
@@ -109,7 +109,7 @@
       $links.on("keyup.richdrop", function(event) {
         if (event.which == 27) {
           hideOptions();
-          $("#searchform-search").focus();
+          $("#searchform-search").trigger("focus");
         }
       });
 
@@ -123,7 +123,7 @@
       });
 
       // Re-position dropdown on window resize
-      $(window).resize(function(event) {
+      $(window).on("resize", () => {
         if ($richdd.hasClass("active")) {
           setPosition();
         }

@@ -1,37 +1,37 @@
-function setupShuffleBox(left, right, buttons, changeHandler) 
+function setupShuffleBox(left, right, buttons, changeHandler)
 {
-	$(buttons[0]).click(function(event) {
+	$(buttons[0]).on("click", (event) => {
 		moveAll(left, right);
 		changeHandler();
 		event.preventDefault();
 	});
-	
-	$(buttons[1]).click(function(event) {
+
+	$(buttons[1]).on("click", (event) => {
 		moveSelected(left, right);
 		changeHandler();
 		event.preventDefault();
 	});
-	
-	$(buttons[2]).click(function(event) {
+
+	$(buttons[2]).on("click", (event) => {
 		moveSelected(right, left);
 		changeHandler();
 		event.preventDefault();
 	});
-	
-	$(buttons[3]).click(function(event) {
+
+	$(buttons[3]).on("click", (event) => {
 		moveAll(right, left);
 		changeHandler();
 		event.preventDefault();
 	});
-	
-	$(left).change(function(event){
+
+	$(left).on("change", () => {
 		updateButtons(left, right, buttons);
 	});
-	
-	$(right).change(function(event){
+
+	$(right).on("change", () => {
 		updateButtons(left, right, buttons);
 	});
-	
+
 	updateButtons(left, right, buttons);
 }
 
@@ -43,13 +43,13 @@ function updateButtons(left, right, buttons)
 		var lall = $(buttons[0]);
 		var lone = $(buttons[1]);
 		var lselopts = getSelectedTexts(left).length;
-		
+
 		var ropts = right.options.length;
 		var rone = $(buttons[2]);
 		var rall = $(buttons[3]);
 		var rselopts = getSelectedTexts(right).length;
-	
-	
+
+
 
 		if(lopts > 0)
 		{
@@ -68,7 +68,7 @@ function updateButtons(left, right, buttons)
 			enableDisableButton(lall, false);
 			enableDisableButton(lone, false)
 		}
-		
+
 		if(ropts > 0)
 		{
 			enableDisableButton(rall, true);
@@ -93,26 +93,26 @@ function enableDisableButton(button, enable)
 {
 	if(enable)
 	{
-		button.removeAttr("disabled");
+		button.prop("disabled", false);
 	}
 	else
 	{
-		button.attr("disabled", "disabled");
+		button.prop("disabled", true);
 	}
 }
 
-function disableShuffleBox(left, right, buttons, disable) 
+function disableShuffleBox(left, right, buttons, disable)
 {
 	if (disable)
 	{
-		$(left).attr('disabled', 'disabled');
-		$(right).attr('disabled', 'disabled');
-		$(buttons).attr('disabled', 'disabled');
+		$(left).prop('disabled', true);
+		$(right).prop('disabled', true);
+		$(buttons).prop('disabled', true);
 	}
 	else
 	{
-		$(left).removeAttr('disabled');
-		$(right).removeAttr('disabled');
+		$(left).prop('disabled', false);
+		$(right).prop('disabled', false);
 		updateButtons(left, right, buttons);
 	}
 }

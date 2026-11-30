@@ -21,7 +21,7 @@ package com.tle.web.sections.jquery.libraries;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
 import com.tle.web.sections.events.RenderContext;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
@@ -30,12 +30,14 @@ import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.statement.ScriptStatement;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 public class JQueryStarRating implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.stars.js", "jquery.stars.css", JQueryUIWidget.PRERENDER)
+      new VendoredPluginInclude(
+              "stars/jquery.stars.js",
+              JQueryUICore.PRERENDER,
+              VendoredPluginInclude.css("stars/jquery.stars.css").make())
           .hasMin();
 
   public static final JSCallable FUNC_STARRATING =

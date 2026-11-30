@@ -20,7 +20,7 @@
             				updateIncludes(results, function()
             				{
             					var parent = $("#" + id + "_groups");
-            					var $newhtml = $(results.added.html).hide();
+            					const $newhtml = parseFragment(results.added.html).hide();
             					WizardCtrl.setMessage(id, results.message);
             					if (top)
             					{
@@ -34,9 +34,8 @@
             					options.disablers.forEach(function(dis){dis(results.disabled);});
             					if (top)
             					{
-            						var $first = $newhtml.first();
-            						$newhtml = $newhtml.not($first);
-            						$newhtml.show();
+            						const $first = $newhtml.first();
+            						$newhtml.not($first).show();
             						$first.slideDown(checkInsertButton);
             					}
             					else
@@ -46,12 +45,11 @@
             				});
             			};
             	};
-			$(options.addButton).click(function()
-			{
+			$(options.addButton).on("click", () => {
 				options.addAjax(add(false), false);
 			});
-			$(options.addTopButton).click(function()
-			{
+
+			$(options.addTopButton).on("click", () => {
 				options.addAjax(add(true), true);
 			});
 
@@ -77,7 +75,7 @@
 								{
 									$removing.remove();
 									WizardCtrl.setMessage(id, results.message);
-									var newhtml = $(results.added.html);
+									const newhtml = parseFragment(results.added.html);
 									parent.html(newhtml);
 									$.globalEval(results.added.script);
 									busy = false;
@@ -115,7 +113,7 @@
 						{
 							moving.slideUp("slow", function()
 							{
-								var newhtml = $(results.added.html);
+								const newhtml = parseFragment(results.added.html);
 								parent.html(newhtml);
 								$.globalEval(results.added.script);
 								busy = false;
@@ -153,7 +151,7 @@
 						{
 							moving.slideUp("slow", function()
 							{
-								var newhtml = $(results.added.html);
+								const newhtml = parseFragment(results.added.html);
 								parent.html(newhtml);
 								$.globalEval(results.added.script);
 								busy = false;

@@ -43,7 +43,7 @@ import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.generic.OverrideHandler;
 import com.tle.web.sections.js.generic.SimpleElementId;
@@ -64,7 +64,6 @@ import java.util.Date;
 import java.util.List;
 
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractFilterByDateRangeSection<SE extends AbstractSearchEvent<SE>>
     extends AbstractPrototypeSection<AbstractFilterByDateRangeSection.Model>
     implements HtmlRenderer, ResetFiltersListener, SearchEventListener<SE> {
@@ -148,7 +147,7 @@ public abstract class AbstractFilterByDateRangeSection<SE extends AbstractSearch
     ExternallyDefinedFunction showhide =
         new ExternallyDefinedFunction(
             "showhide",
-            new IncludeFile(RESOURCES.url("js/filterbydate.js"), JQueryUIEffects.BLIND));
+            new IncludeFile(RESOURCES.url("js/filterbydate.js"), JQueryUICore.PRERENDER));
     range.addChangeEventHandler(
         new OverrideHandler(
             new StatementHandler(showhide, elementId, range.createGetExpression()),

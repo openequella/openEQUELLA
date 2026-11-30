@@ -41,9 +41,9 @@ function GSIV(viewer, options) {
 	this.cache = {};
 	this.cache['blank'] = new Image();
 	this.cache['blank'].src = options.blankTile;
-	
+
 	this.grabMouseCursor = options.grabMouseCursor;
-	
+
 	GSIV.GRAB_MOUSE_CURSOR = (navigator.userAgent.search(/KHTML|Opera/i) >= 0 ? 'pointer' : (document.attachEvent ? options.grabMouseCursor : '-moz-grab'));
 	GSIV.GRABBING_MOUSE_CURSOR = (navigator.userAgent.search(/KHTML|Opera/i) >= 0 ? 'move' : (document.attachEvent ? options.grabbingMouseCursor : '-moz-grabbing'));
 
@@ -97,7 +97,7 @@ GSIV.prototype = {
 	 * This method should be called prior to init()
 	 */
 	fitToWindow : function() {
-	  	
+
 		var calcWidth = 0;
 		var calcHeight = 0;
 		if (window.innerWidth) {
@@ -108,28 +108,25 @@ GSIV.prototype = {
 			calcWidth = w.width();
 			calcHeight = w.height();
 		}
-		
+
 		if (calcWidth == 0)
 		{
 			calcWidth = (document.compatMode == 'CSS1Compat'
 							? document.documentElement.clientWidth
 							: document.body.clientWidth);
 		}
-		
+
 		if (calcHeight == 0)
 		{
 			calcHeight = (document.compatMode == 'CSS1Compat'
 							? document.documentElement.clientHeight
 							: document.body.clientHeight);
 		}
-		
+
 		/* Avoid scrollbars */
 		calcWidth -= 1;
 		calcHeight -= 1;
 
-		/* Remove the height of the controls */
-		calcHeight -= $('.controls').outerHeight();
-		
 		if (calcWidth % 2) {
 			calcWidth--;
 		}
@@ -137,7 +134,7 @@ GSIV.prototype = {
 		if (calcHeight % 2) {
 			calcHeight--;
 		}
-		
+
 		if( calcHeight < 100 ) {
 			calcHeight = 100;
 		}
@@ -236,16 +233,10 @@ GSIV.prototype = {
 		window.onkeypress = GSIV.keyboardMoveHandler;
 		window.onkeydown = GSIV.keyboardZoomHandler;
 
-		$(this.surface).mousewheel(function(event, delta) {
-			// HACK: Events appear to be being raised more than once.
-			//       Unsure whose fault this is at the moment.
-			if( (typeof event.timeStamp == 'undefined') || (this.timeStamp != event.timeStamp) )
-			{
-				this.timeStamp = event.timeStamp;
-				this.backingBean.zoom(delta > 0 ? 1 : -1);
-			}
-			return false;
-		});
+    $(this.surface).off('mousewheel').mousewheel(function(event, delta) {
+      this.backingBean.zoom(delta > 0 ? 1 : -1);
+      return false;
+    });
 
 		this.positionTiles();
 	},
@@ -861,7 +852,7 @@ GSIV.prototype = {
 			var cols = i % 2 ? g.width : g.height;
 			xy = [-xy[1] + cols - 1, xy[0]];
 		}
-		
+
 		return this.tileBaseUri + '/' + z + '_' + xy[1] + '_' + xy[0] + '.jpg?liv.method=tile&liv.rotation=' + this.rotation;
 	},
 

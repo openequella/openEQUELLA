@@ -96,7 +96,8 @@ public class AjaxEventCreator implements ParameterizedEvent {
         try {
           Object result = method.invoke(info.getSectionForId(sectionId), args);
           if (result == null) {
-            info.getRootRenderContext().setRenderedResponse(new SimpleSectionResult(""));
+            info.getRootRenderContext()
+                .setRenderedResponse(new SimpleSectionResult("null", "application/json"));
             return;
           }
           if (result instanceof JSONResponseCallback) {

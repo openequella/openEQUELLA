@@ -1,6 +1,6 @@
 import java.util.jar.Attributes
-
 import sbt.Package.ManifestAttributes
+import sbt.io.Path.rebase
 
 libraryDependencies ++= Seq(
   "org.apache.commons"   % "commons-fileupload2-core"  % "2.0.0-M5",
@@ -30,3 +30,33 @@ libraryDependencies ++= Seq(
 (assembly / assemblyOption) := (assembly / assemblyOption).value.withIncludeScala(false)
 
 packageOptions += ManifestAttributes(Attributes.Name.CLASS_PATH -> ".")
+
+// Pull in jQuery and jQuery UI for the upgrade manager.
+// Copied with their subfolders: jQuery's builds, and the smoothness theme with its images.
+lazy val jqueryVendorDirs = Seq(
+  "jquery/dist",
+  "jquery-ui/dist/themes/smoothness"
+)
+
+// Top level only: the jQuery UI bundle, without the other themes under dist/themes.
+lazy val jqueryVendorTopLevelDirs = Seq("jquery-ui/dist")
+
+Compile / resourceGenerators += Def.task {
+  val baseDir = baseDirectory.value
+  val modules = baseDir / "node_modules"
+  val webOut  = (Compile / resourceManaged).value / "web/vendor"
+  val assets  = "*.min.js" | "*.min.css" | "*.png"
+
+  Common.nodeInstall(baseDir)
+
+  val vendorFiles = jqueryVendorDirs.flatMap(dir => ((modules / dir) ** assets).get) ++
+    jqueryVendorTopLevelDirs.flatMap(dir => ((modules / dir) * assets).get)
+
+  val filesToCopy = vendorFiles.pair(rebase(modules, webOut))
+  IO.copy(filesToCopy).toSeq
+}.taskValue
+
+clean := {
+  clean.value
+  Common.nodeScript("clean", baseDirectory.value)
+}

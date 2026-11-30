@@ -23,9 +23,7 @@ import com.tle.web.sections.equella.annotation.PluginResourceHandler;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryUIAutocomplete;
-import com.tle.web.sections.jquery.libraries.JQueryUIPosition;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
@@ -34,7 +32,6 @@ import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.standard.model.HtmlListState;
 import com.tle.web.sections.standard.renderers.list.DropDownRenderer;
 
-@SuppressWarnings("nls")
 public class RichDropDownRenderer extends DropDownRenderer {
   static {
     PluginResourceHandler.init(RichDropDownRenderer.class);
@@ -48,11 +45,7 @@ public class RichDropDownRenderer extends DropDownRenderer {
 
   private static JSCallable SETUP_RICHDROPDOWN =
       new ExternallyDefinedFunction(
-          "setupRichDropDown",
-          new IncludeFile(RICHDROPDOWN_URL),
-          JQueryUIAutocomplete.PRERENDER, // $NON-NLS-1$
-          JQueryCore.PRERENDER,
-          JQueryUIPosition.PRERENDER);
+          "setupRichDropDown", new IncludeFile(RICHDROPDOWN_URL), JQueryUICore.PRERENDER);
 
   private static final CssInclude CSS = CssInclude.include(RICHDROPDOWN_STYLE).hasRtl().make();
 

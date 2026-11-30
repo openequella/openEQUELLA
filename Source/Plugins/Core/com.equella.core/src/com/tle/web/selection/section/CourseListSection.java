@@ -50,9 +50,7 @@ import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.events.js.ParameterizedEvent;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
-import com.tle.web.sections.jquery.libraries.JQueryDraggable;
-import com.tle.web.sections.jquery.libraries.JQueryDroppable;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
@@ -92,7 +90,6 @@ import java.util.List;
 import java.util.Set;
 import javax.inject.Inject;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public class CourseListSection extends AbstractPrototypeSection<CourseListSection.CourseListModel>
     implements HtmlRenderer,
@@ -103,9 +100,7 @@ public class CourseListSection extends AbstractPrototypeSection<CourseListSectio
   private static final IncludeFile JS =
       new IncludeFile(
           ResourcesService.getResourceHelper(CourseListSection.class).url("scripts/courselist.js"),
-          JQueryDraggable.PRERENDER,
-          JQueryDroppable.PRERENDER,
-          JQueryUIEffects.TRANSFER);
+          JQueryUICore.PRERENDER);
   private static final JSCallAndReference COURSE_LIST_CLASS =
       new ExternallyDefinedFunction("CourseList", JS);
   private static final ExternallyDefinedFunction SETUP_FUNCTION =

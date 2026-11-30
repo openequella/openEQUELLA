@@ -18,32 +18,31 @@
 
 package com.tle.web.sections.jquery.libraries;
 
-import static com.tle.web.sections.jquery.JQueryLibraryInclude.cssb;
-
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
 import com.tle.web.sections.jquery.JQueryStatement;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryTreeView implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  @SuppressWarnings("nls")
+  private static final IncludeFile TREEVIEW =
+      new VendoredPluginInclude(
+          "treeview/jquery.treeview.js",
+          VendoredPluginInclude.css("treeview/jquery.treeview.css").hasRtl().make());
+
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude(
-          new String[] {
-            "jquery.treeview.js", "jquery.treeview.async.js",
-          },
-          cssb("jquery.treeview.css").hasRtl().make());
+      new VendoredPluginInclude("treeview/jquery.treeview.async.js", TREEVIEW);
 
   public static final JSCallable FUNC_TREEVIEW =
-      new ExternallyDefinedFunction("treeview", PRERENDER); // $NON-NLS-1$
+      new ExternallyDefinedFunction("treeview", PRERENDER);
 
   public static JQueryStatement treeView(ElementId tag, JSExpression params) {
     return new JQueryStatement(tag, new FunctionCallExpression(FUNC_TREEVIEW, params));
@@ -51,12 +50,12 @@ public class JQueryTreeView implements JavascriptModule {
 
   @Override
   public String getDisplayName() {
-    return CurrentLocale.get("com.tle.web.sections.jquery.modules.treeview.name"); // $NON-NLS-1$
+    return CurrentLocale.get("com.tle.web.sections.jquery.modules.treeview.name");
   }
 
   @Override
   public String getId() {
-    return "treeview"; //$NON-NLS-1$
+    return "treeview";
   }
 
   @Override

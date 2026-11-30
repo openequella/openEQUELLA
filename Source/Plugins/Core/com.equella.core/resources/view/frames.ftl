@@ -7,8 +7,8 @@
 <iframe id="external-content" name="content" src="${m.contentUrl?html}"></iframe>
     
 <#assign PART_READY>
-$(window).resize(function() {
+$(window).on("resize", function() {
 	$('#external-content').height($(window).height() - $('.navbar').height());
 });
-$(window).resize();
+$(window).trigger("resize");
 </#assign>

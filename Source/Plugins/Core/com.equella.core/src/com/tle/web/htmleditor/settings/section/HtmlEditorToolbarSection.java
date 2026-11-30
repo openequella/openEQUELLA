@@ -49,7 +49,7 @@ import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.Jq;
-import com.tle.web.sections.jquery.libraries.JQuerySortable;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.Js;
 import com.tle.web.sections.js.generic.expression.ObjectExpression;
@@ -75,7 +75,6 @@ import java.util.Map;
 import java.util.Set;
 import javax.inject.Inject;
 
-@SuppressWarnings("nls")
 @Bind
 public class HtmlEditorToolbarSection
     extends AbstractPrototypeSection<HtmlEditorToolbarSection.HtmlEditorToolbarModel>
@@ -86,7 +85,7 @@ public class HtmlEditorToolbarSection
   private static final ExternallyDefinedFunction SETUP_TOOLBAR =
       new ExternallyDefinedFunction(
           "setupToolbar",
-          JQuerySortable.PRERENDER,
+          JQueryUICore.PRERENDER,
           new IncludeFile(resources.url("scripts/toolbar.js")));
 
   @PlugKey("settings.toolbar.front.link")

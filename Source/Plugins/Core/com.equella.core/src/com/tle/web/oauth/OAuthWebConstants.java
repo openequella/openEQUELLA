@@ -81,7 +81,6 @@ public final class OAuthWebConstants {
   public static final String PARAM_ERROR = "error";
 
   public static final String DISPLAY_PAGE = "page";
-  public static final String DISPLAY_MOBILE = "mobile";
 
   // Response token type
   // public static final String TOKEN_TYPE_BEARER = "bearer";

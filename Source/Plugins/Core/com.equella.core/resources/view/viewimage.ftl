@@ -3,14 +3,14 @@
 
 <@css "gsiv.css" />
 
-<@script "jquery.mousewheel.pack.js" />
+<@script path="jquery-mousewheel/jquery.mousewheel.js" base="vendor/" />
 <@script "GSIV.js" />
 <@script "GSIV-thumbnail.js" />
 
 <#assign PART_READY>
 	var viewerBean = null;
 
-	function initializeGraphic(zoomIn, zoomOut, rotateLeft, rotateRight, hideThumb, textHideThumb, textShowThumb) 
+	function initializeGraphic(zoomIn, zoomOut, rotateLeft, rotateRight, hideThumb, textHideThumb, textShowThumb)
 	{
 		// opera triggers the onload twice
 		if (viewerBean == null) {
@@ -24,16 +24,16 @@
 			viewerBean.fitToWindow();
 			viewerBean.init();
 
-			$('#'+zoomIn).click(function(){viewerBean.zoom(1)});
-			$('#'+zoomOut).click(function(){viewerBean.zoom(-1)});
-			$('#'+rotateLeft).click(function(){viewerBean.rotateLeft()});
-			$('#'+rotateRight).click(function(){viewerBean.rotateRight()});
+			$('#'+zoomIn).on("click", () => {viewerBean.zoom(1)});
+			$('#'+zoomOut).on("click", () => {viewerBean.zoom(-1)});
+			$('#'+rotateLeft).on("click", () => {viewerBean.rotateLeft()});
+			$('#'+rotateRight).on("click", () => {viewerBean.rotateRight()});
 
 			setupGsivThumbnail(viewerBean, '#viewer .thumbnail', '#'+hideThumb, textHideThumb, textShowThumb);
 		}
 	}
 
-	$(window).resize(function() {
+	$(window).on("resize", () => {
 		clearTimeout(viewerBean.resizeTimer);
 		viewerBean.resizeTimer = setTimeout(function(){
 			viewerBean.resize();

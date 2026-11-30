@@ -17,12 +17,12 @@ function setupMultiEdit(elem, defaultSelection, localeSetter) {
 
 	updateText();
 
-	uniinput.keyup(function(event) {
+	uniinput.on("keyup", () => {
 		var text = uniinput.val();
 		getReal().val(text);
 	});
 
-	select.change(function() {
+	select.on("change", function() {
 		var select = $(this);
 		var selvalue = select.val()
 
@@ -35,8 +35,8 @@ function setupMultiEdit(elem, defaultSelection, localeSetter) {
 		}
 	});
 
-	$(".collapse", elem).click(function(event) {
-		alltrans.slideUp(500, function() {
+	$(".collapse", elem).on("click", (event) => {
+		alltrans.slideUp(500, () => {
 			unitrans.slideDown();
 			setter(defaultSelection);
 			updateText();
@@ -51,8 +51,5 @@ function disableMultiEdit(elem, disable) {
 	var comps = $(
 			'.universalinput, .alltranslations input, .singletranslation input',
 			elem);
-	if (disable)
-		comps.attr('disabled', 'disabled');
-	else
-		comps.removeAttr('disabled');
+		comps.prop('disabled', Boolean(disable));
 }

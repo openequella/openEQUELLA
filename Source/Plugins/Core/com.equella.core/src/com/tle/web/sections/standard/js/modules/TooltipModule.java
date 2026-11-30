@@ -40,7 +40,7 @@ public class TooltipModule implements JavascriptModule {
           ResourcesService.getResourceHelper(TooltipModule.class).url("js/tooltip.js"),
           JQueryCore.PRERENDER);
 
-  public static final JSCallable TOOL_TIP = new ExternallyDefinedFunction("tooltip", 1, INCLUDE);
+  public static final JSCallable TOOL_TIP = new ExternallyDefinedFunction("oeqTooltip", 1, INCLUDE);
 
   public static JSStatements getTooltipStatements(
       JQuerySelector hoverSelector,

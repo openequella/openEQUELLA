@@ -5,7 +5,6 @@
 		return this.each(function()
 		{
 			var container = $(this);
-			var select = $(multi.list);
 			var addbutton = $(multi.addbutton);
 			var edit = multi.edit;
 			var controls = multi.controls;
@@ -14,11 +13,10 @@
 			var dellabel = multi.dellabel;
 			var editIndex = -1;
 
-			container.bind('addMulti', addMulti);
+			container.on('addMulti', addMulti);
 
 			// Add all the list items on page load
-			select.ready(function()
-			{
+			$(() => {
 				var nopts = multi.list.options.length;
 				for(var i = 0; i < nopts; i++)
 				{
@@ -72,7 +70,7 @@
 				// if results list doesn't exist yet, create it
 				if (!container.find('table.shuffle').length > 0)
 				{
-					container.prepend($('<table class="zebra selections shuffle" />'));
+					container.prepend($('<table class="zebra selections shuffle"><tbody></tbody></table>'));
 				}
 
 				var table = container.find('table.shuffle');
@@ -92,7 +90,7 @@
 				var c = rows.length % 2 == 0 ? 'even' : 'odd';
 				var textTD = $('<td class="shuffle-text"/>').text(text);
 				var actionsTD = $('<td class="actions"><a class="shuffle-edit" href="javascript:void(0)">' + editlabel + '</a> | <a class="shuffle-remove" href="javascript:void(0)">' + dellabel + '</a></td>');
-				table.append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
+				table.children('tbody').append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
 
 				return true;
 			}
@@ -117,28 +115,27 @@
 				return true;
 			}
 
-			container.delegate('.shuffle-edit', 'click', function()
+			container.on('click', '.shuffle-edit', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).parent().parent();
-					var table = row.parent().parent();
+					const row = $(this).closest('tr');
 					editIndex = row.index();
 
 					// Set controls to be filled
 					edit(controls, multi.list.options[row.index()].value);
-					
-					// Open dialog with controls filled					
+
+					// Open dialog with controls filled
 					opendialog(true);
 				}
 			});
 
-			container.delegate('.shuffle-remove', 'click', function()
+			container.on('click', '.shuffle-remove', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).parent().parent();
-					var table = row.parent().parent();
+					const row = $(this).closest('tr');
+					const table = row.closest('table.shuffle');
 
 					removeListItem(table, row)
 				}

@@ -49,7 +49,7 @@ public class AutoCompleteOptions extends AbstractPage<AutoCompleteOptions> {
 
   public List<String> getAutoCompleteOptions() {
     listWait();
-    List<WebElement> opts = listElement.findElements(By.xpath("li/a"));
+    List<WebElement> opts = listElement.findElements(By.xpath("li"));
     List<String> options = Lists.newArrayList();
     for (WebElement ele : opts) {
       options.add(ele.getText());
@@ -91,13 +91,9 @@ public class AutoCompleteOptions extends AbstractPage<AutoCompleteOptions> {
   private void listWait(String expected) {
     final By by;
     if (StringUtils.isBlank(expected)) {
-      by = By.xpath("li/a");
+      by = By.xpath("li");
     } else {
-      by =
-          By.xpath(
-              "li/a[normalize-space(concat(descendant::text(), text()))="
-                  + quoteXPath(expected.trim())
-                  + "]");
+      by = By.xpath("li[normalize-space(.)=" + quoteXPath(expected.trim()) + "]");
     }
     acWaiter.until(
         new ExpectedCondition<Boolean>() {

@@ -43,7 +43,7 @@ import com.tle.web.sections.equella.search.event.SearchResultsListener;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
@@ -59,7 +59,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @TreeIndexed
-@SuppressWarnings("nls")
 public class SearchResultsActionsSection<RE extends AbstractSearchResultsEvent<RE>>
     extends AbstractPrototypeSection<SearchResultsActionsModel>
     implements HtmlRenderer, SearchResultsListener<RE> {
@@ -68,7 +67,7 @@ public class SearchResultsActionsSection<RE extends AbstractSearchResultsEvent<R
   private static final IncludeFile INCLUDE_FILE =
       new IncludeFile(resources.url("scripts/resultactions.js"));
   private static final ExternallyDefinedFunction BLIND =
-      new ExternallyDefinedFunction("showHideActions", JQueryUIEffects.BLIND, INCLUDE_FILE);
+      new ExternallyDefinedFunction("showHideActions", JQueryUICore.PRERENDER, INCLUDE_FILE);
   private static final JSCallable UPDATE_HIDDEN_STATUS =
       new ExternallyDefinedFunction("updateActionsHiddenStatus", 1, INCLUDE_FILE);
   public static final String AREA_SHARE = "share";

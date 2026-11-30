@@ -216,7 +216,8 @@ public class ButtonRenderer extends AbstractElementRenderer implements JSDisable
       handler =
           Js.handler(
               Js.statement(
-                  JQuerySelector.methodCallExpression(Type.ID, getResetId(), Js.function("click"))),
+                  JQuerySelector.methodCallExpression(
+                      Type.ID, getResetId(), Js.function("trigger"), "click")),
               handler.getStatements());
     }
 

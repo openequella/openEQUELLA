@@ -18,69 +18,48 @@
 
 package com.tle.web.sections.jquery.libraries.effects;
 
+import com.tle.annotation.Nullable;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
-import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
-import com.tle.web.sections.render.CombinedRenderer;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.render.PreRenderable;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Set;
 
-@SuppressWarnings("nls")
+/**
+ * Advanced Scripting module {@code jquery.ui-effects-core}, and the lookup for effects named at
+ * runtime (e.g. an AJAX update's {@code showEffect}). Every effect ships in the jQuery UI bundle,
+ * so code that needs one depends on {@link JQueryUICore#PRERENDER} directly.
+ */
 public class JQueryUIEffects implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  private static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.ui.effect.js", JQueryCore.PRERENDER).hasMin();
-  private static final Map<String, PreRenderable> effectLibraries =
-      new HashMap<String, PreRenderable>();
+  /** The effects available in jQuery UI effect. */
+  private static final Set<String> AVAILABLE_EFFECT_NAMES =
+      Set.of(
+          "blind",
+          "bounce",
+          "clip",
+          "drop",
+          "explode",
+          "fade",
+          "fold",
+          "highlight",
+          "pulsate",
+          "scale",
+          "shake",
+          "slide");
 
+  /**
+   * Resolves an effect named at runtime, e.g. a {@code showEffect} parameter on an AJAX update.
+   *
+   * @param effect a jQuery UI effect name, such as {@code "blind"} or {@code "highlight"}
+   * @return {@link JQueryUICore#PRERENDER}, since every effect ships in the jQuery UI bundle, or
+   *     {@code null} if {@code effect} is not a jQuery UI effect
+   */
+  @Nullable
   public static PreRenderable getEffectLibrary(String effect) {
-    return effectLibraries.get(effect);
+    return AVAILABLE_EFFECT_NAMES.contains(effect) ? JQueryUICore.PRERENDER : null;
   }
-
-  public static PreRenderable addEffect(String effect, PreRenderable prerender) {
-    effectLibraries.put(effect, prerender);
-    return prerender;
-  }
-
-  public static JQueryUIEffectsLibrary addStdEffect(String effect) {
-    JQueryUIEffectsLibrary lib =
-        new JQueryUIEffectsLibrary(effect, "jquery.ui.effect-" + effect + ".js");
-    effectLibraries.put(effect, lib);
-    return lib;
-  }
-
-  public static final JQueryUIEffectsLibrary FADE = addStdEffect("fade");
-
-  public static final JQueryUIEffectsLibrary BLIND = addStdEffect("blind");
-
-  public static final JQueryUIEffectsLibrary SLIDE = addStdEffect("slide");
-
-  public static final JQueryUIEffectsLibrary EXPLODE = addStdEffect("explode");
-
-  public static final JQueryUIEffectsLibrary PULSATE = addStdEffect("pulsate");
-
-  public static final JQueryUIEffectsLibrary SHAKE = addStdEffect("shake");
-
-  public static final JQueryUIEffectsLibrary SCALE = addStdEffect("scale");
-
-  public static final JQueryUIEffectsLibrary BOUNCE = addStdEffect("bounce");
-
-  public static final JQueryUIEffectsLibrary CLIP = addStdEffect("clip");
-
-  public static final JQueryUIEffectsLibrary DROP = addStdEffect("drop");
-
-  public static final JQueryUIEffectsLibrary FOLD = addStdEffect("fold");
-
-  public static final JQueryUIEffectsLibrary HIGHLIGHT = addStdEffect("highlight");
-
-  public static final JQueryUIEffectsLibrary TRANSFER = addStdEffect("transfer");
-
-  public static final PreRenderable PRERENDER_ALL = new CombinedRenderer(effectLibraries.values());
 
   @Override
   public String getDisplayName() {
@@ -94,30 +73,6 @@ public class JQueryUIEffects implements JavascriptModule {
 
   @Override
   public Object getPreRenderer() {
-    return PRERENDER_ALL;
-  }
-
-  public static class JQueryUIEffectsLibrary extends JQueryLibraryInclude {
-    private final String effectName;
-
-    public JQueryUIEffectsLibrary(String effectName, String filename) {
-      super(filename, JQueryUIEffects.PRERENDER);
-      this.effectName = effectName;
-      hasMin();
-    }
-
-    public String getEffectName() {
-      return effectName;
-    }
-
-    public FunctionCallExpression show() {
-      return new FunctionCallExpression(
-          new ExternallyDefinedFunction("show", this), getEffectName());
-    }
-
-    public FunctionCallExpression hide() {
-      return new FunctionCallExpression(
-          new ExternallyDefinedFunction("hide", this), getEffectName());
-    }
+    return JQueryUICore.PRERENDER;
   }
 }

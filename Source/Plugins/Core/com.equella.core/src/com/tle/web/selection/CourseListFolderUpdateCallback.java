@@ -29,6 +29,7 @@ import com.tle.web.sections.ajax.FullDOMResult;
 import com.tle.web.sections.ajax.JSONResponseCallback;
 import com.tle.web.sections.events.ParametersEvent;
 import com.tle.web.sections.events.js.EventGeneratorListener;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.JSCallable;
@@ -40,15 +41,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class CourseListFolderUpdateCallback implements JSONResponseCallback {
   private static final IncludeFile INCJS =
       new IncludeFile(
           ResourcesService.getResourceHelper(CourseListFolderUpdateCallback.class)
               .url("scripts/courselist.js"),
           AjaxEffects.EFFECTS_LIB,
-          JQueryUIEffects.HIGHLIGHT,
-          JQueryUIEffects.BLIND);
+          JQueryUICore.PRERENDER);
   private static final JSCallAndReference COURSE_LIST_CLASS =
       new ExternallyDefinedFunction("CourseList");
   private static final JSCallable UPDATE_TARGET_FOLDER =

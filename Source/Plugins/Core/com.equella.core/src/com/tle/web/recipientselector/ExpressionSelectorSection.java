@@ -73,7 +73,7 @@ import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.events.js.SubmitValuesFunction;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.Jq;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.Js;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -101,10 +101,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.Stack;
 
-@SuppressWarnings("nls")
 @Bind
 public class ExpressionSelectorSection
     extends AbstractPrototypeSection<ExpressionSelectorSection.ExpressionSelectorModel>
@@ -125,11 +125,11 @@ public class ExpressionSelectorSection
   private static final JSCallable SETUP_CLICK =
       new ExternallyDefinedFunction("setupClick", INCLUDE);
   private static final JSCallable SELECT_RESULT =
-      new ExternallyDefinedFunction("selectResult", JQueryUIEffects.TRANSFER, INCLUDE);
+      new ExternallyDefinedFunction("selectResult", JQueryUICore.PRERENDER, INCLUDE);
   private static final JSCallable SELECT_RESULTS =
-      new ExternallyDefinedFunction("selectResults", JQueryUIEffects.TRANSFER, INCLUDE);
+      new ExternallyDefinedFunction("selectResults", JQueryUICore.PRERENDER, INCLUDE);
   private static final JSCallable SELECT_OTHER =
-      new ExternallyDefinedFunction("selectOther", JQueryUIEffects.TRANSFER, INCLUDE);
+      new ExternallyDefinedFunction("selectOther", JQueryUICore.PRERENDER, INCLUDE);
 
   @Inject private UserSessionService userSessionService;
 
@@ -1147,13 +1147,15 @@ public class ExpressionSelectorSection
 
   @EventHandlerMethod
   public void deleteGrouping(SectionInfo info, String groupingId) {
-    SelectionGroupingTreeNode groupTree =
-        (SelectionGroupingTreeNode) userSessionService.getAttribute(TREE_KEY);
+    SelectionGroupingTreeNode groupTree = userSessionService.getAttribute(TREE_KEY);
     SelectionGroupingTreeNode node = findGroupingNode(groupingId, groupTree);
     SelectionGroupingTreeNode parent = node.getParent();
-    if (parent != null) {
-      parent.remove(node);
-    }
+    Optional.ofNullable(parent)
+        .ifPresent(
+            parentNode -> {
+              resetSelectedGroupingIfDeleted(info, node);
+              parentNode.remove(node);
+            });
   }
 
   @EventHandlerMethod
@@ -1458,6 +1460,12 @@ public class ExpressionSelectorSection
           removeTemporaryNots(child);
         }
       }
+    }
+  }
+
+  private void resetSelectedGroupingIfDeleted(SectionInfo info, SelectionGroupingTreeNode deleted) {
+    if (findGroupingNode(selected.getValue(info), deleted) != null) {
+      selected.setValue(info, DEFAULT_GROUPING);
     }
   }
 }

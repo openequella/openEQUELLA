@@ -24,8 +24,7 @@
 			});
 
 			// Add from single control
-			addbutton.click(function()
-			{
+			addbutton.on("click", () => {
 				if (control.val().length > 0 && !container.hasClass('disabled'))
 				{
 					var value = control.val();
@@ -48,7 +47,7 @@
 				// if results list doesn't exist yet, create it
 				if (!container.find('table.shuffle').length > 0)
 				{
-					container.append($('<table class="zebra selections shuffle" />'));
+					container.append($('<table class="zebra selections shuffle"><tbody></tbody></table>'));
 				}
 
 				var table = container.find('table.shuffle');
@@ -68,26 +67,30 @@
 				var c = rows.length % 2 == 0 ? 'even' : 'odd';
 				var textTD = $('<td class="shuffle-text"/>').text(text);
 				var actionsTD = $('<td class="actions"><a class="shuffle-edit" tabIndex="0" href="javascript:void(0)">' + editlabel + '</a> | <a class="shuffle-remove" tabIndex="0" href="javascript:void(0)">' + deletelabel + '</a></td>');
-				table.append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
+				table.children('tbody').append($('<tr class="' + c + '"/>').append(textTD, actionsTD));
 				return true;
 			}
 
-			container.delegate('.shuffle-remove', 'click', function()
+			// Locate the entry row of a clicked row action, and the table holding it.
+      const locateRow = (action) =>	{
+				const row = $(action).closest('tr');
+				return { row, table: row.closest('table.shuffle') };
+			}
+
+			container.on('click', '.shuffle-remove', function()
 			{
 				if (!container.hasClass('disabled'))
 				{
-					var row = $(this).parent().parent();
-					var table = row.parent().parent();
+					const { row, table } = locateRow(this);
 
 					// Remove
 					removeListItem(table, row);
 				}
 			});
 
-			container.delegate('.shuffle-edit', 'click', function()
+			container.on('click', '.shuffle-edit', function()
 			{
-				var row = $(this).parent().parent();
-				var table = row.parent().parent();
+				const { row, table } = locateRow(this);
 
 				// Load value into edit box then remove
 				control.val($("td.shuffle-text", row).text())

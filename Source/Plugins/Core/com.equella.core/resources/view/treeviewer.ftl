@@ -10,7 +10,7 @@
 <@css path="packageviewer.css" hasRtl=true />
 
 <#assign PART_READY>
-		
+
 	<#if m.ajaxUrl??>
 		${head.addJs("scripts/scorm_api_13.js")}
 
@@ -18,20 +18,20 @@
 		var API_1484_11 = new APIObject2004('${m.ajaxUrl}');
 		var API = API_1484_11;
 	</#if>
-	
+
 	var hideNavBar = <#if m.hideNavControls>true<#else>false</#if>;
-	$(window).resize(function() {
+	$(window).on("resize", () => {
 		resizeCols(true, hideNavBar);
 		positionDivider(true, hideNavBar);
 		resizeContent(hideNavBar);
 	});
-	
+
 	$(document).ready(function() {
 		resizeCols(false, hideNavBar);
 		var divider = $('#pv-divider');
 		if( divider.length != 0 ) {
 			positionDivider(false, hideNavBar);
-			divider.click(function() {
+			divider.on("click", () => {
 				$('#pv-content').toggleClass('collapsed');
 				resizeContent(hideNavBar);
 			});
@@ -40,36 +40,42 @@
 		}
 		resizeContent(hideNavBar);
 	});
-	
-	
-	$(function() {
-		var root = initTreeNav(${m.definition}, '${s.next}', '${s.prev}', '${s.first}', '${s.last}');
-		
-		// Set up the split/join view button
-		$('.splitview').toggle(
-			function() {
-				$(this).text('<@bundlekey "navbar.splitview"/>');
-				$('#content2 iframe').removeClass('content-base').parent().hide();
-			}, 
-			function() {
-				$(this).text('<@bundlekey "navbar.joinviews"/>');
-				
-				var iframe2 = $('#content2 iframe');
-				if (root.lastSelectedUrl)
-				{
-					iframe2.attr('src', root.lastSelectedUrl);
-				}
-				iframe2.addClass('content-base').parent().show();
-			}
-		).click();
-	});
+
+
+  $(function() {
+    var root = initTreeNav(${m.definition}, '${s.next}', '${s.prev}', '${s.first}', '${s.last}');
+
+    // Set up the split/join view button
+    var $toggle = $('.splitview');
+    var $iframe2 = $('#content2 iframe');
+    var isSplitView = false;
+
+    function updateView(split) {
+      $toggle.text(split ? '<@bundlekey "navbar.joinviews"/>' : '<@bundlekey "navbar.splitview"/>');
+
+      if (split && root.lastSelectedUrl) {
+        $iframe2.attr('src', root.lastSelectedUrl);
+      }
+
+      $iframe2[split ? 'addClass' : 'removeClass']('content-base');
+      $iframe2.parent().toggle(split);
+    }
+
+    $toggle.on('click', function() {
+      isSplitView = !isSplitView;
+      updateView(isSplitView);
+      return false;
+    });
+
+    updateView(isSplitView);
+  });
 </#assign>
 
 <#assign TEMP_body>
 	<div class="package-viewer">
 		<#if !m.hideNavBar>
 			<@render s.navBar />
-		</#if>	
+		</#if>
 		<div id="pv-content">
 			<#if !m.hideTree>
 				<div id="pv-content-left">

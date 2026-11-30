@@ -1,9 +1,8 @@
 function openConfig(data, updateFunc, defaultData, showFunc, closeFunc, okButton, popFunc)
 {
-	okButton.unbind('click');
-	okButton.bind('click', function(evt) 
-		{
-			updateFunc(); 
+	okButton.off('click');
+	okButton.on('click', () => {
+			updateFunc();
 			closeFunc();
 		}
 	);

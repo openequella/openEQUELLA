@@ -1,17 +1,14 @@
 page(script, content, managerVersion) ::= <<
+<!DOCTYPE html>
 <html>
 	<head>
 		<title>openEQUELLA Manager</title>
 
+		<link rel="stylesheet" type="text/css" href="/vendor/jquery-ui/dist/themes/smoothness/jquery-ui.min.css" />
 		<link rel="stylesheet" type="text/css" href="/application.css" />
-		<link rel="stylesheet" type="text/css" href="/tabs/ui.tabs.css" />
-		<!--[if lte IE 7]>
-		<link rel="stylesheet" type="text/css" href="/application-ie.css" />
-		<![endif]-->
 
-		<script type="text/javascript" src="/jquery.js"></script>
-		<script type="text/javascript" src="/ui.core.js"></script>
-		<script type="text/javascript" src="/tabs/ui.tabs.js"></script>
+		<script type="text/javascript" src="/vendor/jquery/dist/jquery.min.js"></script>
+		<script type="text/javascript" src="/vendor/jquery-ui/dist/jquery-ui.min.js"></script>
 
 		<script type="text/javascript">
 		$script$

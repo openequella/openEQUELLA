@@ -1,0 +1,19 @@
+{
+  "name": "openequella-legacy-jquery",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "clean": "rm -rf node_modules",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "jquery": "3.7.1",
+    "jquery-mousewheel": "3.2.2",
+    "jquery-ui": "1.14.2",
+    "jquery.scrollto": "2.1.3",
+    "select2": "4.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

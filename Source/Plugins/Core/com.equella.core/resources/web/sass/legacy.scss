@@ -1,16 +1,11 @@
-@import "jquerylib/fancybox/jquery.fancybox.css";
-@import "jquerylib/jquery.stylish-select.css";
-@import "themes/equella/jquery-ui.css";
-@import "themes/equella/jquery-ui.css";
+@import "../vendor/fancybox/jquery.fancybox.css";
+@import "../vendor/stylish-select/jquery.stylish-select.css";
 @import "component/autocomplete.css";
 @import "autocompleteeditbox.css";
 @import "component/richdropdown.css";
-@import "autocompleteeditbox.css";
 @import "attachments/attachments.css";
-@import "jquerylib/jquery.autocomplete.css";
-@import "jquerylib/jquery.stylish-select.css";
-@import "jquerylib/jquery.treeview.css";
-@import "themes/equella/jquery-ui.css";
+@import "../vendor/treeview/jquery.treeview.css";
+@import "../vendor/jquery-ui/dist/themes/smoothness/jquery-ui.css";
 @import "component/richdropdown.css";
 @import "component/box.css";
 @import "altlinks.css";
@@ -31,7 +26,7 @@
 @import "editmetadata.css";
 @import "rollover.css";
 @import "selectionreview.css";
-@import "select2.min.css";
+@import "../vendor/select2/dist/css/select2.min.css";
 @import "../scripts/tinymce/themes/advanced/skins/tle/content.css";
 @import "../js/codemirror/lib/codemirror.css";
 @import "remotecaching.css";
@@ -835,28 +830,24 @@ Contribution wizard inputs
 
 /************************/
 .wizard-controls .multieditbox input[type="text"],
-.wizard-controls .multieditbox select,
 .wizard-controls .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent1 .multieditbox input[type="text"],
-.wizard-controls .indent1 .multieditbox select,
 .wizard-controls .indent1 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent2 .multieditbox input[type="text"],
-.wizard-controls .indent2 .multieditbox select,
 .wizard-controls .indent2 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
 }
 
 .wizard-controls .indent3 .multieditbox input[type="text"],
-.wizard-controls .indent3 .multieditbox select,
 .wizard-controls .indent3 .multieditbox textarea {
   box-sizing: border-box;
   width: 100%;
@@ -1848,6 +1839,19 @@ Alerts
 }
 
 /*****************************************************************************
+jQuery UI datepicker
+*****************************************************************************/
+
+// Keep the datepicker popup above select2 dropdowns and the .alert snackbar
+// (z-index 2000), otherwise its day cells are unclickable.
+// !important is required: jQuery UI sets the popup's z-index as an inline
+// style on every open (datepicker.js, _showDatepicker), and only !important
+// overrides an inline style.
+#ui-datepicker-div {
+  z-index: 9999 !important;
+}
+
+/*****************************************************************************
 Search page
 *****************************************************************************/
 
@@ -2201,17 +2205,6 @@ div.skinnysearch {
   }
 }
 
-.ui-autocomplete li {
-  margin: 0px;
-  padding: 2px 5px;
-  cursor: default;
-  display: block;
-  font: menu;
-  font-size: 12px;
-  line-height: $doubleMargin;
-  overflow: hidden;
-}
-
 .autocompleteControl .autocomplete-container {
   float: none;
   // 120px for width of the select button and padding with default text 'select'.
@@ -2227,40 +2220,9 @@ div.skinnysearch {
   width: 100%;
 }
 
-.ac_odd {
-  background-color: #ffffef;
-}
-
-.ui-autocomplete .ui-menu-item a.ui-state-focus {
-  color: #4b4842;
-  background: #ffc !important;
-}
-
-.wizard-layout .autocompleteControl input[type="text"] {
-  width: 500px;
-}
-
-.wizard-layout .indent1 .autocompleteControl input[type="text"] {
-  width: 460px;
-}
-
-.wizard-layout .indent2 .autocompleteControl input[type="text"] {
-  width: 405px;
-}
-
-.wizard-layout .indent3 .autocompleteControl input[type="text"] {
-  width: 380px;
-}
-
-#selection-content-inner.wizard-layout .autocompleteControl input[type="text"] {
-  width: 430px;
-}
-
-#selection-content-inner.wizard-layout
-  .indent1
-  .autocompleteControl
-  input[type="text"] {
-  width: 390px;
+.ui-autocomplete .ui-menu-item {
+  margin: 0;
+  padding: 0;
 }
 
 .btn-plus {
@@ -2270,54 +2232,12 @@ div.skinnysearch {
   line-height: 1.25rem;
 }
 
-#selection-content-inner.wizard-layout
-  .indent2
-  .autocompleteControl
-  input[type="text"] {
-  width: 350px;
-}
 #sis_button.action-button {
   @include buttonShadowBorder;
 }
 
-#selection-content-inner.wizard-layout
-  .indent3
-  .autocompleteControl
-  input[type="text"] {
-  width: 310px;
-}
-
-.autocompleteControl p.error {
-  color: #ff0000;
-  float: left;
-}
-
-.autocomplete-container {
-  height: 25px;
-  position: relative;
-}
-
-.autocomplete-container input {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-}
-
-html[dir="rtl"] .autocomplete-container input {
-  right: 33px;
-}
-
-.autocomplete-container .real {
-  z-index: 999;
-}
-
 .autocomplete-container .prompt {
-  z-index: 888;
   height: 53px;
-}
-
-ul.ui-autocomplete {
-  font-size: 11px;
 }
 
 #searchresults-actions {

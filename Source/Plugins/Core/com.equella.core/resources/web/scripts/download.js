@@ -9,16 +9,7 @@ function setupProgression(progressUrl, progElem)
 {
 	$.timer(1000, function(timer) 
 	{
-		/* for webkit (safari/chrome) */
-		/*
-		if ($.browser.safari) 
-		{
-			frames['progressFrame'].updateProgression(progressUrl, qelem,
-					qFileElem, timer);
-		} else*/ 
-		{
-			updateProgression(progressUrl, progElem, timer);
-		}
+		updateProgression(progressUrl, progElem, timer);
 	});
 }
 

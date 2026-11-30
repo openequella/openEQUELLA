@@ -40,7 +40,7 @@ import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.generic.OverrideHandler;
 import com.tle.web.sections.js.generic.SimpleElementId;
@@ -60,7 +60,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-@SuppressWarnings("nls")
 public abstract class RemoteRepoDateRangeFilterSection<E extends RemoteRepoSearchEvent<E>>
     extends AbstractPrototypeSection<
         RemoteRepoDateRangeFilterSection.RemoteRepoDateRangeFilterModel>
@@ -73,7 +72,7 @@ public abstract class RemoteRepoDateRangeFilterSection<E extends RemoteRepoSearc
   private static final ExternallyDefinedFunction SHOWHIDE_SECONDDATE_FUNCTION =
       new ExternallyDefinedFunction(
           "showhide",
-          new IncludeFile(resources.url("scripts/daterangefilter.js"), JQueryUIEffects.BLIND));
+          new IncludeFile(resources.url("scripts/daterangefilter.js"), JQueryUICore.PRERENDER));
 
   // private static final String DATE_RANGE_FILTER = "date-range-filter";
   private static final String CLEAR_DIV = "clear";

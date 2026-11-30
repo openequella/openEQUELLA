@@ -106,7 +106,7 @@ public class GenericIntegrationService
         FormTag form = new FormTag();
         form.setAction(new SimpleFormAction(data.getCallbackURL()));
         form.addReadyStatements(
-            new JQueryStatement(JQuerySelector.Type.ID, "returnForm", "submit()"));
+            new JQueryStatement(JQuerySelector.Type.ID, "returnForm", "trigger('submit')"));
         form.setId("returnForm");
         form.addHidden(
             new HiddenInput(data.getPrefix() + "links", mapper.writeValueAsString(resources)));

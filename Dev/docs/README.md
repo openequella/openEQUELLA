@@ -77,3 +77,5 @@ it.
 - [oeq-ts-rest-api](../../oeq-ts-rest-api/README.md) - the typed REST client consumed by the New UI
 - [graphql-client/scala](../../graphql-client/scala/README.md) - the Scala GraphQL client used by the
   Admin Console
+- [Legacy jQuery assets](../../Source/Plugins/Core/com.equella.core/jquery/README.md) - the jQuery
+  libraries and vendored plugins used by the Legacy UI, how they are built, and how to add a plugin

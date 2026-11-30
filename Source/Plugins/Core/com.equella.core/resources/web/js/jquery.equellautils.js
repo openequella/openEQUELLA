@@ -14,7 +14,7 @@ var JQueryUtilsDebug = false;
 		this.each(function() {
 			var elem = jQuery(this);
 			if (b) {
-				elem.removeAttr('disabled');
+				this.removeAttribute('disabled');
 			} else {
 				elem.attr('disabled', 'disabled');
 			}
@@ -42,7 +42,7 @@ var JQueryUtils = function() {
 
 		check : function(elem, isChecked) {
 			if (elem) {
-				elem.attr("checked", (isChecked ? "checked" : ""));
+				elem.prop("checked", !!isChecked);
 			} else if (JQueryUtilsDebug) {
 				alert('JQueryUtils.check: Elem is null!');
 			}
@@ -58,7 +58,7 @@ var JQueryUtils = function() {
 
 		onEvent : function(elem, evt, fn, data) {
 			if (elem && evt) {
-				elem.unbind().bind(evt, data, fn);
+				elem.off().on(evt, null, data, fn);
 			} else if (JQueryUtilsDebug) {
 				alert('JQueryUtils.onEvent: Elem or event is null!');
 			}
@@ -66,7 +66,7 @@ var JQueryUtils = function() {
 
 		unbindEvent : function(elem, evt) {
 			if (elem && evt) {
-				elem.unbind(evt);
+				elem.off(evt);
 			} else if (JQueryUtilsDebug) {
 				alert('JQueryUtils.unbindEvent: Elem or event is null!');
 			}

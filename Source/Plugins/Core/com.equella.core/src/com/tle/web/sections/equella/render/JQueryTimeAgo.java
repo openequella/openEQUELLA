@@ -28,17 +28,17 @@ import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.RenderContext;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.JQuerySelector.Type;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.expression.FunctionCallExpression;
 import com.tle.web.sections.js.generic.expression.LabelExpression;
 import com.tle.web.sections.js.generic.expression.ObjectExpression;
 import com.tle.web.sections.js.generic.expression.ScriptExpression;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
+import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.js.generic.statement.AssignStatement;
 import com.tle.web.sections.render.ExtraAttributes;
 import com.tle.web.sections.render.PreRenderable;
@@ -51,7 +51,6 @@ import java.util.Date;
 import java.util.Map;
 import java.util.TimeZone;
 
-@SuppressWarnings("nls")
 public class JQueryTimeAgo implements JavascriptModule, PreRenderable {
   private static final long serialVersionUID = 1L;
   public static final String DATE_FORMAT_APPROX = "format.approx";
@@ -93,8 +92,8 @@ public class JQueryTimeAgo implements JavascriptModule, PreRenderable {
     }
   }
 
-  private static final JQueryLibraryInclude TIMEAGO_JS =
-      new JQueryLibraryInclude("jquery.timeago.js", JQueryCore.PRERENDER);
+  private static final IncludeFile TIMEAGO_JS =
+      new VendoredPluginInclude("timeago/jquery.timeago.js");
 
   private static final AssignStatement ALLOW_FUTURE_OPTION =
       new AssignStatement(new ScriptExpression("jQuery.timeago.settings.allowFuture"), true);

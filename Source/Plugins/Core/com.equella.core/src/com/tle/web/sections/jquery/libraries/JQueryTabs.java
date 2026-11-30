@@ -20,14 +20,13 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
-import com.tle.web.sections.render.PreRenderable;
 
+/**
+ * Advanced Scripting module {@code jquery.tabs}. jQuery UI is now one prebuilt bundle, so this
+ * loads all of it via {@link JQueryUICore}.
+ */
 public class JQueryTabs implements JavascriptModule {
   private static final long serialVersionUID = 1L;
-
-  public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.ui.tabs.js", JQueryUIWidget.PRERENDER).hasMin();
 
   @Override
   public String getDisplayName() {
@@ -36,11 +35,11 @@ public class JQueryTabs implements JavascriptModule {
 
   @Override
   public String getId() {
-    return "tabs"; //$NON-NLS-1$
+    return "tabs";
   }
 
   @Override
   public Object getPreRenderer() {
-    return PRERENDER;
+    return JQueryUICore.PRERENDER;
   }
 }
