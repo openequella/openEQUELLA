@@ -50,7 +50,7 @@ libraryDependencies ++= Seq(
   "org.apache.commons"        % "commons-lang3"        % "3.22.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
   "org.seleniumhq.selenium"   % "selenium-java"        % "4.53.0",
-  "com.codeborne"             % "selenide"             % "7.19.1",
+  "com.codeborne"             % "selenide"             % "7.19.2",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
