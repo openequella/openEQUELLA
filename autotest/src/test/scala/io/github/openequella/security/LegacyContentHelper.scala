@@ -67,6 +67,6 @@ object LegacyContentHelper {
       session = session,
       path = s"items/$itemUuid/$itemVersion/",
       event = s"$sectionId.$event",
-      params = params + ("is.summaryId" -> Seq(sectionId))
+      params = params
     )
 }

@@ -25,12 +25,20 @@ import com.tle.core.guice.PluginTrackerModule;
 import com.tle.core.services.TaskService;
 import com.tle.core.services.impl.ClusteredTaskServiceImpl;
 import com.tle.core.services.impl.LocalTaskServiceImpl;
+import java.time.Clock;
 import javax.inject.Singleton;
 
-@SuppressWarnings("nls")
+/**
+ * Bindings for the core services and configuration the whole server relies on. As this is the base
+ * plugin, they can be injected by any plugin that depends on it.
+ */
 public class CoreServicesModule extends MandatoryConfigModule {
   @Override
   protected void configure() {
+    // Injected rather than read statically, so that time-dependent code can be tested with a fixed
+    // clock.
+    bind(Clock.class).toInstance(Clock.systemUTC());
+
     bindURL("admin.url");
     install(new CoreServicesOptionalModule());
     install(new CoreServicesTrackerModule());

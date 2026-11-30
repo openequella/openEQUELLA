@@ -21,7 +21,7 @@ Test / unmanagedResourceDirectories += baseDirectory.value / "config" / "resourc
 lazy val IntegTester = project in file("IntegTester")
 
 val circeVersion  = "0.14.12"
-val http4sVersion = "0.23.38"
+val http4sVersion = "0.23.39"
 val catsVersion   = "2.13.0"
 
 libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.15" classifier "runtime"
@@ -49,8 +49,8 @@ libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.22.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.52.0",
-  "com.codeborne"             % "selenide"             % "7.19.1",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.53.0",
+  "com.codeborne"             % "selenide"             % "7.19.2",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",

@@ -16,21 +16,21 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 (Runtime / unmanagedClasspath) += (LocalProject("learningedge_config") / baseDirectory).value
 
 val RestEasyVersion           = "3.15.6.Final"
-val SwaggerVersion            = "1.6.16"
+val SwaggerVersion            = "1.6.17"
 val TomcatVersion             = "9.0.124"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.13"
-val fs2Version                = "3.14.0"
+val fs2Version                = "3.16.0"
 val guiceVersion              = "6.0.0"
 val jsassVersion              = "5.11.1"
 val jsoupVersion              = "1.24.1"
 val owaspHtmlSanitizerVersion = "20260313.1"
 val prometheusVersion         = "0.16.0"
 val sttpVersion               = "3.11.0"
-val tikaVersion               = "3.3.3"
+val tikaVersion               = "4.2.0"
 val luceneVersion             = "10.6.0"
-val nettyVersion              = "4.2.20.Final"
+val nettyVersion              = "4.2.21.Final"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core",
@@ -393,6 +393,9 @@ run := {
   case PathList("javax", "activation", _*)                  => MergeStrategy.first
   case PathList("org", "xmlpull", "v1", _*)                 => MergeStrategy.first
   case PathList("junit", _*)                                => MergeStrategy.discard
+  // Each Tika 4 module jar carries its own component index; merge them like service files.
+  case PathList("META-INF", "tika", _*) => MergeStrategy.filterDistinctLines
+
   // Three duplicate classes caused by upgrading tika to version 2.
   case PathList("org", "slf4j", "impl", "StaticMDCBinder.class")    => MergeStrategy.first
   case PathList("org", "slf4j", "impl", "StaticLoggerBinder.class") => MergeStrategy.first

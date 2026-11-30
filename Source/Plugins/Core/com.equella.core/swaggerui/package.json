@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "react-dom": "18",
-    "swagger-ui": "5.34.1"
+    "swagger-ui": "5.35.1"
   },
   "devDependencies": {
     "vite": "8.3.8"
