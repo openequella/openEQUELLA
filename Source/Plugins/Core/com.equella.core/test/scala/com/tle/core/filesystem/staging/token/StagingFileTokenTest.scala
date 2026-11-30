@@ -24,15 +24,15 @@ class StagingFileTokenTest extends AnyFunSpec with Matchers {
     it("reports malformed values as problems") {
       val expirySeconds = EXPIRY.getEpochSecond
       val malformed     = Table(
-        "encoded",
-        "",
-        encodedFrom(SIGNATURE),
-        encodedFrom(expirySeconds, SIGNATURE, SIGNATURE),
-        encodedFrom("expiry", SIGNATURE),
-        encodedFrom(Long.MaxValue, SIGNATURE)
+        ("problem", "encoded"),
+        ("an empty value", ""),
+        ("a signature with no expiry", encodedFrom(SIGNATURE)),
+        ("an extra field", encodedFrom(expirySeconds, SIGNATURE, SIGNATURE)),
+        ("an expiry that is not a number", encodedFrom("expiry", SIGNATURE)),
+        ("an expiry out of range", encodedFrom(Long.MaxValue, SIGNATURE))
       )
 
-      forAll(malformed) { encoded =>
+      forAll(malformed) { (_, encoded) =>
         StagingFileToken.decode(FILE, encoded).isLeft shouldBe true
       }
     }
