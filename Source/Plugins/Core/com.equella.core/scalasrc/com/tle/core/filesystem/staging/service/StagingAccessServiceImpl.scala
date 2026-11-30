@@ -51,13 +51,19 @@ class StagingAccessServiceImpl @Inject() (
   override def getStagingFileWithToken(
       file: StagingFileRef,
       encodedToken: String
-  ): AuthorisedStagingFile =
+  ): AuthorisedStagingFile = {
+    val token = getVerifiedToken(file, encodedToken)
+
+    authorise(token.payload.file)
+  }
+
+  private def getVerifiedToken(file: StagingFileRef, encodedToken: String): StagingFileToken =
     StagingFileToken.decode(file, encodedToken) match {
       case Left(problem) =>
         // Every token is one this server issued, so a malformed one means it was tampered with.
         LOGGER.warn(s"Rejected a malformed staging token: $problem")
         throw notFound()
-      case Right(token) if signer.verify(token) => authorise(token.payload.file)
+      case Right(token) if signer.verify(token) => token
       case Right(_)                             => throw notFound()
     }
 
@@ -74,5 +80,8 @@ object StagingAccessServiceImpl {
   private val NO_USER            = "No user is associated with this request"
   private[service] val NOT_FOUND = "Staging area not found"
 
-  private def notFound() = new NotFoundException(NOT_FOUND, true)
+  /** Marks the refusal as caused by the request, so it renders as the standard 404 page. */
+  private val FROM_REQUEST = true
+
+  private def notFound() = new NotFoundException(NOT_FOUND, FROM_REQUEST)
 }
