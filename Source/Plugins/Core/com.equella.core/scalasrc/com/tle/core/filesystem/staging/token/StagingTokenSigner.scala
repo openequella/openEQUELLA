@@ -174,7 +174,13 @@ object StagingTokenSigner {
     */
   private val KEY_LIFETIME: Duration = KEY_PERIOD.plus(MAX_TOKEN_LIFETIME)
 
-  private val CACHE_ID       = "staging-token-keys"
+  private val CACHE_ID = "staging-token-keys"
+
+  /** How many keys each institution holds in memory. Only the current and previous periods' keys
+    * can verify a token, but a key is held until [[KEY_LIFETIME]] after it was written, so the key
+    * before those may still be held too. The fourth slot is headroom: on a single node the cache is
+    * the only copy of a key, so evicting one still in use would reject its tokens.
+    */
   private val MAX_LOCAL_KEYS = 4
   private val KEY_BYTES      = 32
   private val HMAC_ALGORITHM = "HmacSHA256"
