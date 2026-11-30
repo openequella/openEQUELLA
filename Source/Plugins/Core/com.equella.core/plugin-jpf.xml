@@ -2852,10 +2852,6 @@
       <parameter id="column" value="dyna_collection_id" />
     </parameter>
   </extension>
-  <extension plugin-id="com.tle.web.services" point-id="invoker" id="dynaRemote">
-    <parameter id="class" value="com.tle.common.dynacollection.RemoteDynaCollectionService" />
-    <parameter id="bean" value="bean:com.tle.core.dynacollection.DynaCollectionService" />
-  </extension>
   <extension plugin-id="com.tle.core.entity" point-id="entityService" id="dynaCollectionService">
     <parameter id="serviceClass" value="bean:com.tle.core.dynacollection.DynaCollectionService" />
     <parameter id="order" value="450" />
