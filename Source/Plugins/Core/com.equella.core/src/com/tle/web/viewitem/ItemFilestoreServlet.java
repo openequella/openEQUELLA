@@ -24,6 +24,7 @@ import com.tle.beans.item.ItemTaskId;
 import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.item.attachments.IAttachment;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
+import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.collection.AttachmentConfigConstants;
 import com.tle.common.filesystem.handle.FileHandle;
 import com.tle.common.filesystem.handle.StagingFile;
@@ -123,6 +124,8 @@ public class ItemFilestoreServlet extends HttpServlet {
       } else {
         response.sendError(403);
       }
+    } catch (NotFoundException notFound) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
   }
 
