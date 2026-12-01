@@ -30,6 +30,10 @@ import com.tle.common.filesystem.handle.FileHandle;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.usermanagement.user.CurrentUser;
+import com.tle.core.filesystem.staging.service.AuthorisedStagingFile;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
+import com.tle.core.filesystem.staging.token.StagingFileRef;
+import com.tle.core.filesystem.staging.token.StagingFileToken;
 import com.tle.core.guice.Bind;
 import com.tle.core.item.service.ItemFileService;
 import com.tle.core.item.service.ItemService;
@@ -46,6 +50,7 @@ import com.tle.web.viewitem.service.FileFilterService;
 import com.tle.web.viewurl.ViewAuditEntry;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -67,6 +72,7 @@ public class ItemFilestoreServlet extends HttpServlet {
   @Inject private SectionsController controller;
   @Inject private ContentStreamWriter contentStreamWriter;
   @Inject private FileFilterService fileFilterService;
+  @Inject private StagingAccessService stagingAccessService;
 
   private static PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(ItemFilestoreServlet.class);
@@ -87,7 +93,7 @@ public class ItemFilestoreServlet extends HttpServlet {
       Attachment attachment = null;
 
       if (version.equals("$")) {
-        fileHandle = new StagingFile(uuid);
+        fileHandle = getStagingArea(request, new StagingFileRef(uuid, path));
       } else {
         itemId = ItemTaskId.parse(uuid + '/' + version);
         attachment = getRequestedAttachment(itemId, path);
@@ -127,6 +133,25 @@ public class ItemFilestoreServlet extends HttpServlet {
     } catch (NotFoundException notFound) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
+  }
+
+  /**
+   * Gets the staging area holding the requested file, if the request may read it. A request
+   * carrying a staging token may read only the file the token was signed for, which is always the
+   * requested file. A request without a token is not yet restricted; OEQ-3204 will restrict it to
+   * the session that owns the staging area.
+   *
+   * @param request the request for the file
+   * @param requested the staging file identified by the request's URL
+   * @return the staging area holding the file
+   * @throws NotFoundException if the request's token does not grant access to the file
+   */
+  private StagingFile getStagingArea(HttpServletRequest request, StagingFileRef requested) {
+    return Optional.ofNullable(request.getParameter(StagingFileToken.PARAMETER()))
+        .map(encodedToken -> stagingAccessService.getStagingFileWithToken(requested, encodedToken))
+        .map(AuthorisedStagingFile::area)
+        // Unrestricted until OEQ-3204, which checks that the session owns the staging area.
+        .orElseGet(() -> new StagingFile(requested.stagingUuid()));
   }
 
   /**
