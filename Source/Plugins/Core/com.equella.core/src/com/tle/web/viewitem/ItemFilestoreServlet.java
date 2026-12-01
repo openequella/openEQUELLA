@@ -70,7 +70,6 @@ public class ItemFilestoreServlet extends HttpServlet {
   private static PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(ItemFilestoreServlet.class);
 
-  @SuppressWarnings("nls")
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
@@ -90,37 +89,8 @@ public class ItemFilestoreServlet extends HttpServlet {
         fileHandle = new StagingFile(uuid);
       } else {
         itemId = ItemTaskId.parse(uuid + '/' + version);
-        if (path.contains(FileSystemService.GALLERY_PREVIEW_EXTENSION)) {
-          String sourcePath = path.replace(FileSystemService.GALLERY_PREVIEW_EXTENSION, "");
-          sourcePath = sourcePath.replace(FileSystemService.THUMBS_FOLDER + "/", "");
-          attachment = ((Attachment) getAttachmentWithDifferentPriv(itemId, sourcePath));
-        } else {
-          attachment = ((Attachment) getAttachmentWithDifferentPriv(itemId, path));
-        }
-        fileHandle = itemFileService.getItemFile(ItemId.fromKey(itemId), null);
-        Set<String> privs = itemService.getCachedPrivileges(itemId);
-        if (privs == null) {
-          privs = itemService.getItemPrivsFast(itemId);
-        }
-        if (privs == null
-            || (!privs.contains(SecurityConstants.VIEW_ITEM)
-                && !privs.contains(AttachmentConfigConstants.VIEW_ATTACHMENTS))) {
-          String privileges =
-              SecurityConstants.VIEW_ITEM + ", " + AttachmentConfigConstants.VIEW_ATTACHMENTS;
-          throw new AccessDeniedException(
-              urlHelper.getString("viewitem.missingprivileges", privileges));
-        }
-        // check restricted attachments (FIXME: needs to cache this,
-        // probably by invoking something on item service much like
-        // getCachedPrivileges)
-        if (!privs.contains(AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS)) {
-          if (attachment != null && attachment.isRestricted()) {
-            throw new AccessDeniedException(
-                urlHelper.getString(
-                    "viewitem.missingprivileges",
-                    AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS));
-          }
-        }
+        attachment = getRequestedAttachment(itemId, path);
+        fileHandle = getItemFile(itemId, attachment);
       }
       String mimeType = mimeService.getMimeTypeForFilename(path);
       InitialFilestoreStream contentStream =
@@ -153,8 +123,62 @@ public class ItemFilestoreServlet extends HttpServlet {
       } else {
         response.sendError(403);
       }
-      return;
     }
+  }
+
+  /**
+   * Gets the attachment a request for an item file is for, which for a gallery preview is the
+   * attachment it previews.
+   *
+   * @param itemId the item the file belongs to
+   * @param path the path of the requested file within the item
+   * @return the attachment, or null if the file is not an attachment
+   */
+  private Attachment getRequestedAttachment(ItemKey itemId, String path) {
+    if (path.contains(FileSystemService.GALLERY_PREVIEW_EXTENSION)) {
+      String sourcePath = path.replace(FileSystemService.GALLERY_PREVIEW_EXTENSION, "");
+      sourcePath = sourcePath.replace(FileSystemService.THUMBS_FOLDER + "/", "");
+      return ((Attachment) getAttachmentWithDifferentPriv(itemId, sourcePath));
+    } else {
+      return ((Attachment) getAttachmentWithDifferentPriv(itemId, path));
+    }
+  }
+
+  /**
+   * Gets the file store of an item, if the current user may view the requested attachment.
+   *
+   * @param itemId the item the file belongs to
+   * @param attachment the attachment requested, or null if the file is not an attachment
+   * @return the item's file store
+   * @throws AccessDeniedException if the user may not view the item or its attachments, or the
+   *     attachment is restricted and the user may not view restricted attachments
+   */
+  private FileHandle getItemFile(ItemKey itemId, Attachment attachment) {
+    FileHandle fileHandle = itemFileService.getItemFile(ItemId.fromKey(itemId), null);
+    Set<String> privs = itemService.getCachedPrivileges(itemId);
+    if (privs == null) {
+      privs = itemService.getItemPrivsFast(itemId);
+    }
+    if (privs == null
+        || (!privs.contains(SecurityConstants.VIEW_ITEM)
+            && !privs.contains(AttachmentConfigConstants.VIEW_ATTACHMENTS))) {
+      String privileges =
+          SecurityConstants.VIEW_ITEM + ", " + AttachmentConfigConstants.VIEW_ATTACHMENTS;
+      throw new AccessDeniedException(
+          urlHelper.getString("viewitem.missingprivileges", privileges));
+    }
+    // check restricted attachments (FIXME: needs to cache this,
+    // probably by invoking something on item service much like
+    // getCachedPrivileges)
+    if (!privs.contains(AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS)) {
+      if (attachment != null && attachment.isRestricted()) {
+        throw new AccessDeniedException(
+            urlHelper.getString(
+                "viewitem.missingprivileges",
+                AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS));
+      }
+    }
+    return fileHandle;
   }
 
   private IAttachment getAttachmentWithDifferentPriv(ItemKey itemId, String path) {
@@ -192,7 +216,7 @@ public class ItemFilestoreServlet extends HttpServlet {
       String path = getFilepath();
       int ind = path.lastIndexOf('/');
       if (ind == -1) {
-        return ""; //$NON-NLS-1$
+        return "";
       }
       return path.substring(0, ind);
     }
