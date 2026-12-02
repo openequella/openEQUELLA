@@ -31,7 +31,8 @@ object StagingFileUrl {
 
   private val SEGMENT_SEPARATOR = "/"
 
-  /** Encode a `#` in a file's path, as it is part of the name rather than the start of a fragment.
+  /** Whether `URLUtils.urlEncode` leaves a `#` unencoded, to start the URL's fragment. It must not
+    * here: a `#` in a file's path is part of the file's name, so it is encoded.
     */
   private val PRESERVE_ANCHOR = false
 
