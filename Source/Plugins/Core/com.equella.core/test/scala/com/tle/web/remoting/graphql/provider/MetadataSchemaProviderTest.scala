@@ -37,11 +37,11 @@ class MetadataSchemaProviderTest
   private val mockStagingService = mock(classOf[StagingService])
   private val provider           = new MetadataSchemaProvider(mockSchemaService, mockStagingService)
 
-  describe("MetadataSchemaProvider.importSchema") {
+  describe("MetadataSchemaProvider.importEntity") {
 
     validatesBase64ZipInput(
-      provider.importSchema,
-      "metadata schema",
+      provider.importEntity,
+      "Metadata schema",
       testData => {
         val mockSchema     = mock(classOf[Schema])
         val mockEntityPack = mock(classOf[EntityPack[Schema]])

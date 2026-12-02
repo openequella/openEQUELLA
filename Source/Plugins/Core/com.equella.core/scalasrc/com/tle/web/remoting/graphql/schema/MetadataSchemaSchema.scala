@@ -47,10 +47,10 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
 
   private val queries = Queries(
     metadataSchema = MetadataSchemaQueryOps(
-      list = args => metadataSchemaProvider.listSchemas(args.includeSystem.getOrElse(false)),
-      export = args => metadataSchemaProvider.exportSchema(args.id, args.withSecurity),
-      idForUuid = uuid => metadataSchemaProvider.schemaIdForUuid(uuid),
-      byId = args => metadataSchemaProvider.schemaById(args.id),
+      list = args => metadataSchemaProvider.list(args.includeSystem.getOrElse(false)),
+      export = args => metadataSchemaProvider.export(args.id, args.withSecurity),
+      idForUuid = uuid => metadataSchemaProvider.getIdForUuid(uuid),
+      byId = args => metadataSchemaProvider.byId(args.id),
       uses = args => metadataSchemaProvider.getUses(args.id),
       importTypes = args => metadataSchemaProvider.getImportTypes(args.id),
       hasReferences = args => metadataSchemaProvider.hasReferences(args.id)
@@ -66,7 +66,7 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
       stopEdit = args => metadataSchemaProvider.stopEdit(args.details, args.unlock),
       delete = args => metadataSchemaProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneSchema = args => metadataSchemaProvider.clone(args.id),
-      importSchema = args => metadataSchemaProvider.importSchema(args.zipBase64)
+      importSchema = args => metadataSchemaProvider.importEntity(args.zipBase64)
     )
   )
 
@@ -126,9 +126,11 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   @GQLName("MetadataSchemaMutations")
   case class MetadataSchemaMutationOps(
       @GQLDescription(
-        "Start editing an existing metadata schema. Expected that it will be followed by a stopEdit or cancelEdit operation."
+        "Start editing an existing metadata schema. Expected that it will be followed by a " +
+          "stopEdit or cancelEdit operation. Returns NOT_FOUND if no metadata schema has that " +
+          "ID, or LOCKED if it is being edited in another session."
       )
-      startEdit: MetadataSchemaStartEditArgs => EditableEntity[MetadataSchema],
+      startEdit: MetadataSchemaStartEditArgs => ResultWithErrors[EditableEntity[MetadataSchema]],
       @GQLDescription(
         "Start creating a new metadata schema. Typically followed by an add operation with details for new schema."
       )
