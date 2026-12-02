@@ -77,13 +77,22 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
 
   /** List all entities of this type the current user can edit.
     *
+    * @param includeSystem
+    *   whether to also include 'system type' entities, which are hidden by default - such as the
+    *   "My Content" collection and schema backing the Scrapbook. Needed by callers assigning ACLs,
+    *   such as the Admin Console Security Manager. The per-entity ACL filtering applies either way -
+    *   this flag only controls the inclusion of system entities.
     * @return
     *   a list of `BaseEntityReference` objects representing the entities.
     */
   @RequiresPrivilege(priv = SecurityConstants.EDIT_VIRTUAL_BASE)
-  def list(): List[BaseEntityReference] = {
-    LOGGER.debug(s"Listing all ${entityName}s")
-    service.listEditable().asScala.map(BaseEntityReference(_)).toList
+  def list(includeSystem: Boolean = false): List[BaseEntityReference] = {
+    LOGGER.debug(s"Listing all ${entityName}s (includeSystem: $includeSystem)")
+    val entities =
+      if (includeSystem) service.listEditableIncludingSystem()
+      else service.listEditable()
+
+    entities.asScala.map(BaseEntityReference(_)).toList
   }
 
   /** Get an entity by ID.
