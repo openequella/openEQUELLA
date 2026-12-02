@@ -38,10 +38,9 @@ import javax.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 public abstract class AbstractHarvesterProtocol implements ContentRepository {
   private static final Logger LOGGER = LoggerFactory.getLogger(AbstractHarvesterProtocol.class);
-  protected static final String KEY_PFX =
+  private static final String KEY_PFX =
       AbstractPluginService.getMyPluginId(AbstractHarvesterProtocol.class) + ".";
 
   @Inject private LearningEdge learningEdge;
@@ -52,13 +51,24 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
   private ItemDefinition itemDefByUuid;
   private long schema;
 
+  /**
+   * Gets one of the harvester's language strings.
+   *
+   * @param keyPart the string's key, without the plugin's prefix
+   * @param values the values to substitute into the string
+   * @return the string in the current locale
+   */
+  protected static String getString(String keyPart, Object... values) {
+    return CurrentLocale.get(KEY_PFX + keyPart, values);
+  }
+
   @Override
   public int setupAndRun(HarvesterProfile profile, boolean testOnly) throws Exception {
     this.profile = profile;
 
     String itemdef = profile.getAttribute("itemDef");
     if (itemdef == null) {
-      throw new RuntimeException(CurrentLocale.get(KEY_PFX + "error.collection"));
+      throw new RuntimeException(getString("error.collection"));
     }
     itemDefByUuid = learningEdge.getItemDefByUuid(itemdef);
     schema = learningEdge.getSchemaByUuid(itemdef);
@@ -78,9 +88,8 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
       return size;
     }
 
-    LOGGER.info(
-        CurrentLocale.get("com.tle.core.harvester.log.run", profile.getAttribute("server")));
-    LOGGER.info(CurrentLocale.get("com.tle.core.harvester.log.results", size, lastRun.toString()));
+    LOGGER.info(getString("log.run", profile.getAttribute("server")));
+    LOGGER.info(getString("log.results", size, lastRun.toString()));
 
     for (LearningObject lobject : results) {
       boolean boo = false;
@@ -89,13 +98,10 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
         break;
       }
 
-      LOGGER.info(
-          CurrentLocale.get(
-              "com.tle.core.harvester.log.process", ++i, profile.getAttribute("server")));
+      LOGGER.info(getString("log.process", ++i, profile.getAttribute("server")));
     }
 
-    LOGGER.info(
-        CurrentLocale.get("com.tle.core.harvester.log.total", i, profile.getAttribute("server")));
+    LOGGER.info(getString("log.total", i, profile.getAttribute("server")));
 
     updateProfileRunDate(started);
     return size;
@@ -137,7 +143,7 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
 
         if (creationDate2.compareTo(creationDate) < 0
             || ((modDate2 != null && modDate1 != null) && modDate2.compareTo(modDate1) < 0)) {
-          LOGGER.info(CurrentLocale.get("com.tle.core.harvester.log.previous", identifier));
+          LOGGER.info(getString("log.previous", identifier));
           // Does profile require a new version? Or update-in-place?
           // Should a null value exist (it shouldn't, but ...) assume
           // new Version logic
@@ -153,11 +159,11 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
             item = learningEdge.modifyInPlace(oldItem);
           }
         } else {
-          LOGGER.info(CurrentLocale.get("com.tle.core.harvester.log.exists", identifier));
+          LOGGER.info(getString("log.exists", identifier));
           return;
         }
       } else {
-        LOGGER.info(CurrentLocale.get("com.tle.core.harvester.log.noprevious", identifier));
+        LOGGER.info(getString("log.noprevious", identifier));
 
         if (lobject.isEquellaItem()) {
           item = learningEdge.newItem(identifier, itemDefByUuid);
@@ -176,17 +182,13 @@ public abstract class AbstractHarvesterProtocol implements ContentRepository {
       postProcessing(item, lobject);
 
       // Upload the XML
-      LOGGER.info(CurrentLocale.get("com.tle.core.harvester.log.uploading", lobject.getTitle()));
+      LOGGER.info(getString("log.uploading", lobject.getTitle()));
       learningEdge.uploadItem(item, itemDefByUuid);
-      LOGGER.info(CurrentLocale.get(KEY_PFX + "log.complete"));
+      LOGGER.info(getString("log.complete"));
 
     } catch (Exception ex) {
       LOGGER.error(
-          CurrentLocale.get(
-              "com.tle.core.harvester.harvester.error.upload",
-              identifier,
-              profile.getAttribute("server")),
-          ex);
+          getString("harvester.error.upload", identifier, profile.getAttribute("server")), ex);
     }
   }
 
