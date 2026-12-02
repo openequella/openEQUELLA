@@ -685,8 +685,8 @@ type CollectionMetadataMapping {
 }
 
 type CollectionMutations {
-  "Start editing an existing collection. Expected to be followed by a stopEdit or cancelEdit operation."
-  startEdit("ID of the collection to edit" id: Long!): EditableEntityCollectionDefinition!
+  "Start editing an existing collection. Expected to be followed by a stopEdit or cancelEdit operation. Returns NOT_FOUND if no collection has that ID, or LOCKED if it is being edited in another session."
+  startEdit("ID of the collection to edit" id: Long!): EditableEntityCollectionDefinition
   "Start creating a new collection. Typically followed by an add operation with details for new collection."
   startCreate: EditableEntitySkeleton!
   "Add a new collection - typically after a startCreate operation, with details for the new collection."
