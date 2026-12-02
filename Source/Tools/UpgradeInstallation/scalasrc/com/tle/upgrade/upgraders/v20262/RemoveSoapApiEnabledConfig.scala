@@ -43,11 +43,17 @@ class RemoveSoapApiEnabledConfig extends AbstractUpgrader {
       |# by default. Set to true only if you still rely on the legacy SOAP API and have not
       |# yet migrated to the REST API.""".stripMargin
 
-  // The leading \n? absorbs the blank line that always separates the doc block from the
-  // preceding property in the shipped file, so removal doesn't leave a double blank line behind.
-  private val DOC_BLOCK_PATTERN = s"(?s)\\n?${Pattern.quote(DOC_BLOCK)}\\n?".r
+  // Support both LF and CRLF because the installer uses the platform-specific line separator.
+  private val LINE_BREAK = "\\r?\\n"
 
-  private val PROPERTY_LINE_PATTERN = "(?m)^#?soapapi\\.enabled\\s*=.*\\n?".r
+  // The leading line break absorbs the blank line that always separates the doc block from the
+  // preceding property in the shipped file, so removal doesn't leave a double blank line behind.
+  private val DOC_BLOCK_PATTERN = DOC_BLOCK.linesIterator
+    .map(Pattern.quote)
+    .mkString(s"(?:$LINE_BREAK)?", LINE_BREAK, s"(?:$LINE_BREAK)?")
+    .r
+
+  private val PROPERTY_LINE_PATTERN = s"(?m)^#?soapapi\\.enabled\\s*=[^\\r\\n]*(?:$LINE_BREAK)?".r
 
   override def getId: String = "RemoveSoapApiEnabledConfig"
 
