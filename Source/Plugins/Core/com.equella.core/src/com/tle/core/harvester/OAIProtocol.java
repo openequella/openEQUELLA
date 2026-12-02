@@ -21,7 +21,6 @@ package com.tle.core.harvester;
 import com.dytech.devlib.Code;
 import com.dytech.devlib.PropBagEx;
 import com.tle.common.harvester.HarvesterProfile;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.search.whereparser.WhereParser;
 import com.tle.common.searching.Search;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
@@ -53,10 +52,9 @@ import org.w3c.dom.Element;
 
 @Bind
 public class OAIProtocol extends AbstractHarvesterProtocol {
-  private static final DateFormat TIME_FORMAT =
-      new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'"); // $NON-NLS-1$
-  private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd"); // $NON-NLS-1$
-  private static final String FULL_GRANULARITY = "YYYY-MM-DDThh:mm:ssZ"; // $NON-NLS-1$
+  private static final DateFormat TIME_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+  private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+  private static final String FULL_GRANULARITY = "YYYY-MM-DDThh:mm:ssZ";
   private static final Logger LOGGER = LoggerFactory.getLogger(OAIProtocol.class);
 
   private OAIClient client;
@@ -66,7 +64,7 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
 
   @Override
   public int setupAndRun(HarvesterProfile aProfile, boolean testOnly) throws Exception {
-    URL server = new URL(aProfile.getAttribute("server")); // $NON-NLS-1$
+    URL server = new URL(aProfile.getAttribute("server"));
 
     client = new OAIClient(server.getHost(), server.getPort(), server.getPath());
     Repository repository = client.identify();
@@ -77,12 +75,12 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
       dateFormat = DATE_FORMAT;
     }
 
-    format = aProfile.getAttribute("format"); // $NON-NLS-1$
+    format = aProfile.getAttribute("format");
     if (format == null || format.isEmpty()) {
-      format = "oai_dc"; // $NON-NLS-1$
+      format = "oai_dc";
     }
 
-    set = aProfile.getAttribute("aSet"); // $NON-NLS-1$
+    set = aProfile.getAttribute("aSet");
     if (set != null && set.isEmpty()) {
       set = null;
     }
@@ -131,11 +129,8 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
 
   private LearningObject convertHeaderToLO(Header header) {
     String status = header.getStatus();
-    if (status != null && status.equalsIgnoreCase("deleted")) // $NON-NLS-1$
-    {
-      LOGGER.info(
-          CurrentLocale.get(
-              "com.tle.core.harvester.log.oai.delete", header.getIdentifier())); // $NON-NLS-1$
+    if (status != null && status.equalsIgnoreCase("deleted")) {
+      LOGGER.info(getString("log.oai.delete", header.getIdentifier()));
       return null;
     } else {
       String id = header.getIdentifier();
@@ -145,7 +140,7 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
       } catch (ParseException e) {
         date = Calendar.getInstance().getTime();
       }
-      return new LearningObject(id, "", date, false); // $NON-NLS-1$
+      return new LearningObject(id, "", date, false);
     }
   }
 
@@ -154,10 +149,7 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
     HarvesterSearch search = new HarvesterSearch();
 
     FreeTextBooleanQuery ftquery =
-        WhereParser.parse(
-            "WHERE /xml/item/oai/@id = '" //$NON-NLS-1$
-                + Code.SQL(lobject.getIdentifier())
-                + '\'');
+        WhereParser.parse("WHERE /xml/item/oai/@id = '" + Code.SQL(lobject.getIdentifier()) + '\'');
     search.setFreeTextQuery(ftquery);
 
     return search;
@@ -166,22 +158,22 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
   @Override
   public String createAttachmentName(LearningObject lobject) {
     // No attachments to download
-    return ""; //$NON-NLS-1$
+    return "";
   }
 
   protected void processMetadataToLO(Object o, PropBagEx xml) {
     PropBagEx element = new PropBagEx((Element) o);
     try {
-      String xsltName = getProfile().getAttribute("schemaInputTransform"); // $NON-NLS-1$
+      String xsltName = getProfile().getAttribute("schemaInputTransform");
       if (xsltName != null && !xsltName.isEmpty()) {
-        xml.append("item/oai", element); // $NON-NLS-1$
+        xml.append("item/oai", element);
 
-        LOGGER.info(CurrentLocale.get(KEY_PFX + "log.transform.before")); // $NON-NLS-1$
+        LOGGER.info(getString("log.transform.before"));
         LOGGER.info(xml.toString());
 
         xml.setXML(transformSchema(xml, xsltName));
 
-        LOGGER.info(CurrentLocale.get(KEY_PFX + "log.transform.after")); // $NON-NLS-1$
+        LOGGER.info(getString("log.transform.after"));
         LOGGER.info(xml.toString());
       } else {
         new OAIDublinCore().processMetadataToLO(element, xml);
@@ -198,7 +190,7 @@ public class OAIProtocol extends AbstractHarvesterProtocol {
       Record record = client.getRecord(lobject.getIdentifier(), format);
       Object o = record.getMetadata();
       processMetadataToLO(o, xml);
-      xml.setNode("item/oai/@id", lobject.getIdentifier()); // $NON-NLS-1$
+      xml.setNode("item/oai/@id", lobject.getIdentifier());
     } catch (CannotDisseminateFormatException e) {
       // This shouldn't happen, and if it does we probably want to abort
       // THIS upload
