@@ -36,6 +36,18 @@ object StagingFileUrl {
     */
   private val PRESERVE_ANCHOR = false
 
+  /** Gets the URL of a staging file.
+    *
+    * @param file
+    *   the staging file
+    * @return
+    *   the URL, relative to the institution URL
+    */
+  def getPath(file: StagingFileRef): String = {
+    val encodedPath = URLUtils.urlEncode(file.path, PRESERVE_ANCHOR)
+    Seq(FILE_SERVLET, file.stagingUuid, STAGING_VERSION, encodedPath).mkString(SEGMENT_SEPARATOR)
+  }
+
   /** Gets the URL that serves a staging file to whoever holds a token for it, with no session
     * needed. The file is taken from the token, so the URL always names the file the token was
     * signed for.
@@ -46,12 +58,6 @@ object StagingFileUrl {
     *   the URL, relative to the institution URL, with the token in its
     *   [[StagingFileToken.PARAMETER]] query parameter
     */
-  def getSignedPath(token: StagingFileToken): String = {
-    val file        = token.payload.file
-    val encodedPath = URLUtils.urlEncode(file.path, PRESERVE_ANCHOR)
-    val filePath    =
-      Seq(FILE_SERVLET, file.stagingUuid, STAGING_VERSION, encodedPath).mkString(SEGMENT_SEPARATOR)
-
-    s"$filePath?${StagingFileToken.PARAMETER}=${token.encoded}"
-  }
+  def getSignedPath(token: StagingFileToken): String =
+    s"${getPath(token.payload.file)}?${StagingFileToken.PARAMETER}=${token.encoded}"
 }
