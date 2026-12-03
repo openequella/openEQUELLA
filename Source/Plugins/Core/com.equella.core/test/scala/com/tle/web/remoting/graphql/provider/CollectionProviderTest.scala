@@ -41,11 +41,11 @@ class CollectionProviderTest
   private val provider           =
     new CollectionProvider(mockItemDefService, mockStagingService, mockXmlService)
 
-  describe("CollectionProvider.importCollection") {
+  describe("CollectionProvider.importEntity") {
 
     validatesBase64ZipInput(
-      provider.importCollection,
-      "collection",
+      provider.importEntity,
+      "Collection",
       testData => {
         val mockItemDef    = mock(classOf[ItemDefinition])
         val mockNameBundle = mock(classOf[LanguageBundle])

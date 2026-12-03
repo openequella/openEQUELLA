@@ -252,7 +252,7 @@ object MetadataSchemaApi
       MetadataSchemaEditView.selector
     }
 
-    mutate(mutation)
+    flatMutate(mutation)
   }
 
   /** Start creating a new metadata schema.

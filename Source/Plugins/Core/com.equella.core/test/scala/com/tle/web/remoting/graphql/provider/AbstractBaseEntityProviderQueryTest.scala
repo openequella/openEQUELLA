@@ -51,6 +51,23 @@ class AbstractBaseEntityProviderQueryTest
         EDITABLE_ID -> EDITABLE_UUID
       )
     }
+
+    it("includes system entities only when asked to") {
+      Given("a service with one ordinary and one system entity, both editable")
+      val provider = providerFor { service =>
+        when(service.listEditable()).thenReturn(List(EditableLabel).asJava)
+        when(service.listEditableIncludingSystem())
+          .thenReturn(List(EditableLabel, UneditableLabel).asJava)
+      }
+
+      When("the entities are listed with and without system entities")
+      val withoutSystem = provider.list()
+      val withSystem    = provider.list(includeSystem = true)
+
+      Then("the system entity is only in the listing which asked for it")
+      withoutSystem.map(_.id) shouldBe List(EDITABLE_ID)
+      withSystem.map(_.id) shouldBe List(EDITABLE_ID, UNEDITABLE_ID)
+    }
   }
 
   describe("AbstractBaseEntityProvider.byId") {
