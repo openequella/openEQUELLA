@@ -21,6 +21,7 @@ package com.tle.common.util
 import sttp.model.Uri
 
 import java.net.URI
+import scala.util.Try
 
 /** Helpers for validating that a candidate URI is safe to follow, whether as a redirect target or
   * as the source of embedded content, relative to a trusted base.
@@ -112,4 +113,21 @@ object UriUtils {
     */
   def isSafeRedirectUri(base: URI, target: URI): Boolean =
     isHttpUri(target) && sameOrigin(base, target) && underPath(base, target)
+
+  /** The origin of an absolute http(s) URL, as "scheme://host" plus ":port" when the URL gives one.
+    * Path, query and fragment are dropped.
+    *
+    * None when the URL can't be parsed, isn't http(s), has no host, or carries user info: a URL
+    * with credentials is rejected rather than having them silently stripped.
+    *
+    * @param url
+    *   The URL to take the origin from; may be null.
+    */
+  def parseHttpOrigin(url: String): Option[String] =
+    Try(new URI(url)).toOption
+      .filter(uri => uri.getHost != null && uri.getRawUserInfo == null && isHttpUri(uri))
+      .map { uri =>
+        val port = if (uri.getPort == -1) "" else s":${uri.getPort}"
+        s"${uri.getScheme}://${uri.getHost}$port"
+      }
 }

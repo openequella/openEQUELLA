@@ -20,13 +20,12 @@ package com.tle.web.integration.generic
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.{ArrayNode, ObjectNode}
+import com.tle.common.util.UriUtils
 import com.tle.web.sections.js.generic.Js
 import com.tle.web.sections.render.TagState
 import com.tle.web.sections.standard.renderers.DivRenderer
 
-import java.net.URI
 import java.util.Optional
-import scala.util.Try
 
 /** Where to post a selection back to an LMS that embeds oEQ, and the return state it expects. */
 @SerialVersionUID(1L)
@@ -72,29 +71,24 @@ object SelectionMessageReturn {
   ): Optional[SelectionMessageReturn] =
     method match {
       case null            => Optional.empty()
-      case POST_MESSAGE_V1 =>
-        require(
-          state != null && state.matches(RETURN_STATE_PATTERN),
-          "Invalid selection returnstate"
-        )
-        Optional.of(new SelectionMessageReturn(parseOrigin(callback), state))
+      case POST_MESSAGE_V1 => Optional.of(fromPostMessageV1Launch(state, callback))
       case _ => throw new IllegalArgumentException("Unsupported selection returnmethod")
     }
 
-  /** The origin to post the selection to. postMessage parses the target origin as a URL and
-    * compares origins itself, so case and default ports need no normalising here.
+  /** Validate a postmessage-v1 launch: a well-formed return state and an http(s) callback origin.
     */
-  private def parseOrigin(callback: String): String =
-    Try(new URI(callback)).toOption
-      .filter(isAllowedCallbackUri)
-      .map(uri => s"${uri.getScheme}://${uri.getRawAuthority}")
+  private def fromPostMessageV1Launch(state: String, callback: String): SelectionMessageReturn = {
+    require(
+      state != null && state.matches(RETURN_STATE_PATTERN),
+      "Invalid selection returnstate"
+    )
+    val origin = UriUtils
+      .parseHttpOrigin(callback)
       .getOrElse(
         throw new IllegalArgumentException(
           "Invalid selection returnurl: expected an absolute HTTP(S) URL without credentials"
         )
       )
-
-  private def isAllowedCallbackUri(uri: URI): Boolean =
-    uri.getHost != null && uri.getRawUserInfo == null &&
-      Seq("http", "https").exists(_.equalsIgnoreCase(uri.getScheme))
+    new SelectionMessageReturn(origin, state)
+  }
 }
