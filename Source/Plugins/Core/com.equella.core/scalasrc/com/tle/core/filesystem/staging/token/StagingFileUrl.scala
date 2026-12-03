@@ -20,7 +20,7 @@ package com.tle.core.filesystem.staging.token
 
 import com.tle.common.URLUtils
 
-/** Builds the URLs that serve staging files. */
+/** Builds and recognises the URLs that serve staging files. */
 object StagingFileUrl {
 
   /** The first path segment of the servlet that serves item and staging files. */
@@ -35,6 +35,15 @@ object StagingFileUrl {
     * here: a `#` in a file's path is part of the file's name, so it is encoded.
     */
   private val PRESERVE_ANCHOR = false
+
+  /** Checks whether a URL's version segment marks a staging file rather than an item version.
+    *
+    * @param version
+    *   the segment of a file or thumbnail URL that follows the UUID
+    * @return
+    *   whether the UUID is a staging area's
+    */
+  def isStagingVersion(version: String): Boolean = version == STAGING_VERSION
 
   /** Gets the URL of a staging file.
     *

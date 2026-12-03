@@ -31,6 +31,16 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
   private def encodedTokenIn(url: URI): String =
     url.getQuery.stripPrefix(s"${StagingFileToken.PARAMETER}=")
 
+  describe("isStagingVersion") {
+    it("recognises the version that marks a staging file") {
+      StagingFileUrl.isStagingVersion("$") shouldBe true
+    }
+
+    it("rejects an item version") {
+      StagingFileUrl.isStagingVersion("1") shouldBe false
+    }
+  }
+
   describe("getPath") {
     it("names the staging area and the file") {
       val file = StagingFileRef(STAGING_UUID, PLAIN_PATH)

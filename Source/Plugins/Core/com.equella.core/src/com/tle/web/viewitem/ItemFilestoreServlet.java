@@ -34,6 +34,7 @@ import com.tle.core.filesystem.staging.service.AuthorisedStagingFile;
 import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.filesystem.staging.token.StagingFileRef;
 import com.tle.core.filesystem.staging.token.StagingFileToken;
+import com.tle.core.filesystem.staging.token.StagingFileUrl;
 import com.tle.core.guice.Bind;
 import com.tle.core.item.service.ItemFileService;
 import com.tle.core.item.service.ItemService;
@@ -92,7 +93,7 @@ public class ItemFilestoreServlet extends HttpServlet {
     try {
       Attachment attachment = null;
 
-      if (version.equals("$")) {
+      if (StagingFileUrl.isStagingVersion(version)) {
         fileHandle = getStagingArea(request, new StagingFileRef(uuid, path));
       } else {
         itemId = ItemTaskId.parse(uuid + '/' + version);
