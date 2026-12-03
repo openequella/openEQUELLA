@@ -18,6 +18,7 @@
 
 package com.tle.core.filesystem.staging.token
 
+import com.tle.core.filesystem.staging.StagingFileRef
 import com.tle.core.filesystem.staging.token.StagingTokenSigner._
 import com.tle.core.guice.Bind
 import com.tle.core.replicatedcache.ReplicatedCacheService

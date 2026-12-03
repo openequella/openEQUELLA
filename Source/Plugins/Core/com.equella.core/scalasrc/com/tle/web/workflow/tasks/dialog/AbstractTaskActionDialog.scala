@@ -27,7 +27,7 @@ import com.dytech.edge.exceptions.BannedFileException
 import com.tle.common.Check
 import com.tle.common.filesystem.handle.StagingFile
 import com.tle.core.filesystem.staging.service.StagingService
-import com.tle.core.filesystem.staging.token.StagingFileRef
+import com.tle.core.filesystem.staging.StagingFileRef
 import com.tle.core.services.FileSystemService
 import com.tle.web.freemarker.FreemarkerFactory
 import com.tle.web.freemarker.annotations.ViewFactory

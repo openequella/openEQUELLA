@@ -1,5 +1,6 @@
 package com.tle.core.filesystem.staging.token
 
+import com.tle.core.filesystem.staging.StagingFileRef
 import com.tle.core.filesystem.staging.token.StagingTokenSigner.{
   KEY_PERIOD,
   MAX_TOKEN_LIFETIME,

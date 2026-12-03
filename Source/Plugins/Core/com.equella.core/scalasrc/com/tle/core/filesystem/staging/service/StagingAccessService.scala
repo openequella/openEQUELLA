@@ -19,7 +19,7 @@
 package com.tle.core.filesystem.staging.service
 
 import com.tle.common.filesystem.handle.StagingFile
-import com.tle.core.filesystem.staging.token.StagingFileRef
+import com.tle.core.filesystem.staging.StagingFileRef
 
 /** One file in a staging area that a request has been authorised to read, and no other.
   *

@@ -16,9 +16,10 @@
  * limitations under the License.
  */
 
-package com.tle.core.filesystem.staging.token
+package com.tle.core.filesystem.staging
 
 import com.tle.common.URLUtils
+import com.tle.core.filesystem.staging.token.StagingFileToken
 
 /** Builds and recognises the URLs that serve staging files. */
 object StagingFileUrl {

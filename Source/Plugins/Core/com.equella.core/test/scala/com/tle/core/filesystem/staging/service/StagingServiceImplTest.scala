@@ -3,7 +3,7 @@ package com.tle.core.filesystem.staging.service
 import com.tle.common.security.SecurityConstants.{CREATE_ITEM, EDIT_ITEM}
 import com.tle.core.filesystem.staging.dao.StagingDao
 import com.tle.core.filesystem.staging.service.impl.StagingServiceImpl
-import com.tle.core.filesystem.staging.token.{StagingFileRef, StagingFileUrl}
+import com.tle.core.filesystem.staging.{StagingFileRef, StagingFileUrl}
 import com.tle.core.institution.InstitutionService
 import com.tle.core.item.standard.operations.CurrentUserFixture
 import com.tle.core.security.TLEAclManager

@@ -1,5 +1,6 @@
-package com.tle.core.filesystem.staging.token
+package com.tle.core.filesystem.staging
 
+import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenPayload}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
