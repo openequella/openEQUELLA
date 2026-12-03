@@ -74,9 +74,4 @@
     <dynamic>false</dynamic>
     <expression>R:TLE_LOGGED_IN_USER_ROLE U:a35daca9-ba02-4ceb-8513-f437d5d9882b NOT AND </expression>
   </com.tle.beans.security.AccessExpression>
-  <com.tle.beans.security.AccessExpression>
-    <id>1683609</id>
-    <dynamic>false</dynamic>
-    <expression>U:76203221-88e4-4641-9d29-42e78d6ae48d R:TLE_GUEST_USER_ROLE OR </expression>
-  </com.tle.beans.security.AccessExpression>
 </list>

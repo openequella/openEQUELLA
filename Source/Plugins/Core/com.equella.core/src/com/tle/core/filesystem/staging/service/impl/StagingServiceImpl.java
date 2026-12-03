@@ -32,6 +32,7 @@ import com.tle.core.guice.Bind;
 import com.tle.core.item.security.ItemSecurityConstants;
 import com.tle.core.security.TLEAclManager;
 import com.tle.core.services.FileSystemService;
+import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
 import java.io.IOException;
 import java.util.Arrays;
@@ -49,9 +50,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class StagingServiceImpl implements StagingService {
   private static final Logger LOGGER = LoggerFactory.getLogger(StagingServiceImpl.class);
 
-  @Inject private StagingDao stagingDao;
-  @Inject private FileSystemService fileSystemService;
-  @Inject private TLEAclManager aclService;
+  private final StagingDao stagingDao;
+  private final FileSystemService fileSystemService;
+  private final TLEAclManager aclService;
+
+  @Inject
+  public StagingServiceImpl(
+      StagingDao stagingDao, FileSystemService fileSystemService, TLEAclManager aclService) {
+    this.stagingDao = stagingDao;
+    this.fileSystemService = fileSystemService;
+    this.aclService = aclService;
+  }
 
   @Override
   @Transactional
@@ -152,6 +161,12 @@ public class StagingServiceImpl implements StagingService {
 
   @Override
   public void checkStagingPrivileges() {
+    // Explicitly block guest users even if they hold the required privileges,
+    // e.g. when CREATE_ITEM is granted to Everyone on a collection.
+    if (CurrentUser.isGuest()) {
+      throw new AccessDeniedException("Guest (unauthenticated) users cannot access staging area.");
+    }
+
     final List<String> requiredStagingPermissions =
         Arrays.asList(SecurityConstants.CREATE_ITEM, SecurityConstants.EDIT_ITEM);
 

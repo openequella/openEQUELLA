@@ -21,6 +21,7 @@ package com.tle.core.filesystem.staging.service;
 import com.tle.beans.item.Item;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
+import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
 
 public interface StagingService {
@@ -79,6 +80,7 @@ public interface StagingService {
   /**
    * Checks if the current user has the required privileges to create or modify staging areas.
    *
+   * @throws AccessDeniedException if the current user is a guest, even one holding the privileges
    * @throws PrivilegeRequiredException if the user does not have the necessary permissions
    */
   void checkStagingPrivileges();
