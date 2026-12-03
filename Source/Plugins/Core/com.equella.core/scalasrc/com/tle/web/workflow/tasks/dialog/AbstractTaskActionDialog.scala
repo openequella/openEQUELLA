@@ -26,7 +26,7 @@ import java.util.{Collections, UUID}
 import com.dytech.edge.exceptions.BannedFileException
 import com.tle.common.Check
 import com.tle.common.filesystem.handle.StagingFile
-import com.tle.core.filesystem.staging.service.StagingService
+import com.tle.core.filesystem.staging.service.{StagingAccessService, StagingService}
 import com.tle.core.filesystem.staging.StagingFileRef
 import com.tle.core.services.FileSystemService
 import com.tle.web.freemarker.FreemarkerFactory
@@ -94,8 +94,9 @@ abstract class AbstractTaskActionDialog
   var cancelFunc: UpdateDomFunction     = _
   var validateFile: JSAssignable        = _
 
-  @Inject protected var fileSystemService: FileSystemService = _
-  @Inject protected var stagingService: StagingService       = _
+  @Inject protected var fileSystemService: FileSystemService     = _
+  @Inject protected var stagingService: StagingService           = _
+  @Inject private var stagingAccessService: StagingAccessService = _
 
   @Component(name = "commentField") var _commentField: TextField = _
   @Component(name = "fd")
@@ -122,11 +123,21 @@ abstract class AbstractTaskActionDialog
 
   override def getWidth = "696px"
 
+  /** Gets the staging area holding the files the moderator has uploaded. Its UUID comes back with
+    * every request, so the area is only returned to the session that created it.
+    *
+    * @throws com.tle.common.beans.exception.NotFoundException
+    *   if this session does not own the staging area
+    */
+  protected def getUploadsArea(info: SectionInfo): StagingFile =
+    stagingAccessService.getOwnedStagingArea(getModel(info).stagingFolderUuid)
+
   protected def setupModelForRender(context: RenderContext): Unit = {
     val model             = getModel(context)
-    val stagingFolderUuid = model.stagingFolderUuid
-    val fileEntries = fileSystemService.enumerate(new StagingFile(stagingFolderUuid), null, null)
-    val files       = fileEntries.zipWithIndex.flatMap { case (fileEntry, index) =>
+    val uploadsArea       = getUploadsArea(context)
+    val stagingFolderUuid = uploadsArea.getUuid
+    val fileEntries       = fileSystemService.enumerate(uploadsArea, null, null)
+    val files             = fileEntries.zipWithIndex.flatMap { case (fileEntry, index) =>
       val filename   = fileEntry.getName
       val shouldShow = currentUploads.find(_._2._1 == filename) match {
         case None => Some((index.toString, true, new StatementHandler(removeCallback, filename)))
@@ -198,7 +209,7 @@ abstract class AbstractTaskActionDialog
     this.successCallable = addParentCallable(successCallable)
   @EventHandlerMethod def ok(info: SectionInfo): Unit = {
     val model        = getModel(info)
-    val stagingUuid  = model.stagingFolderUuid
+    val stagingUuid  = getUploadsArea(info).getUuid
     val errorMessage = validate(info)
     if (errorMessage == null) {
       val currentTaskSection: CurrentTaskSection = info.lookupSection(classOf[CurrentTaskSection])
@@ -217,8 +228,7 @@ abstract class AbstractTaskActionDialog
   }
 
   @EventHandlerMethod def cancelled(info: SectionInfo): Unit = {
-    val temp = new StagingFile(getModel(info).stagingFolderUuid)
-    stagingService.removeStagingArea(temp, true)
+    stagingService.removeStagingArea(getUploadsArea(info), true)
     closeDialog(info)
   }
 
@@ -230,14 +240,12 @@ abstract class AbstractTaskActionDialog
 
   @AjaxMethod
   def dndUpload(info: SectionInfo): Boolean = {
-    val model             = getModel(info)
-    val uploadId          = UUID.fromString(info.getRequest.getHeader("X_UUID"))
-    val stagingFolderUuid = model.stagingFolderUuid
-    val filename          = _fileDrop.getFilename(info)
-    val fn                = if (!Check.isEmpty(filename)) filename.toLowerCase else ""
-    val stream            = _fileDrop.getInputStream(info)
-    val staging           = new StagingFile(stagingFolderUuid)
-    val uploadRef         = new AtomicReference[Boolean](false)
+    val uploadId  = UUID.fromString(info.getRequest.getHeader("X_UUID"))
+    val filename  = _fileDrop.getFilename(info)
+    val fn        = if (!Check.isEmpty(filename)) filename.toLowerCase else ""
+    val stream    = _fileDrop.getInputStream(info)
+    val staging   = getUploadsArea(info)
+    val uploadRef = new AtomicReference[Boolean](false)
     currentUploads.update(uploadId, (fn, uploadRef, None))
     // overwrite existing file
     if (fileSystemService.fileExists(staging, fn))
@@ -261,8 +269,7 @@ abstract class AbstractTaskActionDialog
 
   @EventHandlerMethod
   def removeUploadedFile(info: SectionInfo, filename: String): Unit = {
-    val staging = new StagingFile(getModel(info).stagingFolderUuid)
-    fileSystemService.removeFile(staging, filename)
+    fileSystemService.removeFile(getUploadsArea(info), filename)
   }
 
   @EventHandlerMethod

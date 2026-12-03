@@ -21,10 +21,13 @@ class StagingFileAccessSecurityTest extends AnyFunSpec with RestApiTestSuite {
   private val HTML_CONTENT_TYPE = "text/html"
   private val CHARSET           = "UTF-8"
 
+  /** What stands in place of an item version in a staging file's URL. */
+  private val STAGING_VERSION = "$"
+
   /** Where the moderation dialog used to link a moderator's uploads, before they moved to the file
     * servlet.
     */
-  private val OLD_MODERATION_PREVIEW_PATH = "workflow/message/$/"
+  private val OLD_MODERATION_PREVIEW_PATH = s"workflow/message/$STAGING_VERSION/"
 
   /** What ThumbServlet expects after a staging file's name in a thumbnail URL. */
   private val THUMBNAIL_SUFFIX = ".jpeg"
@@ -39,8 +42,11 @@ class StagingFileAccessSecurityTest extends AnyFunSpec with RestApiTestSuite {
 
   private lazy val stagingUrls = Table(
     ("resource", "url"),
-    ("a staging file", s"file/$stagingUuid/$$/$SCRIPT_FILENAME"),
-    ("a staging thumbnail", s"thumbs/$stagingUuid/$$/$SCRIPT_FILENAME$THUMBNAIL_SUFFIX")
+    ("a staging file", s"file/$stagingUuid/$STAGING_VERSION/$SCRIPT_FILENAME"),
+    (
+      "a staging thumbnail",
+      s"thumbs/$stagingUuid/$STAGING_VERSION/$SCRIPT_FILENAME$THUMBNAIL_SUFFIX"
+    )
   )
 
   override protected def beforeAll(): Unit = {
