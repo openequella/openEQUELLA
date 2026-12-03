@@ -138,20 +138,20 @@ public class ItemFilestoreServlet extends HttpServlet {
   /**
    * Gets the staging area holding the requested file, if the request may read it. A request
    * carrying a staging token may read only the file the token was signed for, which is always the
-   * requested file. A request without a token is not yet restricted; OEQ-3204 will restrict it to
-   * the session that owns the staging area.
+   * requested file. A request without a token may read it only from the session that owns the
+   * staging area.
    *
    * @param request the request for the file
    * @param requested the staging file identified by the request's URL
    * @return the staging area holding the file
-   * @throws NotFoundException if the request's token does not grant access to the file
+   * @throws NotFoundException if the request's token does not grant access to the file, or if it
+   *     has no token and its session does not own the staging area
    */
   private StagingFile getStagingArea(HttpServletRequest request, StagingFileRef requested) {
     return Optional.ofNullable(request.getParameter(StagingFileToken.PARAMETER()))
         .map(encodedToken -> stagingAccessService.getStagingFileWithToken(requested, encodedToken))
         .map(AuthorisedStagingFile::area)
-        // Unrestricted until OEQ-3204, which checks that the session owns the staging area.
-        .orElseGet(() -> new StagingFile(requested.stagingUuid()));
+        .orElseGet(() -> stagingAccessService.getOwnedStagingArea(requested.stagingUuid()));
   }
 
   /**

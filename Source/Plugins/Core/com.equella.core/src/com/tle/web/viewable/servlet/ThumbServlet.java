@@ -28,6 +28,7 @@ import com.tle.common.PathUtils;
 import com.tle.common.Utils;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.guice.Bind;
 import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.service.ItemService;
@@ -78,6 +79,7 @@ public class ThumbServlet extends HttpServlet {
   @Inject private SectionsController sectionsController;
   @Inject private ContentStreamWriter contentStreamWriter;
   @Inject private InstitutionService institutionService;
+  @Inject private StagingAccessService stagingAccessService;
 
   @Override
   protected void service(HttpServletRequest request, HttpServletResponse response)
@@ -105,7 +107,7 @@ public class ThumbServlet extends HttpServlet {
     }
 
     if ("$".equals(path[1])) {
-      final StagingFile staging = new StagingFile(path[0]);
+      final StagingFile staging = stagingAccessService.getOwnedStagingArea(path[0]);
       // Note: this filename always contains an additional .jpeg extension
       final String filename = stripJpeg(path[2]);
 
