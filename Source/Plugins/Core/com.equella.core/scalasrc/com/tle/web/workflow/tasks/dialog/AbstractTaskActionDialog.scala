@@ -27,6 +27,8 @@ import com.dytech.edge.exceptions.BannedFileException
 import com.tle.common.Check
 import com.tle.common.filesystem.handle.StagingFile
 import com.tle.core.filesystem.staging.service.StagingService
+import com.tle.core.filesystem.staging.token.{StagingFileRef, StagingFileUrl}
+import com.tle.core.institution.InstitutionService
 import com.tle.core.services.FileSystemService
 import com.tle.web.freemarker.FreemarkerFactory
 import com.tle.web.freemarker.annotations.ViewFactory
@@ -56,7 +58,6 @@ import com.tle.web.sections.standard.model.{HtmlComponentState, HtmlLinkState, S
 import com.tle.web.sections.standard.renderers.DivRenderer
 import com.tle.web.sections.standard.{Button, FileDrop, TextField}
 import com.tle.web.sections.{SectionInfo, SectionTree}
-import com.tle.web.workflow.servlet.WorkflowMessageServlet
 import com.tle.web.workflow.tasks.CurrentTaskSection
 import javax.inject.Inject
 import scala.jdk.CollectionConverters._
@@ -94,8 +95,9 @@ abstract class AbstractTaskActionDialog
   var cancelFunc: UpdateDomFunction     = _
   var validateFile: JSAssignable        = _
 
-  @Inject protected var fileSystemService: FileSystemService = _
-  @Inject protected var stagingService: StagingService       = _
+  @Inject protected var fileSystemService: FileSystemService   = _
+  @Inject protected var stagingService: StagingService         = _
+  @Inject protected var institutionService: InstitutionService = _
 
   @Component(name = "commentField") var _commentField: TextField = _
   @Component(name = "fd")
@@ -122,6 +124,10 @@ abstract class AbstractTaskActionDialog
 
   override def getWidth = "696px"
 
+  /** Gets the URL that serves a file the moderator has uploaded, to the moderator's session. */
+  private def getStagingFileUrl(file: StagingFileRef): String =
+    institutionService.institutionalise(StagingFileUrl.getPath(file))
+
   protected def setupModelForRender(context: RenderContext): Unit = {
     val model             = getModel(context)
     val stagingFolderUuid = model.stagingFolderUuid
@@ -137,7 +143,7 @@ abstract class AbstractTaskActionDialog
       shouldShow.map { case (id, finished, removeHandler) =>
         val link = new HtmlLinkState(
           new TextLabel(filename),
-          new SimpleBookmark(WorkflowMessageServlet.stagingUrl(stagingFolderUuid, filename))
+          new SimpleBookmark(getStagingFileUrl(StagingFileRef(stagingFolderUuid, filename)))
         )
         link.setTarget("_blank")
         val remove = new HtmlLinkState

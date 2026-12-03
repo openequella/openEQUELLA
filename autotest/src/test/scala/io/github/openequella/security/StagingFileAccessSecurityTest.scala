@@ -21,6 +21,11 @@ class StagingFileAccessSecurityTest extends AnyFunSpec with RestApiTestSuite {
   private val HTML_CONTENT_TYPE = "text/html"
   private val CHARSET           = "UTF-8"
 
+  /** Where the moderation dialog used to link a moderator's uploads, before they moved to the file
+    * servlet.
+    */
+  private val OLD_MODERATION_PREVIEW_PATH = "workflow/message/$/"
+
   /** What ThumbServlet expects after a staging file's name in a thumbnail URL. */
   private val THUMBNAIL_SUFFIX = ".jpeg"
 
@@ -81,6 +86,11 @@ class StagingFileAccessSecurityTest extends AnyFunSpec with RestApiTestSuite {
 
     it("hides its files from a guest") {
       forEvery(stagingUrls)((_, url) => assertNotFound(getStatus(guestSession, url)))
+    }
+
+    it("hides its files from another logged-in user at the old moderation preview URL") {
+      val url = s"$OLD_MODERATION_PREVIEW_PATH$stagingUuid/$SCRIPT_FILENAME"
+      assertNotFound(getStatus(otherUserSession, url))
     }
   }
 }
