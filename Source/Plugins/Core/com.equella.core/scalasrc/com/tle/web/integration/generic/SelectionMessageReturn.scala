@@ -33,7 +33,15 @@ final class SelectionMessageReturn private (val origin: String, val state: Strin
     extends Serializable {
   import SelectionMessageReturn.{MESSAGE_TYPE, MESSAGE_VERSION}
 
-  /** Render a script that posts the selection to the LMS page once the page is ready. */
+  /** Render a script that posts the selection to the LMS page once the page is ready.
+    *
+    * @param mapper
+    *   Serializes the message to JSON.
+    * @param links
+    *   The selected resources, in the same JSON form the legacy form POST sends.
+    * @return
+    *   The page body that replaces the auto-submitting form.
+    */
   def render(mapper: ObjectMapper, links: ArrayNode): DivRenderer = {
     val payload = Js.call(Js.function("JSON.parse"), Js.str(messageJson(mapper, links)))
     val tag     = new TagState()
@@ -60,9 +68,19 @@ object SelectionMessageReturn {
   private val MESSAGE_TYPE         = "oeq.selection"
   private val MESSAGE_VERSION      = 1
 
-  /** Read the return settings from a launch. Empty when no returnmethod is sent, which keeps the
-    * legacy form POST. Takes the raw callback URL, not the legacy copy that gets "http://" prefixed
-    * to anything that doesn't parse.
+  /** Read the return settings from a launch.
+    *
+    * @param method
+    *   The launch's `returnmethod`; null keeps the legacy form POST.
+    * @param state
+    *   The launch's `returnstate`, which is echoed back with the selection.
+    * @param callback
+    *   The launch's raw `returnurl`, not the legacy copy that gets "http://" prefixed to anything
+    *   that doesn't parse. The selection is posted to its origin.
+    * @return
+    *   The postMessage return settings, or empty for the legacy form POST.
+    * @throws IllegalArgumentException
+    *   If the return method is unknown, or the state or return URL is invalid.
     */
   def fromLaunch(
       method: String,
@@ -84,11 +102,7 @@ object SelectionMessageReturn {
     )
     val origin = UriUtils
       .parseHttpOrigin(callback)
-      .getOrElse(
-        throw new IllegalArgumentException(
-          "Invalid selection returnurl: expected an absolute HTTP(S) URL without credentials"
-        )
-      )
+      .getOrElse(throw new IllegalArgumentException("Invalid selection returnurl"))
     new SelectionMessageReturn(origin, state)
   }
 }
