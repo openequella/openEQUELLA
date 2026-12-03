@@ -28,7 +28,10 @@ import com.tle.common.security.SecurityConstants;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.filesystem.staging.dao.StagingDao;
 import com.tle.core.filesystem.staging.service.StagingService;
+import com.tle.core.filesystem.staging.token.StagingFileRef;
+import com.tle.core.filesystem.staging.token.StagingFileUrl;
 import com.tle.core.guice.Bind;
+import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.security.ItemSecurityConstants;
 import com.tle.core.security.TLEAclManager;
 import com.tle.core.services.FileSystemService;
@@ -46,20 +49,24 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Bind(StagingService.class)
 @Singleton
-@SuppressWarnings("nls")
 public class StagingServiceImpl implements StagingService {
   private static final Logger LOGGER = LoggerFactory.getLogger(StagingServiceImpl.class);
 
   private final StagingDao stagingDao;
   private final FileSystemService fileSystemService;
   private final TLEAclManager aclService;
+  private final InstitutionService institutionService;
 
   @Inject
   public StagingServiceImpl(
-      StagingDao stagingDao, FileSystemService fileSystemService, TLEAclManager aclService) {
+      StagingDao stagingDao,
+      FileSystemService fileSystemService,
+      TLEAclManager aclService,
+      InstitutionService institutionService) {
     this.stagingDao = stagingDao;
     this.fileSystemService = fileSystemService;
     this.aclService = aclService;
+    this.institutionService = institutionService;
   }
 
   @Override
@@ -142,6 +149,11 @@ public class StagingServiceImpl implements StagingService {
   public StagingFile getStagingFile(String stagingUuid) {
     ensureStaging(stagingUuid);
     return new StagingFile(stagingUuid);
+  }
+
+  @Override
+  public String getStagingFileUrl(StagingFileRef file) {
+    return institutionService.institutionalise(StagingFileUrl.getPath(file));
   }
 
   @Override

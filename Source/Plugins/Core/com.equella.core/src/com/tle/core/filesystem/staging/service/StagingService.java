@@ -21,6 +21,7 @@ package com.tle.core.filesystem.staging.service;
 import com.tle.beans.item.Item;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
+import com.tle.core.filesystem.staging.token.StagingFileRef;
 import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
 
@@ -54,6 +55,15 @@ public interface StagingService {
    * @throws NotFoundException if no staging area with the given UUID exists
    */
   StagingFile getStagingFile(String stagingUuid);
+
+  /**
+   * Gets the URL of a staging file in the current institution. It serves the file only to the
+   * session that owns the staging area.
+   *
+   * @param file the staging file
+   * @return the file's absolute URL
+   */
+  String getStagingFileUrl(StagingFileRef file);
 
   /**
    * Ensures that a file exists in the staging area. If the file does not exist, it will throw an

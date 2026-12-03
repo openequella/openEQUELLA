@@ -27,8 +27,7 @@ import com.dytech.edge.exceptions.BannedFileException
 import com.tle.common.Check
 import com.tle.common.filesystem.handle.StagingFile
 import com.tle.core.filesystem.staging.service.StagingService
-import com.tle.core.filesystem.staging.token.{StagingFileRef, StagingFileUrl}
-import com.tle.core.institution.InstitutionService
+import com.tle.core.filesystem.staging.token.StagingFileRef
 import com.tle.core.services.FileSystemService
 import com.tle.web.freemarker.FreemarkerFactory
 import com.tle.web.freemarker.annotations.ViewFactory
@@ -95,9 +94,8 @@ abstract class AbstractTaskActionDialog
   var cancelFunc: UpdateDomFunction     = _
   var validateFile: JSAssignable        = _
 
-  @Inject protected var fileSystemService: FileSystemService   = _
-  @Inject protected var stagingService: StagingService         = _
-  @Inject protected var institutionService: InstitutionService = _
+  @Inject protected var fileSystemService: FileSystemService = _
+  @Inject protected var stagingService: StagingService       = _
 
   @Component(name = "commentField") var _commentField: TextField = _
   @Component(name = "fd")
@@ -124,10 +122,6 @@ abstract class AbstractTaskActionDialog
 
   override def getWidth = "696px"
 
-  /** Gets the URL that serves a file the moderator has uploaded, to the moderator's session. */
-  private def getStagingFileUrl(file: StagingFileRef): String =
-    institutionService.institutionalise(StagingFileUrl.getPath(file))
-
   protected def setupModelForRender(context: RenderContext): Unit = {
     val model             = getModel(context)
     val stagingFolderUuid = model.stagingFolderUuid
@@ -143,7 +137,9 @@ abstract class AbstractTaskActionDialog
       shouldShow.map { case (id, finished, removeHandler) =>
         val link = new HtmlLinkState(
           new TextLabel(filename),
-          new SimpleBookmark(getStagingFileUrl(StagingFileRef(stagingFolderUuid, filename)))
+          new SimpleBookmark(
+            stagingService.getStagingFileUrl(StagingFileRef(stagingFolderUuid, filename))
+          )
         )
         link.setTarget("_blank")
         val remove = new HtmlLinkState
