@@ -24,6 +24,7 @@ import com.tle.beans.item.{Item, ItemPack, ItemStatus}
 import com.tle.common.security.Privilege
 import com.tle.common.usermanagement.user.valuebean.DefaultUserBean
 import com.tle.common.usermanagement.user.{
+  AnonymousUserState,
   CurrentUser,
   DefaultUserState,
   SystemUserState,
@@ -106,4 +107,7 @@ trait CurrentUserFixture extends BeforeAndAfterEach { this: Suite =>
     })
 
   def asSystemUser(): Unit = CurrentUser.setUserState(new SystemUserState(null))
+
+  /** The guest user, as for a request that has not logged in. */
+  def asGuest(): Unit = CurrentUser.setUserState(new AnonymousUserState())
 }
