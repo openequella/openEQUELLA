@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@types/md5": "2.3.6",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "mkdirp": "3.0.1",
     "parcel": "2.16.4",
