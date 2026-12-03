@@ -6,7 +6,7 @@
     "clean": "rm -rf node_modules"
   },
   "dependencies": {
-    "jquery": "3.7.1",
+    "jquery": "3.8.0",
     "jquery-ui": "1.14.2"
   }
 }
