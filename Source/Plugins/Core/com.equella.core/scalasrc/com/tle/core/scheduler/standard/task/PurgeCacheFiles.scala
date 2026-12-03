@@ -30,47 +30,39 @@ import java.io.IOException
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.{FileVisitResult, Files, Path, SimpleFileVisitor}
 import java.time.{Clock, Duration, Instant}
-import javax.inject.{Inject, Named, Singleton}
+import javax.inject.{Inject, Singleton}
 import scala.collection.mutable
 import scala.util.Try
 
-/** Purges files from the current institution's cache folder once they are older than a configured
-  * age.
-  *
-  * The maximum age is set in hours by the optional config property [[MAX_AGE_HOURS_PROPERTY]],
-  * defaulting to [[DEFAULT_MAX_AGE_HOURS]]. A value of zero or less disables the task.
+/** Purges files from the current institution's cache folder once they are older than [[MAX_AGE]].
   */
 @Bind
 @Singleton
-class PurgeCacheFiles @Inject() (
-    fileSystemService: FileSystemService,
-    clock: Clock,
-    @Named(MAX_AGE_HOURS_PROPERTY) maxAgeHours: Int
-) extends ScheduledTask {
+class PurgeCacheFiles @Inject() (fileSystemService: FileSystemService, clock: Clock)
+    extends ScheduledTask {
 
-  override def execute(): Unit =
-    if (maxAgeHours > 0) {
-      val cacheRoot  = fileSystemService.getExternalFile(new InstitutionFile, CACHE_FOLDER).toPath
-      val cutoffTime = clock.instant().minus(Duration.ofHours(maxAgeHours))
-      val result     = purge(cacheRoot, cutoffTime)
+  override def execute(): Unit = {
+    val cacheRoot   = fileSystemService.getExternalFile(new InstitutionFile, CACHE_FOLDER).toPath
+    val cutoffTime  = clock.instant().minus(MAX_AGE)
+    val purgeResult = purge(cacheRoot, cutoffTime)
 
-      LOGGER.info(
-        s"Purged ${result.files} cache files and ${result.folders} empty folders older than " +
-          s"$maxAgeHours hours from $cacheRoot"
-      )
-    } else {
-      LOGGER.info(s"Not purging cache files as $MAX_AGE_HOURS_PROPERTY is $maxAgeHours")
-    }
+    LOGGER.info(
+      s"Purged ${purgeResult.files} cache files and ${purgeResult.folders} empty folders older than " +
+        s"${MAX_AGE.toMinutes} minutes from $cacheRoot"
+    )
+  }
 }
 
 object PurgeCacheFiles {
   private val LOGGER: Logger = LoggerFactory.getLogger(classOf[PurgeCacheFiles])
 
-  /** Optional config property specifying the maximum age of cached files in hours. */
-  final val MAX_AGE_HOURS_PROPERTY = "com.tle.core.tasks.PurgeCacheFiles.maxAgeHours"
-
-  /** Allows sufficient time for cached files to be reused without retaining them unnecessarily. */
-  final val DEFAULT_MAX_AGE_HOURS = 24
+  /** How long a cached file is kept before being purged.
+    *
+    * The cache holds generated reports, which are only reused for 30 minutes
+    * (`ReportingServiceImpl.CACHE_TIME`). An hour is double the report reuse window, so a report is
+    * never purged while it can still be used.
+    */
+  private[task] val MAX_AGE = Duration.ofHours(1)
 
   private val CACHE_FOLDER = CachedFile.CACHE_FOLDER
 

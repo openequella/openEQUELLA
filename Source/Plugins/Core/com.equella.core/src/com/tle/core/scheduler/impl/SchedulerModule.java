@@ -19,7 +19,6 @@
 package com.tle.core.scheduler.impl;
 
 import com.tle.core.config.guice.OptionalConfigModule;
-import com.tle.core.scheduler.standard.task.PurgeCacheFiles;
 
 public class SchedulerModule extends OptionalConfigModule {
   @Override
@@ -27,6 +26,5 @@ public class SchedulerModule extends OptionalConfigModule {
     bindInt("com.tle.core.tasks.RemoveDeletedItems.daysBeforeRemoval");
     bindInt("com.tle.core.tasks.RemoveOldAuditLogs.daysBeforeRemoval");
     bindBoolean("com.tle.core.tasks.RemoveStagingAreas.enable", true);
-    bindInt(PurgeCacheFiles.MAX_AGE_HOURS_PROPERTY(), PurgeCacheFiles.DEFAULT_MAX_AGE_HOURS());
   }
 }

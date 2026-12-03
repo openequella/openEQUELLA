@@ -28,19 +28,16 @@ import org.mockito.Mockito.{mock, when}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks.forAll
-import org.scalatest.prop.Tables.Table
 
 import java.nio.file.attribute.FileTime
 import java.nio.file.{Files, Path}
-import java.time.{Clock, Duration, Instant, ZoneOffset}
+import java.time.{Clock, Instant, ZoneOffset}
 
 class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEach {
   private val NOW             = Instant.parse("2026-12-02T02:00:00Z")
-  private val MAX_AGE         = 24
-  private val CUTOFF          = NOW.minus(Duration.ofHours(MAX_AGE))
-  private val EXPIRED_TIME    = CUTOFF.minusSeconds(1)
-  private val VALID_TIME      = CUTOFF.plusSeconds(1)
+  private val CUTOFF_TIME     = NOW.minus(PurgeCacheFiles.MAX_AGE)
+  private val EXPIRED_TIME    = CUTOFF_TIME.minusSeconds(1)
+  private val VALID_TIME      = CUTOFF_TIME.plusSeconds(1)
   private val REPORT_FOLDER   = "ab/report-uuid"
   private val RSS_FEED_FOLDER = "cd/portlet-uuid"
   private val FEED_FILE       = s"$RSS_FEED_FOLDER/feed.xml"
@@ -83,7 +80,7 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       createCachedFile(newReport, VALID_TIME)
       setDirectoryModifiedTimes(s"$REPORT_FOLDER/image", VALID_TIME)
 
-      PurgeCacheFiles.purge(root, CUTOFF) shouldBe PurgeResult(files = 2, folders = 0)
+      PurgeCacheFiles.purge(root, CUTOFF_TIME) shouldBe PurgeResult(files = 2, folders = 0)
 
       exists(oldReport) shouldBe false
       exists(oldImage) shouldBe false
@@ -97,7 +94,7 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       setDirectoryModifiedTimes(imageFolder, EXPIRED_TIME)
       setDirectoryModifiedTimes(RSS_FEED_FOLDER, EXPIRED_TIME)
 
-      PurgeCacheFiles.purge(root, CUTOFF) shouldBe PurgeResult(files = 2, folders = 5)
+      PurgeCacheFiles.purge(root, CUTOFF_TIME) shouldBe PurgeResult(files = 2, folders = 5)
 
       Files.list(root).count() shouldBe 0
     }
@@ -109,7 +106,7 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       setDirectoryModifiedTimes(REPORT_FOLDER, EXPIRED_TIME)
       setDirectoryModifiedTimes(RSS_FEED_FOLDER, EXPIRED_TIME)
 
-      PurgeCacheFiles.purge(root, CUTOFF) shouldBe PurgeResult(files = 1, folders = 2)
+      PurgeCacheFiles.purge(root, CUTOFF_TIME) shouldBe PurgeResult(files = 1, folders = 2)
 
       exists(FEED_FILE) shouldBe true
       exists(oldReport) shouldBe false
@@ -120,23 +117,23 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       Files.createDirectories(root.resolve(REPORT_FOLDER))
       setDirectoryModifiedTimes(REPORT_FOLDER, VALID_TIME)
 
-      PurgeCacheFiles.purge(root, CUTOFF) shouldBe PurgeResult(files = 0, folders = 0)
+      PurgeCacheFiles.purge(root, CUTOFF_TIME) shouldBe PurgeResult(files = 0, folders = 0)
 
       exists(REPORT_FOLDER) shouldBe true
     }
 
     it("does nothing when there is no cache folder") {
-      PurgeCacheFiles.purge(root.resolve("missing"), CUTOFF) shouldBe PurgeResult(0, 0)
+      PurgeCacheFiles.purge(root.resolve("missing"), CUTOFF_TIME) shouldBe PurgeResult(0, 0)
     }
   }
 
   describe("execute") {
-    def task(maxAgeHours: Int): PurgeCacheFiles = {
+    def task(): PurgeCacheFiles = {
       val fileSystemService = mock(classOf[FileSystemService])
       when(fileSystemService.getExternalFile(any[FileHandle](), eqTo(CachedFile.CACHE_FOLDER)))
         .thenReturn(root.toFile)
 
-      new PurgeCacheFiles(fileSystemService, Clock.fixed(NOW, ZoneOffset.UTC), maxAgeHours)
+      new PurgeCacheFiles(fileSystemService, Clock.fixed(NOW, ZoneOffset.UTC))
     }
 
     it("purges the institution's cache folder of files older than the maximum age") {
@@ -145,23 +142,10 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       createCachedFile(oldReport, EXPIRED_TIME)
       createCachedFile(newReport, VALID_TIME)
 
-      task(MAX_AGE).execute()
+      task().execute()
 
       exists(oldReport) shouldBe false
       exists(newReport) shouldBe true
-    }
-
-    it("is disabled by a maximum age of zero or less") {
-      val disablingMaxAges = Table("maxAgeHours", 0, -1)
-      val oldReport        = s"$REPORT_FOLDER/old.pdf"
-
-      forAll(disablingMaxAges) { maxAgeHours =>
-        createCachedFile(oldReport, EXPIRED_TIME)
-
-        task(maxAgeHours).execute()
-
-        exists(oldReport) shouldBe true
-      }
     }
   }
 }
