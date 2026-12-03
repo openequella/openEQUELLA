@@ -63,6 +63,7 @@ import com.tle.upgrade.upgraders.log4j2.UpdateLog4JConfigFile;
 import com.tle.upgrade.upgraders.v20252.AddKeepaliveAttribute;
 import com.tle.upgrade.upgraders.v20252.UpdateAddOpens;
 import com.tle.upgrade.upgraders.v20261.AddSystemExecuteAllowlistConfig;
+import com.tle.upgrade.upgraders.v20262.AddPurgeCacheFilesConfig;
 import com.tle.upgrade.upgraders.v20262.RemoveSoapApiEnabledConfig;
 import java.io.File;
 import java.io.FileInputStream;
@@ -164,7 +165,8 @@ public class UpgradeMain {
         new AddKeepaliveAttribute(),
         new UpdateAddOpens(),
         new AddSystemExecuteAllowlistConfig(),
-        new RemoveSoapApiEnabledConfig()
+        new RemoveSoapApiEnabledConfig(),
+        new AddPurgeCacheFilesConfig()
       };
 
   public static void main(String[] args) {
