@@ -61,7 +61,6 @@ import javax.servlet.http.HttpServletResponse;
 @NonNullByDefault
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class ThumbServlet extends HttpServlet {
   private static final long serialVersionUID = 1L;
 
@@ -83,6 +82,16 @@ public class ThumbServlet extends HttpServlet {
   @Override
   protected void service(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
+    try {
+      serveThumbnail(request, response);
+    } catch (NotFoundException notFound) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+    }
+  }
+
+  /** Serves the requested thumbnail, or redirects to a placeholder or icon when it has none. */
+  private void serveThumbnail(HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
     final String[] path = parsePath(request.getPathInfo());
 
     GalleryParameter gParam = null;
