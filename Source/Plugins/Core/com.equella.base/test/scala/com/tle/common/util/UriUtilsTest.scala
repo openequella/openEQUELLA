@@ -196,4 +196,43 @@ class UriUtilsTest extends AnyFunSpec with Matchers {
       }
     }
   }
+
+  describe("parseHttpOrigin") {
+    it("keeps only the scheme, host and any port of an absolute http(s) URL") {
+      val cases = Table(
+        ("name", "url", "expected"),
+        (
+          "path, query and fragment",
+          "https://moodle.example.edu/mod/cb.php?a=1#top",
+          Some("https://moodle.example.edu")
+        ),
+        ("explicit port", "http://localhost:8050/mod/cb.php", Some("http://localhost:8050")),
+        ("IPv6 host", "http://[::1]:8080/cb", Some("http://[::1]:8080")),
+        ("upper-case scheme", "HTTPS://moodle.example.edu/cb", Some("HTTPS://moodle.example.edu"))
+      )
+
+      forAll(cases) { (_, url, expected) =>
+        UriUtils.parseHttpOrigin(url) shouldBe expected
+      }
+    }
+
+    it("is None for anything that is not an absolute http(s) URL without user info") {
+      val cases = Table(
+        ("name", "url"),
+        ("null", null),
+        ("empty", ""),
+        ("relative path", "moodle/cb"),
+        ("absolute path", "/cb"),
+        ("scheme-relative", "//moodle.example.edu/cb"),
+        ("ftp", "ftp://moodle.example.edu/cb"),
+        ("javascript", "javascript:alert(1)"),
+        ("user info", "https://user:pass@moodle.example.edu/cb"),
+        ("bad port", "https://moodle.example.edu:bad/cb")
+      )
+
+      forAll(cases) { (_, url) =>
+        UriUtils.parseHttpOrigin(url) shouldBe None
+      }
+    }
+  }
 }
