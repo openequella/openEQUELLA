@@ -16,12 +16,27 @@
  * limitations under the License.
  */
 
-package com.tle.common.dynacollection;
+package io.github.openequella.graphql.client
 
-import com.tle.beans.entity.DynaCollection;
-import com.tle.core.remoting.RemoteAbstractEntityService;
+import caliban.client._
+import caliban.client.__Value._
 
-public interface RemoteDynaCollectionService extends RemoteAbstractEntityService<DynaCollection> {
-
-  String ENTITY_TYPE = "DYNA_COLLECTION"; // $NON-NLS-1$
+final case class WorkflowDecisionInput(
+    script: scala.Option[String] = None,
+    collectionUuid: scala.Option[String] = None
+)
+object WorkflowDecisionInput {
+  implicit val encoder: ArgEncoder[WorkflowDecisionInput] = new ArgEncoder[WorkflowDecisionInput] {
+    override def encode(value: WorkflowDecisionInput): __Value =
+      __ObjectValue(
+        List(
+          "script" -> value.script.fold(__NullValue: __Value)(value =>
+            implicitly[ArgEncoder[String]].encode(value)
+          ),
+          "collectionUuid" -> value.collectionUuid.fold(__NullValue: __Value)(value =>
+            implicitly[ArgEncoder[String]].encode(value)
+          )
+        )
+      )
+  }
 }

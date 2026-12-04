@@ -562,10 +562,6 @@
     <parameter id="class" value="com.tle.core.remoting.RemotePowerSearchService" />
     <parameter id="bean" value="bean:remotePowerSearchService" />
   </extension>
-  <extension plugin-id="com.tle.web.services" point-id="invoker" id="workflowInvoker">
-    <parameter id="class" value="com.tle.common.workflow.RemoteWorkflowService" />
-    <parameter id="bean" value="bean:remoteWorkflowService" />
-  </extension>
   <extension plugin-id="com.tle.web.services" point-id="invoker" id="itemInvoker">
     <parameter id="class" value="com.tle.core.remoting.RemoteItemService" />
     <parameter id="bean" value="bean:remoteItemService" />
@@ -2850,10 +2846,6 @@
       <parameter id="name" value="dcui_dyna" />
       <parameter id="column" value="dyna_collection_id" />
     </parameter>
-  </extension>
-  <extension plugin-id="com.tle.web.services" point-id="invoker" id="dynaRemote">
-    <parameter id="class" value="com.tle.common.dynacollection.RemoteDynaCollectionService" />
-    <parameter id="bean" value="bean:com.tle.core.dynacollection.DynaCollectionService" />
   </extension>
   <extension plugin-id="com.tle.core.entity" point-id="entityService" id="dynaCollectionService">
     <parameter id="serviceClass" value="bean:com.tle.core.dynacollection.DynaCollectionService" />

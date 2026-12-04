@@ -87,9 +87,9 @@ Every provider method is explicitly secured: `EDIT_VIRTUAL_BASE` for reads of an
 explained in [what the annotations don't do](security.md#the-aop-annotations-and-what-they-dont-do):
 
 - **A provider cannot filter by ACL.** Per-entity filtering is `@SecureOnReturn` on the service
-  method the provider calls. When a new field calls a different service method from an existing one
-  - a listing variant, say - check that both carry the same `@SecureOnReturn`. If the one you need
-  lacks it, add a correctly secured sibling to the service rather than wiring it through as is.
+  method the provider calls. When a new field calls a different service method from an existing
+  one, such as a listing variant, check that both carry the same `@SecureOnReturn`. If the one you
+  need lacks it, add a correctly secured sibling to the service rather than wiring it through as is.
   `AbstractEntityService.listEditableIncludingSystem` exists for exactly this reason.
 - **An entity type agnostic provider** (one serving every entity type, as on `baseEntities`) cannot
   have a class-level `@SecureEntity`, so it cannot use the `*_VIRTUAL_BASE` privileges. It uses
@@ -158,20 +158,20 @@ consumers cannot verify and a later release could make false.
 the flag; the hand-written client unwraps it into two named methods over one private helper, so
 callers never pass a bare `true`:
 
-| Layer              | Example                                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------------------- |
-| SDL                | `usersInGroup(groupId, recursive: Boolean!)`, `list(includeSystem: Boolean)`                              |
-| Provider           | `listCollections(includeSystem: Boolean)`                                                                 |
-| Client API         | `usersInGroup` / `usersInGroupRecursively`, `listCollections` / `listCollectionsIncludingSystem`          |
-| Admin Console      | dispatches the Java boolean to one of the two client methods, as `AdminEntityService.exportWith` does     |
+| Layer         | Example                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| SDL           | `usersInGroup(groupId, recursive: Boolean!)`, `list(includeSystem: Boolean)`                          |
+| Provider      | `listCollections(includeSystem: Boolean)`                                                             |
+| Client API    | `usersInGroup` / `usersInGroupRecursively`, `listCollections` / `listCollectionsIncludingSystem`      |
+| Admin Console | dispatches the Java boolean to one of the two client methods, as `AdminEntityService.exportWith` does |
 
 `UserDirectoryApi.usersInGroup` is the cleanest example of the client half. Don't add two SDL fields
 that differ only by a flag; nothing in the schema does that.
 
 **A flag must change exactly one thing, and its name must say what.** If honouring a flag means
-switching to a service method that differs in more than that one respect - different security, say
-- either add the service method that differs only in that respect, or use a separate field. A flag
-whose name understates what it changes hides a behaviour change from every reviewer.
+switching to a service method that differs in more than that one respect (different security, say),
+either add a service method that differs only in that respect, or use a separate field. A flag whose
+name understates what it changes hides a behaviour change from every reviewer.
 
 **An argument added to an existing field is optional, with a default.** A required one breaks every
 existing query document that uses the field. Declare it as `Option[Boolean] = Some(false)` in the
@@ -209,13 +209,20 @@ back to inlining, which reintroduces the problem. If you add a nested input type
 `CollectionDefinition`, add its instances above its parent's. The file's own Scaladoc explains this
 at length; read it before editing.
 
-If that error appears when you have not added a type, **check that `CollectionSchema.scala` still
-has its `CollectionGraphQLInstances._` import** before debugging anything else. It is a wildcard
-import of implicits with no explicit reference in the file, so an IDE's "optimise imports" -
-including the one IntelliJ runs as part of Reformat Code - removes it as unused. The diff looks
-innocent, and the error names a method you did not touch. The project's IntelliJ code style lists
-it as an always-used import, as it does `caliban.schema.ArgBuilder.auto._`; if you use your own
-scheme, add both.
+`Workflow` hit the same limit when it became an input type, and `WorkflowGraphQLInstances.scala` is
+the same fix. Some leaf types are shared by every base entity: entity details, language bundles
+and access control lists. Their instances are defined once, in the `BaseEntityGraphQLInstances`
+trait, and both `CollectionGraphQLInstances` and `WorkflowGraphQLInstances` extend it. If another
+base entity type hits the limit, give it its own `<Entity>GraphQLInstances` object that extends the trait
+as well.
+
+If that error appears when you have not added a type, **check that the schema still has its
+`<Entity>GraphQLInstances._` import** (`CollectionSchema.scala`, `WorkflowSchema.scala`) before
+debugging anything else. It is a wildcard import of implicits with no explicit reference in the
+file, so an IDE's "optimise imports" - including the one IntelliJ runs as part of Reformat Code -
+removes it as unused. The diff looks innocent, and the error names a method you did not touch. The
+project's IntelliJ code style lists these as always-used imports, as it does
+`caliban.schema.ArgBuilder.auto._`; if you use your own scheme, add them all.
 
 ## The Scala client
 
@@ -224,8 +231,8 @@ the main build (`project/CommonSettings.scala` wires it in; `com.equella.admin` 
 deliberately not published - see [its README](../../graphql-client/scala/README.md).
 
 - `src/main/resources/schema.graphql` - the committed SDL, downloaded from a running server.
-- `src/main/scala/io/github/openequella/graphql/client/` - 92 generated files, **committed** so that
-  schema changes show up as a reviewable diff.
+- `src/main/scala/io/github/openequella/graphql/client/` - the generated files, **committed** so
+  that schema changes show up as a reviewable diff.
 - `src/main/scala/io/github/openequella/graphql/api/` - hand-written wrappers over the generated
   client, plus `views/` mapped with Chimney. This is what the Admin Console calls.
 

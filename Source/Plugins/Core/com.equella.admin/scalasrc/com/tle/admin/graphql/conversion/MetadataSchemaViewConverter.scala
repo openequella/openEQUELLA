@@ -47,9 +47,11 @@ object MetadataSchemaViewConverter {
     }
 
   def fromSchema(schema: Schema): MetadataSchemaView = {
-    val exportTransforms = NullSafeList(schema.getExportTransforms) convert fromSchemaTransform
-    val importTransforms = NullSafeList(schema.getImportTransforms) convert fromSchemaTransform
-    val citations        = NullSafeList(schema.getCitations) convert fromCitation
+    val exportTransforms =
+      NullSafeCollection(schema.getExportTransforms) convert fromSchemaTransform
+    val importTransforms =
+      NullSafeCollection(schema.getImportTransforms) convert fromSchemaTransform
+    val citations = NullSafeCollection(schema.getCitations) convert fromCitation
 
     MetadataSchemaView(
       details = fromBaseEntity(schema),

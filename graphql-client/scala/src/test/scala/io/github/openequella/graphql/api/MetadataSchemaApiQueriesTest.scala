@@ -20,11 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, MetadataSchemaView}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper._
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig,
+  SystemEntityListingBehaviourConfig
+}
 
 /** Tests for the query operations in the MetadataSchemaApi.
   *
@@ -32,16 +35,7 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * retrieving schema details, and exporting schemas. They also verify proper error handling for
   * invalid inputs and unauthenticated access.
   */
-class MetadataSchemaApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with SystemEntityListingTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks {
+class MetadataSchemaApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** The ID of a schema the concurrently running mutation suites will not delete, for tests which
@@ -78,7 +72,7 @@ class MetadataSchemaApiQueriesTest
       .collectFirst { case schema if schema.importTransforms.nonEmpty => schema.details.id }
       .getOrElse(fail("No metadata schema in this institution has an import transformation"))
 
-  private val systemListingConfig = SystemEntityListingBehaviorConfig(
+  private val systemListingConfig = SystemEntityListingBehaviourConfig(
     entityName = "metadata schema",
     systemEntityUuid = MY_CONTENT_SCHEMA_UUID,
     listFn = MetadataSchemaApi.listSchemas()(_),
@@ -96,7 +90,7 @@ class MetadataSchemaApiQueriesTest
       result.value.head.uuid should not be empty
     }
 
-    systemEntityExcludedBehavior(systemListingConfig)
+    systemEntityExcludedBehaviour(systemListingConfig)
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(MetadataSchemaApi.listSchemas()(_))
@@ -104,7 +98,7 @@ class MetadataSchemaApiQueriesTest
   }
 
   describe("listSchemasIncludingSystem") {
-    systemEntityIncludedBehavior(systemListingConfig)
+    systemEntityIncludedBehaviour(systemListingConfig)
   }
 
   describe("getIdByUuid") {
@@ -194,8 +188,8 @@ class MetadataSchemaApiQueriesTest
     }
 
     // Reaches the entity lookup by a different path to getById - via getReferencingClasses.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Boolean](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[Boolean](
         entityName = "metadata schema's references",
         entityId = () => aStableSchemaId,
         lookup = (id, session) => MetadataSchemaApi.hasReferences(id)(session),
@@ -236,8 +230,8 @@ class MetadataSchemaApiQueriesTest
 
     // Sourced from a schema which does have import transformations: one with none would make this
     // vacuous, since the leak returned the real list rather than an empty one.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[List[String]](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[List[String]](
         entityName = "metadata schema's import types",
         entityId = () => schemaIdWithImportTransforms,
         lookup = (id, session) => MetadataSchemaApi.getImportTypes(id)(session),
@@ -248,8 +242,8 @@ class MetadataSchemaApiQueriesTest
   }
 
   describe("exportSchema") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "metadata schema",
         getFirstIdFn = () => aStableSchema.id,
         exportFn = MetadataSchemaApi.exportSchema(_)(_),
@@ -288,8 +282,8 @@ class MetadataSchemaApiQueriesTest
       assertAccessDeniedError(MetadataSchemaApi.getById(1)(_))
     }
 
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[MetadataSchemaView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[MetadataSchemaView](
         entityName = "metadata schema",
         entityId = () => aStableSchemaId,
         lookup = (id, session) => MetadataSchemaApi.getById(id)(session),

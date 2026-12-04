@@ -24,12 +24,17 @@ import caliban.client._
 object MetadataSchemaMutations {
 
   /** Start editing an existing metadata schema. Expected that it will be followed by a stopEdit or
-    * cancelEdit operation.
+    * cancelEdit operation. Returns NOT_FOUND if no metadata schema has that ID, or LOCKED if it is
+    * being edited in another session.
     */
   def startEdit[A](id: Long)(innerSelection: SelectionBuilder[EditableEntityMetadataSchema, A])(
       implicit encoder0: ArgEncoder[Long]
-  ): SelectionBuilder[MetadataSchemaMutations, A] = _root_.caliban.client.SelectionBuilder
-    .Field("startEdit", Obj(innerSelection), arguments = List(Argument("id", id, "Long!")))
+  ): SelectionBuilder[MetadataSchemaMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "startEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(Argument("id", id, "Long!"))
+    )
 
   /** Start creating a new metadata schema. Typically followed by an add operation with details for
     * new schema.

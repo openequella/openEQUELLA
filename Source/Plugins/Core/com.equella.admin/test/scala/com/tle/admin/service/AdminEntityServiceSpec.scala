@@ -18,7 +18,6 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntity, BaseEntityLabel}
 import com.tle.common.EntityPack
 import com.tle.common.beans.exception.NotFoundException
@@ -405,12 +404,9 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
   ) extends AdminEntityService[BaseEntity] {
     override def entityDescription: String = "test entity"
 
-    // Neither config is exercised by these tests — the helpers under test are handed their API
+    // The config is not exercised by these tests — the helpers under test are handed their API
     // functions, so they never construct a client of their own.
     override protected implicit def cfg: ClientConfiguration =
-      throw new NotImplementedError("Test implementation only")
-
-    override protected implicit def restCfg: RestConfiguration =
       throw new NotImplementedError("Test implementation only")
 
     override def get(id: Long): BaseEntity = getEntity(id)

@@ -43,7 +43,6 @@ import com.tle.common.security.WorkflowTaskTarget;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.common.usermanagement.user.UserState;
 import com.tle.common.usermanagement.user.valuebean.UserBean;
-import com.tle.common.workflow.RemoteWorkflowService;
 import com.tle.common.workflow.TaskModerator;
 import com.tle.common.workflow.TaskModerator.Type;
 import com.tle.common.workflow.Workflow;
@@ -95,9 +94,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Singleton
-@SuppressWarnings("nls")
 @Bind(WorkflowService.class)
-@SecureEntity(RemoteWorkflowService.ENTITY_TYPE)
+@SecureEntity(WorkflowService.ENTITY_TYPE)
 public class WorkflowServiceImpl
     extends AbstractEntityServiceImpl<EntityEditingBean, Workflow, WorkflowService>
     implements WorkflowService, ItemDeletedListener, ItemIdExtension {
@@ -131,6 +129,11 @@ public class WorkflowServiceImpl
     return results;
   }
 
+  /**
+   * Saves the access control lists of the workflow. Those of its tasks are not taken from the pack:
+   * any other target lists it holds are discarded, and each task's list is regenerated from the
+   * task's moderators. Callers therefore need not supply the task lists when saving a workflow.
+   */
   @Override
   protected void saveTargetLists(
       EntityEditingSession<EntityEditingBean, Workflow> session, EntityPack<Workflow> pack) {

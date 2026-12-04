@@ -16,26 +16,24 @@
  * limitations under the License.
  */
 
-package io.github.openequella.graphql.api
+package io.github.openequella.graphql.test.behaviours
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.api.ApiError
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   assertAccessDeniedError,
   assertNotFoundError
 }
 import io.github.openequella.graphql.test.ZipTestHelper
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 import java.util.zip.ZipInputStream
 
-/** Configuration for the [[ExportTestBehaviours#exportBehavior]] shared test.
+/** Configuration for the [[ExportTestBehaviours#exportBehaviour]] shared test.
   *
-  * Groups parameters that would otherwise make `exportBehavior` violate the Clean Code guideline of
-  * keeping function argument lists short.
+  * Groups parameters that would otherwise make `exportBehaviour` violate the Clean Code guideline
+  * of keeping function argument lists short.
   *
   * @param entityName
   *   Human-readable entity name used in test descriptions (e.g. `"metadata schema"`).
@@ -51,7 +49,7 @@ import java.util.zip.ZipInputStream
   *   Fully-qualified Java class name expected inside `_entity.xml` (e.g.
   *   `"com.tle.beans.entity.Schema"`).
   */
-case class ExportBehaviorConfig(
+case class ExportBehaviourConfig(
     entityName: String,
     getFirstIdFn: () => Long,
     exportFn: (Long, ClientConfiguration) => Either[List[ApiError], Array[Byte]],
@@ -61,23 +59,17 @@ case class ExportBehaviorConfig(
 
 /** ScalaTest shared behaviour mixin for entity export tests.
   *
-  * Mix this trait into a [[AnyFunSpec]]-based test class and call [[exportBehavior]] inside a
+  * Mix this trait into a [[GraphQLApiSpec]]-based test class and call [[exportBehaviour]] inside a
   * `describe` block to get four standard export test cases without any code duplication.
   *
   * ===Usage example===
   * {{{
-  * class MyApiQueriesTest extends AnyFunSpec
-  *     with ExportTestBehaviours
-  *     with Matchers
-  *     with GivenWhenThen
-  *     with EitherValues
-  *     with OptionValues
-  *     with TableDrivenPropertyChecks {
+  * class MyApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   *
   *   implicit val cfg: ClientConfiguration = TestHelper.loginToRestInstitution()
   *
   *   describe("exportMyEntity") {
-  *     exportBehavior(ExportBehaviorConfig(
+  *     exportBehaviour(ExportBehaviourConfig(
   *       entityName            = "my entity",
   *       getFirstIdFn          = () => MyApi.listEntities().value.head.id,
   *       exportFn              = MyApi.exportEntity(_)(_),
@@ -89,16 +81,11 @@ case class ExportBehaviorConfig(
   * }}}
   */
 trait ExportTestBehaviours {
-  self: AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks =>
+  self: GraphQLApiSpec =>
 
   /** Registers four `it` blocks covering the standard export scenarios.
     *
-    * The tests are parameterised via [[ExportBehaviorConfig]] rather than through a long argument
+    * The tests are parameterised via [[ExportBehaviourConfig]] rather than through a long argument
     * list, keeping this method signature clean.
     *
     * @param config
@@ -106,7 +93,7 @@ trait ExportTestBehaviours {
     * @param cfg
     *   Authenticated [[ClientConfiguration]] for the happy-path tests.
     */
-  def exportBehavior(config: ExportBehaviorConfig)(implicit cfg: ClientConfiguration): Unit = {
+  def exportBehaviour(config: ExportBehaviourConfig)(implicit cfg: ClientConfiguration): Unit = {
     val securityElement = "<targetList>"
 
     def checkExportZip(

@@ -45,7 +45,8 @@ import com.tle.web.remoting.graphql.schema.types._
   * re-inlining the subtree, keeping `getApi`'s bytecode within the JVM limit.
   *
   * Instances are declared bottom-up (leaf types first) so that when a parent type's `gen` macro
-  * runs it picks up its children's explicit instances from this same object.
+  * runs it picks up its children's explicit instances from this same object. The leaf types shared
+  * with the other base entity types are inherited from [[BaseEntityGraphQLInstances]].
   *
   * '''IMPORTANT — declaration order matters:''' Each `implicit lazy val` must be declared
   * ''before'' any other instance that depends on it. If you add a new nested type `Child` used by
@@ -60,27 +61,7 @@ import com.tle.web.remoting.graphql.schema.types._
   * Note: No wildcard `auto._` import is needed here. Primitive instances (`Long`, `String`,
   * `Boolean`, etc.) are always found via the companion objects of `ArgBuilder` / `Schema`.
   */
-object CollectionGraphQLInstances {
-
-  // Leaf / shared types
-
-  implicit lazy val languageStringArgBuilder: ArgBuilder[LanguageString] = ArgBuilder.gen
-  implicit lazy val languageStringSchema: Schema[Any, LanguageString]    = Schema.gen
-
-  implicit lazy val languageBundleArgBuilder: ArgBuilder[LanguageBundle] = ArgBuilder.gen
-  implicit lazy val languageBundleSchema: Schema[Any, LanguageBundle]    = Schema.gen
-
-  implicit lazy val entityDetailsArgBuilder: ArgBuilder[EntityDetails] = ArgBuilder.gen
-  implicit lazy val entityDetailsSchema: Schema[Any, EntityDetails]    = Schema.gen
-
-  implicit lazy val targetListEntryArgBuilder: ArgBuilder[TargetListEntry] = ArgBuilder.gen
-  implicit lazy val targetListEntrySchema: Schema[Any, TargetListEntry]    = Schema.gen
-
-  implicit lazy val otherTargetListTypeArgBuilder: ArgBuilder[OtherTargetListType] = ArgBuilder.gen
-  implicit lazy val otherTargetListTypeSchema: Schema[Any, OtherTargetListType]    = Schema.gen
-
-  implicit lazy val otherTargetListArgBuilder: ArgBuilder[OtherTargetList] = ArgBuilder.gen
-  implicit lazy val otherTargetListSchema: Schema[Any, OtherTargetList]    = Schema.gen
+object CollectionGraphQLInstances extends BaseEntityGraphQLInstances {
 
   // Collection sub-types
 

@@ -11,7 +11,11 @@ import java.time.LocalDateTime
 import java.util.Locale
 import scala.jdk.CollectionConverters._
 
-class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhenThen {
+class EditableEntityConverterTest
+    extends AnyFunSpec
+    with Matchers
+    with GivenWhenThen
+    with BaseEntityMatchers {
   import EditableEntityConverterTest._
 
   describe("toEntityPack") {
@@ -30,7 +34,7 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
       assertEntityPackWrapperFields(result)
 
       And("the BaseEntity fields are correctly mapped")
-      assertBaseEntityFields(result.getEntity)
+      result.getEntity should matchBaseEntityDetails(testEntityDetails)
 
       And("the Schema-specific fields are correctly mapped")
       assertSchemaSpecificFields(result.getEntity)
@@ -117,46 +121,6 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
     result.getStagingID shouldBe testEditableEntity.stagingId
     result.getVersion shouldBe testEditableEntity.version.orNull
     result.getEntity should not be null
-  }
-
-  private def assertBaseEntityFields(entity: Schema): Unit = {
-    entity.getId shouldBe testEntityDetails.id
-    entity.getUuid shouldBe testEntityDetails.uuid
-    entity.getOwner shouldBe testEntityDetails.owner
-    entity.isDisabled shouldBe testEntityDetails.disabled
-    entity.getAttributes.asScala shouldBe testEntityDetails.attributes
-
-    assertLanguageBundleMatches(
-      entity.getName,
-      testEntityDetails.nameBundle.get,
-      testNameStrings
-    )
-    assertLanguageBundleMatches(
-      entity.getDescription,
-      testEntityDetails.descriptionBundle.get,
-      testDescriptionStrings
-    )
-  }
-
-  private def assertLanguageBundleMatches(
-      actual: com.tle.beans.entity.LanguageBundle,
-      expectedBundle: LanguageBundle,
-      expectedStrings: List[LanguageString]
-  ): Unit = {
-    actual should not be null
-    actual.getId shouldBe expectedBundle.id
-
-    val actualStrings = actual.getStrings.asScala.values.toList
-    actualStrings should have size expectedStrings.size
-
-    expectedStrings.foreach { expected =>
-      val actualString = actual.getStrings.get(expected.locale)
-      actualString should not be null
-      actualString.getId shouldBe expected.id
-      actualString.getPriority shouldBe expected.priority
-      actualString.getLocale shouldBe expected.locale
-      actualString.getText shouldBe expected.text
-    }
   }
 
   private def assertSchemaSpecificFields(entity: Schema): Unit = {

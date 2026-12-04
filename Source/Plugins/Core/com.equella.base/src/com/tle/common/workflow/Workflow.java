@@ -23,6 +23,7 @@ import com.tle.beans.entity.BaseEntity;
 import com.tle.common.workflow.node.WorkflowItem;
 import com.tle.common.workflow.node.WorkflowNode;
 import com.tle.common.workflow.node.WorkflowTreeNode;
+import java.io.Serial;
 import java.util.*;
 import javax.persistence.*;
 import org.hibernate.annotations.AccessType;
@@ -30,7 +31,7 @@ import org.hibernate.annotations.AccessType;
 @Entity
 @AccessType("field")
 public class Workflow extends BaseEntity {
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
 
   private boolean movelive;
 

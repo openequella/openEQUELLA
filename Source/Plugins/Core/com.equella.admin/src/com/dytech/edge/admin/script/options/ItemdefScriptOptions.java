@@ -18,12 +18,12 @@
 
 package com.dytech.edge.admin.script.options;
 
+import com.tle.admin.service.AdminWorkflowService;
 import com.tle.common.NameValue;
 import com.tle.common.applet.client.ClientService;
 import com.tle.common.beans.exception.ApplicationException;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.i18n.CurrentLocale;
-import com.tle.common.workflow.RemoteWorkflowService;
 import com.tle.common.workflow.Workflow;
 import com.tle.common.workflow.node.WorkflowItem;
 import com.tle.common.workflow.node.WorkflowNode;
@@ -39,11 +39,11 @@ public class ItemdefScriptOptions implements ScriptOptions {
 
   final List<NameValue> workflowSteps;
   private Workflow workflow;
-  private RemoteWorkflowService workflowService;
+  private AdminWorkflowService workflowService;
 
   public ItemdefScriptOptions(ClientService services) {
     workflowSteps = new ArrayList<NameValue>();
-    workflowService = services.getService(RemoteWorkflowService.class);
+    workflowService = services.getService(AdminWorkflowService.class);
   }
 
   @Override

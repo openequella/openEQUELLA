@@ -16,10 +16,20 @@
  * limitations under the License.
  */
 
-package com.tle.common.workflow;
+package io.github.openequella.graphql.test
 
-import com.tle.core.remoting.RemoteAbstractEntityService;
+import org.scalatest.funspec.AnyFunSpec
+import org.scalatest.matchers.should.Matchers
+import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
-public interface RemoteWorkflowService extends RemoteAbstractEntityService<Workflow> {
-  String ENTITY_TYPE = "WORKFLOW"; // $NON-NLS-1$
-}
+/** Base class for the GraphQL API test suites, bundling the ScalaTest mixins they all use.
+  *
+  * The shared behaviour traits declare it as their self-type, so any suite extending it can mix
+  * them in.
+  */
+abstract class GraphQLApiSpec
+    extends AnyFunSpec
+    with Matchers
+    with GivenWhenThen
+    with EitherValues
+    with OptionValues

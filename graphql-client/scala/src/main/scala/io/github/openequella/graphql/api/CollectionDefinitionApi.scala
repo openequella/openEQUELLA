@@ -208,7 +208,7 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
       CollectionDefinitionEditView.selector
     }
 
-    mutate(mutation)
+    flatMutate(mutation)
   }
 
   /** Start creating a new collection.

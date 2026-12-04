@@ -19,6 +19,7 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.PaginationTestHelper
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
@@ -27,20 +28,13 @@ import io.github.openequella.graphql.test.TestHelper.{
   loginToRestInstitution,
   specialCharacters
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
+import org.scalatest.BeforeAndAfter
 import org.scalatest.prop.TableDrivenPropertyChecks._
-import org.scalatest.{BeforeAndAfter, EitherValues, GivenWhenThen}
 
 import java.util.concurrent.atomic.AtomicInteger
 import scala.collection.mutable.ListBuffer
 
-class InternalGroupApiTest
-    extends AnyFunSpec
-    with Matchers
-    with BeforeAndAfter
-    with GivenWhenThen
-    with EitherValues {
+class InternalGroupApiTest extends GraphQLApiSpec with BeforeAndAfter {
   // Used to force pagination processing
   private val SMALL_PAGE_SIZE = 2
   // To get as much in one go as possible - ideally skipping pagination
