@@ -17,6 +17,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.prop.TableDrivenPropertyChecks.forAll
 import org.scalatest.prop.Tables.Table
 
+import java.net.URI
 import java.util
 import java.util.UUID
 import scala.jdk.CollectionConverters._
@@ -83,7 +84,7 @@ class StagingServiceImplTest extends AnyFunSpec with Matchers with CurrentUserFi
       val file = StagingFileRef(UUID.randomUUID().toString, "page.html")
 
       mockStagingServiceInInstitution().getStagingFileUrl(file) shouldBe
-        INSTITUTION_URL + StagingFileUrl.getPath(file)
+        URI.create(INSTITUTION_URL + StagingFileUrl.getPath(file))
     }
   }
 }

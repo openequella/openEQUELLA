@@ -23,7 +23,6 @@ import com.tle.beans.entity.BaseEntity;
 import com.tle.beans.hierarchy.ExportedHierarchyNode;
 import com.tle.beans.hierarchy.HierarchyTopic;
 import com.tle.beans.item.Item;
-import com.tle.common.URLUtils;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.PrivilegeTree.Node;
 import com.tle.common.usermanagement.user.UserState;
@@ -131,7 +130,7 @@ public class ExportTask extends SingleShotTask {
         false);
 
     StagingFileRef export = new StagingFileRef(staging.getUuid(), EXPORT_FILENAME);
-    addLogEntry(URLUtils.newURL(stagingService.getStagingFileUrl(export)));
+    addLogEntry(stagingService.getStagingFileUrl(export).toURL());
   }
 
   private ExportedHierarchyNode populateExport(HierarchyTopic topic) {

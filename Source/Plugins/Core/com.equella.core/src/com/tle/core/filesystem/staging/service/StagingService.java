@@ -24,6 +24,7 @@ import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.core.filesystem.staging.StagingFileRef;
 import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
+import java.net.URI;
 
 public interface StagingService {
   StagingFile createStagingArea();
@@ -63,7 +64,7 @@ public interface StagingService {
    * @param file the staging file
    * @return the file's absolute URL
    */
-  String getStagingFileUrl(StagingFileRef file);
+  URI getStagingFileUrl(StagingFileRef file);
 
   /**
    * Ensures that a file exists in the staging area. If the file does not exist, it will throw an
