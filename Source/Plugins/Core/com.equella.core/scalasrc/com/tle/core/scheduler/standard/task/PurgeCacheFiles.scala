@@ -28,7 +28,7 @@ import org.slf4j.{Logger, LoggerFactory}
 
 import java.io.IOException
 import java.nio.file.attribute.BasicFileAttributes
-import java.nio.file.{FileVisitResult, Files, Path, SimpleFileVisitor}
+import java.nio.file.{FileVisitResult, Files, NotDirectoryException, Path, SimpleFileVisitor}
 import java.time.{Clock, Duration, Instant}
 import javax.inject.{Inject, Singleton}
 import scala.collection.mutable
@@ -41,14 +41,26 @@ import scala.util.Try
 class PurgeCacheFiles @Inject() (fileSystemService: FileSystemService, clock: Clock)
     extends ScheduledTask {
 
-  override def execute(): Unit = {
-    val cacheRoot   = fileSystemService.getExternalFile(new InstitutionFile, CACHE_FOLDER).toPath
+  /** The current institution's cache folder, absent if it doesn't exist yet. It is only created
+    * when the first file is cached, so an institution that has never cached anything has none.
+    */
+  private def existingCacheRoot: Option[Path] = {
+    val cacheRoot =
+      fileSystemService.getExternalFile(new InstitutionFile, CachedFile.CACHE_FOLDER).toPath
+
+    Option.when(Files.exists(cacheRoot))(cacheRoot).orElse {
+      LOGGER.info(s"No cache folder at $cacheRoot yet, nothing to purge")
+      None
+    }
+  }
+
+  override def execute(): Unit = existingCacheRoot.foreach { cacheRoot =>
     val cutoffTime  = clock.instant().minus(MAX_AGE)
     val purgeResult = purge(cacheRoot, cutoffTime)
 
     LOGGER.info(
-      s"Purged ${purgeResult.files} cache files and ${purgeResult.folders} empty folders older than " +
-        s"${MAX_AGE.toMinutes} minutes from $cacheRoot"
+      s"Purged ${purgeResult.files} cache files and ${purgeResult.folders} empty folders last " +
+        s"modified before $cutoffTime from $cacheRoot"
     )
   }
 }
@@ -64,8 +76,6 @@ object PurgeCacheFiles {
     */
   private[task] val MAX_AGE = Duration.ofHours(1)
 
-  private val CACHE_FOLDER = CachedFile.CACHE_FOLDER
-
   /** Counts of what a purge removed. */
   final case class PurgeResult(files: Int, folders: Int)
 
@@ -78,15 +88,16 @@ object PurgeCacheFiles {
     *   the timestamp before which files and empty directories are eligible for deletion
     * @return
     *   the result of the purge
+    * @throws NotDirectoryException
+    *   if `root` is not a directory which means something is wrong with the filestore
     */
-  def purge(root: Path, cutoff: Instant): PurgeResult =
-    if (Files.isDirectory(root)) {
-      val purger = new Purger(root, cutoff)
-      Files.walkFileTree(root, purger)
-      purger.result
-    } else {
-      PurgeResult(0, 0)
-    }
+  def purge(root: Path, cutoff: Instant): PurgeResult = {
+    if (!Files.isDirectory(root)) throw new NotDirectoryException(root.toString)
+
+    val purger = new Purger(root, cutoff)
+    Files.walkFileTree(root, purger)
+    purger.result
+  }
 
   /** Walks the tree under `root` depth first, deleting expired files on the way and expired folders
     * on the way back up, once their contents have been dealt with. Single use - a new instance is
@@ -138,8 +149,7 @@ object PurgeCacheFiles {
       FileVisitResult.CONTINUE
     }
 
-    /** Deletes empty, expired directories after visiting their contents.
-      */
+    /** Deletes empty, expired directories after visiting their contents. */
     override def postVisitDirectory(dir: Path, e: IOException): FileVisitResult = {
       val originalModifiedTime = originalDirectoryModifiedTimes.remove(dir)
       if (dir != root && originalModifiedTime.exists(isExpired) && isEmptyDir(dir) && delete(dir)) {

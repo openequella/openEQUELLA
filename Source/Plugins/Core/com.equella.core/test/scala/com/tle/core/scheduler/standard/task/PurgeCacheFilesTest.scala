@@ -30,7 +30,7 @@ import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
 import java.nio.file.attribute.FileTime
-import java.nio.file.{Files, Path}
+import java.nio.file.{Files, NotDirectoryException, Path}
 import java.time.{Clock, Instant, ZoneOffset}
 
 class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEach {
@@ -122,16 +122,18 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
       exists(REPORT_FOLDER) shouldBe true
     }
 
-    it("does nothing when there is no cache folder") {
-      PurgeCacheFiles.purge(root.resolve("missing"), CUTOFF_TIME) shouldBe PurgeResult(0, 0)
+    it("fails when the cache root is not a directory") {
+      val notDirectory = createCachedFile("not-a-directory", EXPIRED_TIME)
+
+      a[NotDirectoryException] should be thrownBy PurgeCacheFiles.purge(notDirectory, CUTOFF_TIME)
     }
   }
 
   describe("execute") {
-    def task(): PurgeCacheFiles = {
+    def task(cacheRoot: Path = root): PurgeCacheFiles = {
       val fileSystemService = mock(classOf[FileSystemService])
       when(fileSystemService.getExternalFile(any[FileHandle](), eqTo(CachedFile.CACHE_FOLDER)))
-        .thenReturn(root.toFile)
+        .thenReturn(cacheRoot.toFile)
 
       new PurgeCacheFiles(fileSystemService, Clock.fixed(NOW, ZoneOffset.UTC))
     }
@@ -146,6 +148,10 @@ class PurgeCacheFilesTest extends AnyFunSpec with Matchers with BeforeAndAfterEa
 
       exists(oldReport) shouldBe false
       exists(newReport) shouldBe true
+    }
+
+    it("skips the purge when the institution has no cache folder yet") {
+      noException should be thrownBy task(root.resolve("missing")).execute()
     }
   }
 }
