@@ -27,13 +27,13 @@ import com.tle.common.URLUtils;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.PrivilegeTree.Node;
 import com.tle.common.usermanagement.user.UserState;
+import com.tle.core.filesystem.staging.StagingFileRef;
 import com.tle.core.filesystem.staging.service.StagingService;
 import com.tle.core.hibernate.equella.service.InitialiserCallback;
 import com.tle.core.hibernate.equella.service.InitialiserService;
 import com.tle.core.hibernate.equella.service.Property;
 import com.tle.core.hierarchy.HierarchyDao;
 import com.tle.core.hierarchy.HierarchyService;
-import com.tle.core.institution.InstitutionService;
 import com.tle.core.institution.RunAsInstitution;
 import com.tle.core.security.TLEAclManager;
 import com.tle.core.services.FileSystemService;
@@ -46,8 +46,9 @@ import java.util.concurrent.Callable;
 import javax.inject.Inject;
 import org.springframework.transaction.annotation.Transactional;
 
-@SuppressWarnings("nls")
 public class ExportTask extends SingleShotTask {
+  private static final String EXPORT_FILENAME = "topic.xml";
+
   private final UserState userState;
   private final long exportId;
   private final boolean withSecurity;
@@ -59,7 +60,6 @@ public class ExportTask extends SingleShotTask {
   @Inject private TLEAclManager aclManager;
   @Inject private StagingService stagingService;
   @Inject private FileSystemService fileSystemService;
-  @Inject private InstitutionService instituionService;
 
   @Inject
   public ExportTask(
@@ -125,15 +125,13 @@ public class ExportTask extends SingleShotTask {
 
     StagingFile staging = stagingService.createStagingArea();
     fileSystemService.write(
-        staging, "topic.xml", new StringReader(hierarchyService.getXStream().toXML(nodes)), false);
+        staging,
+        EXPORT_FILENAME,
+        new StringReader(hierarchyService.getXStream().toXML(nodes)),
+        false);
 
-    // Feels so dirty... Should probably be a method on
-    // StagingService to get a URL. We do this exact same thing in
-    // ServerBackendImpl for the file manager.
-    addLogEntry(
-        URLUtils.newURL(
-            instituionService.getInstitutionUrl(),
-            "file/" + staging.getUuid() + "/$/" + URLUtils.urlEncode("topic.xml")));
+    StagingFileRef export = new StagingFileRef(staging.getUuid(), EXPORT_FILENAME);
+    addLogEntry(URLUtils.newURL(stagingService.getStagingFileUrl(export)));
   }
 
   private ExportedHierarchyNode populateExport(HierarchyTopic topic) {

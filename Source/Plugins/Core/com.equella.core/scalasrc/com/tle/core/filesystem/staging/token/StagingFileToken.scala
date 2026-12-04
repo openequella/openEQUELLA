@@ -19,18 +19,10 @@
 package com.tle.core.filesystem.staging.token
 
 import cats.syntax.either._
+import com.tle.core.filesystem.staging.StagingFileRef
 
 import java.time.{DateTimeException, Instant}
 import java.util.regex.Pattern
-
-/** A single file within a staging area.
-  *
-  * @param stagingUuid
-  *   the UUID of the staging area
-  * @param path
-  *   the path of the file within the staging area
-  */
-final case class StagingFileRef(stagingUuid: String, path: String)
 
 /** Everything a [[StagingFileToken]]'s signature covers: the file it grants access to, and when
   * that access ends.

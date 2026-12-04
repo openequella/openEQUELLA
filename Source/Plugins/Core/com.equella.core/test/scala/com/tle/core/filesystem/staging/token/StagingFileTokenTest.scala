@@ -1,5 +1,6 @@
 package com.tle.core.filesystem.staging.token
 
+import com.tle.core.filesystem.staging.StagingFileRef
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.prop.TableDrivenPropertyChecks.forAll

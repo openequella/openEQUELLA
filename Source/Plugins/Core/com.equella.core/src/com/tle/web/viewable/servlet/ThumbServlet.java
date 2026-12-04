@@ -28,6 +28,8 @@ import com.tle.common.PathUtils;
 import com.tle.common.Utils;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
+import com.tle.core.filesystem.staging.StagingFileUrl;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.guice.Bind;
 import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.service.ItemService;
@@ -61,7 +63,6 @@ import javax.servlet.http.HttpServletResponse;
 @NonNullByDefault
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class ThumbServlet extends HttpServlet {
   private static final long serialVersionUID = 1L;
 
@@ -79,10 +80,21 @@ public class ThumbServlet extends HttpServlet {
   @Inject private SectionsController sectionsController;
   @Inject private ContentStreamWriter contentStreamWriter;
   @Inject private InstitutionService institutionService;
+  @Inject private StagingAccessService stagingAccessService;
 
   @Override
   protected void service(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
+    try {
+      serveThumbnail(request, response);
+    } catch (NotFoundException notFound) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+    }
+  }
+
+  /** Serves the requested thumbnail, or redirects to a placeholder or icon when it has none. */
+  private void serveThumbnail(HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
     final String[] path = parsePath(request.getPathInfo());
 
     GalleryParameter gParam = null;
@@ -95,8 +107,8 @@ public class ThumbServlet extends HttpServlet {
       }
     }
 
-    if ("$".equals(path[1])) {
-      final StagingFile staging = new StagingFile(path[0]);
+    if (StagingFileUrl.isStagingVersion(path[1])) {
+      final StagingFile staging = stagingAccessService.getOwnedStagingArea(path[0]);
       // Note: this filename always contains an additional .jpeg extension
       final String filename = stripJpeg(path[2]);
 

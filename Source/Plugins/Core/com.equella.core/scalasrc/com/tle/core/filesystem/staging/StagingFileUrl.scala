@@ -16,11 +16,12 @@
  * limitations under the License.
  */
 
-package com.tle.core.filesystem.staging.token
+package com.tle.core.filesystem.staging
 
 import com.tle.common.URLUtils
+import com.tle.core.filesystem.staging.token.StagingFileToken
 
-/** Builds the URLs that serve staging files. */
+/** Builds and recognises the URLs that serve staging files. */
 object StagingFileUrl {
 
   /** The first path segment of the servlet that serves item and staging files. */
@@ -36,6 +37,27 @@ object StagingFileUrl {
     */
   private val PRESERVE_ANCHOR = false
 
+  /** Checks whether a URL's version segment marks a staging file rather than an item version.
+    *
+    * @param version
+    *   the segment of a file or thumbnail URL that follows the UUID
+    * @return
+    *   whether the UUID is a staging area's
+    */
+  def isStagingVersion(version: String): Boolean = version == STAGING_VERSION
+
+  /** Gets the URL of a staging file.
+    *
+    * @param file
+    *   the staging file
+    * @return
+    *   the URL, relative to the institution URL
+    */
+  def getPath(file: StagingFileRef): String = {
+    val encodedPath = URLUtils.urlEncode(file.path, PRESERVE_ANCHOR)
+    Seq(FILE_SERVLET, file.stagingUuid, STAGING_VERSION, encodedPath).mkString(SEGMENT_SEPARATOR)
+  }
+
   /** Gets the URL that serves a staging file to whoever holds a token for it, with no session
     * needed. The file is taken from the token, so the URL always names the file the token was
     * signed for.
@@ -46,12 +68,6 @@ object StagingFileUrl {
     *   the URL, relative to the institution URL, with the token in its
     *   [[StagingFileToken.PARAMETER]] query parameter
     */
-  def getSignedPath(token: StagingFileToken): String = {
-    val file        = token.payload.file
-    val encodedPath = URLUtils.urlEncode(file.path, PRESERVE_ANCHOR)
-    val filePath    =
-      Seq(FILE_SERVLET, file.stagingUuid, STAGING_VERSION, encodedPath).mkString(SEGMENT_SEPARATOR)
-
-    s"$filePath?${StagingFileToken.PARAMETER}=${token.encoded}"
-  }
+  def getSignedPath(token: StagingFileToken): String =
+    s"${getPath(token.payload.file)}?${StagingFileToken.PARAMETER}=${token.encoded}"
 }

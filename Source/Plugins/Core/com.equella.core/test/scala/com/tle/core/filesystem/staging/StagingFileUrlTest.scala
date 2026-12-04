@@ -1,5 +1,6 @@
-package com.tle.core.filesystem.staging.token
+package com.tle.core.filesystem.staging
 
+import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenPayload}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -12,6 +13,10 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
   private val EXPIRY       = Instant.parse("2026-11-26T10:15:30Z")
   private val SIGNATURE    = "c2lnbmF0dXJl"
   private val INSTITUTION  = URI.create("https://institution.example/inst/")
+  private val PLAIN_PATH   = "folder/page.html"
+
+  /** A path with characters that must be encoded in a URL, including a `#`. */
+  private val AWKWARD_PATH = "my folder/page #1.html"
 
   private def tokenFor(path: String): StagingFileToken =
     StagingFileToken(StagingTokenPayload(StagingFileRef(STAGING_UUID, path), EXPIRY), SIGNATURE)
@@ -27,24 +32,40 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
   private def encodedTokenIn(url: URI): String =
     url.getQuery.stripPrefix(s"${StagingFileToken.PARAMETER}=")
 
-  describe("getSignedPath") {
-    it("names the token's file and carries the token") {
-      val token = tokenFor("folder/page.html")
+  describe("isStagingVersion") {
+    it("recognises the version that marks a staging file") {
+      StagingFileUrl.isStagingVersion("$") shouldBe true
+    }
 
-      StagingFileUrl.getSignedPath(token) shouldBe
-        s"file/$STAGING_UUID/$$/folder/page.html?stagingToken=${token.encoded}"
+    it("rejects an item version") {
+      StagingFileUrl.isStagingVersion("1") shouldBe false
+    }
+  }
+
+  describe("getPath") {
+    it("names the staging area and the file") {
+      val file = StagingFileRef(STAGING_UUID, PLAIN_PATH)
+
+      StagingFileUrl.getPath(file) shouldBe s"file/$STAGING_UUID/$$/$PLAIN_PATH"
     }
 
     it("encodes the file's path, keeping its folders") {
-      val token = tokenFor("my folder/page #1.html")
+      val file = StagingFileRef(STAGING_UUID, AWKWARD_PATH)
 
-      StagingFileUrl.getSignedPath(token) should startWith(
-        s"file/$STAGING_UUID/$$/my%20folder/page%20%231.html?"
-      )
+      StagingFileUrl.getPath(file) shouldBe s"file/$STAGING_UUID/$$/my%20folder/page%20%231.html"
+    }
+  }
+
+  describe("getSignedPath") {
+    it("names the token's file and carries the token") {
+      val token = tokenFor(PLAIN_PATH)
+
+      StagingFileUrl.getSignedPath(token) shouldBe
+        s"file/$STAGING_UUID/$$/$PLAIN_PATH?stagingToken=${token.encoded}"
     }
 
     it("gives a URL whose token decodes for the file the URL requests") {
-      val token = tokenFor("my folder/page #1.html")
+      val token = tokenFor(AWKWARD_PATH)
 
       val url = resolve(StagingFileUrl.getSignedPath(token))
 

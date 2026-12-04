@@ -6,7 +6,8 @@ import com.tle.common.filesystem.handle.StagingFile
 import com.tle.common.usermanagement.user.{AnonymousUserState, CurrentUser, DefaultUserState}
 import com.tle.core.filesystem.staging.dao.StagingDao
 import com.tle.core.filesystem.staging.service.StagingAccessServiceImpl.NOT_FOUND
-import com.tle.core.filesystem.staging.token.{StagingFileRef, StagingTokenSigner}
+import com.tle.core.filesystem.staging.StagingFileRef
+import com.tle.core.filesystem.staging.token.StagingTokenSigner
 import com.tle.core.item.standard.operations.CurrentUserFixture
 import com.tle.core.replicatedcache.{ReplicatedCacheService, TrieMapCache}
 import com.tle.exceptions.AccessDeniedException

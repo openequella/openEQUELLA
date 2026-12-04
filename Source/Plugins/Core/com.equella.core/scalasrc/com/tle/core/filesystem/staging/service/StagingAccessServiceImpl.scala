@@ -23,7 +23,8 @@ import com.tle.common.filesystem.handle.StagingFile
 import com.tle.common.usermanagement.user.CurrentUser
 import com.tle.core.filesystem.staging.dao.StagingDao
 import com.tle.core.filesystem.staging.service.StagingAccessServiceImpl._
-import com.tle.core.filesystem.staging.token.{StagingFileRef, StagingFileToken, StagingTokenSigner}
+import com.tle.core.filesystem.staging.StagingFileRef
+import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenSigner}
 import com.tle.core.guice.Bind
 import com.tle.exceptions.AccessDeniedException
 import org.slf4j.{Logger, LoggerFactory}
