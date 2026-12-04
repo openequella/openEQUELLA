@@ -78,6 +78,15 @@ public class StagingResourceImpl implements StagingResource {
 
   private static final String HEADER_EPS_STAGING_ID = "x-eps-stagingid";
 
+  static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
+
+  /**
+   * Staging files are served inline and can be accessed by any user with staging privileges.
+   * Sandboxing prevents browsers from executing scripts in uploaded files without affecting REST
+   * clients.
+   */
+  static final String SANDBOX = "sandbox";
+
   @Inject private MimeTypeService mimeService;
   @Inject private StagingService stagingService;
   @Inject private FileSystemService fileSystemService;
@@ -412,6 +421,7 @@ public class StagingResourceImpl implements StagingResource {
     builder.header(HttpHeaders.CONTENT_LENGTH, fileInfo.getLength());
     builder.header(
         HttpHeaders.CONTENT_TYPE, mimeService.getMimeTypeForFilename(fileInfo.getFilename()));
+    builder.header(CONTENT_SECURITY_POLICY, SANDBOX);
     builder.tag(fileSystemService.getMD5Checksum(handle, filepath));
     return builder;
   }

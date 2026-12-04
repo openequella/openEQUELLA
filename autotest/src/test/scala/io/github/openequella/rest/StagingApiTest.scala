@@ -39,6 +39,8 @@ class StagingApiTest extends AbstractRestApiTest {
   private val TEST_TXT_FILENAME     = "test.txt"
   private val ITEM_UUID             = "2f6e9be8-897d-45f1-98ea-7aa31b449c0e"
   private val HEADER_EPS_STAGING_ID = "x-eps-stagingid"
+  private val HEADER_CSP            = "Content-Security-Policy"
+  private val SANDBOX               = "sandbox"
 
   private val scalaMapper: ObjectMapper = new ObjectMapper().registerModule(DefaultScalaModule)
 
@@ -308,6 +310,26 @@ class StagingApiTest extends AbstractRestApiTest {
     )
   }
 
+  /** Uploads a file to a new staging area and asserts that `fetchHeader` reports it served
+    * sandboxed, so a browser opening it runs no script.
+    */
+  private def assertServedSandboxed(
+      fetchHeader: (String, String, String) => Option[String]
+  ): Unit = withStaging { stagingUuid =>
+    assertResponseOk(
+      StagingApi.uploadFile(stagingUuid, AVATAR_FILENAME, getTestFile(AVATAR_FILENAME))
+    )
+
+    val csp = fetchHeader(stagingUuid, AVATAR_FILENAME, HEADER_CSP)
+    assertEquals(csp, Some(SANDBOX), "The file should be served with a sandbox CSP")
+  }
+
+  @Test(description = "GET serves a staging file sandboxed, so a browser opening it runs no script")
+  def getFileSandboxedTest(): Unit = assertServedSandboxed(StagingApi.getFileHeader)
+
+  @Test(description = "HEAD reports the same sandbox CSP as GET for a staging file")
+  def headFileSandboxedTest(): Unit = assertServedSandboxed(StagingApi.headFileHeader)
+
   @Test(description = "Upload a file in multiple parts and stitch them together")
   def multipartUploadTest(): Unit = withStaging { stagingUuid =>
     val filename     = "multipart-dummy-file.txt"
@@ -514,6 +536,28 @@ class StagingApiTest extends AbstractRestApiTest {
       execute(new HeadMethod(stagingUrl(stagingUuid, filePath)))(m =>
         getHeader(m, "Content-Length").get
       )
+
+    /** The value of one response header of a GET of a staging file. */
+    def getFileHeader(
+        stagingUuid: String,
+        filePath: String,
+        header: String
+    ): Option[String] =
+      fetchHeader(new GetMethod(stagingUrl(stagingUuid, filePath)), header)
+
+    /** The value of one response header of a HEAD of a staging file. */
+    def headFileHeader(
+        stagingUuid: String,
+        filePath: String,
+        header: String
+    ): Option[String] =
+      fetchHeader(new HeadMethod(stagingUrl(stagingUuid, filePath)), header)
+
+    // Runs `method` and gives the value of `header`, absent if the response doesn't carry it.
+    private def fetchHeader(method: HttpMethod, header: String): Option[String] = {
+      makeClientRequest(method)
+      getHeader(method, header)
+    }
 
     def getFileContent(stagingUuid: String, filePath: String): ApiResponse[Option[String]] =
       execute(new GetMethod(stagingUrl(stagingUuid, filePath)))(_.getResponseBodyAsString)
