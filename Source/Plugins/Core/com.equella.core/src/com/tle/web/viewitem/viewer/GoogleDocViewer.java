@@ -24,9 +24,9 @@ import com.google.common.base.Strings;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.CurrentUser;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.guice.Bind;
 import com.tle.core.services.user.UserService;
-import com.tle.encoding.UrlEncodedString;
 import com.tle.web.resources.PluginResourceHelper;
 import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.Bookmark;
@@ -38,12 +38,15 @@ import com.tle.web.sections.standard.ComponentFactory;
 import com.tle.web.sections.standard.model.SimpleBookmark;
 import com.tle.web.stream.ContentStreamWriter;
 import com.tle.web.viewable.ViewableItem;
+import com.tle.web.viewurl.FilestoreBookmark;
 import com.tle.web.viewurl.ResourceViewerConfigDialog;
 import com.tle.web.viewurl.ViewAuditEntry;
 import com.tle.web.viewurl.ViewItemResource;
 import com.tle.web.viewurl.ViewItemViewer;
 import com.tle.web.viewurl.ViewableResource;
 import com.tle.web.viewurl.attachments.AttachmentResourceService;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -93,17 +96,20 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   private final ContentStreamWriter contentStreamWriter;
   private final ComponentFactory componentFactory;
   private final AttachmentResourceService attachmentResourceService;
+  private final StagingAccessService stagingAccessService;
 
   @Inject
   public GoogleDocViewer(
       UserService userService,
       ContentStreamWriter contentStreamWriter,
       ComponentFactory componentFactory,
-      AttachmentResourceService attachmentResourceService) {
+      AttachmentResourceService attachmentResourceService,
+      StagingAccessService stagingAccessService) {
     this.userService = userService;
     this.contentStreamWriter = contentStreamWriter;
     this.componentFactory = componentFactory;
     this.attachmentResourceService = attachmentResourceService;
+    this.stagingAccessService = stagingAccessService;
   }
 
   @Override
@@ -122,39 +128,58 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   }
 
   /**
-   * Gets the canonical string for the Equella resource. Converts that string to its URL encoded
-   * variant, so "http://mumble.com" becomes "http%3A%2F%2Fmumble.com" Prefix with the Google URL
-   * and package into a Bookmark we can return.
+   * Links a resource to Google's viewer. A file still in a staging area is linked to this viewer
+   * instead, which sends it on to Google when clicked: its signed URL expires, so it is signed then
+   * rather than when the page is rendered.
    */
   @Override
   public Bookmark createStreamUrl(SectionInfo info, ViewableResource resource) {
-    // the plain URL for the resource we are sending to Google
-    String canonical = resource.createCanonicalUrl().getHref();
+    Bookmark file = resource.createCanonicalUrl();
+    return isStagingFile(file)
+        ? createViewItemUrl(info, resource)
+        : new SimpleBookmark(getViewerUrl(file));
+  }
 
-    return new SimpleBookmark(getViewerUrl(canonical));
+  private boolean isStagingFile(Bookmark file) {
+    return FilestoreBookmark.getStagingFile(file).isPresent();
   }
 
   /**
-   * Gets the URL of Google's viewer for a file. Google's servers fetch the file themselves, so its
-   * URL carries a login token for the current user.
+   * Gets the URL of Google's viewer for a file. Google's viewer URL ends with the query parameter
+   * that takes the file's URL, so the file's URL is appended as that parameter's value.
    *
-   * @param fileUrl the absolute URL of the file to view
+   * @param file the file to view
    * @return the URL of Google's viewer, showing the file
    */
-  private String getViewerUrl(String fileUrl) {
+  private String getViewerUrl(Bookmark file) {
     String googleViewerUrl = CurrentLocale.get(RESOURCES.key(GOOGLE_DOC_URL_KEY));
-    UrlEncodedString encodedFileUrl = UrlEncodedString.createFromValue(appendLoginToken(fileUrl));
+    String fileUrl = getUrlForGoogle(file);
 
-    return googleViewerUrl + encodedFileUrl;
+    return googleViewerUrl + encodeQueryValue(fileUrl);
+  }
+
+  /**
+   * Gets a URL Google's servers can fetch a file from. They fetch it without the user's session, so
+   * a file in a staging area gets a signed URL for that file alone, and any other file a login
+   * token for the current user.
+   */
+  private String getUrlForGoogle(Bookmark file) {
+    return FilestoreBookmark.getStagingFile(file)
+        .map(stagingFile -> stagingAccessService.getSignedStagingFileUrl(stagingFile).toString())
+        .orElseGet(() -> appendLoginToken(file.getHref()));
   }
 
   private String appendLoginToken(String fileUrl) {
     String token =
         userService.getGeneratedToken(Constants.APPLET_SECRET_ID, CurrentUser.getUsername());
-    UrlEncodedString encodedToken = UrlEncodedString.createFromValue(token);
+    String encodedToken = encodeQueryValue(token);
     String separator = fileUrl.contains("?") ? "&" : "?";
 
     return fileUrl + separator + WebConstants.TOKEN_AUTHENTICATION_PARAM + "=" + encodedToken;
+  }
+
+  private static String encodeQueryValue(String value) {
+    return URLEncoder.encode(value, StandardCharsets.UTF_8);
   }
 
   @Override
@@ -184,7 +209,7 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
               new UnmodifiableAttachments(vitem.getItem())
                   .getAttachmentByFilename(resource.getFilepath()));
 
-      info.forwardToUrl(getViewerUrl(viewableResource.createCanonicalUrl().getHref()));
+      info.forwardToUrl(getViewerUrl(viewableResource.createCanonicalUrl()));
     } else {
       info.setRendered();
       contentStreamWriter.outputStream(
