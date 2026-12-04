@@ -20,20 +20,19 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 public class JQueryFancyBox implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
   public static final CssInclude CSS =
-      JQueryLibraryInclude.cssb("fancybox/jquery.fancybox.css").hasMin().make();
+      VendoredPluginInclude.css("fancybox/jquery.fancybox.css").hasMin().make();
   public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.fancybox.js", CSS).hasMin();
+      new VendoredPluginInclude("fancybox/jquery.fancybox.js", CSS).hasMin();
 
   public static final JSCallAndReference FANCYBOX =
       new ExternallyDefinedFunction("fancybox", -1, PRERENDER);

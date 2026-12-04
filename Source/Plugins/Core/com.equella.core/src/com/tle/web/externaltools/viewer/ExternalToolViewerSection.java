@@ -240,7 +240,8 @@ public class ExternalToolViewerSection
     formTag.addReadyStatements(
         integrationService.updateFormSubmittingFlag(true),
         Js.statement(
-            Js.methodCall(Jq.$('#' + formTag.getElementId(context)), Js.function("submit"))));
+            Js.methodCall(
+                Jq.$('#' + formTag.getElementId(context)), Js.function("trigger"), "submit")));
     return null;
   }
 

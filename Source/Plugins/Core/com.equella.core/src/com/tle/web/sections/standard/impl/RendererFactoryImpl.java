@@ -45,7 +45,6 @@ import static com.tle.web.sections.standard.RendererConstants.TABS;
 import static com.tle.web.sections.standard.RendererConstants.TEXTAREA;
 import static com.tle.web.sections.standard.RendererConstants.TEXTFIELD;
 import static com.tle.web.sections.standard.RendererConstants.TEXT_CHECKBOX;
-import static com.tle.web.sections.standard.RendererConstants.TOGGLE_CHECKBOX;
 import static com.tle.web.sections.standard.RendererConstants.TREE;
 
 import com.google.common.collect.Lists;
@@ -102,7 +101,6 @@ import com.tle.web.sections.standard.renderers.popup.PopupLinkRenderer;
 import com.tle.web.sections.standard.renderers.tabs.JQueryTabsRenderer;
 import com.tle.web.sections.standard.renderers.toggle.CheckboxRenderer;
 import com.tle.web.sections.standard.renderers.toggle.ImageTogglerRenderer;
-import com.tle.web.sections.standard.renderers.toggle.JQueryUITogglerRenderer;
 import com.tle.web.sections.standard.renderers.toggle.RadioButtonRenderer;
 import com.tle.web.sections.standard.renderers.toggle.TextTogglerRenderer;
 import com.tle.web.sections.standard.renderers.tree.TreeViewRenderer;
@@ -271,7 +269,6 @@ public class RendererFactoryImpl implements RendererFactory {
     addMapping(RADIO_CHECKBOX, HtmlBooleanState.class, RadioButtonRenderer.class);
     addMapping(TEXT_CHECKBOX, HtmlBooleanState.class, TextTogglerRenderer.class);
     addMapping(IMAGE_CHECKBOX, HtmlBooleanState.class, ImageTogglerRenderer.class);
-    addMapping(TOGGLE_CHECKBOX, HtmlBooleanState.class, JQueryUITogglerRenderer.class);
     addMapping(CHECKLIST, HtmlListState.class, CheckListRenderer.class);
     addMapping(SHUFFLEBOX, HtmlListState.class, ShuffleBoxRenderer.class);
     addMapping(CALENDAR, HtmlCalendarState.class, CalendarRenderer.class);

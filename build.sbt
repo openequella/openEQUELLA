@@ -1,5 +1,5 @@
 import Path.rebase
-import sbtlicensereport.license.LicenseReport
+import sbtlicensereport.license.{DepLicense, LicenseReport}
 import sbt.io.Using
 
 import java.time.Instant
@@ -42,8 +42,9 @@ version := {
   val f         = target.value / "version.properties"
 
   Map(
-    "version.display" -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
-    "version.commit"  -> eqVersion.sha
+    "version.display"   -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
+    "version.commit"    -> eqVersion.sha,
+    "version.timestamp" -> (ThisBuild / buildTimestamp).value.toString
   ) foreach { case (key, value) =>
     props.put(key, value)
   }
@@ -158,7 +159,19 @@ updateLicenses := {
     .values
     .map(_.head)
     .filterNot(_.module.organization == ourOrg)
+    .map(singleLineLicense)
   LicenseReport(allLicenses.toSeq, serverReport.orig)
+}
+
+/** Collapses the line breaks some POMs put in a licence's name or URL, which would otherwise split
+  * the row and end the Markdown table at that point.
+  */
+def singleLineLicense(dep: DepLicense): DepLicense = {
+  def collapseWhitespace(s: String) = s.trim.replaceAll("\\s+", " ")
+  val license                       = dep.license
+  dep.copy(license =
+    license.copy(name = collapseWhitespace(license.name), url = collapseWhitespace(license.url))
+  )
 }
 
 writeLanguagePack := {
@@ -188,6 +201,9 @@ writeLanguagePack := {
 }
 
 (dumpLicenseReport / aggregate) := false
+licenseReportDir                := baseDirectory.value
+licenseReportTitle              := "THIRD-PARTY-LICENSES"
+licenseReportTypes              := Seq(MarkDown)
 
 (Global / cancelable) := true
 

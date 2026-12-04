@@ -39,6 +39,10 @@ import com.tle.core.collection.service.ItemDefinitionService;
 import com.tle.core.dynacollection.DynaCollectionService;
 import com.tle.core.filesystem.ItemFile;
 import com.tle.core.filesystem.staging.service.StagingService;
+import com.tle.core.filesystem.staging.token.StagingFileRef;
+import com.tle.core.filesystem.staging.token.StagingFileToken;
+import com.tle.core.filesystem.staging.token.StagingFileUrl;
+import com.tle.core.filesystem.staging.token.StagingTokenSigner;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
 import com.tle.core.freetext.service.FreeTextService;
 import com.tle.core.guice.Bind;
@@ -71,11 +75,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.xml.ws.WebServiceContext;
 import org.apache.cxf.transport.http.AbstractHTTPDestination;
 
-@SuppressWarnings("nls")
 @Bind(SoapHarvesterService.class)
 @Singleton
 public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, SoapHarvesterService {
   private static final String HARVESTER_USAGE = "harvesterUsage";
+  private static final String DOWNLOAD_FILENAME = "download.tar.gz";
   protected static final String KEY_PFX =
       AbstractPluginService.getMyPluginId(SoapHarvesterServiceImpl.class) + ".";
   @Inject private ItemDefinitionService collectionService;
@@ -95,6 +99,7 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
   @Inject private SchemaService schemaService;
   @Inject private InstitutionService institutionService;
   @Inject private WebServiceContext webServiceContext;
+  @Inject private StagingTokenSigner stagingTokenSigner;
 
   @Override
   public String getDynamicCollections() throws Exception {
@@ -291,12 +296,46 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
 
   @Override
   public String prepareDownload(String itemUuid, int version) throws Exception {
-    Item item = itemService.get(new ItemId(itemUuid, version));
+    Item item = getDownloadableItem(new ItemId(itemUuid, version));
+    StagingFileRef download = stageDownload(item);
+    return getSignedUrl(download);
+  }
 
+  /**
+   * Gets an item that may be downloaded, which it may only be if its DRM terms have been accepted
+   * or need no acceptance, unless harvesting is set to skip DRM.
+   *
+   * @param itemId the item to download
+   * @return the item
+   * @throws ApplicationException if the item's DRM terms prevent it from being downloaded
+   */
+  private Item getDownloadableItem(ItemId itemId) throws Exception {
+    Item item = itemService.get(itemId);
     drmCheck(item);
+    return item;
+  }
 
+  /**
+   * Writes an archive of an item's files to a new staging area, ready to be downloaded.
+   *
+   * @param item the item to archive
+   * @return the archive
+   */
+  private StagingFileRef stageDownload(Item item) throws Exception {
     final StagingFile staging = stagingService.createStagingArea();
-    getItemAttachments(fileSystemService.getOutputStream(staging, "download.tar.gz", false), item);
-    return institutionService.institutionalise("file/" + staging.getUuid() + "/$/download.tar.gz");
+    getItemAttachments(fileSystemService.getOutputStream(staging, DOWNLOAD_FILENAME, false), item);
+    return new StagingFileRef(staging.getUuid(), DOWNLOAD_FILENAME);
+  }
+
+  /**
+   * Gets a URL for a staging file that needs no session. The server downloading an item fetches it
+   * without one, so the URL carries a token that grants access to this one file.
+   *
+   * @param file the staging file to download
+   * @return the full URL of the file, including its token
+   */
+  private String getSignedUrl(StagingFileRef file) {
+    StagingFileToken token = stagingTokenSigner.sign(file);
+    return institutionService.institutionalise(StagingFileUrl.getSignedPath(token));
   }
 }

@@ -1,11 +1,9 @@
-function resizeListeners(width, height)
-{		
+function resizeListeners(width, height) {
 	$("#player-container").css("left",(($(window).width()/2) - (width /2)) + "px");
 	$("#player-container").css("top",(($(window).height()/2) - (height / 2)) + "px");
-	
-	$(window).resize(function()
-	{
+
+	$(window).on("resize", () => {
 		$("#player-container").css("left",(($(window).width()/2) - ( width /2)) + "px");
 		$("#player-container").css("top",(($(window).height()/2) - ( height /2)) + "px");
-	});		
+	});
 }

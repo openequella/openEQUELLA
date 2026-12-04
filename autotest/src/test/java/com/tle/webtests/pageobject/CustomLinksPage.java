@@ -1,5 +1,9 @@
 package com.tle.webtests.pageobject;
 
+import static com.codeborne.selenide.Condition.exactText;
+import static com.codeborne.selenide.Selenide.$$;
+
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.EBy;
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.portal.MenuSection;
@@ -40,7 +44,7 @@ public class CustomLinksPage extends AbstractPage<CustomLinksPage> {
   }
 
   public boolean linkExists(String name, String url) {
-    return isPresent(tableElem, getRowForLink(name, url));
+    return getRowForLink(name, url).exists();
   }
 
   public CustomLinksPage deleteLink(int linkIndex) {
@@ -60,7 +64,7 @@ public class CustomLinksPage extends AbstractPage<CustomLinksPage> {
   }
 
   public CustomLinksEditPage editLink(String name, String url) {
-    tableElem.findElement(getRowForLink(name, url)).findElement(EBy.buttonText("Edit")).click();
+    getRowForLink(name, url).$(EBy.buttonText("Edit")).click();
     return new CustomLinksEditPage(this).get();
   }
 
@@ -68,11 +72,8 @@ public class CustomLinksPage extends AbstractPage<CustomLinksPage> {
     return tableElem.findElements(By.xpath("li")).size();
   }
 
-  private By getRowForLink(String name, String url) {
-    return By.xpath(
-        "li[@class='ui-state-default' and div[text()="
-            + AbstractPage.quoteXPath(name + " - " + url)
-            + "]]");
+  private SelenideElement getRowForLink(String name, String url) {
+    return $$("#cls_us div.link-name").findBy(exactText(name + " - " + url)).parent();
   }
 
   public CustomLinksPage moveLink(String name, String url, String name2, String url2) {
@@ -96,7 +97,7 @@ public class CustomLinksPage extends AbstractPage<CustomLinksPage> {
   }
 
   private WebElement findLink(String name, String url) {
-    return tableElem.findElement(getRowForLink(name, url));
+    return getRowForLink(name, url).toWebElement();
   }
 
   private WebElement findLink(String full) {
@@ -107,9 +108,5 @@ public class CustomLinksPage extends AbstractPage<CustomLinksPage> {
     while (linkCount() > 0) {
       deleteLink(0);
     }
-  }
-
-  public WaitingPageObject<CustomLinksPage> getNewExpectation(String name, String url) {
-    return visibilityWaiter(tableElem, getRowForLink(name, url));
   }
 }

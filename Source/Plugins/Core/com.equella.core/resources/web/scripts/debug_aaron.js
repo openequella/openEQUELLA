@@ -78,8 +78,7 @@ var aaron_console = {
 				}
 			});
 
-			$h.children('.be').click(function()
-			{
+			$h.children('.be').on("click", () => {
 				var $txtArea = $h.children('.ev');
 				var v = $txtArea.val();
 				if (typeof (v) != 'undefined')
@@ -87,20 +86,16 @@ var aaron_console = {
 					$trm.children('ul').append('<li>' + eval(v) + '</li>');
 				}
 			});
-			$h.children('.bc').click(function()
-			{
+			$h.children('.bc').on("click", () => {
 				cls(sole);
 			});
 			$body.prepend($c);
 
 			var $showButton = $('<button id="' + sole + 'show" class="' + sole + 'Show" value="' + sole + '">' + sole
 					+ '</button>');
-			$showButton.toggle(function()
+			$showButton.on('click', function()
 			{
-				$c.show();
-			}, function()
-			{
-				$c.hide();
+				$c.toggle();
 			});
 			$body.prepend($showButton);
 		}

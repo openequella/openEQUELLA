@@ -16,22 +16,22 @@ function setupLinks(ajaxCallbacks, listId)
 		// offset from the pointer by that much. Hax to fix it
 		start : function(event, ui)
 		{
-			if ($.browser.mozilla && ui.helper !== undefined)
+			if (ui.helper !== undefined)
 			{
 				ui.helper.css('position', 'absolute').css('margin-top',
 						$(window).scrollTop());
-			}
+    }
 		},
 		beforeStop : function(event, ui)
 		{
-			if ($.browser.mozilla && ui.offset !== undefined)
+			if (ui.offset !== undefined)
 			{
 				ui.helper.css('margin-top', 0);
 			}
 		}
 	});
 
-	links.mousedown(function( )
+	links.on("mousedown", function( )
 	{
 		links.removeClass("highlight");
 		$(this).addClass("highlight");

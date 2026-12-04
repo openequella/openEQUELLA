@@ -121,7 +121,7 @@ public class MultiLingualTest extends AbstractCleanupTest {
     multiLang.editLangString("English", ENGLISH);
     multiLang.editLangString("Afar", NOT_ENGLISH);
     editLinkPage.setUrl(context.getBaseUrl());
-    linksPage = editLinkPage.save(ENGLISH);
+    editLinkPage.save();
 
     UserProfilePage details = new TopbarMenuSection(context).get().editMyDetails();
     details.setLanguageByCode("en_AU");

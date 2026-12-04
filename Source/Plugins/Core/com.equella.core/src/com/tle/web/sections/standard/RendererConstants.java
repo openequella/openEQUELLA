@@ -51,7 +51,6 @@ public final class RendererConstants {
   public static final String TREE = "tree";
   public static final String CONTROL_LABEL = "controllabel";
   public static final String STAR_RATING = "star_rating";
-  public static final String TOGGLE_CHECKBOX = "toggle";
   public static final String DIV = "div";
   public static final String SPAN = "span";
   public static final String TABLE = "table";

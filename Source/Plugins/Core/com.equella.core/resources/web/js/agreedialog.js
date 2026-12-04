@@ -5,9 +5,8 @@ function acceptAgreement(acceptCall, closeDialog, id, attachUuid)
 		closeDialog();
 		$('.copylink' + attachUuid).toggleClass("copylink_hidden");
 		var opener = $('#' + id + '.copylink' + attachUuid);
-		setTimeout(function(){
-			
-			opener.click();
-		}, 1000);
+		setTimeout(() => {
+      opener.trigger("click");
+    }, 1000);
 	})
 }

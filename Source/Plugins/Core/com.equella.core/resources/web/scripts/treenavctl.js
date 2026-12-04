@@ -188,22 +188,28 @@ TreeNavControl.prototype.nodeCreatedCallback = function(node)
 		var after = $(".after", node);
 		after.get(0).node = node;
 
+    const baseDroppableOptions = {
+      accept:".droppable",
+      classes:{"ui-droppable-hover": "midhover"},
+      tolerance:"pointer"
+    }
+
 		nodeline.draggable({opacity:0.7, helper:"clone", distance: 5});
-		nodeline.droppable({accept:".droppable", hoverClass:"drophover", tolerance:"pointer",
+		nodeline.droppable({ ...baseDroppableOptions, classes: {"ui-droppable-hover": "drophover"},
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
 				TreeLib.moveNode(tree, node, this.node, "on");
 			}
 		});
-		before.droppable({accept:".droppable", hoverClass:"midhover", tolerance:"pointer",
+		before.droppable({...baseDroppableOptions,
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
 				TreeLib.moveNode(tree, ui.draggable[0].node, this.node, "before");
 			}
 		});
-		after.droppable({accept:".droppable", hoverClass:"midhover", tolerance:"pointer",
+		after.droppable({...baseDroppableOptions,
 			drop:function (ev, ui)
 			{
 				var node = ui.draggable[0].node;
@@ -314,16 +320,14 @@ TreeNavControl.prototype.selectionChangedCallback = function(old)
 	var isNewOne = newone ? true : false;
 
 	this.nodeDisplayNameTextField.val(isNewOne ? newone.textvalue : "");
-	this.nodeDisplayNameTextField.attr("disabled", !isNewOne || this.disabled);
-	this.tabAddButton.attr("disabled", !isNewOne || this.disabled);
+	this.nodeDisplayNameTextField.prop("disabled", !isNewOne || this.disabled);
+	this.tabAddButton.prop("disabled", !isNewOne || this.disabled);
 	this.nodeChanged(old, newone);
 
 	// It is understood that 'newone' may be null here
 	this.refreshTabs(newone);
 
-	this.tabAddButton.unbind().on("click", this,
-		function (event)
-		{
+	this.tabAddButton.off().on("click", this, (event) => {
 			var tree = event.data;
 			var tab = tree.createTab(tree.selected, 'Tab ' + (tree.selected.tabs.length+1));
 			tree.startEditTab(tree.selected, tab, true);
@@ -339,13 +343,13 @@ TreeNavControl.prototype.addDataForNodes = function(nodes)
 	{
 		var node = nodes[i];
 		var id = node.attr("id");
-		
+
 		//add to array of edits
-		TreeLib.addHidden(this, this.names.edit, id, false); 
-		
+		TreeLib.addHidden(this, this.names.edit, id, false);
+
 		TreeLib.addHidden(this, "dis-" + id, node.textvalue, true); //display name of node
 		TreeLib.addHidden(this, "ind-" + id, i, true); //index of this node
-		
+
 		if (node.details.newnode)
 		{
 			// set isNew
@@ -372,8 +376,8 @@ TreeNavControl.prototype.addDataForNodes = function(nodes)
 TreeNavControl.prototype.refreshTabs = function(currentNode)
 {
 	var tree = this;
-	
-	$("li", tree.tabs).unbind().remove();
+
+	$("li", tree.tabs).off().remove();
 	if (!currentNode || !currentNode.tabs)
 	{
 		return;
@@ -391,7 +395,7 @@ TreeNavControl.prototype.refreshTabs = function(currentNode)
 							tree.startEditTab(currentNode, event.data);
 							return false;
 						});
-			
+
 			if (!tree.disabled)
 			{
 				var deleteLink = $("<a href=\"javascript:void(0)\" id=\"" + uid + "delete\" name=\"" + uid + "delete\" class=\"unselect\"></a>")
@@ -468,7 +472,7 @@ TreeNavControl.prototype.stopEditTab = function(node, tab)
 	{
 		tab.name = orig;
 	}
-	
+
 	tab.attachment = popup.attachment.val();
 	tab.viewer = popup.viewer.val();
 	this.refreshTabs(node);
@@ -486,9 +490,7 @@ TreeNavControl.prototype.startEditTab = function(node, tab, isNew)
 
 	var viewer = tab.viewer;
 	var viewerSetter = this.multiViewerSetterCallback;
-	popup.attachment.change(
-			function ()
-			{
+	popup.attachment.on("change", () =>	{
 				if (viewer == null)
 				{
 					viewer = popup.viewer.val();
@@ -502,21 +504,20 @@ TreeNavControl.prototype.startEditTab = function(node, tab, isNew)
 				);
 			}
 	);
-	popup.attachment.change();
+	popup.attachment.trigger("change");
 
 	if (this.popupSaveButton)
 	{
-		this.popupSaveButton.unbind().click(
-			function ()
-			{
+		this.popupSaveButton.off().on(
+			"click", () => {
 				tree.stopEditTab(node, tab);
 			}
 		);
 	}
 	if (this.popupCancelButton)
 	{
-		this.popupCancelButton.unbind().click(
-			function ()
+		this.popupCancelButton.off().on(
+			"click", function ()
 			{
 				if (isNew)
 				{
@@ -734,9 +735,9 @@ TreeNavControl.prototype.submit = function()
 	}
 
 	//Clear existing data so this operation is repeatable
-	TreeLib.removeHidden(this, this.names.edit, null); //array of edited node ids	
+	TreeLib.removeHidden(this, this.names.edit, null); //array of edited node ids
 	//TreeLib.removeHidden(this, this.names., null);
-	
+
 	this.addDataForNodes(this.rootNodes);
 };
 

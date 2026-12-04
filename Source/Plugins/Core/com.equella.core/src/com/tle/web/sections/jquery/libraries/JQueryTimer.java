@@ -20,7 +20,7 @@ package com.tle.web.sections.jquery.libraries;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.sections.jquery.JQueryLibraryInclude;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.js.JSStatements;
 import com.tle.web.sections.js.generic.expression.PropertyExpression;
 import com.tle.web.sections.js.generic.expression.ScriptVariable;
@@ -31,10 +31,10 @@ import com.tle.web.sections.render.PreRenderable;
 
 public class JQueryTimer implements JavascriptModule {
   private static final long serialVersionUID = 1L;
-  public static final PreRenderable PRERENDER =
-      new JQueryLibraryInclude("jquery.timer.js").hasMin();
 
-  @SuppressWarnings("nls")
+  public static final PreRenderable PRERENDER =
+      new VendoredPluginInclude("timer/jquery.timer.js").hasMin();
+
   private static final ExternallyDefinedFunction TIMER_FUNC =
       new ExternallyDefinedFunction(
           PropertyExpression.create(JQueryCore.JQUERY, "timer"), -1, PRERENDER);

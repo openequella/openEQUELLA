@@ -2,9 +2,16 @@ var g_bSubmitting;
 var g_updates = 0;
 var focusOnClose;
 
+// jQuery 1.9+ only treats a string as HTML if it starts with '<'; server-rendered fragments may
+// carry leading whitespace, so trim first. keepScripts defaults to true and can be overridden
+// to false where executing embedded <script> tags isn't wanted.
+function parseFragment(markup, keepScripts = true) {
+  return $($.parseHTML(markup.trim(), document, keepScripts));
+}
+
 $(function() {
   // FIXME: these are english strings...
-  $(document).ajaxError(function(event, response, settings, exception) {
+  $(document).on("ajaxError", (event, response, settings, exception)=> {
     $("BODY").removeClass("waitcursor");
     if (response) {
       var mimetype = response.getResponseHeader("content-type") || "";
@@ -12,7 +19,7 @@ $(function() {
       if (mimetype.indexOf("json") > -1) {
         var jsonstring = response.responseText;
         try {
-          var ex = jQuery.parseJSON(jsonstring);
+          var ex = JSON.parse(jsonstring);
           alert("An error occurred on the server: " + ex.message);
         } catch (e) {
           alert(e);
@@ -60,7 +67,7 @@ function postAjaxEvent(action, formData, name, params, callback) {
   var successCallback;
   var errorCallback;
 
-  if ($.isArray(callback)) {
+  if (Array.isArray(callback)) {
     successCallback = callback[0];
     errorCallback = callback[1];
   } else {
@@ -70,7 +77,7 @@ function postAjaxEvent(action, formData, name, params, callback) {
   for (var i = 0; i < params.length; i++) {
     var val = params[i];
 
-    if ($.isArray(val) || $.isPlainObject(val)) {
+    if (Array.isArray(val) || $.isPlainObject(val)) {
       val = JSON.stringify(val);
     }
     // handle dropped files
@@ -249,15 +256,6 @@ function updateIncludes(newContents, onFinish) {
       document.getElementsByTagName("head")[0].appendChild(css);
 
       newCss.push(css);
-      if ($.browser.msie && document.styleSheets.length > 30) {
-        alert(
-          "Trying to load more than 31 stylesheets into IE, some styles will be broken"
-        );
-        console.log(
-          "Trying to load more than 31 stylesheets into IE, some styles will be broken"
-        );
-        break;
-      }
     }
   }
   var execEnd = false;
@@ -351,9 +349,7 @@ function updateFormAttributes(newContents) {
       for (var i = 0; i < vals.length; i++) {
         var val = vals[i];
         newstate.push(
-          $('<input type="hidden" name="' + key + '" />').attr({
-            value: val
-          })[0]
+          $('<input type="hidden" />').attr("name", key).val(val)[0],
         );
       }
     }
@@ -389,24 +385,6 @@ function _dialogCallback(elemId, newContents, openCall, stopSpinner) {
   updateIncludes(newContents, function() {
     var newBody = newContents.html["<BODY>"];
     var $oldContents = _getDialogDiv(elemId);
-
-    // Hacky IE9 fix
-    // http://msdn.microsoft.com/en-us/library/gg622929%28v=VS.85%29.aspx?ppud=4.
-    var browser = $.browser;
-    if (browser.msie && browser.version.slice(0, 1) == "9") {
-      var $newHtml = $(newBody.html);
-      var $iframe = $newHtml.find("iframe");
-      if ($iframe.length > 0) {
-        var src = $iframe.attr("src");
-        $iframe.attr("src", "javascript:void(0);");
-        $oldContents.html($newHtml);
-        execute(newBody.script);
-        openCall();
-        $iframe.attr("src", src);
-        stopSpinner();
-        return;
-      }
-    }
 
     $oldContents.html(newBody.html);
     execute(newBody.script);
@@ -452,7 +430,7 @@ function closeAjaxDialog(elemId, closeCall) {
   $dialogParent.empty();
   closeCall();
   if (focusOnClose) {
-    focusOnClose.focus();
+    focusOnClose.trigger("focus");
   }
 }
 
@@ -481,7 +459,7 @@ function submitBody(formElem, validate, blockFurtherSubmission) {
       g_bSubmitting = false;
       $body.removeClass("waitcursor");
       var newBody = newContents.html["<BODY>"];
-      var $newHtml = $(newBody.html);
+      const $newHtml = parseFragment(newBody.html);
       var $oldContents = $("#" + $newHtml.attr("id")).parent();
       // Yes this is a crazy workaround for #4567
       var $detachedIframes = $oldContents.find("iframe").detach();

@@ -54,8 +54,8 @@ public class AutocompleteDropdownRenderer extends DropDownRenderer {
   public static final IncludeFile SELECT2_HELPER_LIB =
       new IncludeFile(
           resHelper.url("scripts/component/select2helper.js"),
-          new IncludeFile(resHelper.url("js/select2.js")).hasMin(),
-          CssInclude.include(resHelper.url("css/select2.css")).hasMin().make());
+          new IncludeFile(resHelper.url("vendor/select2/dist/js/select2.js")).hasMin(),
+          CssInclude.include(resHelper.url("vendor/select2/dist/css/select2.css")).hasMin().make());
 
   private static final JSCallable SETTER =
       new ExternallyDefinedFunction("select2helper.setValue", 2, SELECT2_HELPER_LIB);

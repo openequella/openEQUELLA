@@ -7,7 +7,7 @@ var hideTimer;
 
 function setupPreviews()
 {
-	$("div.itemresult-wrapper").unbind("hover");
+	$("div.itemresult-wrapper").off("mouseenter mouseleave");
 	$("div.itemresult-wrapper").hover(function()
 	{
 		preview($(this));
@@ -46,23 +46,23 @@ function showPreview($wrapper)
 
 	var $onHoverDiv = $preview.find("div.onhover");
 	var $image;
+
 	if ($onHoverDiv.length > 0)
-	{
-		$image = $("<img/>")
-		$image.error(function()
-		{
-			$(this).parent(previewSelector).remove();
-		});
-		$image.attr("src", $onHoverDiv.attr("data-img-src"));
-		$onHoverDiv.replaceWith($image);
-	}else
-	{
-		$image = $preview.find("img");
-		if($image.length == 0)
-		{
-			$(this).parent(previewSelector).remove();
-			return;
-		}
+  {
+    $image = $("<img/>").on("error", function(){
+      $(this).parent(previewSelector).remove();
+    });
+    $image.attr("src", $onHoverDiv.attr("data-img-src"));
+    $onHoverDiv.replaceWith($image);
+	}
+  else
+  {
+    $image = $preview.find("img");
+    if($image.length === 0)
+    {
+      $(this).parent(previewSelector).remove();
+      return;
+    }
 	}
 	var $arrow = $wrapper.find("div.preview-arrow");
 	offset = $wrapper.offset();

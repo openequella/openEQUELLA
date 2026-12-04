@@ -5,7 +5,6 @@ function setupPortal(params, ajaxCallbacks)
 	$('.dashboard #col1,.dashboard #col2,.dashboard #topwide').sortable(
 			{
 			connectWith: '.dashboard #col1,.dashboard #col2,.dashboard #topwide',
-			//containment: '#content-inner',
 			distance: 1,
 			opacity: 0.7,
 			placeholder: 'portlet_placeholder',
@@ -25,11 +24,13 @@ function setupPortal(params, ajaxCallbacks)
 			}
 		);
 
-	$('.dashboard .box_head').live('mouseenter', function() {
-		$('img.action', this).stop(true, true).fadeIn();
-	}).live('mouseleave', function() {
-		$('img.action', this).stop(true, true).fadeOut();
-	});
+  $(".dashboard")
+    .on("mouseenter", ".box_head", function () {
+      $("img.action", this).stop(true, true).fadeIn();
+    })
+    .on("mouseleave", ".box_head", function () {
+      $("img.action", this).stop(true, true).fadeOut();
+    });
 
 	ajaxFuncs.movedCallback = ajaxCallbacks.movedCallback;
 }
@@ -42,7 +43,7 @@ function startCallback(event, ui)
 
 function sortCallback(event, ui)
 {
-	if ($.browser.mozilla && ui.helper !== undefined)
+	if (ui.helper !== undefined)
 	{
 		ui.helper.css('position','absolute').css('margin-top', $(window).scrollTop());
 	}
@@ -51,7 +52,7 @@ function sortCallback(event, ui)
 
 function beforeStopCallback(event, ui)
 {
-	if ($.browser.mozilla && ui.helper !== undefined)
+	if (ui.helper !== undefined)
 	{
 		ui.helper.css('margin-top', '');
 	}
@@ -62,7 +63,7 @@ function stopCallback(event, ui)
 {
 	$('.dashboard #col1,.dashboard #col2,.dashboard #topwide').removeClass("droptarget");
 	$('.dashboard #topwide').css('padding-bottom','');
-	
+
 	var box = ui.item;
 	var boxid = box.attr('id');
 	var prefix = "pportlet_";
@@ -78,7 +79,7 @@ function stopCallback(event, ui)
 		//this could be looked up in a JS map initialised on load?
 		prevPortlet = prevboxid.substring(prefix.length);
 	}
-	
+
 	var position;
 	if(box.parents('#topwide') && box.parents('#topwide').length > 0)
 	{
@@ -93,9 +94,9 @@ function stopCallback(event, ui)
 	if(box.parents('#col2') && box.parents('#col2').length > 0)
 	{
 		position = 3;
-		box.removeClass('wide');	
+		box.removeClass('wide');
 	}
-	
+
 	if (ajaxFuncs.movedCallback)
 	{
 		ajaxFuncs.movedCallback(null, position, prevPortlet, portlet);

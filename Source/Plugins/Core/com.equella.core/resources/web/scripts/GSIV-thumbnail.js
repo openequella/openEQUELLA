@@ -53,8 +53,7 @@ GsivThumbnail.prototype = {
 
 	loadThumbnail : function() {
 		var me = this;
-		this.thumb.load(function() {
-			me.thumb.unbind("load");
+		this.thumb.one("load", function() {
 			me.thumbWidth = me.thumb.get(0).width;
 			me.thumbHeight = me.thumb.get(0).height;
 			me.locatorWidth = 0;
@@ -82,8 +81,8 @@ GsivThumbnail.prototype = {
 		}
 
 		this.locator.css({
-			left: left + 'px', 
-			top: top + 'px', 
+			left: left + 'px',
+			top: top + 'px',
 			position: 'absolute'});
 	},
 
@@ -110,8 +109,8 @@ GsivThumbnail.prototype = {
 	thumbnailDragged : function(evt, ui)
 	{
 	},
-	
-	locatorDragged : function(evt, ui) 
+
+	locatorDragged : function(evt, ui)
 	{
 		var x = ui.position.left;
 		var y =  ui.position.top;
@@ -120,7 +119,7 @@ GsivThumbnail.prototype = {
 		this.locator.css('background-color', '#FF9999');
 	},
 
-	locatorDropped : function(evt, ui) 
+	locatorDropped : function(evt, ui)
 	{
 		var x = this.viewer.x + this.lastPos.x * (this.tileDim.width / this.thumbWidth);
 		var y = this.viewer.y + this.lastPos.y * (this.tileDim.height / this.thumbHeight);
@@ -136,9 +135,9 @@ function setupGsivThumbnail(viewer, thumbnailSelector, thumbnailControl, hideTex
 
 	function hideThumbnail() {
 		thumb.uninstall();
-		control.text(showText).unbind().bind("click", function() {
+		control.text(showText).off().on("click", function() {
 			thumb.install();
-			control.text(hideText).unbind().bind("click", hideThumbnail);
+			control.text(hideText).off().on("click", hideThumbnail);
 		});
 	}
 

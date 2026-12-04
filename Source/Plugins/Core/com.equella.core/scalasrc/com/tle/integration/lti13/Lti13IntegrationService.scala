@@ -193,7 +193,9 @@ class Lti13IntegrationService extends AbstractIntegrationService[Lti13Integratio
       form.setId(formId)
       form.setAction(new SimpleFormAction(deepLinkReturnUrl))
       form.addHidden(new HiddenInput("JWT", jwt))
-      form.addReadyStatements(new JQueryStatement(JQuerySelector.Type.ID, formId, "submit()"))
+      form.addReadyStatements(
+        new JQueryStatement(JQuerySelector.Type.ID, formId, "trigger('submit')")
+      )
 
       info.getRootRenderContext.setRenderedBody(form)
     } else {

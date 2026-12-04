@@ -5,11 +5,11 @@ function setupUpload(elemId, options) {
     var $browse = $("button", $div);
     var $feedback = $(".customfile-feedback", $div);
     var doFileClick = function() {
-        $file.click();
+        $file.trigger("click");
     }
-    $browse.bind('click', doFileClick);
-    $feedback.bind('click', doFileClick);
-    $file.bind('change', function(e) {
+    $browse.on('click', doFileClick);
+    $feedback.on('click', doFileClick);
+    $file.on('change', function(e) {
         if (options.onchange)
         {
             options.onchange();

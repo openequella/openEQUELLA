@@ -42,7 +42,7 @@ function autocompletesearch(callback, elem, options) {
 			{
 				isClick = true;
 			}
-			
+
 			if (isClick == false && (event.keyCode == 9 || (isHover == true && event.keyCode != null && event.keycode != 0)))
 			{
                 //just tabbed or hovered and hit enter
@@ -76,12 +76,11 @@ function autocompletesearch(callback, elem, options) {
 		autoFocus: false,
 		delay: 350
 	}).data("ui-autocomplete")._renderMenu = function(ul, items) {
-		 var that = this;
-		 $.each( items, function( index, item ) {
-			 that._renderItemData( ul, item );
-		 });
-		 $( ul ).find( "li:odd" ).addClass( "ac_odd" );
-		 $( ul ).find( "li:even" ).addClass( "ac_even" ); 
+		items.forEach((item) => this._renderItemData(ul, item));
+
+		const $listItems = $(ul).find("li");
+		$listItems.odd().addClass("ac_odd");
+		$listItems.even().addClass("ac_even");
 	};
 
 	queryField.on('keydown', function(event) {
@@ -126,7 +125,7 @@ function highlightMatching(data, term)
 	{
 		var template = '<strong>%s</strong>';
 
-		data.menu.element.find('a').each(function() {
+		data.menu.element.find('.ui-menu-item-wrapper').each(function() {
 			var me = $(this);
 			var text = data.term;
 			text = text.replace(/[\"\']/gi, "");
@@ -291,4 +290,3 @@ $.fn.setCursorPosition = function(pos) {
 	});
 	return this;
 };
-

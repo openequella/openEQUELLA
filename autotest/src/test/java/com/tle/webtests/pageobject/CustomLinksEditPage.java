@@ -48,19 +48,9 @@ public class CustomLinksEditPage extends AbstractPage<CustomLinksEditPage> {
     return new MultiLingualEditbox(context, "cls_dn").get();
   }
 
-  public CustomLinksPage save(String displayName) {
-    return save(customLinksPage.getNewExpectation(displayName, urlField.getAttribute("value")));
-  }
-
   public CustomLinksPage save() {
-    return save(
-        customLinksPage.getNewExpectation(
-            getTitleField().getCurrentString(), urlField.getAttribute("value")));
-  }
-
-  private CustomLinksPage save(WaitingPageObject<CustomLinksPage> returnTo) {
     saveButton.click();
-    return returnTo.get();
+    return customLinksPage.get();
   }
 
   public void setName(String name) {

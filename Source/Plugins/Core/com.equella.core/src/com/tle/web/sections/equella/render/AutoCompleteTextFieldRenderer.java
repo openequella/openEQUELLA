@@ -23,8 +23,7 @@ import com.tle.web.sections.equella.annotation.PlugURL;
 import com.tle.web.sections.equella.annotation.PluginResourceHandler;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.events.js.JSHandler;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryUIAutocomplete;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.AppendedElementId;
@@ -42,7 +41,6 @@ import com.tle.web.sections.standard.renderers.AbstractComponentRenderer;
 import com.tle.web.sections.standard.renderers.TextFieldRenderer;
 import java.io.IOException;
 
-@SuppressWarnings("nls")
 public class AutoCompleteTextFieldRenderer extends AbstractComponentRenderer
     implements JSDisableable {
   static {
@@ -57,10 +55,7 @@ public class AutoCompleteTextFieldRenderer extends AbstractComponentRenderer
 
   private static JSCallable SETUP_AUTOCOMPLETE =
       new ExternallyDefinedFunction(
-          "autocompletesearch",
-          new IncludeFile(AUTOCOMPLETE_URL),
-          JQueryUIAutocomplete.PRERENDER, // $NON-NLS-1$
-          JQueryCore.PRERENDER);
+          "autocompletesearch", new IncludeFile(AUTOCOMPLETE_URL), JQueryUICore.PRERENDER);
 
   private static final CssInclude CSS = CssInclude.include(AUTOCOMPLETE_STYLE).make();
 

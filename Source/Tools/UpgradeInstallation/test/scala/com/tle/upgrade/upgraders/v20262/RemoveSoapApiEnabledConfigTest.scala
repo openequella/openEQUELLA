@@ -64,61 +64,77 @@ class RemoveSoapApiEnabledConfigTest extends UpgraderTest("RemoveSoapApiEnabledC
       |another.existing.property = value2
       |""".stripMargin
 
+  /** The installer writes optional-config.properties with the platform line separator, so every
+    * case is run against both LF and CRLF files.
+    */
+  private val LINE_ENDINGS = Table(
+    ("platform", "lineEnding"),
+    ("Linux", "\n"),
+    ("Windows", "\r\n")
+  )
+
   describe("RemoveSoapApiEnabledConfig") {
-    it("removes the soapapi.enabled block when it is at its shipped default (commented out)") {
-      Given("an installation directory with the commented-out soapapi.enabled block")
-      val installDir = setupInstallDir(BEFORE_COMMENTED)
+    forAll(LINE_ENDINGS) { (platform, lineEnding) =>
+      def withLineEnding(content: String): String = content.replace("\n", lineEnding)
 
-      When("the upgrader is run")
-      runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
+      describe(s"on $platform") {
+        it("removes the soapapi.enabled block when it is at its shipped default (commented out)") {
+          Given("an installation directory with the commented-out soapapi.enabled block")
+          val installDir = setupInstallDir(withLineEnding(BEFORE_COMMENTED))
 
-      Then("the block should be removed from optional-config.properties")
-      assertConfigMatches(installDir, AFTER)
+          When("the upgrader is run")
+          runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
 
-      Then("no leftover temp file should remain in the config directory")
-      assertOnlyOptionalConfigFileRemains(installDir)
+          Then("the block should be removed and the line endings preserved")
+          assertConfigMatches(installDir, withLineEnding(AFTER))
 
-      removeInstallDir(installDir)
-    }
+          Then("no leftover temp file should remain in the config directory")
+          assertOnlyOptionalConfigFileRemains(installDir)
 
-    it("removes the soapapi.enabled block when the property has been uncommented") {
-      val cases = Table(
-        ("value", "before"),
-        ("true", BEFORE_UNCOMMENTED_TRUE),
-        ("false", BEFORE_UNCOMMENTED_FALSE)
-      )
+          removeInstallDir(installDir)
+        }
 
-      forAll(cases) { (value, before) =>
-        Given(s"an installation directory with soapapi.enabled uncommented and set to $value")
-        val installDir = setupInstallDir(before)
+        it("removes the soapapi.enabled block when the property has been uncommented") {
+          val cases = Table(
+            ("value", "before"),
+            ("true", BEFORE_UNCOMMENTED_TRUE),
+            ("false", BEFORE_UNCOMMENTED_FALSE)
+          )
 
-        When("the upgrader is run")
-        runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
+          forAll(cases) { (value, before) =>
+            Given(s"an installation directory with soapapi.enabled uncommented and set to $value")
+            val installDir = setupInstallDir(withLineEnding(before))
 
-        Then("the block should be removed from optional-config.properties")
-        assertConfigMatches(installDir, AFTER)
+            When("the upgrader is run")
+            runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
 
-        Then("no leftover temp file should remain in the config directory")
-        assertOnlyOptionalConfigFileRemains(installDir)
+            Then("the block should be removed and the line endings preserved")
+            assertConfigMatches(installDir, withLineEnding(AFTER))
 
-        removeInstallDir(installDir)
+            Then("no leftover temp file should remain in the config directory")
+            assertOnlyOptionalConfigFileRemains(installDir)
+
+            removeInstallDir(installDir)
+          }
+        }
+
+        it("does nothing when the block is not present") {
+          Given("an installation directory without the soapapi.enabled block")
+          val before     = withLineEnding(BEFORE_WITHOUT_CONFIG_BLOCK)
+          val installDir = setupInstallDir(before)
+
+          When("the upgrader is run")
+          runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
+
+          Then("optional-config.properties should be unchanged")
+          assertConfigMatches(installDir, before)
+
+          Then("no leftover temp file should remain in the config directory")
+          assertOnlyOptionalConfigFileRemains(installDir)
+
+          removeInstallDir(installDir)
+        }
       }
-    }
-
-    it("does nothing when the block is not present") {
-      Given("an installation directory without the soapapi.enabled block")
-      val installDir = setupInstallDir(BEFORE_WITHOUT_CONFIG_BLOCK)
-
-      When("the upgrader is run")
-      runUpgrader(new RemoveSoapApiEnabledConfig(), installDir)
-
-      Then("optional-config.properties should be unchanged")
-      assertConfigMatches(installDir, BEFORE_WITHOUT_CONFIG_BLOCK)
-
-      Then("no leftover temp file should remain in the config directory")
-      assertOnlyOptionalConfigFileRemains(installDir)
-
-      removeInstallDir(installDir)
     }
   }
 
@@ -128,11 +144,9 @@ class RemoveSoapApiEnabledConfigTest extends UpgraderTest("RemoveSoapApiEnabledC
     installDir
   }
 
-  private def assertConfigMatches(installDir: Path, expectedContent: String): Unit = {
-    val configContent = Files.readString(optionalConfigPath(installDir))
-
-    normalizeLineEndings(configContent) shouldBe normalizeLineEndings(expectedContent)
-  }
+  /** Compares the exact content, line endings included, to verify the upgrader preserves them. */
+  private def assertConfigMatches(installDir: Path, expectedContent: String): Unit =
+    Files.readString(optionalConfigPath(installDir)) shouldBe expectedContent
 
   /** The upgrader writes via a temp file in the same directory before atomically moving it over
     * optional-config.properties - this guards against that temp file ever being left behind.

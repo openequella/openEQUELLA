@@ -38,7 +38,6 @@ import com.tle.web.sections.standard.model.HtmlFileUploadState;
 import java.io.IOException;
 import java.util.Map;
 
-@SuppressWarnings("nls")
 public class FileRenderer extends AbstractInputRenderer implements JSDisableable {
   private static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(FileRenderer.class);
@@ -74,15 +73,6 @@ public class FileRenderer extends AbstractInputRenderer implements JSDisableable
   protected void prepareFirstAttributes(SectionWriter writer, Map<String, String> attrs)
       throws IOException {
     super.prepareFirstAttributes(writer, attrs);
-
-    if (renderBar) {
-      // This creates an Iframe which needs the URL to the jquery.js file.
-      writer
-          .getBody()
-          .addReadyStatements(
-              Js.call_s(
-                  ProgressRenderer.WEBKIT_PROGRESS_FRAME, urlHelper.url("jquerycore/jquery.js")));
-    }
 
     if (size > 0) {
       attrs.put("size", Integer.toString(size));
@@ -132,7 +122,8 @@ public class FileRenderer extends AbstractInputRenderer implements JSDisableable
           Js.statement(
               Js.methodCall(
                   Jq.$(header.getFormExpression()),
-                  Js.function("submit"),
+                  Js.function("on"),
+                  "submit",
                   Js.function(setupCall))));
     }
   }

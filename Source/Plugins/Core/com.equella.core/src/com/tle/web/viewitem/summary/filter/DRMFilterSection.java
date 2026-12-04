@@ -22,7 +22,6 @@ import com.dytech.edge.exceptions.DRMException;
 import com.tle.beans.item.DrmSettings;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemKey;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.settings.standard.AutoLogin;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.item.service.DrmService;
@@ -79,7 +78,6 @@ import javax.inject.Inject;
  * 4 Throw an access denied exception Else 5 Show the accept / reject / preview screen
  */
 // @formatter:on
-@SuppressWarnings("nls")
 public class DRMFilterSection extends AbstractContentSection<DRMFilterSection.DRMFilterModel>
     implements ViewItemFilter, DRMFilter {
   static {
@@ -97,6 +95,9 @@ public class DRMFilterSection extends AbstractContentSection<DRMFilterSection.DR
 
   @PlugKey("filter.drm.error.guestandnopreview")
   private static Label LABEL_NOPREVIEW;
+
+  @PlugKey("drmfilter.drmprotected")
+  private static Label LABEL_DRM_PROTECTED;
 
   @Inject private DrmService drmService;
   @Inject private ConfigurationService configService;
@@ -302,8 +303,7 @@ public class DRMFilterSection extends AbstractContentSection<DRMFilterSection.DR
       drmService.isAuthorised(item, CurrentUser.getUserState().getIpAddress());
     } catch (DRMException ex) {
       if (CurrentUser.isGuest()) {
-        throw new AccessDeniedException(
-            CurrentLocale.get("com.tle.web.viewitem.drmfilter.drmprotected"));
+        throw new AccessDeniedException(LABEL_DRM_PROTECTED.getText());
       }
       throw ex;
     }

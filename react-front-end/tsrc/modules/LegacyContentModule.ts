@@ -81,25 +81,33 @@ export interface LegacyContentResponse {
   userUpdated: boolean;
 }
 
+/**
+ * The possible outcomes of a Legacy content request.
+ *
+ * `null` means the request was processed but there is nothing to render, and comes from a `void`
+ * or null-returning `@AjaxMethod`. The server sends the JSON literal `null` for those rather than
+ * an empty body because jQuery rejects an empty response for `dataType: "json"`, and its docs
+ * recommend returning `null` or `{}` instead. See `AjaxEventCreator`.
+ */
 export type SubmitResponse =
-  ExternalRedirect | LegacyContentResponse | ChangeRoute;
+  ExternalRedirect | LegacyContentResponse | ChangeRoute | null;
 
 export function isPageContent(
   response: SubmitResponse,
 ): response is LegacyContentResponse {
-  return (response as LegacyContentResponse).html !== undefined;
+  return (response as LegacyContentResponse | null)?.html !== undefined;
 }
 
 export function isChangeRoute(
   response: SubmitResponse,
 ): response is ChangeRoute {
-  return (response as ChangeRoute).route !== undefined;
+  return (response as ChangeRoute | null)?.route !== undefined;
 }
 
 export function isExternalRedirect(
   response: SubmitResponse,
 ): response is ExternalRedirect {
-  return (response as ExternalRedirect).href !== undefined;
+  return (response as ExternalRedirect | null)?.href !== undefined;
 }
 
 /**

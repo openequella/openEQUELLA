@@ -24,11 +24,16 @@ import com.tle.beans.item.ItemTaskId;
 import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.item.attachments.IAttachment;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
+import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.collection.AttachmentConfigConstants;
 import com.tle.common.filesystem.handle.FileHandle;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.usermanagement.user.CurrentUser;
+import com.tle.core.filesystem.staging.service.AuthorisedStagingFile;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
+import com.tle.core.filesystem.staging.token.StagingFileRef;
+import com.tle.core.filesystem.staging.token.StagingFileToken;
 import com.tle.core.guice.Bind;
 import com.tle.core.item.service.ItemFileService;
 import com.tle.core.item.service.ItemService;
@@ -45,6 +50,7 @@ import com.tle.web.viewitem.service.FileFilterService;
 import com.tle.web.viewurl.ViewAuditEntry;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -66,11 +72,11 @@ public class ItemFilestoreServlet extends HttpServlet {
   @Inject private SectionsController controller;
   @Inject private ContentStreamWriter contentStreamWriter;
   @Inject private FileFilterService fileFilterService;
+  @Inject private StagingAccessService stagingAccessService;
 
   private static PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(ItemFilestoreServlet.class);
 
-  @SuppressWarnings("nls")
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
@@ -87,40 +93,11 @@ public class ItemFilestoreServlet extends HttpServlet {
       Attachment attachment = null;
 
       if (version.equals("$")) {
-        fileHandle = new StagingFile(uuid);
+        fileHandle = getStagingArea(request, new StagingFileRef(uuid, path));
       } else {
         itemId = ItemTaskId.parse(uuid + '/' + version);
-        if (path.contains(FileSystemService.GALLERY_PREVIEW_EXTENSION)) {
-          String sourcePath = path.replace(FileSystemService.GALLERY_PREVIEW_EXTENSION, "");
-          sourcePath = sourcePath.replace(FileSystemService.THUMBS_FOLDER + "/", "");
-          attachment = ((Attachment) getAttachmentWithDifferentPriv(itemId, sourcePath));
-        } else {
-          attachment = ((Attachment) getAttachmentWithDifferentPriv(itemId, path));
-        }
-        fileHandle = itemFileService.getItemFile(ItemId.fromKey(itemId), null);
-        Set<String> privs = itemService.getCachedPrivileges(itemId);
-        if (privs == null) {
-          privs = itemService.getItemPrivsFast(itemId);
-        }
-        if (privs == null
-            || (!privs.contains(SecurityConstants.VIEW_ITEM)
-                && !privs.contains(AttachmentConfigConstants.VIEW_ATTACHMENTS))) {
-          String privileges =
-              SecurityConstants.VIEW_ITEM + ", " + AttachmentConfigConstants.VIEW_ATTACHMENTS;
-          throw new AccessDeniedException(
-              urlHelper.getString("viewitem.missingprivileges", privileges));
-        }
-        // check restricted attachments (FIXME: needs to cache this,
-        // probably by invoking something on item service much like
-        // getCachedPrivileges)
-        if (!privs.contains(AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS)) {
-          if (attachment != null && attachment.isRestricted()) {
-            throw new AccessDeniedException(
-                urlHelper.getString(
-                    "viewitem.missingprivileges",
-                    AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS));
-          }
-        }
+        attachment = getRequestedAttachment(itemId, path);
+        fileHandle = getItemFile(itemId, attachment);
       }
       String mimeType = mimeService.getMimeTypeForFilename(path);
       InitialFilestoreStream contentStream =
@@ -153,8 +130,83 @@ public class ItemFilestoreServlet extends HttpServlet {
       } else {
         response.sendError(403);
       }
-      return;
+    } catch (NotFoundException notFound) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
+  }
+
+  /**
+   * Gets the staging area holding the requested file, if the request may read it. A request
+   * carrying a staging token may read only the file the token was signed for, which is always the
+   * requested file. A request without a token is not yet restricted; OEQ-3204 will restrict it to
+   * the session that owns the staging area.
+   *
+   * @param request the request for the file
+   * @param requested the staging file identified by the request's URL
+   * @return the staging area holding the file
+   * @throws NotFoundException if the request's token does not grant access to the file
+   */
+  private StagingFile getStagingArea(HttpServletRequest request, StagingFileRef requested) {
+    return Optional.ofNullable(request.getParameter(StagingFileToken.PARAMETER()))
+        .map(encodedToken -> stagingAccessService.getStagingFileWithToken(requested, encodedToken))
+        .map(AuthorisedStagingFile::area)
+        // Unrestricted until OEQ-3204, which checks that the session owns the staging area.
+        .orElseGet(() -> new StagingFile(requested.stagingUuid()));
+  }
+
+  /**
+   * Gets the attachment a request for an item file is for, which for a gallery preview is the
+   * attachment it previews.
+   *
+   * @param itemId the item the file belongs to
+   * @param path the path of the requested file within the item
+   * @return the attachment, or null if the file is not an attachment
+   */
+  private Attachment getRequestedAttachment(ItemKey itemId, String path) {
+    if (path.contains(FileSystemService.GALLERY_PREVIEW_EXTENSION)) {
+      String sourcePath = path.replace(FileSystemService.GALLERY_PREVIEW_EXTENSION, "");
+      sourcePath = sourcePath.replace(FileSystemService.THUMBS_FOLDER + "/", "");
+      return ((Attachment) getAttachmentWithDifferentPriv(itemId, sourcePath));
+    } else {
+      return ((Attachment) getAttachmentWithDifferentPriv(itemId, path));
+    }
+  }
+
+  /**
+   * Gets the file store of an item, if the current user may view the requested attachment.
+   *
+   * @param itemId the item the file belongs to
+   * @param attachment the attachment requested, or null if the file is not an attachment
+   * @return the item's file store
+   * @throws AccessDeniedException if the user may not view the item or its attachments, or the
+   *     attachment is restricted and the user may not view restricted attachments
+   */
+  private FileHandle getItemFile(ItemKey itemId, Attachment attachment) {
+    FileHandle fileHandle = itemFileService.getItemFile(ItemId.fromKey(itemId), null);
+    Set<String> privs = itemService.getCachedPrivileges(itemId);
+    if (privs == null) {
+      privs = itemService.getItemPrivsFast(itemId);
+    }
+    if (privs == null
+        || (!privs.contains(SecurityConstants.VIEW_ITEM)
+            && !privs.contains(AttachmentConfigConstants.VIEW_ATTACHMENTS))) {
+      String privileges =
+          SecurityConstants.VIEW_ITEM + ", " + AttachmentConfigConstants.VIEW_ATTACHMENTS;
+      throw new AccessDeniedException(
+          urlHelper.getString("viewitem.missingprivileges", privileges));
+    }
+    // check restricted attachments (FIXME: needs to cache this,
+    // probably by invoking something on item service much like
+    // getCachedPrivileges)
+    if (!privs.contains(AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS)) {
+      if (attachment != null && attachment.isRestricted()) {
+        throw new AccessDeniedException(
+            urlHelper.getString(
+                "viewitem.missingprivileges",
+                AttachmentConfigConstants.VIEW_RESTRICTED_ATTACHMENTS));
+      }
+    }
+    return fileHandle;
   }
 
   private IAttachment getAttachmentWithDifferentPriv(ItemKey itemId, String path) {
@@ -192,7 +244,7 @@ public class ItemFilestoreServlet extends HttpServlet {
       String path = getFilepath();
       int ind = path.lastIndexOf('/');
       if (ind == -1) {
-        return ""; //$NON-NLS-1$
+        return "";
       }
       return path.substring(0, ind);
     }

@@ -128,7 +128,8 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
         new ScriptExpression(
             "window.parent.document")); // The script is possible in the iframe, for example in
     // BrightSpace.
-    return new JQueryStatement(closeBtn, new ScriptExpression("click()")); // Click the button
+    return new JQueryStatement(
+        closeBtn, new ScriptExpression("trigger('click')")); // Click the button
   }
 
   @EventHandlerMethod

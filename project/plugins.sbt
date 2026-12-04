@@ -41,16 +41,15 @@ libraryDependencies ++= Seq(
 )
 
 libraryDependencies ++= Seq(
-  "com.typesafe"           % "config"                % "1.4.10",
-  "org.jacoco"             % "org.jacoco.report"     % "0.8.15",
-  "org.jdom"               % "jdom2"                 % "2.0.6.1",
-  "commons-logging"        % "commons-logging"       % "1.4.0",
-  "commons-discovery"      % "commons-discovery"     % "0.5",
-  "commons-configuration"  % "commons-configuration" % "1.10",
-  "commons-beanutils"      % "commons-beanutils"     % "1.11.0",
-  "commons-codec"          % "commons-codec"         % "1.23.0",
-  "org.slf4j"              % "slf4j-nop"             % "2.0.20",
-  "com.yahoo.platform.yui" % "yuicompressor"         % "2.4.8"
+  "com.typesafe"          % "config"                % "1.4.10",
+  "org.jacoco"            % "org.jacoco.report"     % "0.8.15",
+  "org.jdom"              % "jdom2"                 % "2.0.6.1",
+  "commons-logging"       % "commons-logging"       % "1.4.0",
+  "commons-discovery"     % "commons-discovery"     % "0.5",
+  "commons-configuration" % "commons-configuration" % "1.10",
+  "commons-beanutils"     % "commons-beanutils"     % "1.11.0",
+  "commons-codec"         % "commons-codec"         % "1.23.0",
+  "org.slf4j"             % "slf4j-nop"             % "2.0.20"
 )
 
 // Accept Scala 3 syntax (e.g. `xs*` splices) in the metabuild ahead of the sbt 2 switch, which

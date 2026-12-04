@@ -55,7 +55,7 @@ import com.tle.web.sections.events.js.BookmarkAndModify;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.generic.CachedData.CacheFiller;
-import com.tle.web.sections.jquery.libraries.JQueryTabs;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.result.util.BundleLabel;
 import com.tle.web.sections.result.util.IconLabel.Icon;
 import com.tle.web.sections.result.util.ItemNameLabel;
@@ -81,7 +81,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import net.sf.json.JSONArray;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public abstract class AbstractTreeViewerSection<M extends AbstractTreeViewerModel>
     extends AbstractPrototypeSection<M> implements ViewItemViewer {
@@ -388,7 +387,7 @@ public abstract class AbstractTreeViewerSection<M extends AbstractTreeViewerMode
       decorations.setFullscreen(FullScreen.YES_WITH_TOOLBAR);
       decorations.clearAllDecorations();
 
-      info.preRender(JQueryTabs.PRERENDER);
+      info.preRender(JQueryUICore.PRERENDER);
 
       return viewFactory.createTemplateResult("viewtabs.ftl", this);
     }

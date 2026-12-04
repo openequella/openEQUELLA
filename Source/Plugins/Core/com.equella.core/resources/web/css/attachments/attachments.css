@@ -482,7 +482,7 @@ a.tiled-right {
   border-bottom-right-radius: 8px;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
-  background-image: url("../../../com.tle.web.sections.equella/bootstrap/img/glyphicons-halflings-white.png");
+  background-image: url("../../vendor/bootstrap/img/glyphicons-halflings-white.png");
 }
 
 .modal-attachments {

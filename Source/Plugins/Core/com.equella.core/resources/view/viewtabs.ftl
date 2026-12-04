@@ -87,7 +87,7 @@ $(document).ready(function() {
 			}
 		});
 		
-		$(window).resize(resizeContent);
+		$(window).on("resize", resizeContent);
 		resizeContent();
 	});
 </#assign>

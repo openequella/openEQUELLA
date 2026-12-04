@@ -11,7 +11,7 @@ function _dosub(validate) {
       g_bSubmitting = false;
       return false;
     }
-    $(window).unbind("beforeunload");
+    $(window).off("beforeunload");
     window.onbeforeunload = function() {};
   }
   window.onpagehide = function() {
@@ -30,7 +30,7 @@ function _dosub(validate) {
     };
   }
 
-  $(_f()).submit();
+  $(_f()).trigger("submit");
   return false;
 }
 
@@ -56,7 +56,7 @@ function _setupEvent(args) {
   _setHidden("event__", args[0]);
   for (var i = 1; i < args.length; i++) {
     var val = args[i];
-    if ($.isArray(val) || $.isPlainObject(val)) {
+    if (Array.isArray(val) || $.isPlainObject(val)) {
       val = JSON.stringify(val);
     }
     _setHidden("eventp__" + (i - 1), val);

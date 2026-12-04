@@ -1,0 +1,12 @@
+{
+  "name": "openequella-upgrademanager",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "clean": "rm -rf node_modules"
+  },
+  "dependencies": {
+    "jquery": "3.8.0",
+    "jquery-ui": "1.14.2"
+  }
+}

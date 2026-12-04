@@ -28,7 +28,11 @@ import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
+/**
+ * The single jQuery UI include: the prebuilt bundle with every widget and effect, its Smoothness
+ * theme, and our overrides of upstream behaviour, which always load straight after the bundle.
+ * Everything that needs jQuery UI depends on {@link #PRERENDER}.
+ */
 @NonNullByDefault
 public class JQueryUICore implements PreRenderable, JavascriptModule {
   private static final long serialVersionUID = 1L;
@@ -36,12 +40,18 @@ public class JQueryUICore implements PreRenderable, JavascriptModule {
   private static final PluginResourceHelper urlHelper =
       ResourcesService.getResourceHelper(JQueryUICore.class);
 
-  public static final PreRenderable PRERENDER =
+  private static final PreRenderable JQUERY_UI =
       new IncludeFile(
-              urlHelper.url("jquerylib/jquery.ui.core.js"),
+              urlHelper.url("vendor/jquery-ui/dist/jquery-ui.js"),
               JQueryCore.PRERENDER,
-              CssInclude.include(urlHelper.url("css/themes/equella/jquery-ui.css")).hasMin().make())
+              CssInclude.include(
+                      urlHelper.url("vendor/jquery-ui/dist/themes/smoothness/jquery-ui.css"))
+                  .hasMin()
+                  .make())
           .hasMin();
+
+  public static final PreRenderable PRERENDER =
+      new IncludeFile(urlHelper.url("js/jquery-ui-overrides.js"), JQUERY_UI);
 
   @Override
   public void preRender(PreRenderContext info) {
