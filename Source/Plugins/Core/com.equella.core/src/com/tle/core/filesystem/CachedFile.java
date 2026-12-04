@@ -21,15 +21,20 @@ package com.tle.core.filesystem;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.common.PathUtils;
 import com.tle.common.filesystem.FileHandleUtils;
+import java.io.Serial;
 
 @NonNullByDefault
 public class CachedFile extends InstitutionFile {
-  private static final long serialVersionUID = 1L;
+  @Serial private static final long serialVersionUID = 1L;
+
+  /** The folder, relative to an institution's filestore, under which all cached files live. */
+  public static final String CACHE_FOLDER = "Cache";
+
   private final String hashedPath;
 
   public CachedFile(String uuid) {
     super();
-    hashedPath = PathUtils.filePath("Cache", FileHandleUtils.getHashedPath(uuid));
+    hashedPath = PathUtils.filePath(CACHE_FOLDER, FileHandleUtils.getHashedPath(uuid));
     FileHandleUtils.checkPath(hashedPath);
   }
 
