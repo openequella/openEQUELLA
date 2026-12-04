@@ -39,17 +39,14 @@ import com.tle.core.collection.service.ItemDefinitionService;
 import com.tle.core.dynacollection.DynaCollectionService;
 import com.tle.core.filesystem.ItemFile;
 import com.tle.core.filesystem.staging.StagingFileRef;
-import com.tle.core.filesystem.staging.StagingFileUrl;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.filesystem.staging.service.StagingService;
-import com.tle.core.filesystem.staging.token.StagingFileToken;
-import com.tle.core.filesystem.staging.token.StagingTokenSigner;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
 import com.tle.core.freetext.service.FreeTextService;
 import com.tle.core.guice.Bind;
 import com.tle.core.harvester.search.DownloadItemSearch;
 import com.tle.core.harvester.soap.SoapHarvesterService;
 import com.tle.core.hibernate.equella.service.InitialiserService;
-import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.service.DrmService;
 import com.tle.core.item.service.ItemFileService;
 import com.tle.core.item.service.ItemService;
@@ -97,9 +94,8 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
   @Inject private ConfigurationService config;
   @Inject private DrmService drmService;
   @Inject private SchemaService schemaService;
-  @Inject private InstitutionService institutionService;
   @Inject private WebServiceContext webServiceContext;
-  @Inject private StagingTokenSigner stagingTokenSigner;
+  @Inject private StagingAccessService stagingAccessService;
 
   @Override
   public String getDynamicCollections() throws Exception {
@@ -298,7 +294,8 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
   public String prepareDownload(String itemUuid, int version) throws Exception {
     Item item = getDownloadableItem(new ItemId(itemUuid, version));
     StagingFileRef download = stageDownload(item);
-    return getSignedUrl(download);
+    // The server downloading the item fetches the file without a session.
+    return stagingAccessService.getSignedStagingFileUrl(download).toString();
   }
 
   /**
@@ -325,17 +322,5 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
     final StagingFile staging = stagingService.createStagingArea();
     getItemAttachments(fileSystemService.getOutputStream(staging, DOWNLOAD_FILENAME, false), item);
     return new StagingFileRef(staging.getUuid(), DOWNLOAD_FILENAME);
-  }
-
-  /**
-   * Gets a URL for a staging file that needs no session. The server downloading an item fetches it
-   * without one, so the URL carries a token that grants access to this one file.
-   *
-   * @param file the staging file to download
-   * @return the full URL of the file, including its token
-   */
-  private String getSignedUrl(StagingFileRef file) {
-    StagingFileToken token = stagingTokenSigner.sign(file);
-    return institutionService.institutionalise(StagingFileUrl.getSignedPath(token));
   }
 }

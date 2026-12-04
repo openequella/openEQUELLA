@@ -21,19 +21,22 @@ package com.tle.core.institution
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{mock, when}
 
+import java.net.URI
+
 /** Builders for unit testing code that makes URLs absolute through an [[InstitutionService]]. */
 object InstitutionServiceFixtures {
 
   /** The URL of the institution that [[mockInstitutionService]] stands in for. */
   val INSTITUTION_URL = "https://institution.example/inst/"
 
-  /** An institution service for an institution at [[INSTITUTION_URL]]. It institutionalises a path
-    * by appending it to that URL.
+  /** An institution service for an institution at [[INSTITUTION_URL]]. It gives that URL as the
+    * institution's URI, and institutionalises a path by appending it to that URL.
     */
   def mockInstitutionService(): InstitutionService = {
     val institutionService = mock(classOf[InstitutionService])
     when(institutionService.institutionalise(any[String]()))
       .thenAnswer(invocation => INSTITUTION_URL + invocation.getArgument[String](0))
+    when(institutionService.getInstitutionUri).thenReturn(URI.create(INSTITUTION_URL))
     institutionService
   }
 }
