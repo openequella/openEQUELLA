@@ -5,6 +5,7 @@ import com.tle.core.filesystem.staging.dao.StagingDao
 import com.tle.core.filesystem.staging.service.impl.StagingServiceImpl
 import com.tle.core.filesystem.staging.{StagingFileRef, StagingFileUrl}
 import com.tle.core.institution.InstitutionService
+import com.tle.core.institution.InstitutionServiceFixtures.{INSTITUTION_URL, mockInstitutionService}
 import com.tle.core.item.standard.operations.CurrentUserFixture
 import com.tle.core.security.TLEAclManager
 import com.tle.core.services.FileSystemService
@@ -21,8 +22,6 @@ import java.util.UUID
 import scala.jdk.CollectionConverters._
 
 class StagingServiceImplTest extends AnyFunSpec with Matchers with CurrentUserFixture {
-
-  private val INSTITUTION_URL = "https://institution.example/inst/"
 
   private def newStagingService(
       aclService: TLEAclManager = mock(classOf[TLEAclManager]),
@@ -44,12 +43,8 @@ class StagingServiceImplTest extends AnyFunSpec with Matchers with CurrentUserFi
   }
 
   /** A service in an institution at [[INSTITUTION_URL]]. */
-  private def mockStagingServiceInInstitution(): StagingServiceImpl = {
-    val institutionService = mock(classOf[InstitutionService])
-    when(institutionService.institutionalise(any[String]()))
-      .thenAnswer(invocation => INSTITUTION_URL + invocation.getArgument[String](0))
-    newStagingService(institutionService = institutionService)
-  }
+  private def mockStagingServiceInInstitution(): StagingServiceImpl =
+    newStagingService(institutionService = mockInstitutionService())
 
   /** Each set of granted privileges that is enough for a logged-in user to use staging. */
   private val STAGING_GRANTS = Table(

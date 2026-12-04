@@ -1,6 +1,7 @@
 package com.tle.core.filesystem.staging
 
 import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenPayload}
+import com.tle.core.institution.InstitutionServiceFixtures.INSTITUTION_URL
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -12,7 +13,7 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
   private val STAGING_UUID = UUID.randomUUID().toString
   private val EXPIRY       = Instant.parse("2026-11-26T10:15:30Z")
   private val SIGNATURE    = "c2lnbmF0dXJl"
-  private val INSTITUTION  = URI.create("https://institution.example/inst/")
+  private val INSTITUTION  = URI.create(INSTITUTION_URL)
   private val PLAIN_PATH   = "folder/page.html"
 
   /** A path with characters that must be encoded in a URL, including a `#`. */
