@@ -18,24 +18,16 @@
 
 package com.tle.core.filesystem.staging
 
-import com.tle.common.URLUtils
+import com.tle.core.filesystem.FilestoreUrl
+import com.tle.core.filesystem.FilestoreUrl.{FILE_SERVLET, THUMBNAIL_SERVLET}
+import com.tle.core.services.FileSystemService
 import com.tle.core.filesystem.staging.token.StagingFileToken
 
 /** Builds and recognises the URLs that serve staging files. */
 object StagingFileUrl {
 
-  /** The first path segment of the servlet that serves item and staging files. */
-  private val FILE_SERVLET = "file"
-
   /** What stands in place of an item version in the URL of a staging file. */
   private val STAGING_VERSION = "$"
-
-  private val SEGMENT_SEPARATOR = "/"
-
-  /** Whether `URLUtils.urlEncode` leaves a `#` unencoded, to start the URL's fragment. It must not
-    * here: a `#` in a file's path is part of the file's name, so it is encoded.
-    */
-  private val PRESERVE_ANCHOR = false
 
   /** Checks whether a URL's version segment marks a staging file rather than an item version.
     *
@@ -53,9 +45,19 @@ object StagingFileUrl {
     * @return
     *   the URL, relative to the institution URL
     */
-  def getPath(file: StagingFileRef): String = {
-    val encodedPath = URLUtils.urlEncode(file.path, PRESERVE_ANCHOR)
-    Seq(FILE_SERVLET, file.stagingUuid, STAGING_VERSION, encodedPath).mkString(SEGMENT_SEPARATOR)
+  def getPath(file: StagingFileRef): String = getServletPath(FILE_SERVLET, file)
+
+  /** Gets the URL of a staging file's thumbnail. It names the file with a `.jpeg` extension added,
+    * which the thumbnail servlet strips, so that browsers treat the response as an image.
+    *
+    * @param file
+    *   the staging file whose thumbnail to get
+    * @return
+    *   the URL, relative to the institution URL
+    */
+  def getThumbnailPath(file: StagingFileRef): String = {
+    val thumbnail = file.copy(path = file.path + FileSystemService.THUMBNAIL_EXTENSION)
+    getServletPath(THUMBNAIL_SERVLET, thumbnail)
   }
 
   /** Gets the URL that serves a staging file to whoever holds a token for it, with no session
@@ -70,4 +72,7 @@ object StagingFileUrl {
     */
   def getSignedPath(token: StagingFileToken): String =
     s"${getPath(token.payload.file)}?${StagingFileToken.PARAMETER}=${token.encoded}"
+
+  private def getServletPath(servlet: String, file: StagingFileRef): String =
+    FilestoreUrl.getPath(Seq(servlet, file.stagingUuid, STAGING_VERSION), file.path)
 }
