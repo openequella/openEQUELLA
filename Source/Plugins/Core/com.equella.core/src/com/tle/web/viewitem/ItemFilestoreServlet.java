@@ -18,6 +18,7 @@
 
 package com.tle.web.viewitem;
 
+import com.google.common.net.HttpHeaders;
 import com.tle.beans.item.ItemId;
 import com.tle.beans.item.ItemKey;
 import com.tle.beans.item.ItemTaskId;
@@ -65,6 +66,12 @@ import javax.servlet.http.HttpServletResponse;
 public class ItemFilestoreServlet extends HttpServlet {
   private static final long serialVersionUID = 1L;
 
+  /**
+   * The Content-Security-Policy that serves a file as if from an origin of its own, with scripts
+   * blocked.
+   */
+  private static final String SANDBOX = "sandbox";
+
   @Inject private FileSystemService fileSystemService;
   @Inject private ItemFileService itemFileService;
   @Inject private MimeTypeService mimeService;
@@ -95,6 +102,7 @@ public class ItemFilestoreServlet extends HttpServlet {
 
       if (StagingFileUrl.isStagingVersion(version)) {
         fileHandle = getStagingArea(request, new StagingFileRef(uuid, path));
+        sandboxSignedStagingFile(request, response);
       } else {
         itemId = ItemTaskId.parse(uuid + '/' + version);
         attachment = getRequestedAttachment(itemId, path);
@@ -149,10 +157,27 @@ public class ItemFilestoreServlet extends HttpServlet {
    *     has no token and its session does not own the staging area
    */
   private StagingFile getStagingArea(HttpServletRequest request, StagingFileRef requested) {
-    return Optional.ofNullable(request.getParameter(StagingFileToken.PARAMETER()))
+    return getStagingToken(request)
         .map(encodedToken -> stagingAccessService.getStagingFileWithToken(requested, encodedToken))
         .map(AuthorisedStagingFile::area)
         .orElseGet(() -> stagingAccessService.getOwnedStagingArea(requested.stagingUuid()));
+  }
+
+  /**
+   * Sandboxes a staging file served to a request carrying a staging token. Its signed URL works for
+   * anyone holding it, so it could be sent to another user. Sandboxed, a file such as an SVG or
+   * HTML page can't run a script in that user's session.
+   *
+   * @param request the request for the file, already granted access to it
+   * @param response the response the file will be written to
+   */
+  private void sandboxSignedStagingFile(HttpServletRequest request, HttpServletResponse response) {
+    getStagingToken(request)
+        .ifPresent(_token -> response.setHeader(HttpHeaders.CONTENT_SECURITY_POLICY, SANDBOX));
+  }
+
+  private Optional<String> getStagingToken(HttpServletRequest request) {
+    return Optional.ofNullable(request.getParameter(StagingFileToken.PARAMETER()));
   }
 
   /**
