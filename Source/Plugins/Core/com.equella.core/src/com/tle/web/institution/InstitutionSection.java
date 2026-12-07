@@ -73,7 +73,11 @@ public class InstitutionSection
 
   @Inject private ShowInstitutionsSection showInstitutionsSection;
   @Inject private LogonMigrateSection logonMigrateSection;
-  @TreeLookup private AutoTestSetupSection autoTestSection;
+
+  // Only registered in auto test mode.
+  @TreeLookup(mandatory = false)
+  private AutoTestSetupSection autoTestSection;
+
   @Inject private UserSessionService sessionService;
 
   @EventFactory private EventGenerator events;

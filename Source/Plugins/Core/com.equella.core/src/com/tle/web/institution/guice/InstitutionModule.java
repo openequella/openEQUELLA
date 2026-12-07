@@ -20,6 +20,7 @@ package com.tle.web.institution.guice;
 
 import com.google.inject.name.Names;
 import com.tle.core.config.guice.OptionalConfigModule;
+import com.tle.web.DebugSettings;
 import com.tle.web.institution.AutoTestSetupSection;
 import com.tle.web.institution.InstitutionSection;
 import com.tle.web.institution.section.ProgressSection;
@@ -43,14 +44,16 @@ public class InstitutionModule extends OptionalConfigModule {
     bindProp("versionserver.url", "https://version.equella.net/version");
   }
 
-  public class InstSectionModule extends SectionsModule {
-    @SuppressWarnings("nls")
+  public static class InstSectionModule extends SectionsModule {
     @Override
     protected void configure() {
       NodeProvider node = node(InstitutionSection.class);
       node.child(ProgressSection.class);
       node.child(TabsSection.class);
-      node.child(AutoTestSetupSection.class);
+      // Clears every institution's filestore and the search indexes. Test tooling only.
+      if (DebugSettings.isAutoTestMode()) {
+        node.child(AutoTestSetupSection.class);
+      }
       node.innerChild(AdminTab.class);
       node.innerChild(ImportTab.class);
       node.innerChild(DatabaseTab.class);

@@ -24,7 +24,9 @@ import com.tle.common.filesystem.handle.AllInstitutionsFile;
 import com.tle.common.filesystem.handle.AllStagingFile;
 import com.tle.core.institution.InstitutionService;
 import com.tle.core.services.FileSystemService;
+import com.tle.exceptions.AccessDeniedException;
 import com.tle.freetext.FreetextIndex;
+import com.tle.web.DebugSettings;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionResult;
 import com.tle.web.sections.SectionTree;
@@ -49,7 +51,6 @@ public class AutoTestSetupSection extends AbstractPrototypeSection<Object> imple
   @Inject private FreetextIndex freetextIndex;
   @Inject private InstitutionService institutionService;
 
-  @SuppressWarnings("nls")
   @Override
   public void registered(String id, SectionTree tree) {
     super.registered(id, tree);
@@ -59,6 +60,10 @@ public class AutoTestSetupSection extends AbstractPrototypeSection<Object> imple
 
   @EventHandlerMethod
   public void clearData(SectionInfo info) {
+    if (!DebugSettings.isAutoTestMode()) {
+      throw new AccessDeniedException(
+          "Only available to the server administrator in auto test mode");
+    }
     fileSystemService.removeFile(new AllStagingFile());
     fileSystemService.removeFile(new AllInstitutionsFile());
     fileSystemService.removeFile(new AllImportFile());
@@ -66,10 +71,9 @@ public class AutoTestSetupSection extends AbstractPrototypeSection<Object> imple
     freetextIndex.deleteIndexes();
   }
 
-  @SuppressWarnings("nls")
   @Override
   public SectionResult renderHtml(RenderEventContext context) {
-    if (institutionService.getAllInstitutions().size() > 0) {
+    if (!institutionService.getAllInstitutions().isEmpty()) {
       return new SimpleSectionResult("You must have no institutions before using this");
     }
     return renderSection(context, clearButton);
