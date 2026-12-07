@@ -1,7 +1,11 @@
 package com.tle.web.remoting.graphql.schema.conversion
 
 import com.tle.beans.entity.Schema
+import com.tle.beans.entity.itemdef.ItemDefinition
+import com.tle.beans.item.ItemStatus
 import com.tle.common.EntityPack
+import com.tle.common.security.{ItemMetadataTarget, ItemStatusTarget}
+import com.tle.web.remoting.graphql.SecurityTestFixtures._
 import com.tle.web.remoting.graphql.schema.types._
 import org.scalatest.GivenWhenThen
 import org.scalatest.funspec.AnyFunSpec
@@ -43,6 +47,52 @@ class EditableEntityConverterTest
       assertTargetListEntries(result.getTargetList)
     }
 
+    it("preserves ACL entries keyed by item status and metadata rule on the packed collection") {
+      Given("a collection with distinct status and metadata rule ACLs")
+      val grant = TargetListEntry(
+        granted = true,
+        overridden = false,
+        privilege = ViewItemPrivilege,
+        who = TestUser
+      )
+      val deny = TargetListEntry(
+        granted = false,
+        overridden = true,
+        privilege = EditItemPrivilege,
+        who = EditorsGroup
+      )
+      val status = OtherTargetList(
+        OtherTargetListType.ITEM_STATUS,
+        itemStatus = Some(ItemStatus.LIVE.exactString),
+        entries = List(grant, deny)
+      )
+      val metadata = OtherTargetList(
+        OtherTargetListType.ITEM_METADATA,
+        metadataRuleId = Some(MetadataRuleId),
+        entries = List(deny)
+      )
+      val editable = testEditableEntity.copy(
+        entity = testEntityDetails,
+        otherTargetLists = List(status, metadata)
+      )
+
+      When("packing the collection for saving")
+      val result = EditableEntityConverter.toEntityPack(
+        editable,
+        (details: EntityDetails) => new ItemDefinition(details.id)
+      )
+
+      Then(
+        "both targets can be looked up against the packed collection with their entries in order"
+      )
+      val targets = result.getOtherTargetLists
+      targets should have size 2
+      val statusKey   = new ItemStatusTarget(ItemStatus.LIVE, result.getEntity)
+      val metadataKey = new ItemMetadataTarget(MetadataRuleId, result.getEntity)
+      TargetListEntry.fromTargetList(targets.get(statusKey)) shouldBe status.entries
+      TargetListEntry.fromTargetList(targets.get(metadataKey)) shouldBe metadata.entries
+    }
+
     it("handles empty language bundles") {
       Given("an EditableEntity with empty language bundles")
       val entityDetailsWithEmptyBundles = createEntityDetailsWithEmptyLanguageBundles()
@@ -80,8 +130,8 @@ class EditableEntityConverterTest
       result.getVersion shouldBe null
     }
 
-    it("handles empty target list") {
-      Given("an EditableEntity with an empty target list")
+    it("handles empty target lists") {
+      Given("an EditableEntity with empty target lists")
       val schema         = createMinimalMetadataSchema(createMinimalEntityDetails())
       val editableEntity = createMinimalEditableEntity(schema, targetList = List.empty)
 
@@ -95,6 +145,7 @@ class EditableEntityConverterTest
       Then("the EntityPack has a non-null TargetList with empty entries")
       result.getTargetList should not be null
       result.getTargetList.getEntries shouldBe empty
+      result.getOtherTargetLists shouldBe empty
     }
 
     it("handles None language bundles") {
