@@ -22,6 +22,7 @@ import com.dytech.edge.common.Constants;
 import com.dytech.edge.web.WebConstants;
 import com.google.common.base.Strings;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
+import com.tle.common.URLUtils;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.filesystem.staging.service.StagingAccessService;
@@ -48,6 +49,7 @@ import com.tle.web.viewurl.attachments.AttachmentResourceService;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -170,10 +172,10 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   private String appendLoginToken(String fileUrl) {
     String token =
         userService.getGeneratedToken(Constants.APPLET_SECRET_ID, CurrentUser.getUsername());
-    String encodedToken = encodeQueryValue(token);
-    String separator = fileUrl.contains("?") ? "&" : "?";
+    String tokenParameter =
+        URLUtils.getParameterString(Map.of(WebConstants.TOKEN_AUTHENTICATION_PARAM, token));
 
-    return fileUrl + separator + WebConstants.TOKEN_AUTHENTICATION_PARAM + "=" + encodedToken;
+    return URLUtils.appendQueryString(fileUrl, tokenParameter);
   }
 
   private static String encodeQueryValue(String value) {

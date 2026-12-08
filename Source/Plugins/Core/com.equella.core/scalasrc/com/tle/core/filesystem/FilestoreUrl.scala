@@ -44,7 +44,7 @@ object FilestoreUrl {
     * @param itemId
     *   the item holding the file
     * @param path
-    *   the path of the file within the item
+    *   the path of the file within the item, which is encoded, keeping its folders
     * @return
     *   the URL, relative to the institution URL
     */
