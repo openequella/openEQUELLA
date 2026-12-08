@@ -18,7 +18,6 @@
 
 package com.tle.web.viewitem;
 
-import com.google.common.net.HttpHeaders;
 import com.tle.beans.item.ItemId;
 import com.tle.beans.item.ItemKey;
 import com.tle.beans.item.ItemTaskId;
@@ -32,6 +31,7 @@ import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.filesystem.staging.StagingFileRef;
+import com.tle.core.filesystem.staging.StagingFileSandbox;
 import com.tle.core.filesystem.staging.StagingFileUrl;
 import com.tle.core.filesystem.staging.service.AuthorisedStagingFile;
 import com.tle.core.filesystem.staging.service.StagingAccessService;
@@ -65,12 +65,6 @@ import javax.servlet.http.HttpServletResponse;
 @Singleton
 public class ItemFilestoreServlet extends HttpServlet {
   private static final long serialVersionUID = 1L;
-
-  /**
-   * The Content-Security-Policy that serves a file as if from an origin of its own, with scripts
-   * blocked.
-   */
-  private static final String SANDBOX = "sandbox";
 
   @Inject private FileSystemService fileSystemService;
   @Inject private ItemFileService itemFileService;
@@ -173,7 +167,8 @@ public class ItemFilestoreServlet extends HttpServlet {
    */
   private void sandboxSignedStagingFile(HttpServletRequest request, HttpServletResponse response) {
     getStagingToken(request)
-        .ifPresent(_token -> response.setHeader(HttpHeaders.CONTENT_SECURITY_POLICY, SANDBOX));
+        .ifPresent(
+            _token -> response.setHeader(StagingFileSandbox.HEADER(), StagingFileSandbox.POLICY()));
   }
 
   private Optional<String> getStagingToken(HttpServletRequest request) {

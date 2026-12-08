@@ -27,6 +27,7 @@ import com.tle.common.PathUtils;
 import com.tle.common.filesystem.FileEntry;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.core.filesystem.ItemFile;
+import com.tle.core.filesystem.staging.StagingFileSandbox;
 import com.tle.core.filesystem.staging.service.StagingService;
 import com.tle.core.guice.Bind;
 import com.tle.core.item.service.ItemFileService;
@@ -70,22 +71,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind(StagingResource.class)
 @Singleton
 public class StagingResourceImpl implements StagingResource {
   private static final Logger LOGGER = LoggerFactory.getLogger(StagingResourceImpl.class);
 
   private static final String HEADER_EPS_STAGING_ID = "x-eps-stagingid";
-
-  static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
-
-  /**
-   * Staging files are served inline and can be accessed by any user with staging privileges.
-   * Sandboxing prevents browsers from executing scripts in uploaded files without affecting REST
-   * clients.
-   */
-  static final String SANDBOX = "sandbox";
 
   @Inject private MimeTypeService mimeService;
   @Inject private StagingService stagingService;
@@ -421,7 +412,8 @@ public class StagingResourceImpl implements StagingResource {
     builder.header(HttpHeaders.CONTENT_LENGTH, fileInfo.getLength());
     builder.header(
         HttpHeaders.CONTENT_TYPE, mimeService.getMimeTypeForFilename(fileInfo.getFilename()));
-    builder.header(CONTENT_SECURITY_POLICY, SANDBOX);
+    // Files are served inline, so sandbox them in case a browser opens one. REST clients ignore it.
+    builder.header(StagingFileSandbox.HEADER(), StagingFileSandbox.POLICY());
     builder.tag(fileSystemService.getMD5Checksum(handle, filepath));
     return builder;
   }
