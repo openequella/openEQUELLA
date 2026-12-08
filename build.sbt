@@ -13,8 +13,8 @@ import net.nmoncho.sbt.dependencycheck.settings._
 // it on startup and IntelliJ derives its module names from it, so every module is `<this>.<project>`.
 name := "openEQUELLA"
 
-(ThisBuild / equellaMajor)   := 2026
-(ThisBuild / equellaMinor)   := 2
+(ThisBuild / equellaMajor)   := 2027
+(ThisBuild / equellaMinor)   := 1
 (ThisBuild / equellaPatch)   := 0
 (ThisBuild / equellaStream)  := "Alpha"
 (ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
