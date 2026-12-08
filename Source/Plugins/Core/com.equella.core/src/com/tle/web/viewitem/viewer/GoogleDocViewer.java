@@ -82,10 +82,8 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   public static final String MIME_ACTION_KEY = "googledocviewer";
 
   /**
-   * There probably wont be any locale-specific alternatives to docs.google.com, but it makes more
-   * sense to preserve the URL In a properties file than hard-coded into java. Expected to evaluate
-   * to<br>
-   * <i>http://docs.google.com/viewer?url=</i>
+   * The language pack key of the URL of Google's viewer, which ends with the query parameter that
+   * takes a file's URL: <i>https://docs.google.com/viewer?url=</i>.
    */
   private static final String GOOGLE_DOC_URL_KEY = "googledoc.url";
 

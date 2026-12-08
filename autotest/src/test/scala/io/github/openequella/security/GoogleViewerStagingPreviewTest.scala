@@ -31,6 +31,7 @@ class GoogleViewerStagingPreviewTest extends AnyFunSuite with SingleSessionBrows
   /** An SVG Google can show, and that would run a script if opened in a browser. */
   private val SVG = new File(getClass.getResource("scripted.svg").toURI)
 
+  private val GOOGLE_VIEWER_SCHEME    = "https"
   private val GOOGLE_VIEWER_HOST      = "docs.google.com"
   private val GOOGLE_VIEWER_PATH      = "/viewer"
   private val GOOGLE_FILE_URL_PARAM   = "url"
@@ -48,6 +49,7 @@ class GoogleViewerStagingPreviewTest extends AnyFunSuite with SingleSessionBrows
   browserTest("sends Google a signed URL for a file in an unsaved item")(autoTestLogon) { context =>
     val googleViewerUrl = getGoogleViewerUrl(context)
 
+    assert(googleViewerUrl.getScheme == GOOGLE_VIEWER_SCHEME)
     assert(googleViewerUrl.getHost == GOOGLE_VIEWER_HOST)
     assert(googleViewerUrl.getPath == GOOGLE_VIEWER_PATH)
     // A staging token alone: no login token for the user rides along with it.
