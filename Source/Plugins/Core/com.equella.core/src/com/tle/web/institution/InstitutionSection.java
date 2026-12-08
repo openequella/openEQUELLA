@@ -180,7 +180,9 @@ public class InstitutionSection
         .getHref();
   }
 
-  @EventHandlerMethod(preventXsrf = false)
+  // Served to anonymous visitors of the public institution list, so it must run ahead of the
+  // checkSystem guard.
+  @EventHandlerMethod(priority = SectionEvent.PRIORITY_HIGH, preventXsrf = false)
   public void badge(SectionInfo info, long instId) throws Exception {
     HttpServletResponse response = info.getResponse();
     response.setContentType("image/jpeg");
@@ -206,14 +208,19 @@ public class InstitutionSection
     return this.getClass().getResourceAsStream("/defaultBadge.jpg");
   }
 
+  /**
+   * Guards every event in the server administration tree. It runs on every request, ahead of the
+   * ordinary event handlers, and drops all events still queued unless the caller is an
+   * authenticated system user.
+   */
   @DirectEvent(priority = SectionEvent.PRIORITY_BEFORE_EVENTS)
   public void checkSystem(SectionInfo info) {
-    UserState state = CurrentUser.getUserState();
-    if (getModel(info).isAdmin() && (!state.isSystem() || !state.isAuthenticated())) {
-      info.renderNow();
-    }
     if (CurrentInstitution.get() != null) {
       throw new AccessDeniedException("Only admin site access");
+    }
+    UserState state = CurrentUser.getUserState();
+    if (!state.isSystem() || !state.isAuthenticated()) {
+      info.renderNow();
     }
   }
 
