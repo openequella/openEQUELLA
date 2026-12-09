@@ -45,16 +45,19 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
       values: Map[String, String] = Map.empty
   ): GetMethod = {
     val params = Seq(
-      new NameValuePair("event__", event),
-      new NameValuePair("__xsrf", ANONYMOUS_XSRF)
-    ) ++ eventArgs.zipWithIndex.map { case (arg, i) => new NameValuePair(s"eventp__$i", arg) } ++
-      values.map { case (name, value) => new NameValuePair(name, value) }
+      "event__" -> event,
+      "__xsrf"  -> ANONYMOUS_XSRF
+    ) ++ eventArgs.zipWithIndex.map { case (arg, i) => s"eventp__$i" -> arg } ++ values
 
     val method = new GetMethod(INSTITUTIONS_URL)
-    method.setQueryString(params.toArray)
+    method.setQueryString(toNameValuePairs(params))
     new HttpClient().executeMethod(method)
     method
   }
+
+  // Converts request parameters, as name and value pairs, to the form HttpClient takes.
+  private def toNameValuePairs(params: Seq[(String, String)]): Array[NameValuePair] =
+    params.map { case (name, value) => new NameValuePair(name, value) }.toArray
 
   // Logs in through the Server Administration login form, as the logon page submits it.
   private def loginThroughAdminPage(): HttpClient = {
@@ -62,10 +65,12 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
 
     val login = new PostMethod(INSTITUTIONS_URL)
     login.addParameters(
-      Array(
-        new NameValuePair("method", "admin"),
-        new NameValuePair("event__", "islm.checkPassword"),
-        new NameValuePair("islm_password", GlobalConfig.testConfig.getAdminPassword)
+      toNameValuePairs(
+        Seq(
+          "method"        -> "admin",
+          "event__"       -> "islm.checkPassword",
+          "islm_password" -> GlobalConfig.testConfig.getAdminPassword
+        )
       )
     )
     client.executeMethod(login)
@@ -75,19 +80,19 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
   // Opens the admin Databases tab with the given client.
   private def openDatabasesTab(client: HttpClient): String = {
     val databases = new GetMethod(INSTITUTIONS_URL)
-    databases.setQueryString(
-      Array(new NameValuePair("is.admin", "true"), new NameValuePair("istabs.tab", "isdt"))
-    )
+    databases.setQueryString(toNameValuePairs(Seq("is.admin" -> "true", "istabs.tab" -> "isdt")))
     client.executeMethod(databases)
     assertOk(databases.getStatusCode)
     databases.getResponseBodyAsString
   }
 
-  // Get the admin Databases page.
-  private def getDatabasesPage: String = {
+  // Logs in as the server administrator and returns the admin Databases page.
+  private def getAuthenticatedDatabasesPage(): String = {
     val page = openDatabasesTab(loginThroughAdminPage())
+
     // Without this, a failed login would hide the database being looked for.
     page should include(s"""id="$DATABASES_TABLE_ID"""")
+
     page
   }
 
@@ -107,7 +112,7 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
       )
 
       assertOk(method.getStatusCode)
-      getDatabasesPage should not include description
+      getAuthenticatedDatabasesPage() should not include description
     }
 
     it("cannot open the database dialog to read connection details") {
@@ -121,9 +126,8 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
       val client = new HttpClient()
       val login  = new GetMethod(INSTITUTIONS_URL)
       login.setQueryString(
-        Array(
-          new NameValuePair("method", "admin"),
-          new NameValuePair("password", GlobalConfig.testConfig.getAdminPassword)
+        toNameValuePairs(
+          Seq("method" -> "admin", "password" -> GlobalConfig.testConfig.getAdminPassword)
         )
       )
       client.executeMethod(login)
