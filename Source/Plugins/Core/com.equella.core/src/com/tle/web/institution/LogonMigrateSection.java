@@ -43,8 +43,6 @@ import com.tle.web.sections.ajax.handler.AjaxMethod;
 import com.tle.web.sections.annotations.EventFactory;
 import com.tle.web.sections.annotations.EventHandlerMethod;
 import com.tle.web.sections.equella.annotation.PlugKey;
-import com.tle.web.sections.events.ParametersEvent;
-import com.tle.web.sections.events.ParametersEventListener;
 import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.SectionEvent;
@@ -65,9 +63,8 @@ import java.util.UUID;
 import javax.inject.Inject;
 
 @Bind
-@SuppressWarnings("nls")
 public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSection.Model>
-    implements HtmlRenderer, ParametersEventListener {
+    implements HtmlRenderer {
   @PlugKey("logon.password.wrong")
   private static Label LABEL_WRONGPASSWORD;
 
@@ -282,14 +279,5 @@ public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSe
 
   public Button getRetryButton() {
     return retryButton;
-  }
-
-  @Override
-  public void handleParameters(SectionInfo info, ParametersEvent event) throws Exception {
-    String tempPassword = event.getParameter("password", false);
-    if (tempPassword != null) {
-      this.password.setValue(info, tempPassword);
-      info.queueEvent(events.getEventHandler("checkPassword").createEvent(info, new String[] {}));
-    }
   }
 }

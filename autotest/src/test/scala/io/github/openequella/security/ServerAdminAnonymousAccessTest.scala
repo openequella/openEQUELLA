@@ -25,6 +25,9 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
   // Element id of the table listing the databases, present only once logged in.
   private val DATABASES_TABLE_ID = "isdt_table"
 
+  // Element id of the Server Administration login button, as ServerAdminLogonPage finds it.
+  private val LOGIN_BUTTON_ID = "islm_loginButton"
+
   /** Sends a Sections event as an anonymous visitor, from a fresh client with no cookie.
     *
     * @param event
@@ -69,18 +72,20 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
     client
   }
 
-  // Get the admin Databases page.
-  private def getDatabasesPage: String = {
-    val client = loginThroughAdminPage()
-
+  // Opens the admin Databases tab with the given client.
+  private def openDatabasesTab(client: HttpClient): String = {
     val databases = new GetMethod(INSTITUTIONS_URL)
     databases.setQueryString(
       Array(new NameValuePair("is.admin", "true"), new NameValuePair("istabs.tab", "isdt"))
     )
     client.executeMethod(databases)
     assertOk(databases.getStatusCode)
+    databases.getResponseBodyAsString
+  }
 
-    val page = databases.getResponseBodyAsString
+  // Get the admin Databases page.
+  private def getDatabasesPage: String = {
+    val page = openDatabasesTab(loginThroughAdminPage())
     // Without this, a failed login would hide the database being looked for.
     page should include(s"""id="$DATABASES_TABLE_ID"""")
     page
@@ -110,6 +115,22 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
 
       assertOk(method.getStatusCode)
       method.getResponseBodyAsString should not include "jdbc:"
+    }
+
+    it("cannot log in with the password as a request parameter") {
+      val client = new HttpClient()
+      val login  = new GetMethod(INSTITUTIONS_URL)
+      login.setQueryString(
+        Array(
+          new NameValuePair("method", "admin"),
+          new NameValuePair("password", GlobalConfig.testConfig.getAdminPassword)
+        )
+      )
+      client.executeMethod(login)
+      assertOk(login.getStatusCode)
+
+      // Not logged in, so the Databases tab shows the login page.
+      openDatabasesTab(client) should include(s"""id="$LOGIN_BUTTON_ID"""")
     }
 
     it("can still load an institution badge") {
