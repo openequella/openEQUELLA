@@ -164,6 +164,8 @@ public class InstitutionSection
   // checkSystem guard.
   @EventHandlerMethod(priority = SectionEvent.PRIORITY_HIGH, preventXsrf = false)
   public void badge(SectionInfo info, long instId) throws Exception {
+    // Perform the admin site check explicitly because this handler runs before checkSystem.
+    requireAdminSite();
     HttpServletResponse response = info.getResponse();
     response.setContentType("image/jpeg");
     try (InputStream in = getBadgeStream(instId);
@@ -195,11 +197,21 @@ public class InstitutionSection
    */
   @DirectEvent(priority = SectionEvent.PRIORITY_BEFORE_EVENTS)
   public void checkSystem(SectionInfo info) {
-    if (CurrentInstitution.get() != null) {
-      throw new AccessDeniedException("Only admin site access");
-    }
+    requireAdminSite();
     if (!isAuthenticatedSystemUser(CurrentUser.getUserState())) {
       info.renderNow();
+    }
+  }
+
+  /**
+   * Refuses requests made through an institution URL. InstitutionFilter passes any path on an
+   * institution URL through, so institutions.do is reachable there too, and an institution's own
+   * system user would otherwise pass the checks for the server administrator.
+   */
+  private static void requireAdminSite() {
+    if (CurrentInstitution.get() != null) {
+      throw new AccessDeniedException(
+          "Server Administration is only available on the admin site, not within an institution");
     }
   }
 
