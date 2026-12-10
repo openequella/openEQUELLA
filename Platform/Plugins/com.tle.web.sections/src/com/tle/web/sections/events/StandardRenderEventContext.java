@@ -281,8 +281,8 @@ public class StandardRenderEventContext implements RenderEventContext {
   }
 
   @Override
-  public void renderNow() {
-    renderContext.renderNow();
+  public void clearEventQueue() {
+    renderContext.clearEventQueue();
   }
 
   @Override

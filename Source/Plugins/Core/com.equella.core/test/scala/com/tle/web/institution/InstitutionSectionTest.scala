@@ -45,14 +45,14 @@ class InstitutionSectionTest extends AnyFunSpec with Matchers with CurrentUserFi
     it("drops the queued events of an anonymous caller") {
       asGuest()
 
-      verify(checkSystem()).renderNow()
+      verify(checkSystem()).clearEventQueue()
     }
 
     it("drops the queued events of an authenticated user who is not the system user") {
       asOrdinaryUser()
       CurrentUser.getUserState.setAuthenticated(true)
 
-      verify(checkSystem()).renderNow()
+      verify(checkSystem()).clearEventQueue()
     }
 
     it("drops the queued events of a system user who has not authenticated") {
@@ -60,13 +60,13 @@ class InstitutionSectionTest extends AnyFunSpec with Matchers with CurrentUserFi
       // A system user is authenticated on creation, so this state has to be made by hand.
       CurrentUser.getUserState.setAuthenticated(false)
 
-      verify(checkSystem()).renderNow()
+      verify(checkSystem()).clearEventQueue()
     }
 
     it("lets the events of the system user run") {
       asSystemUser()
 
-      verify(checkSystem(), never()).renderNow()
+      verify(checkSystem(), never()).clearEventQueue()
     }
 
     it("refuses any request made within an institution") {

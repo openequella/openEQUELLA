@@ -48,7 +48,7 @@ public class WizardErrorHandler implements SectionsExceptionHandler {
       RootWizardSection rootWizard = info.lookupSection(RootWizardSection.class);
       rootWizard.setException(info, cause);
       info.preventGET();
-      info.renderNow();
+      info.clearEventQueue();
     } else {
       Throwables.throwIfUnchecked(exception);
       throw new RuntimeException(exception);

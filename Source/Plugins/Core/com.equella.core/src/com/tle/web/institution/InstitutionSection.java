@@ -199,7 +199,7 @@ public class InstitutionSection
   public void checkSystem(SectionInfo info) {
     requireAdminSite();
     if (!isAuthenticatedSystemUser(CurrentUser.getUserState())) {
-      info.renderNow();
+      info.clearEventQueue();
     }
   }
 

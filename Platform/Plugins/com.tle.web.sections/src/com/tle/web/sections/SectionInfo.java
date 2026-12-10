@@ -303,8 +303,11 @@ public interface SectionInfo extends InfoCreator {
    */
   void setRendered();
 
-  /** Removes any event's with priority higher than {@code SectionEvent#PRIORITY_RENDER}. */
-  void renderNow();
+  /**
+   * Removes every event still queued, so none of their handlers run. Processing then carries on to
+   * render the page as usual. Unlike {@link #setRendered()}, it leaves the response to be rendered.
+   */
+  void clearEventQueue();
 
   /**
    * @see SectionsController#forwardToUrl(SectionInfo, String, int)
