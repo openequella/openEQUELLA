@@ -45,6 +45,9 @@ class EditableEntityConverterTest
 
       And("the TargetList entries are correctly mapped")
       assertTargetListEntries(result.getTargetList)
+
+      And("the OtherTargetList entries are empty for a schema")
+      assertOtherTargetListEntries(result.getOtherTargetLists, Map.empty)
     }
 
     it("preserves ACL entries keyed by item status and metadata rule on the packed collection") {
@@ -85,12 +88,12 @@ class EditableEntityConverterTest
       Then(
         "both targets can be looked up against the packed collection with their entries in order"
       )
-      val targets = result.getOtherTargetLists
-      targets should have size 2
       val statusKey   = new ItemStatusTarget(ItemStatus.LIVE, result.getEntity)
       val metadataKey = new ItemMetadataTarget(MetadataRuleId, result.getEntity)
-      TargetListEntry.fromTargetList(targets.get(statusKey)) shouldBe status.entries
-      TargetListEntry.fromTargetList(targets.get(metadataKey)) shouldBe metadata.entries
+      assertOtherTargetListEntries(
+        result.getOtherTargetLists,
+        Map(statusKey -> status.entries, metadataKey -> metadata.entries)
+      )
     }
 
     it("handles empty language bundles") {
@@ -213,19 +216,31 @@ class EditableEntityConverterTest
   }
 
   private def assertTargetListEntries(
-      targetList: com.tle.common.security.TargetList
+      targetList: com.tle.common.security.TargetList,
+      expectedEntries: List[TargetListEntry] = testEditableEntity.targetList
   ): Unit = {
     targetList should not be null
 
     val actualEntries = targetList.getEntries.asScala.toList
-    actualEntries should have size testEditableEntity.targetList.size
+    actualEntries should have size expectedEntries.size
 
-    actualEntries.zip(testEditableEntity.targetList).foreach { case (actual, expected) =>
+    actualEntries.zip(expectedEntries).foreach { case (actual, expected) =>
       actual.isGranted shouldBe expected.granted
       actual.isOverride shouldBe expected.overridden
       actual.getPrivilege shouldBe expected.privilege
       actual.getWho shouldBe expected.who
       actual.getPostfix shouldBe expected.postfix
+    }
+  }
+
+  private def assertOtherTargetListEntries(
+      targetLists: java.util.Map[Object, com.tle.common.security.TargetList],
+      expectedEntries: Map[Object, List[TargetListEntry]]
+  ): Unit = {
+    targetLists should have size expectedEntries.size
+
+    expectedEntries.foreach { case (target, entries) =>
+      assertTargetListEntries(targetLists.get(target), entries)
     }
   }
 }
