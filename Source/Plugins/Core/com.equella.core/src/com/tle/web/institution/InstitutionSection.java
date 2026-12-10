@@ -29,7 +29,6 @@ import com.tle.core.institution.InstitutionService;
 import com.tle.core.services.FileSystemService;
 import com.tle.core.services.user.UserSessionService;
 import com.tle.exceptions.AccessDeniedException;
-import com.tle.web.DebugSettings;
 import com.tle.web.institution.section.ShowInstitutionsSection;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionResult;
@@ -39,7 +38,6 @@ import com.tle.web.sections.annotations.Bookmarked;
 import com.tle.web.sections.annotations.DirectEvent;
 import com.tle.web.sections.annotations.EventFactory;
 import com.tle.web.sections.annotations.EventHandlerMethod;
-import com.tle.web.sections.annotations.TreeLookup;
 import com.tle.web.sections.equella.annotation.PlugKey;
 import com.tle.web.sections.events.ParametersEvent;
 import com.tle.web.sections.events.ParametersEventListener;
@@ -73,10 +71,6 @@ public class InstitutionSection
   @Inject private ShowInstitutionsSection showInstitutionsSection;
   @Inject private LogonMigrateSection logonMigrateSection;
 
-  // Only registered in auto test mode.
-  @TreeLookup(mandatory = false)
-  private AutoTestSetupSection autoTestSection;
-
   @Inject private UserSessionService sessionService;
 
   @EventFactory private EventGenerator events;
@@ -103,17 +97,12 @@ public class InstitutionSection
     if (!model.isAdmin()) {
       return renderSection(context, showInstitutionsSection);
     }
-    if (model.isAutotest() && DebugSettings.isAutoTestMode()) {
-      d.setMenuMode(MenuMode.HIDDEN);
-      return renderSection(context, autoTestSection);
-    }
     return renderFirstResult(context);
   }
 
   public static class InstitutionModel {
     @Bookmarked private boolean admin;
     @Bookmarked private boolean credits;
-    @Bookmarked private boolean autotest;
 
     public boolean isAdmin() {
       return admin;
@@ -129,14 +118,6 @@ public class InstitutionSection
 
     public void setCredits(boolean credits) {
       this.credits = credits;
-    }
-
-    public boolean isAutotest() {
-      return autotest;
-    }
-
-    public void setAutotest(boolean autotest) {
-      this.autotest = autotest;
     }
   }
 
