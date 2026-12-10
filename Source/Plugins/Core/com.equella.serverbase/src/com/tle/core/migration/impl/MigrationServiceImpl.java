@@ -431,6 +431,7 @@ public class MigrationServiceImpl implements MigrationService, StartupBean, Task
   }
 
   @Override
+  @SecureOnCallSystem
   public DatabaseSchema getSchema(long schemaId) {
     return databaseSchemaDao.get(schemaId);
   }
@@ -541,11 +542,13 @@ public class MigrationServiceImpl implements MigrationService, StartupBean, Task
   }
 
   @Override
+  @SecureOnCallSystem
   public void setInstallSettings(InstallSettings installSettings) {
     postMessage(new InstallMessage(installSettings));
   }
 
   @Override
+  @SecureOnCallSystem
   public MigrationErrorReport getErrorReport(long schemaId) {
     return postMessage(new SchemaMessage(Type.ERRORREPORT, schemaId));
   }

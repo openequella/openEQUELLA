@@ -211,6 +211,7 @@ public class SystemConfigServiceImpl
   }
 
   @Override
+  @SecureOnCallSystem
   @Transactional
   public void setServerMessage(String serverMessage, boolean serverMessageEnabled) {
     systemConfigDao.updateConfig(SERVER_MESSAGE, serverMessage);
