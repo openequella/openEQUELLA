@@ -32,6 +32,9 @@ import javax.inject.{Inject, Singleton}
   * inherited from [[AbstractBaseEntityProvider]], and resolve their `*_VIRTUAL_BASE` privileges
   * against the `@SecureEntity` of this class.
   *
+  * Saving a workflow ignores any task access control lists submitted with it, and regenerates them
+  * from each task's moderators - see `WorkflowServiceImpl.saveTargetLists`.
+  *
   * @param workflowService
   *   the workflow service used to interact with workflows.
   * @param stagingService

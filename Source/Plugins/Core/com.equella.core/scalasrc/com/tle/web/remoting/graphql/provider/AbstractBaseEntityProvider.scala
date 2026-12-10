@@ -185,9 +185,7 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     * the necessary information to identify the entity being edited based on that returned from
     * [[startEdit]].
     *
-    * Collections use the submitted target lists for their item statuses and metadata rules.
-    * Workflows regenerate task access control lists from their moderators in
-    * `WorkflowServiceImpl.saveTargetLists`.
+    * The details' access control lists are passed to the service, which decides how to save them.
     *
     * @param details
     *   the details of the entity being saved.
