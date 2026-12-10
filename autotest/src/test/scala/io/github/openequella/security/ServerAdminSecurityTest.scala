@@ -117,7 +117,17 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
       method.getResponseBodyAsString should not include "jdbc:"
     }
 
-    it("cannot log in with the password as a request parameter") {
+    it("can still load an institution badge") {
+      // An unknown institution gets the default badge.
+      val method = anonymousEvent("is.badge", eventArgs = Seq("0"))
+
+      assertOk(method.getStatusCode)
+      method.getResponseHeader("Content-Type").getValue should startWith("image/jpeg")
+    }
+  }
+
+  describe("Server Administration login") {
+    it("does not accept the password as a request parameter") {
       val client = new HttpClient()
       val login  = new GetMethod(INSTITUTIONS_URL)
       login.setQueryString(
@@ -130,14 +140,6 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
 
       // Not logged in, so the Databases tab shows the login page.
       openDatabasesTab(client) should include(s"""id="$LOGIN_BUTTON_ID"""")
-    }
-
-    it("can still load an institution badge") {
-      // An unknown institution gets the default badge.
-      val method = anonymousEvent("is.badge", eventArgs = Seq("0"))
-
-      assertOk(method.getStatusCode)
-      method.getResponseHeader("Content-Type").getValue should startWith("image/jpeg")
     }
   }
 }
