@@ -36,6 +36,8 @@ import com.tle.common.filesystem.FileSystemConstants;
 import com.tle.common.filesystem.handle.FileHandle;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.item.AttachmentUtils;
+import com.tle.core.filesystem.staging.StagingFileRef;
+import com.tle.core.filesystem.staging.StagingFileUrl;
 import com.tle.core.guice.Bind;
 import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.service.ItemResolver;
@@ -166,7 +168,7 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
         extensionMap = new HashMap<>();
         List<Extension> extensions = attachmentResources.getExtensions();
         for (Extension extension : extensions) {
-          Collection<Parameter> typeParams = extension.getParameters("type"); // $NON-NLS-1$
+          Collection<Parameter> typeParams = extension.getParameters("type");
           for (Parameter parameter : typeParams) {
             String typeString = parameter.valueAsString();
             List<Supplier<AttachmentResourceExtension<IAttachment>>> perTypeList =
@@ -216,7 +218,6 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
     }
 
     @Override
-    @SuppressWarnings("nls")
     public Bookmark createCanonicalUrl() {
       if (topLevel.hasContentStream()) {
         return new SimpleBookmark(
@@ -271,7 +272,6 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
     }
 
     @Override
-    @SuppressWarnings("nls")
     public ImageRenderer createStandardThumbnailRenderer(Label label) {
       String source;
       if (customThumb) {
@@ -283,31 +283,27 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
                   MessageFormat.format(
                       "thumbs/{0}/{1}/{2}", key.getUuid(), key.getVersion(), attachment.getUuid()));
         } else {
-          Bookmark bm = viewableItem.createStableResourceUrl(attachment.getThumbnail());
-          // assumption is the mother of all fuck ups
-          if (bm instanceof FilestoreBookmark) {
-            final FilestoreBookmark fsb = (FilestoreBookmark) bm;
-            final String stagingUuid = fsb.getStagingUuid();
-            if (stagingUuid != null) {
-              // We add the .jpeg extension to fool the browser
-              source =
-                  institutionService.institutionalise(
-                      MessageFormat.format(
-                          "thumbs/{0}/$/{1}",
-                          stagingUuid,
-                          attachment.getUrl() + FileSystemService.THUMBNAIL_EXTENSION));
-            } else {
-              source = bm.getHref();
-            }
-          } else {
-            source = bm.getHref();
-          }
+          Bookmark thumbnail = viewableItem.createStableResourceUrl(attachment.getThumbnail());
+          source =
+              FilestoreBookmark.getStagingFile(thumbnail)
+                  .map(this::getStagingThumbnailUrl)
+                  .orElseGet(thumbnail::getHref);
         }
       } else {
         MimeEntry entry = mimeService.getEntryForMimeType(topLevel.getMimeType());
         source = mimeService.getIconForEntry(entry).toString();
       }
       return new ImageRenderer(source, label);
+    }
+
+    /**
+     * The thumbnail servlet finds a staging area's thumbnails by the attachment's own file, not by
+     * the thumbnail's.
+     */
+    private String getStagingThumbnailUrl(StagingFileRef thumbnail) {
+      StagingFileRef attachmentFile =
+          new StagingFileRef(thumbnail.stagingUuid(), attachment.getUrl());
+      return institutionService.institutionalise(StagingFileUrl.getThumbnailPath(attachmentFile));
     }
 
     @Override
@@ -389,7 +385,6 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
       return info;
     }
 
-    @SuppressWarnings("nls")
     @Override
     public ContentStream getContentStream() {
       throw new SectionsRuntimeException("Must be wrapped with an implementation");
@@ -486,7 +481,6 @@ public class AttachmentResourceServiceImpl implements AttachmentResourceService 
       this.description = description;
     }
 
-    @SuppressWarnings("nls")
     @Override
     public List<AttachmentDetail> getCommonAttachmentDetails() {
       List<AttachmentDetail> commonDetails = new ArrayList<AttachmentDetail>();

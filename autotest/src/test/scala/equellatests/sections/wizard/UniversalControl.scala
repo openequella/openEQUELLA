@@ -1,10 +1,13 @@
 package equellatests.sections.wizard
 
 import equellatests.domain.TestFile
-import org.openqa.selenium.{By, StaleElementReferenceException, WebElement}
 import org.openqa.selenium.support.pagefactory.ByChained
 import org.openqa.selenium.support.ui.{ExpectedCondition, ExpectedConditions}
+import org.openqa.selenium.{By, WebElement}
 
+import java.io.File
+import java.net.URI
+import java.util
 import scala.util.Try
 
 class UniversalControl(val page: WizardPageTab, val ctrlNum: Int) extends WizardControl {
@@ -27,32 +30,41 @@ class UniversalControl(val page: WizardPageTab, val ctrlNum: Int) extends Wizard
       description: String,
       condition: ExpectedCondition[A]
   ): Option[A] = {
-    rowForDescription(description, false).map { row =>
+    rowForDescription(description, disabled = false).map { row =>
       row.findElement(actionLinkBy("Edit")).click()
       waitFor(condition)
     }
   }
 
-  def errorExpectation(msg: String) = {
+  def errorExpectation(msg: String): ExpectedCondition[util.List[WebElement]] = {
     ExpectedConditions.visibilityOfNestedElementsLocatedBy(
       pageBy,
       By.xpath(s"//div[contains(@class, 'universalresources')]//div[text() = ${quoteXPath(msg)}]")
     )
   }
 
-  def uploadInline[A](tf: TestFile, actualFilename: String, after: ExpectedCondition[A]): A = {
-    elemForId("_fileUpload_file").sendKeys(TestFile.realFile(tf, actualFilename).getAbsolutePath)
+  def uploadInline[A](tf: TestFile, actualFilename: String, after: ExpectedCondition[A]): A =
+    uploadInline(TestFile.realFile(tf, actualFilename), after)
+
+  def uploadInline[A](file: File, after: ExpectedCondition[A]): A = {
+    elemForId("_fileUpload_file").sendKeys(file.getAbsolutePath)
     waitFor(after)
   }
 
-  def cancelUpload(actualFilename: String) = {
-    rowForDescription(actualFilename, true).map { row =>
+  def cancelUpload(actualFilename: String): Option[Any] = {
+    rowForDescription(actualFilename, disabled = true).map { row =>
       row.findElement(cancelBtnBy).click()
       // make sure the element is till in dom before monitoring its state
       if (isElementPresent(row)) {
         waitFor(ExpectedConditions.stalenessOf(row))
       }
     }
+  }
+
+  /** Gets the URL the link to a resource in the control's list opens. */
+  def getResourceUrl(description: String): URI = {
+    val link = pageElement.findElement(By.linkText(description))
+    URI.create(link.getAttribute("href"))
   }
 
   private def rowDescriptionBy(title: String, disabled: Boolean) =
@@ -66,6 +78,6 @@ class UniversalControl(val page: WizardPageTab, val ctrlNum: Int) extends Wizard
     )
   }
 
-  def pageBy = By.id(idFor("universalresources"))
+  def pageBy: By = By.id(idFor("universalresources"))
 
 }

@@ -23,13 +23,15 @@ import com.tle.common.filesystem.handle.StagingFile
 import com.tle.common.usermanagement.user.CurrentUser
 import com.tle.core.filesystem.staging.dao.StagingDao
 import com.tle.core.filesystem.staging.service.StagingAccessServiceImpl._
-import com.tle.core.filesystem.staging.StagingFileRef
+import com.tle.core.filesystem.staging.{StagingFileRef, StagingFileUrl}
 import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenSigner}
 import com.tle.core.guice.Bind
+import com.tle.core.institution.InstitutionService
 import com.tle.exceptions.AccessDeniedException
 import org.slf4j.{Logger, LoggerFactory}
 import org.springframework.transaction.annotation.Transactional
 
+import java.net.URI
 import javax.inject.{Inject, Singleton}
 
 @Bind(classOf[StagingAccessService])
@@ -37,7 +39,8 @@ import javax.inject.{Inject, Singleton}
 class StagingAccessServiceImpl @Inject() (
     stagingService: StagingService,
     stagingDao: StagingDao,
-    signer: StagingTokenSigner
+    signer: StagingTokenSigner,
+    institutionService: InstitutionService
 ) extends StagingAccessService {
 
   @Transactional
@@ -56,6 +59,11 @@ class StagingAccessServiceImpl @Inject() (
     val token = getVerifiedToken(file, encodedToken)
 
     authorise(token.payload.file)
+  }
+
+  override def getSignedStagingFileUrl(file: StagingFileRef): URI = {
+    val token = signer.sign(file)
+    institutionService.getInstitutionUri.resolve(StagingFileUrl.getSignedPath(token))
   }
 
   private def getVerifiedToken(file: StagingFileRef, encodedToken: String): StagingFileToken =

@@ -1,6 +1,8 @@
 package com.tle.core.filesystem.staging
 
 import com.tle.core.filesystem.staging.token.{StagingFileToken, StagingTokenPayload}
+import com.tle.core.institution.InstitutionServiceFixtures.INSTITUTION_URL
+import com.tle.core.services.FileSystemService
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -12,8 +14,10 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
   private val STAGING_UUID = UUID.randomUUID().toString
   private val EXPIRY       = Instant.parse("2026-11-26T10:15:30Z")
   private val SIGNATURE    = "c2lnbmF0dXJl"
-  private val INSTITUTION  = URI.create("https://institution.example/inst/")
+  private val INSTITUTION  = URI.create(INSTITUTION_URL)
   private val PLAIN_PATH   = "folder/page.html"
+
+  private val THUMBNAIL_EXTENSION = FileSystemService.THUMBNAIL_EXTENSION
 
   /** A path with characters that must be encoded in a URL, including a `#`. */
   private val AWKWARD_PATH = "my folder/page #1.html"
@@ -53,6 +57,22 @@ class StagingFileUrlTest extends AnyFunSpec with Matchers {
       val file = StagingFileRef(STAGING_UUID, AWKWARD_PATH)
 
       StagingFileUrl.getPath(file) shouldBe s"file/$STAGING_UUID/$$/my%20folder/page%20%231.html"
+    }
+  }
+
+  describe("getThumbnailPath") {
+    it("names the staging area and the file, with the thumbnail extension") {
+      val file = StagingFileRef(STAGING_UUID, PLAIN_PATH)
+
+      StagingFileUrl.getThumbnailPath(file) shouldBe
+        s"thumbs/$STAGING_UUID/$$/$PLAIN_PATH$THUMBNAIL_EXTENSION"
+    }
+
+    it("encodes the file's path, keeping its folders") {
+      val file = StagingFileRef(STAGING_UUID, AWKWARD_PATH)
+
+      StagingFileUrl.getThumbnailPath(file) shouldBe
+        s"thumbs/$STAGING_UUID/$$/my%20folder/page%20%231.html$THUMBNAIL_EXTENSION"
     }
   }
 
