@@ -61,7 +61,6 @@ import javax.inject.Inject;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
-@SuppressWarnings("nls")
 public class InstitutionSection
     extends AbstractPrototypeSection<InstitutionSection.InstitutionModel>
     implements HtmlRenderer, ParametersEventListener {
@@ -218,10 +217,13 @@ public class InstitutionSection
     if (CurrentInstitution.get() != null) {
       throw new AccessDeniedException("Only admin site access");
     }
-    UserState state = CurrentUser.getUserState();
-    if (!state.isSystem() || !state.isAuthenticated()) {
+    if (!isAuthenticatedSystemUser(CurrentUser.getUserState())) {
       info.renderNow();
     }
+  }
+
+  private static boolean isAuthenticatedSystemUser(UserState state) {
+    return state.isSystem() && state.isAuthenticated();
   }
 
   @Override
