@@ -86,16 +86,6 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
     databases.getResponseBodyAsString
   }
 
-  // Logs in as the server administrator and returns the admin Databases page.
-  private def getAuthenticatedDatabasesPage(): String = {
-    val page = openDatabasesTab(loginThroughAdminPage())
-
-    // Without this, a failed login would hide the database being looked for.
-    page should include(s"""id="$DATABASES_TABLE_ID"""")
-
-    page
-  }
-
   describe("An anonymous visitor to Server Administration") {
     it("cannot add a database") {
       val description = s"anonymous-${UUID.randomUUID()}"
@@ -112,7 +102,11 @@ class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
       )
 
       assertOk(method.getStatusCode)
-      getAuthenticatedDatabasesPage() should not include description
+
+      val databasesPage = openDatabasesTab(loginThroughAdminPage())
+      // Without this, a failed login would hide the database being looked for.
+      databasesPage should include(s"""id="$DATABASES_TABLE_ID"""")
+      databasesPage should not include description
     }
 
     it("cannot open the database dialog to read connection details") {
