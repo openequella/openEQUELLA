@@ -10,9 +10,10 @@ import org.scalatest.matchers.should.Matchers
 import java.util.UUID
 
 /** Regression test ensuring the Server Administration event handlers cannot be invoked without
-  * logging in as the server administrator.
+  * logging in as the server administrator. And the password cannot be passed as a request parameter
+  * instead.
   */
-class ServerAdminAnonymousAccessTest extends AnyFunSpec with Matchers {
+class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
 
   private val INSTITUTIONS_URL = s"${GlobalConfig.testConfig.getAdminUrl}institutions.do"
 
