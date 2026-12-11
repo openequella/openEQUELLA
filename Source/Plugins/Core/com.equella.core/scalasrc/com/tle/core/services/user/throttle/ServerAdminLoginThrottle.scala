@@ -58,6 +58,10 @@ class ServerAdminLoginThrottle(throttle: LoginThrottleService) {
       )
     )
 
+  // Held while an attempt runs. A private lock rather than this instance, which is a shared
+  // singleton that other code could also lock on.
+  private val lock = new Object
+
   /** Runs a login attempt under the throttle. The attempt is refused if the login is within a
     * backoff window; otherwise it runs, and its failure or success is recorded. A refused attempt
     * never reaches the password check, so guesses made during a backoff window reveal nothing.
@@ -75,7 +79,7 @@ class ServerAdminLoginThrottle(throttle: LoginThrottleService) {
     * @throws BadCredentialsException
     *   if `login` throws it, after the failure is recorded
     */
-  def attempt(login: Runnable): Unit = synchronized {
+  def attempt(login: Runnable): Unit = lock.synchronized {
     def runLogin() = Try(login.run()).toEither
 
     val result = for {
