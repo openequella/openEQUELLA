@@ -17,7 +17,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 val RestEasyVersion           = "3.15.6.Final"
 val SwaggerVersion            = "1.6.17"
-val TomcatVersion             = "9.0.124"
+val TomcatVersion             = "9.0.125"
 val circeVersion              = "0.14.5"
 val curatorVersion            = "5.9.0"
 val cxfVersion                = "3.6.13"
