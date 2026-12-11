@@ -14,7 +14,7 @@ lazy val root = (project in file("."))
 
 libraryDependencies ++= Seq(
   "com.github.ghostdogpr" %% "caliban-client" % "3.2.1",
-  "io.scalaland"          %% "chimney"        % "2.1.1",
+  "io.scalaland"          %% "chimney"        % "2.1.2",
   "org.typelevel"         %% "cats-core"      % "2.13.0",
   "com.lihaoyi"           %% "upickle"        % "4.4.3",
   // Add Scala Test
