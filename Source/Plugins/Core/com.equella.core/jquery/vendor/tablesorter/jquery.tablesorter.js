@@ -372,7 +372,7 @@
 
 			function formatSortingOrder(v) {
 
-				if(typeof(v) != "Number") {
+				if(typeof(v) != "number") {
 					i = (v.toLowerCase() == "desc") ? 1 : 0;
 				} else {
 					i = (v == (0 || 1)) ? v : 0;
