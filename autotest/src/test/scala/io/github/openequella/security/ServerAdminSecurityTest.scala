@@ -34,12 +34,13 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers with GivenWhenThe
   // Element id of the Server Administration login button, as ServerAdminLogonPage finds it.
   private val LOGIN_BUTTON_ID = "islm_loginButton"
 
-  /** Opens the Server Administration login page with the given client.
+  /** Opens the Server Administration login page with the given client and returns the XSRF token
+    * the page's form submits.
     *
     * @return
-    *   The XSRF token the page's form submits, which is the session id of the client's visitor.
+    *   The XSRF token, which is the session id of the client's visitor.
     */
-  private def openLoginPage(client: HttpClient): String = {
+  private def getXsrfTokenFromLoginPage(client: HttpClient): String = {
     val page = new GetMethod(INSTITUTIONS_URL)
     page.setQueryString(toNameValuePairs(Seq("method" -> "admin")))
     client.executeMethod(page)
@@ -74,7 +75,7 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers with GivenWhenThe
     val client = new HttpClient()
     val params = Seq(
       "event__" -> event,
-      "__xsrf"  -> openLoginPage(client)
+      "__xsrf"  -> getXsrfTokenFromLoginPage(client)
     ) ++ eventArgs.zipWithIndex.map { case (arg, i) => s"eventp__$i" -> arg } ++ values
 
     val method = new GetMethod(INSTITUTIONS_URL)
@@ -121,8 +122,8 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers with GivenWhenThe
       val secondVisitor = new HttpClient()
 
       When("each of them opens the login page")
-      val firstToken  = openLoginPage(firstVisitor)
-      val secondToken = openLoginPage(secondVisitor)
+      val firstToken  = getXsrfTokenFromLoginPage(firstVisitor)
+      val secondToken = getXsrfTokenFromLoginPage(secondVisitor)
 
       Then("neither gets the token all visitors used to share")
       firstToken should not be SHARED_GUEST_XSRF
@@ -135,10 +136,10 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers with GivenWhenThe
     it("keeps the same XSRF token within its session") {
       Given("a visitor who has opened the login page")
       val visitor    = new HttpClient()
-      val firstToken = openLoginPage(visitor)
+      val firstToken = getXsrfTokenFromLoginPage(visitor)
 
       When("the visitor opens the login page again in the same session")
-      val secondToken = openLoginPage(visitor)
+      val secondToken = getXsrfTokenFromLoginPage(visitor)
 
       Then("the visitor gets the same token")
       secondToken shouldBe firstToken
