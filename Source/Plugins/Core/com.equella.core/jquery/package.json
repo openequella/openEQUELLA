@@ -1,6 +1,7 @@
 {
   "name": "openequella-legacy-jquery",
   "private": true,
+  "type": "module",
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf node_modules",
