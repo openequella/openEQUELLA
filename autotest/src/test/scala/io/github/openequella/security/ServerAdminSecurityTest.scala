@@ -4,6 +4,7 @@ import equellatests.GlobalConfig
 import io.github.openequella.Asserts.assertOk
 import org.apache.commons.httpclient.methods.{GetMethod, PostMethod}
 import org.apache.commons.httpclient.{HttpClient, NameValuePair}
+import org.scalatest.GivenWhenThen
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -13,12 +14,16 @@ import java.util.UUID
   * logging in as the server administrator. And the password cannot be passed as a request parameter
   * instead.
   */
-class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
+class ServerAdminSecurityTest extends AnyFunSpec with Matchers with GivenWhenThen {
 
   private val INSTITUTIONS_URL = s"${GlobalConfig.testConfig.getAdminUrl}institutions.do"
 
-  // The session id, and therefore the XSRF token, of an anonymous admin site visitor.
-  private val ANONYMOUS_XSRF = "guest"
+  // The fixed session id, and therefore XSRF token, every anonymous visitor used to share.
+  private val SHARED_GUEST_XSRF = "guest"
+
+  // Finds the XSRF token the page's form submits, as the hidden "__xsrf" input.
+  private val XSRF_INPUT      = """<input[^>]*name="__xsrf"[^>]*>""".r
+  private val VALUE_ATTRIBUTE = """value="([^"]*)"""".r
 
   // The first database schema, which uses the system database.
   private val SCHEMA_ID = "1"
@@ -29,7 +34,29 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
   // Element id of the Server Administration login button, as ServerAdminLogonPage finds it.
   private val LOGIN_BUTTON_ID = "islm_loginButton"
 
-  /** Sends a Sections event as an anonymous visitor, from a fresh client with no cookie.
+  /** Opens the Server Administration login page with the given client and returns the XSRF token
+    * the page's form submits.
+    *
+    * @return
+    *   The XSRF token, which is the session id of the client's visitor.
+    */
+  private def getXsrfTokenFromLoginPage(client: HttpClient): String = {
+    val page = new GetMethod(INSTITUTIONS_URL)
+    page.setQueryString(toNameValuePairs(Seq("method" -> "admin")))
+    client.executeMethod(page)
+    assertOk(page.getStatusCode)
+
+    val token = for {
+      input <- XSRF_INPUT.findFirstIn(page.getResponseBodyAsString)
+      value <- VALUE_ATTRIBUTE.findFirstMatchIn(input)
+    } yield value.group(1)
+    token.getOrElse(fail("The login page has no XSRF token"))
+  }
+
+  /** Sends a Sections event as an anonymous visitor, from a fresh client. The visitor first opens
+    * the login page to get its own XSRF token, as a real visitor would. Then, if the guard on
+    * Server Administration were missing, the event would run rather than be stopped by the XSRF
+    * check.
     *
     * @param event
     *   The event, as the section id and its event handler method.
@@ -45,14 +72,15 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
       eventArgs: Seq[String] = Seq.empty,
       values: Map[String, String] = Map.empty
   ): GetMethod = {
+    val client = new HttpClient()
     val params = Seq(
       "event__" -> event,
-      "__xsrf"  -> ANONYMOUS_XSRF
+      "__xsrf"  -> getXsrfTokenFromLoginPage(client)
     ) ++ eventArgs.zipWithIndex.map { case (arg, i) => s"eventp__$i" -> arg } ++ values
 
     val method = new GetMethod(INSTITUTIONS_URL)
     method.setQueryString(toNameValuePairs(params))
-    new HttpClient().executeMethod(method)
+    client.executeMethod(method)
     method
   }
 
@@ -88,6 +116,35 @@ class ServerAdminSecurityTest extends AnyFunSpec with Matchers {
   }
 
   describe("An anonymous visitor to Server Administration") {
+    it("gets an XSRF token of its own") {
+      Given("two visitors, each with their own session")
+      val firstVisitor  = new HttpClient()
+      val secondVisitor = new HttpClient()
+
+      When("each of them opens the login page")
+      val firstToken  = getXsrfTokenFromLoginPage(firstVisitor)
+      val secondToken = getXsrfTokenFromLoginPage(secondVisitor)
+
+      Then("neither gets the token all visitors used to share")
+      firstToken should not be SHARED_GUEST_XSRF
+      secondToken should not be SHARED_GUEST_XSRF
+
+      And("they get different tokens")
+      secondToken should not be firstToken
+    }
+
+    it("keeps the same XSRF token within its session") {
+      Given("a visitor who has opened the login page")
+      val visitor    = new HttpClient()
+      val firstToken = getXsrfTokenFromLoginPage(visitor)
+
+      When("the visitor opens the login page again in the same session")
+      val secondToken = getXsrfTokenFromLoginPage(visitor)
+
+      Then("the visitor gets the same token")
+      secondToken shouldBe firstToken
+    }
+
     it("cannot add a database") {
       val description = s"anonymous-${UUID.randomUUID()}"
 
