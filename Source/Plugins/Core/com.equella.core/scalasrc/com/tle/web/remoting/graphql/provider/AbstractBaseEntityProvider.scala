@@ -185,10 +185,7 @@ abstract class AbstractBaseEntityProvider[E <: BaseEntity, T](
     * the necessary information to identify the entity being edited based on that returned from
     * [[startEdit]].
     *
-    * The `otherTargetLists` of the details are not passed on to the service, so this is only
-    * suitable for entity types whose service does not rely on them when saving. Workflows are one
-    * such type: their service regenerates the access control lists of the tasks from the tasks'
-    * moderators - see `WorkflowServiceImpl.saveTargetLists`.
+    * The details' access control lists are passed to the service, which decides how to save them.
     *
     * @param details
     *   the details of the entity being saved.
