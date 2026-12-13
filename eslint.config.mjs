@@ -159,6 +159,9 @@ export default defineConfig([
       // JavaScript inside SCORM packages, which must be preserved byte-for-byte rather than linted
       // or reformatted.
       "autotest/institutions/**",
+      // Third-party jQuery plugins, kept as close to upstream as possible rather than linted or
+      // reformatted.
+      "Source/Plugins/Core/com.equella.core/jquery/vendor/**"
     ],
   },
 ]);
