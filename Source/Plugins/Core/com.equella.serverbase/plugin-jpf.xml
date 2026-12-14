@@ -16,6 +16,7 @@
     <import plugin-id="org.hibernate" exported="true" />
   </requires>
   <extension plugin-id="com.tle.core.guice" point-id="module" id="guiceModules">
+    <parameter id="class" value="com.tle.core.security.guice.SystemOnlySecurityModule" />
     <parameter id="class" value="com.tle.core.cluster.guice.ClusterModule" />
     <parameter id="class" value="com.tle.core.services.guice.CoreServicesModule" />
     <parameter id="class" value="com.tle.core.events.guice.EventsModule" />

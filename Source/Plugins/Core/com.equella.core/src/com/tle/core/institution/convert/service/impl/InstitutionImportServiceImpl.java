@@ -596,6 +596,7 @@ public class InstitutionImportServiceImpl implements InstitutionImportService {
   }
 
   @Override
+  @SecureOnCallSystem
   public void cancelImport(ImportFile staging) {
     fileSystemService.removeFile(staging, "");
   }
