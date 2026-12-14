@@ -24,7 +24,7 @@ val circeVersion  = "0.14.12"
 val http4sVersion = "0.23.39"
 val catsVersion   = "2.13.0"
 
-libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.15" classifier "runtime"
+libraryDependencies += "org.jacoco"  % "org.jacoco.agent" % "0.8.16" classifier "runtime"
 libraryDependencies += "com.opencsv" % "opencsv"          % "5.12.0"
 
 libraryDependencies ++= Seq(
@@ -55,7 +55,7 @@ libraryDependencies ++= Seq(
   "xalan"                     % "serializer"           % "2.7.3",
   "org.apache.httpcomponents" % "httpclient"           % "4.5.14",
   "com.jcraft"                % "jsch"                 % "0.1.55",
-  "org.jacoco"                % "org.jacoco.report"    % "0.8.15",
+  "org.jacoco"                % "org.jacoco.report"    % "0.8.16",
   "org.dspace"                % "oclc-harvester2"      % "1.0.0",
   "com.typesafe"              % "config"               % "1.4.10",
   "org.apache.logging.log4j"  % "log4j"                % log4jVersion,
