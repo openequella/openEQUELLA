@@ -62,6 +62,27 @@ class ServerAdminLoginThrottleTest
       assertThrows[BadCredentialsException](throttle.attempt(wrongPassword))
     }
 
+  // Makes `attempts` login attempts through the throttle at the same moment, each from its own
+  // thread, and waits for them all to finish.
+  private def attemptParallelAuth(attempts: Int)(login: => Unit): Unit = {
+    val start = new CountDownLatch(1)
+    val pool  = Executors.newFixedThreadPool(attempts)
+    try {
+      (1 to attempts).foreach { _ =>
+        pool.submit(new Runnable {
+          override def run(): Unit = {
+            start.await()
+            Try(throttle.attempt(() => login))
+          }
+        })
+      }
+      start.countDown()
+    } finally {
+      pool.shutdown()
+      pool.awaitTermination(10, TimeUnit.SECONDS) shouldBe true
+    }
+  }
+
   it("lets attempts through while the failure count is below the threshold") {
     When("one failure fewer than the threshold is recorded")
     failLogins(config.maxFailures - 1)
@@ -116,30 +137,12 @@ class ServerAdminLoginThrottleTest
   }
 
   it("lets no more wrong passwords through than the threshold when attempts arrive together") {
-    Given("many wrong-password attempts made at the same moment from different threads")
-    val attempts           = config.maxFailures * 4
-    val checked            = new AtomicInteger
-    val start              = new CountDownLatch(1)
-    val pool               = Executors.newFixedThreadPool(attempts)
-    val guessing: Runnable = () => {
+    val checked = new AtomicInteger
+
+    When("many wrong passwords are tried at the same moment")
+    attemptParallelAuth(config.maxFailures * 4) {
       checked.incrementAndGet()
       throw new BadCredentialsException("Wrong password")
-    }
-
-    When("they all run")
-    try {
-      (1 to attempts).foreach { _ =>
-        pool.submit(new Runnable {
-          override def run(): Unit = {
-            start.await()
-            Try(throttle.attempt(guessing))
-          }
-        })
-      }
-      start.countDown()
-    } finally {
-      pool.shutdown()
-      pool.awaitTermination(10, TimeUnit.SECONDS) shouldBe true
     }
 
     Then("only as many passwords are checked as the threshold allows")
