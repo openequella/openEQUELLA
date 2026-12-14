@@ -40,7 +40,8 @@ class LocalThrottleStoreTest
 
   override def beforeEach(): Unit = {
     ticker = new ManualTicker
-    store = new LocalThrottleStore(TTL, MAX_KEYS, ticker)
+    // Evicts on the writing thread, so a test can check the keys left as soon as a write returns.
+    store = new LocalThrottleStore(TTL, MAX_KEYS, ticker, evictTask => evictTask.run())
   }
 
   it("has no state for a key that was never written") {
@@ -98,20 +99,19 @@ class LocalThrottleStoreTest
     store.get(KEY) shouldBe Some(STATE)
   }
 
-  it("evicts the least recently used key once it holds its maximum number of keys") {
+  it("holds no more than its maximum number of keys") {
     Given("a store holding as many keys as it can")
-    store.put("first", STATE)
-    store.put("second", STATE)
-
-    And("the first key used more recently than the second")
-    store.get("first")
+    val keys = (1L to MAX_KEYS).map(i => s"key $i")
+    keys.foreach(store.put(_, STATE))
+    keys.filter(key => store.get(key).isDefined) shouldBe keys
 
     When("another key is written")
-    store.put("third", STATE)
+    val extra = "one key too many"
+    store.put(extra, STATE)
 
-    Then("the least recently used key is gone and the others remain")
-    store.get("second") shouldBe None
-    store.get("first") shouldBe Some(STATE)
-    store.get("third") shouldBe Some(STATE)
+    Then("one key has been evicted")
+    // Which key is evicted depends on Caffeine's eviction policy, so only the number left is checked.
+    val keysLeft = (keys :+ extra).filter(key => store.get(key).isDefined)
+    keysLeft should have size MAX_KEYS
   }
 }

@@ -18,10 +18,10 @@
 
 package com.tle.core.services.user.throttle
 
-import com.google.common.base.Ticker
-import com.google.common.cache.{Cache, CacheBuilder}
+import com.github.benmanes.caffeine.cache.{Cache, Caffeine, Ticker}
 
 import java.time.Duration
+import java.util.concurrent.{Executor, ForkJoinPool}
 
 /** A [[ThrottleStore]] kept in memory on this node only. Its state is not shared across a cluster,
   * not persisted, and is lost on restart. Unlike [[ReplicatedThrottleStore]] it needs neither an
@@ -31,21 +31,32 @@ import java.time.Duration
   * @param ttl
   *   how long a key's state is kept after it was last written; the throttle's decay
   * @param maxKeys
-  *   how many keys the store holds at most, which bounds its memory. Once it is full, writing a new
-  *   key evicts the least recently used one, and with it that key's failure count. Where callers
-  *   can choose the keys, such as a username or an address, they could fill the store to reset
-  *   someone else's count, so size it with that in mind.
+  *   how many keys the store holds at most, which bounds its memory. Once it is full, writing a key
+  *   evicts one, and with it that key's failure count. The key evicted is chosen by Caffeine's
+  *   eviction policy, Window TinyLFU, which can't be configured. It favours keys used often, so the
+  *   key evicted is not necessarily the oldest and is often the one just written. Where callers can
+  *   choose the keys, such as a username or an address, they could fill the store to reset someone
+  *   else's count, so size it with that in mind.
   * @param ticker
   *   the clock entries expire by, which tests can replace
+  * @param executor
+  *   runs the cache's maintenance, including eviction. Caffeine's default runs it in the
+  *   background; tests pass one that runs it on the calling thread, so eviction has happened by the
+  *   time a write returns.
   */
-class LocalThrottleStore(ttl: Duration, maxKeys: Long, ticker: Ticker = Ticker.systemTicker())
-    extends ThrottleStore {
+class LocalThrottleStore(
+    ttl: Duration,
+    maxKeys: Long,
+    ticker: Ticker = Ticker.systemTicker(),
+    executor: Executor = ForkJoinPool.commonPool()
+) extends ThrottleStore {
 
-  private val cache: Cache[String, ThrottleState] = CacheBuilder
+  private val cache: Cache[String, ThrottleState] = Caffeine
     .newBuilder()
     .maximumSize(maxKeys)
     .expireAfterWrite(ttl)
     .ticker(ticker)
+    .executor(executor)
     .build[String, ThrottleState]()
 
   override def get(key: String): Option[ThrottleState] = Option(cache.getIfPresent(key))

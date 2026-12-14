@@ -18,7 +18,7 @@
 
 package com.tle.core.services.user.throttle
 
-import com.google.common.base.Ticker
+import com.github.benmanes.caffeine.cache.Ticker
 
 import java.time.Duration
 
