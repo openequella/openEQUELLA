@@ -27,8 +27,6 @@ import com.tle.core.config.guice.PropertiesModule;
 import com.tle.core.guice.Bind;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import java.io.Closeable;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
@@ -124,10 +122,10 @@ public class DataSourceServiceImpl implements DataSourceService {
   }
 
   private static void close(DataSourceHolder holder) {
-    if (holder.getDataSource() instanceof Closeable closeable) {
+    if (holder.getDataSource() instanceof AutoCloseable autoCloseable) {
       try {
-        closeable.close();
-      } catch (IOException e) {
+        autoCloseable.close();
+      } catch (Exception e) {
         LOGGER.warn("Failed to close data source on removal", e);
       }
     }
