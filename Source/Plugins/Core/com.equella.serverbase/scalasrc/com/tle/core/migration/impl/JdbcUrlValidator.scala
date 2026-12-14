@@ -66,13 +66,16 @@ object JdbcUrlValidator {
   )
 
   private def hasBlockedSetting(url: String, blockedPrefixes: Seq[String]): Boolean =
-    SETTING_NAME.findAllMatchIn(url).exists(m => blockedPrefixes.exists(m.group(1).startsWith))
+    SETTING_NAME.findAllMatchIn(url).exists { m =>
+      val settingName = m.group(1)
+      blockedPrefixes.exists(settingName.startsWith)
+    }
 
   /** Checks a JDBC URL against the configured driver, returning [[DRIVER_MISMATCH]] or
     * [[NOT_ALLOWED]] when refused, or empty when valid.
     */
   def check(url: String, driverClass: String): Optional[String] = {
-    val normalisedUrl = url.toLowerCase(Locale.ROOT).replaceAll("\\s", "")
+    val normalisedUrl = Option(url).fold("")(_.toLowerCase(Locale.ROOT).replaceAll("\\s", ""))
     val error         = driverClass match {
       case "org.postgresql.Driver" if normalisedUrl.startsWith("jdbc:postgresql:") =>
         Option.when(hasBlockedSetting(normalisedUrl, POSTGRES_BLOCKED_PREFIXES))(NOT_ALLOWED)

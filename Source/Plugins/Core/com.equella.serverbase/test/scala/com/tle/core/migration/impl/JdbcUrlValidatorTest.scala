@@ -33,6 +33,7 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
   // The installer's own URL forms, and names that only look like blocked settings.
   private val ACCEPTED = Seq(
     POSTGRES_DRIVER -> "jdbc:postgresql://localhost:5432/equella",
+    POSTGRES_DRIVER -> "JDBC:POSTGRESQL://localhost:5432/equella",
     POSTGRES_DRIVER -> "jdbc:postgresql://db.example.edu:5432/equella?ssl=true&sslmode=require",
     POSTGRES_DRIVER -> "jdbc:postgresql://service-db:5432/equella",
     POSTGRES_DRIVER -> "jdbc:postgresql://h/db?sspiServiceClass=POSTGRES",
@@ -49,7 +50,11 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
     POSTGRES_DRIVER             -> "jdbc:sqlserver://localhost:1433;databaseName=equella",
     POSTGRES_DRIVER             -> "jdbc:mysql://localhost:3306/equella",
     ORACLE_DRIVER               -> "jdbc:oracle:oci:@localhost:1521:XE",
-    "com.example.UnknownDriver" -> "jdbc:postgresql://localhost:5432/equella"
+    "com.example.UnknownDriver" -> "jdbc:postgresql://localhost:5432/equella",
+    POSTGRES_DRIVER             -> "",
+    POSTGRES_DRIVER             -> "   ",
+    POSTGRES_DRIVER             -> (null: String),
+    (null: String)              -> "jdbc:postgresql://localhost:5432/equella"
   )
 
   // Settings that load a class, read a file, or use a native library or the server's identity.
