@@ -15,7 +15,7 @@
 <p>${b.key('databases.dialog.reporting.description')}</p>
 
 <@settingContainer mandatory=false>
-		<@setting label=b.key('databases.dialog.url') section=s.reportingUrl />
+		<@setting label=b.key('databases.dialog.url') section=s.reportingUrl error=m.errors['reportingUrl'] />
 		<@setting label=b.key('databases.dialog.username') help=b.key('databases.dialog.username.' + m.requirementsDb) section=s.reportingUsername />
 		<@setting label=b.key('databases.dialog.password') section=s.reportingPassword />
 </@settingContainer>
