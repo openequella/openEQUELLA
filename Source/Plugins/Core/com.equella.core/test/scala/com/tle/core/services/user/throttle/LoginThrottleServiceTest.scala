@@ -42,7 +42,8 @@ class LoginThrottleServiceTest
 
   private val cache = new TrieMapCache[ThrottleState]
 
-  private val service = new LoginThrottleService(cache, LoginThrottleConfig.Default)
+  private val service =
+    new LoginThrottleService(new ReplicatedThrottleStore(cache), LoginThrottleConfig.Default)
 
   private val TESTING_USER = "Test"
 
