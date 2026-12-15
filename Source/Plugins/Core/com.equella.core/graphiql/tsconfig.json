@@ -2,7 +2,8 @@
   "compilerOptions": {
     "module": "esnext",
     "esModuleInterop": true,
-    "target": "es5",
+    "types": ["vite/client"],
+    "target": "ES2022",
     "lib": ["esnext", "dom", "dom.iterable"],
     "inlineSourceMap": true,
     "inlineSources": true,
@@ -10,13 +11,12 @@
     "checkJs": true,
     "skipLibCheck": true,
     "jsx": "react",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "forceConsistentCasingInFileNames": true,
     "noErrorTruncation": true,
     "strict": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
-    "baseUrl": ".",
   },
   "include": [
     "src",
@@ -24,6 +24,5 @@
   "exclude": [
     "node_modules",
     "dist",
-    ".parcel-cache"
   ]
 }
