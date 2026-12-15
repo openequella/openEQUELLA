@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createGraphiQLFetcher } from "@graphiql/toolkit";
+import { createTransport } from "@graphiql/toolkit";
 import { GraphiQL } from "graphiql";
 // Registers Monaco's web workers.
 import "graphiql/setup-workers/vite";
@@ -25,10 +25,10 @@ import { createRoot } from "react-dom/client";
 import "graphiql/style.css";
 
 const graphiQLUI = (baseURL: string): JSX.Element => {
-  const fetcher = createGraphiQLFetcher({
+  const transport = createTransport({
     url: baseURL,
   });
-  return <GraphiQL fetcher={fetcher} />;
+  return <GraphiQL transport={transport} />;
 };
 
 /**
