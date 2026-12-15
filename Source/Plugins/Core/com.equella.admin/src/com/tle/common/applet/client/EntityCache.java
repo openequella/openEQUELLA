@@ -21,8 +21,8 @@ package com.tle.common.applet.client;
 import com.tle.admin.service.AdminCollectionDefinitionService;
 import com.tle.admin.service.AdminSchemaService;
 import com.tle.beans.NameId;
+import com.tle.beans.entity.BaseEntityLabel;
 import com.tle.common.Format;
-import com.tle.core.remoting.RemoteAbstractEntityService;
 import com.tle.core.remoting.RemotePowerSearchService;
 import com.tle.i18n.BundleCache;
 import java.util.Collection;
@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +41,8 @@ public class EntityCache {
   private final Map<Long, NameId> schemas;
   private final Map<Long, NameId> itemDefinitions;
   private final Map<Long, NameId> powerSearches;
+  private final Map<Long, String> schemaUuids;
+  private final Map<Long, String> itemDefinitionUuids;
 
   /**
    * Construct the cache, loading all entities from the server.
@@ -49,9 +52,18 @@ public class EntityCache {
   public EntityCache(ClientService clientService) {
     LOGGER.debug("Loading entity cache ⌛");
 
-    itemDefinitions = transform(clientService.getService(AdminCollectionDefinitionService.class));
-    powerSearches = transform(clientService.getService(RemotePowerSearchService.class));
-    schemas = transform(clientService.getService(AdminSchemaService.class));
+    List<BaseEntityLabel> itemDefinitionLabels =
+        clientService.getService(AdminCollectionDefinitionService.class).listAll();
+    itemDefinitions = toIdNameIdMap(itemDefinitionLabels);
+    itemDefinitionUuids = toIdUuidMap(itemDefinitionLabels);
+
+    powerSearches =
+        toIdNameIdMap(clientService.getService(RemotePowerSearchService.class).listAll());
+
+    List<BaseEntityLabel> schemaLabels =
+        clientService.getService(AdminSchemaService.class).listAll();
+    schemas = toIdNameIdMap(schemaLabels);
+    schemaUuids = toIdUuidMap(schemaLabels);
 
     LOGGER.debug("Entity cache loaded ✅");
   }
@@ -74,8 +86,18 @@ public class EntityCache {
     return powerSearches.values();
   }
 
-  private Map<Long, NameId> transform(RemoteAbstractEntityService<?> service) {
-    List<NameId> ids = BundleCache.getNameIds(service.listAll());
+  /** The UUIDs of the item definitions, keyed by ID. */
+  public Map<Long, String> getItemDefinitionUuids() {
+    return itemDefinitionUuids;
+  }
+
+  /** The UUIDs of the schemas, keyed by ID. */
+  public Map<Long, String> getSchemaUuids() {
+    return schemaUuids;
+  }
+
+  private static Map<Long, NameId> toIdNameIdMap(List<BaseEntityLabel> labels) {
+    List<NameId> ids = BundleCache.getNameIds(labels);
     ids.sort(Format.NAME_ID_COMPARATOR);
 
     Map<Long, NameId> results = new LinkedHashMap<>(ids.size());
@@ -84,5 +106,13 @@ public class EntityCache {
     }
 
     return Collections.unmodifiableMap(results);
+  }
+
+  private static Map<Long, String> toIdUuidMap(List<BaseEntityLabel> labels) {
+    return labels.stream()
+        .collect(
+            Collectors.collectingAndThen(
+                Collectors.toMap(BaseEntityLabel::getId, BaseEntityLabel::getUuid),
+                Collections::unmodifiableMap));
   }
 }
