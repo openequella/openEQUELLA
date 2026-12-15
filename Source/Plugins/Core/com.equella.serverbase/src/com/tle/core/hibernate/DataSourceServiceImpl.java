@@ -27,6 +27,8 @@ import com.tle.core.config.guice.PropertiesModule;
 import com.tle.core.guice.Bind;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.concurrent.ThreadFactory;
 import javax.annotation.PostConstruct;
@@ -109,7 +111,24 @@ public class DataSourceServiceImpl implements DataSourceService {
 
   @Override
   public void removeDataSource(String url, String username, String password) {
-    dsCache.invalidate(new SourceKey(url, username, password));
+    SourceKey key = new SourceKey(url, username, password);
+    Optional.ofNullable(dsCache.getIfPresent(key))
+        .filter(holder -> holder != systemDataSource)
+        .ifPresent(
+            holder -> {
+              dsCache.invalidate(key);
+              close(holder);
+            });
+  }
+
+  private static void close(DataSourceHolder holder) {
+    if (holder.getDataSource() instanceof AutoCloseable autoCloseable) {
+      try {
+        autoCloseable.close();
+      } catch (Exception e) {
+        LOGGER.warn("Failed to close data source on removal", e);
+      }
+    }
   }
 
   public class CreateDataSourceFunction implements Function<SourceKey, DataSourceHolder> {
@@ -190,9 +209,9 @@ public class DataSourceServiceImpl implements DataSourceService {
       }
 
       SourceKey other = (SourceKey) obj;
-      return url.equals(other.url)
-          && username.equals(other.username)
-          && password.equals(other.password);
+      return Objects.equals(url, other.url)
+          && Objects.equals(username, other.username)
+          && Objects.equals(password, other.password);
     }
   }
 

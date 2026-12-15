@@ -75,6 +75,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.java.plugin.registry.Extension;
@@ -87,6 +88,8 @@ import org.springframework.transaction.annotation.Transactional;
 @SystemDatabase
 public class MigrationServiceImpl implements MigrationService, StartupBean, TaskStatusListener {
   private static final long TIMEOUT = TimeUnit.MINUTES.toMillis(1);
+  private static final String DRIVER_MISMATCH = "drivermismatch";
+  private static final String NOT_ALLOWED = "notallowed";
 
   private static final BeanClusteredTask CHECK_TASK =
       new BeanClusteredTask("CheckSystemSchema", true, MigrationService.class, "checkSystemSchema");
@@ -468,14 +471,27 @@ public class MigrationServiceImpl implements MigrationService, StartupBean, Task
     databaseSchemaDao.edit(ds);
   }
 
+  /**
+   * Checks a schema before it is added or edited: mandatory details, safe JDBC URLs and no
+   * duplicate connection. In system mode the main URL is cleared.
+   *
+   * @param ds the schema to check
+   * @param create true when adding, false when editing
+   * @throws InvalidDataException listing every problem found
+   */
   @Transactional
   protected void validateSchema(DatabaseSchema ds, boolean create) throws InvalidDataException {
     List<ValidationError> errors = Lists.newArrayList();
-    if (!ds.isUseSystem()) {
+    if (ds.isUseSystem()) {
+      // Unused in system mode; clear rather than storing an unchecked URL.
+      ds.setUrl(null);
+    } else {
       addIfEmpty(errors, ds.getUrl(), "url");
       addIfEmpty(errors, ds.getUsername(), "username");
       addIfEmpty(errors, ds.getPassword(), "password");
+      validateUrl(errors, ds.getUrl(), "url");
     }
+    validateUrl(errors, ds.getReportingUrl(), "reportingUrl");
 
     // Compare to existing schemas
     Collection<DatabaseSchema> others = databaseSchemaDao.enumerate();
@@ -517,6 +533,17 @@ public class MigrationServiceImpl implements MigrationService, StartupBean, Task
   private boolean isDuplicate(DatabaseSchema ds1, DatabaseSchema ds2) {
     return Objects.equals(ds1.getUrl(), ds2.getUrl())
         && Objects.equals(ds1.getUsername(), ds2.getUsername());
+  }
+
+  private void validateUrl(List<ValidationError> errors, String url, String field) {
+    if (StringUtils.isNotBlank(url)) {
+      String driverClass = dataSourceService.getDriverClass();
+      if (!JdbcUrlValidator.matchesDriver(url, driverClass)) {
+        errors.add(new ValidationError(field, DRIVER_MISMATCH));
+      } else if (!JdbcUrlValidator.isAllowed(url, driverClass)) {
+        errors.add(new ValidationError(field, NOT_ALLOWED));
+      }
+    }
   }
 
   private void addIfEmpty(List<ValidationError> errors, String value, String field) {
