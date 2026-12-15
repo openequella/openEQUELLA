@@ -83,8 +83,8 @@ libraryDependencies ++= Seq(
   ),
   "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
   "com.google.api-client"         % "google-api-client"           % "2.9.3",
-  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.9.2",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261104-2.9.2",
+  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.9.3",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261204-2.9.3",
   "com.google.code.gson"          % "gson"                        % "2.15.0",
   "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
