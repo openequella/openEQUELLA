@@ -233,7 +233,7 @@ libraryDependencies ++= Seq(
   "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
   "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.201",
+  "io.github.classgraph"          % "classgraph"               % "5.0.3",
   "com.fasterxml"                 % "classmate"                % "1.8.0",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",
