@@ -17,9 +17,6 @@
  */
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import $monacoEditorPlugin from "vite-plugin-monaco-editor";
-
-const monacoEditorPlugin = $monacoEditorPlugin.default ?? $monacoEditorPlugin;
 
 // See example from https://github.com/graphql/graphiql/blob/main/examples/graphiql-vite/vite.config.mjs
 export default defineConfig(({ mode }) => ({
@@ -44,16 +41,5 @@ export default defineConfig(({ mode }) => ({
       checks: { moduleLevelDirective: false },
     },
   },
-  plugins: [
-    react(),
-    monacoEditorPlugin({
-      languageWorkers: ["editorWorkerService", "json"],
-      customWorkers: [
-        {
-          label: "graphql",
-          entry: "monaco-graphql/esm/graphql.worker.js",
-        },
-      ],
-    }),
-  ],
+  plugins: [react()],
 }));

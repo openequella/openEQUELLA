@@ -17,6 +17,8 @@
  */
 import { createGraphiQLFetcher } from "@graphiql/toolkit";
 import { GraphiQL } from "graphiql";
+// Registers Monaco's web workers.
+import "graphiql/setup-workers/vite";
 import * as React from "react";
 import { JSX } from "react";
 import { createRoot } from "react-dom/client";
