@@ -18,8 +18,7 @@
 
 package com.tle.core.migration.impl
 
-import java.util.{Locale, Optional}
-import scala.jdk.OptionConverters._
+import java.util.Locale
 
 /** Checks a JDBC URL entered for a database schema before it is saved.
   *
@@ -27,14 +26,30 @@ import scala.jdk.OptionConverters._
   * load a Java class or read a file on the server.
   */
 object JdbcUrlValidator {
-  val DRIVER_MISMATCH = "drivermismatch"
-  val NOT_ALLOWED     = "notallowed"
+  private val POSTGRES_DRIVER      = "org.postgresql.Driver"
+  private val SQL_SERVER_DRIVER    = "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+  private val ORACLE_DRIVER        = "oracle.jdbc.OracleDriver"
+  private val ORACLE_LEGACY_DRIVER = "oracle.jdbc.driver.OracleDriver"
 
   private val SETTING_NAME = """[;?&]([a-z0-9_.]+)=""".r
 
-  // Only the installer's direct forms: @host:port:sid, @host:port/service, @//host:port/service.
-  private val ORACLE_DIRECT_URL =
-    """jdbc:oracle:thin:@(?://)?(?!config-)[a-z0-9_.-]+:\d{1,5}[:/][a-z0-9_.$#-]+""".r
+  /** Oracle is allow-listed rather than deny-listed: descriptors (`@(DESCRIPTION=...)`), TNS
+    * aliases, config providers (`@config-*://`) and EZConnect Plus parameters
+    * (`?wallet_location=...`) can all carry settings, so only the installer's direct forms are
+    * accepted. Expects a normalised URL, as produced by [[normalise]].
+    */
+  private object OracleUrl {
+    private val HOST = "[a-z0-9_.-]+"
+    private val PORT = """\d{1,5}"""
+    // '$' and '#' are legal in SIDs/service names; keep as a plain string, not s"".
+    private val IDENT = "[a-z0-9_.$#-]+"
+
+    private val SID_URL     = s"jdbc:oracle:thin:@$HOST:$PORT:$IDENT".r // @host:port:sid
+    private val SERVICE_URL =
+      s"jdbc:oracle:thin:@(?://)?$HOST:$PORT/$IDENT".r // @host:port/service, @//host:port/service
+
+    def isDirect(url: String): Boolean = SID_URL.matches(url) || SERVICE_URL.matches(url)
+  }
 
   private val POSTGRES_BLOCKED_PREFIXES = Seq(
     "socketfactory",
@@ -65,29 +80,37 @@ object JdbcUrlValidator {
     "authentication"
   )
 
+  private def normalise(url: String): String =
+    Option(url).fold("")(_.toLowerCase(Locale.ROOT).replaceAll("\\s", ""))
+
+  private def expectedPrefix(driverClass: String): Option[String] = driverClass match {
+    case POSTGRES_DRIVER                      => Some("jdbc:postgresql:")
+    case SQL_SERVER_DRIVER                    => Some("jdbc:sqlserver:")
+    case ORACLE_DRIVER | ORACLE_LEGACY_DRIVER => Some("jdbc:oracle:thin:")
+    case _                                    => None
+  }
+
   private def hasBlockedSetting(url: String, blockedPrefixes: Seq[String]): Boolean =
     SETTING_NAME.findAllMatchIn(url).exists { m =>
       val settingName = m.group(1)
       blockedPrefixes.exists(settingName.startsWith)
     }
 
-  /** Checks a JDBC URL against the configured driver, returning [[DRIVER_MISMATCH]] or
-    * [[NOT_ALLOWED]] when refused, or empty when valid.
+  /** Whether the URL is for the configured driver. */
+  def matchesDriver(url: String, driverClass: String): Boolean =
+    expectedPrefix(driverClass).exists(normalise(url).startsWith)
+
+  /** Whether the URL is safe to save for the configured driver. Fails closed: a URL that does not
+    * match the driver is never allowed.
     */
-  def check(url: String, driverClass: String): Optional[String] = {
-    val normalisedUrl = Option(url).fold("")(_.toLowerCase(Locale.ROOT).replaceAll("\\s", ""))
-    val error         = driverClass match {
-      case "org.postgresql.Driver" if normalisedUrl.startsWith("jdbc:postgresql:") =>
-        Option.when(hasBlockedSetting(normalisedUrl, POSTGRES_BLOCKED_PREFIXES))(NOT_ALLOWED)
-      case "com.microsoft.sqlserver.jdbc.SQLServerDriver"
-          if normalisedUrl.startsWith("jdbc:sqlserver:") =>
-        Option.when(hasBlockedSetting(normalisedUrl, SQL_SERVER_BLOCKED_PREFIXES))(NOT_ALLOWED)
-      case "oracle.jdbc.OracleDriver" | "oracle.jdbc.driver.OracleDriver"
-          if normalisedUrl.startsWith("jdbc:oracle:thin:") =>
-        Option.when(!ORACLE_DIRECT_URL.matches(normalisedUrl))(NOT_ALLOWED)
-      case _ =>
-        Some(DRIVER_MISMATCH)
-    }
-    error.toJava
+  def isAllowed(url: String, driverClass: String): Boolean = {
+    val normalisedUrl = normalise(url)
+    matchesDriver(url, driverClass) && (driverClass match {
+      case POSTGRES_DRIVER   => !hasBlockedSetting(normalisedUrl, POSTGRES_BLOCKED_PREFIXES)
+      case SQL_SERVER_DRIVER =>
+        !hasBlockedSetting(normalisedUrl, SQL_SERVER_BLOCKED_PREFIXES)
+      case ORACLE_DRIVER | ORACLE_LEGACY_DRIVER => OracleUrl.isDirect(normalisedUrl)
+      case _                                    => false
+    })
   }
 }

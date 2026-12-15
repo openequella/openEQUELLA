@@ -18,11 +18,9 @@
 
 package com.tle.core.migration.impl
 
-import com.tle.core.migration.impl.JdbcUrlValidator.{DRIVER_MISMATCH, NOT_ALLOWED}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
-
-import scala.jdk.OptionConverters._
+import org.scalatest.prop.TableDrivenPropertyChecks._
 
 class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
   private val POSTGRES_DRIVER      = "org.postgresql.Driver"
@@ -31,7 +29,8 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
   private val ORACLE_LEGACY_DRIVER = "oracle.jdbc.driver.OracleDriver"
 
   // The installer's own URL forms, and names that only look like blocked settings.
-  private val ACCEPTED = Seq(
+  private val accepted = Table(
+    ("driver", "url"),
     POSTGRES_DRIVER -> "jdbc:postgresql://localhost:5432/equella",
     POSTGRES_DRIVER -> "JDBC:POSTGRESQL://localhost:5432/equella",
     POSTGRES_DRIVER -> "jdbc:postgresql://db.example.edu:5432/equella?ssl=true&sslmode=require",
@@ -45,7 +44,8 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
     ORACLE_LEGACY_DRIVER -> "jdbc:oracle:thin:@//db.example.edu:1521/equella"
   )
 
-  private val MISMATCHED = Seq(
+  private val mismatched = Table(
+    ("driver", "url"),
     SQL_SERVER_DRIVER           -> "jdbc:postgresql://localhost:5432/equella",
     POSTGRES_DRIVER             -> "jdbc:sqlserver://localhost:1433;databaseName=equella",
     POSTGRES_DRIVER             -> "jdbc:mysql://localhost:3306/equella",
@@ -88,7 +88,7 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
     "authentication"
   )
 
-  private val REFUSED =
+  private val refusedCases =
     POSTGRES_BLOCKED_SETTINGS.map(name => POSTGRES_DRIVER -> s"jdbc:postgresql://h/db?$name=x") ++
       SQL_SERVER_BLOCKED_SETTINGS.map(name => SQL_SERVER_DRIVER -> s"jdbc:sqlserver://h;$name=x") ++
       Seq(
@@ -100,29 +100,44 @@ class JdbcUrlValidatorTest extends AnyFunSpec with Matchers {
         ORACLE_DRIVER -> "jdbc:oracle:thin:@ldap://ldap.example.edu:389/orcl,cn=OracleContext",
         ORACLE_DRIVER -> "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(HOST=h)(PORT=1521)))",
         ORACLE_DRIVER -> "jdbc:oracle:thin:@myalias",
-        ORACLE_DRIVER -> "jdbc:oracle:thin:@h:1521/s?oracle.net.wallet_location=/k"
+        ORACLE_DRIVER -> "jdbc:oracle:thin:@h:1521/s?oracle.net.wallet_location=/k",
+        ORACLE_DRIVER -> "jdbc:oracle:thin:@//h:1521:xe"
       )
 
-  /** Cases whose result differs from `expected`, so a failure lists every offending URL. */
-  private def unexpectedCases(
-      cases: Seq[(String, String)],
-      expected: Option[String]
-  ): Seq[(String, String)] =
-    cases.filterNot { case (driver, url) =>
-      JdbcUrlValidator.check(url, driver).toScala == expected
+  private val refused = Table(("driver", "url"), refusedCases: _*)
+
+  describe("JdbcUrlValidator.matchesDriver") {
+    it("accepts URLs whose prefix matches the configured driver") {
+      forEvery(accepted) { (driver, url) =>
+        JdbcUrlValidator.matchesDriver(url, driver) shouldBe true
+      }
     }
 
-  describe("JdbcUrlValidator") {
+    it("rejects URLs that are not for the configured driver") {
+      forEvery(mismatched) { (driver, url) =>
+        JdbcUrlValidator.matchesDriver(url, driver) shouldBe false
+      }
+    }
+  }
+
+  describe("JdbcUrlValidator.isAllowed") {
     it("accepts the installer's URLs and names that only look blocked") {
-      unexpectedCases(ACCEPTED, None) shouldBe empty
+      forEvery(accepted) { (driver, url) =>
+        JdbcUrlValidator.isAllowed(url, driver) shouldBe true
+      }
     }
 
-    it("refuses a URL that is not for the configured driver") {
-      unexpectedCases(MISMATCHED, Some(DRIVER_MISMATCH)) shouldBe empty
+    it("refuses settings and Oracle forms that load classes or read files") {
+      forEvery(refused) { (driver, url) =>
+        JdbcUrlValidator.matchesDriver(url, driver) shouldBe true
+        JdbcUrlValidator.isAllowed(url, driver) shouldBe false
+      }
     }
 
-    it("refuses settings that load classes or read files") {
-      unexpectedCases(REFUSED, Some(NOT_ALLOWED)) shouldBe empty
+    it("fails closed when the URL does not match the configured driver") {
+      forEvery(mismatched) { (driver, url) =>
+        JdbcUrlValidator.isAllowed(url, driver) shouldBe false
+      }
     }
   }
 }

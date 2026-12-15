@@ -88,6 +88,8 @@ import org.springframework.transaction.annotation.Transactional;
 @SystemDatabase
 public class MigrationServiceImpl implements MigrationService, StartupBean, TaskStatusListener {
   private static final long TIMEOUT = TimeUnit.MINUTES.toMillis(1);
+  private static final String DRIVER_MISMATCH = "drivermismatch";
+  private static final String NOT_ALLOWED = "notallowed";
 
   private static final BeanClusteredTask CHECK_TASK =
       new BeanClusteredTask("CheckSystemSchema", true, MigrationService.class, "checkSystemSchema");
@@ -535,8 +537,12 @@ public class MigrationServiceImpl implements MigrationService, StartupBean, Task
 
   private void validateUrl(List<ValidationError> errors, String url, String field) {
     if (StringUtils.isNotBlank(url)) {
-      JdbcUrlValidator.check(url, dataSourceService.getDriverClass())
-          .ifPresent(key -> errors.add(new ValidationError(field, key)));
+      String driverClass = dataSourceService.getDriverClass();
+      if (!JdbcUrlValidator.matchesDriver(url, driverClass)) {
+        errors.add(new ValidationError(field, DRIVER_MISMATCH));
+      } else if (!JdbcUrlValidator.isAllowed(url, driverClass)) {
+        errors.add(new ValidationError(field, NOT_ALLOWED));
+      }
     }
   }
 
