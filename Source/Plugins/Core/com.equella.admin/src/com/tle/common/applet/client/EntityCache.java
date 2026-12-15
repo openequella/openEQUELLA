@@ -38,11 +38,11 @@ import org.slf4j.LoggerFactory;
 public class EntityCache {
   private static final Logger LOGGER = LoggerFactory.getLogger(EntityCache.class);
 
-  private final Map<Long, NameId> schemas;
-  private final Map<Long, NameId> itemDefinitions;
-  private final Map<Long, NameId> powerSearches;
-  private final Map<Long, String> schemaUuids;
-  private final Map<Long, String> itemDefinitionUuids;
+  private Map<Long, NameId> schemas;
+  private Map<Long, NameId> itemDefinitions;
+  private Map<Long, NameId> powerSearches;
+  private Map<Long, String> schemaUuids;
+  private Map<Long, String> itemDefinitionUuids;
 
   /**
    * Construct the cache, loading all entities from the server.
@@ -52,18 +52,9 @@ public class EntityCache {
   public EntityCache(ClientService clientService) {
     LOGGER.debug("Loading entity cache ⌛");
 
-    List<BaseEntityLabel> itemDefinitionLabels =
-        clientService.getService(AdminCollectionDefinitionService.class).listAll();
-    itemDefinitions = toIdNameIdMap(itemDefinitionLabels);
-    itemDefinitionUuids = toIdUuidMap(itemDefinitionLabels);
-
-    powerSearches =
-        toIdNameIdMap(clientService.getService(RemotePowerSearchService.class).listAll());
-
-    List<BaseEntityLabel> schemaLabels =
-        clientService.getService(AdminSchemaService.class).listAll();
-    schemas = toIdNameIdMap(schemaLabels);
-    schemaUuids = toIdUuidMap(schemaLabels);
+    loadCollections(clientService);
+    loadPowerSearches(clientService);
+    loadSchemas(clientService);
 
     LOGGER.debug("Entity cache loaded ✅");
   }
@@ -94,6 +85,24 @@ public class EntityCache {
   /** The UUIDs of the schemas, keyed by ID. */
   public Map<Long, String> getSchemaUuids() {
     return schemaUuids;
+  }
+
+  private void loadCollections(ClientService clientService) {
+    List<BaseEntityLabel> labels =
+        clientService.getService(AdminCollectionDefinitionService.class).listAll();
+    itemDefinitions = toIdNameIdMap(labels);
+    itemDefinitionUuids = toIdUuidMap(labels);
+  }
+
+  private void loadPowerSearches(ClientService clientService) {
+    powerSearches =
+        toIdNameIdMap(clientService.getService(RemotePowerSearchService.class).listAll());
+  }
+
+  private void loadSchemas(ClientService clientService) {
+    List<BaseEntityLabel> labels = clientService.getService(AdminSchemaService.class).listAll();
+    schemas = toIdNameIdMap(labels);
+    schemaUuids = toIdUuidMap(labels);
   }
 
   private static Map<Long, NameId> toIdNameIdMap(List<BaseEntityLabel> labels) {
