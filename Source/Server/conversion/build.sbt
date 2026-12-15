@@ -1,4 +1,4 @@
-val tikaVersion = "4.2.0"
+val tikaVersion = "4.3.0"
 
 libraryDependencies ++= Seq(
   "org.slf4j"       % "slf4j-api"                     % "2.0.20",
