@@ -1,7 +1,7 @@
 import Path.{flat, rebase}
 import _root_.io.circe.parser._
 
-libraryDependencies += "org.mockito" % "mockito-core" % "5.24.0" % Test
+libraryDependencies += "org.mockito" % "mockito-core" % "5.25.0" % Test
 
 lazy val adminConsoleJar = project in file("jarsrc")
 
