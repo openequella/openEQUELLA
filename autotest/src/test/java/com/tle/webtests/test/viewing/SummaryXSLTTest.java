@@ -1,8 +1,10 @@
 package com.tle.webtests.test.viewing;
 
+import static com.codeborne.selenide.Selenide.$;
+import static com.codeborne.selenide.Selenide.executeJavaScript;
 import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
 
+import com.codeborne.selenide.SelenideElement;
 import com.tle.webtests.framework.TestInstitution;
 import com.tle.webtests.pageobject.IntegrationTesterPage;
 import com.tle.webtests.pageobject.searching.SearchPage;
@@ -11,7 +13,6 @@ import com.tle.webtests.test.AbstractIntegrationTest;
 import java.net.MalformedURLException;
 import java.net.URL;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.testng.annotations.Test;
@@ -53,10 +54,10 @@ public class SummaryXSLTTest extends AbstractIntegrationTest {
     assertEquals(
         xmldoc.findElement(By.xpath("./imsdir")).getText(),
         "IMS%20-%20Air%20pressure%20particle%20model.zip/");
-    WebElement selectionNode = xmldoc.findElement(By.tagName("selection"));
-    assertFunction(selectionNode, "selectAttachmentFunction");
-    assertFunction(selectionNode, "selectPathFunction");
-    assertFunction(selectionNode, "selectItemFunction");
+    SelenideElement selectionNode = $(xmldoc).$("selection");
+    assertSelectFunctionExists(selectionNode, "selectAttachmentFunction");
+    assertSelectFunctionExists(selectionNode, "selectPathFunction");
+    assertSelectFunctionExists(selectionNode, "selectItemFunction");
   }
 
   @Override
@@ -64,9 +65,16 @@ public class SummaryXSLTTest extends AbstractIntegrationTest {
     return false;
   }
 
-  private void assertFunction(WebElement selectionNode, String func) {
-    String functionName = selectionNode.findElement(By.xpath("./" + func)).getText();
-    JavascriptExecutor exec = ((JavascriptExecutor) context.getDriver());
-    assertTrue((Boolean) exec.executeScript("return jQuery.isFunction(" + functionName + ");"));
+  /**
+   * Asserts that the JavaScript function referenced by the summary XSLT is defined on the page.
+   *
+   * @param selectionNode the {@code <selection>} element from the rendered XSLT input
+   * @param functionTag the tag name containing the function name, e.g. {@code selectItemFunction}
+   */
+  private void assertSelectFunctionExists(SelenideElement selectionNode, String functionTag) {
+    String functionName = selectionNode.$(functionTag).getText();
+    String functionType = executeJavaScript("return typeof window[arguments[0]];", functionName);
+
+    assertEquals(functionType, "function", "Unexpected JavaScript type for " + functionName);
   }
 }
