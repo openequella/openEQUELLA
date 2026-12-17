@@ -18,7 +18,6 @@
 
 package com.tle.beans.item.attachments;
 
-import com.google.common.base.Strings;
 import com.thoughtworks.xstream.annotations.XStreamOmitField;
 import com.tle.beans.IdCloneable;
 import com.tle.beans.item.Item;
@@ -28,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.persistence.*;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.annotations.AccessType;
 import org.hibernate.annotations.Index;
 import org.hibernate.annotations.Type;
@@ -136,7 +136,7 @@ public abstract class Attachment implements IAttachment, Serializable, Cloneable
   @Override
   public String getUrl() {
     // Stupid Oracle
-    return Strings.nullToEmpty(url);
+    return StringUtils.defaultString(url);
   }
 
   @Override

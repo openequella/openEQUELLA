@@ -20,7 +20,6 @@ package com.tle.web.api.collection.impl;
 
 import com.dytech.edge.wizard.beans.DRMPage;
 import com.dytech.edge.wizard.beans.WizardPage;
-import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.google.inject.assistedinject.Assisted;
 import com.google.inject.assistedinject.AssistedInject;
@@ -72,6 +71,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinition, CollectionBean>
@@ -140,7 +140,7 @@ public class CollectionEditorImpl extends AbstractBaseEntityEditor<ItemDefinitio
       collection.setAttribute(ItemDefinitionService.ATTRIBUTE_KEY_BUCKETS, true);
     }
     final String filestoreId = bean.getFilestoreId();
-    if (!Strings.isNullOrEmpty(filestoreId)) {
+    if (StringUtils.isNotEmpty(filestoreId)) {
       if (RemoteFileSystemService.DEFAULT_FILESTORE_ID.equals(filestoreId)) {
         collection.removeAttribute(ItemDefinitionService.ATTRIBUTE_KEY_FILESTORE);
       } else {

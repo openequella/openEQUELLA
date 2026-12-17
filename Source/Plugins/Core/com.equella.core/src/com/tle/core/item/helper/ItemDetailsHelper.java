@@ -20,7 +20,6 @@ package com.tle.core.item.helper;
 
 import com.dytech.devlib.PropBagEx;
 import com.dytech.edge.common.Constants;
-import com.google.common.base.Strings;
 import com.tle.beans.entity.itemdef.ItemDefinition;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemPack;
@@ -34,6 +33,7 @@ import java.util.Arrays;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 @Bind
@@ -117,7 +117,7 @@ public class ItemDetailsHelper extends AbstractHelper {
     item.setDateModified(local == null ? null : local.toDate());
     item.setStatus(ItemHelper.statusStringToEnum(xml.getNode("@itemstatus")));
     final String thumb = xml.getNode("thumbnail");
-    if (!Strings.isNullOrEmpty(thumb)) {
+    if (StringUtils.isNotEmpty(thumb)) {
       item.setThumb(thumb);
     }
 

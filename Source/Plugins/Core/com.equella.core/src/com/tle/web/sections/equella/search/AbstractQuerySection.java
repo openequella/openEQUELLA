@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.equella.search;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.web.freemarker.FreemarkerFactory;
 import com.tle.web.freemarker.annotations.ViewFactory;
@@ -33,6 +32,7 @@ import com.tle.web.sections.standard.Button;
 import com.tle.web.sections.standard.TextField;
 import com.tle.web.sections.standard.annotations.Component;
 import com.tle.web.sections.standard.renderers.LabelTagRenderer;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 @TreeIndexed
@@ -78,7 +78,7 @@ public abstract class AbstractQuerySection<M, SE extends AbstractSearchEvent<SE>
   }
 
   protected String parseQuery(String query) {
-    return Strings.nullToEmpty(query);
+    return StringUtils.defaultString(query);
   }
 
   public void setQuery(SectionInfo info, String query) {

@@ -18,12 +18,12 @@
 
 package com.tle.core.connectors.brightspace;
 
-import com.google.common.base.Strings;
 import java.io.Serializable;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
 public class BrightspaceUserContext implements Serializable {
   private final String instanceUrl;
@@ -174,7 +174,7 @@ public class BrightspaceUserContext implements Serializable {
     String signature = formatSignature(path, httpMethod, adjustedTimestampSeconds);
     String queryString = buildAuthenticatedUriQueryString(signature, adjustedTimestampSeconds);
 
-    if (!Strings.isNullOrEmpty(query)) {
+    if (StringUtils.isNotEmpty(query)) {
       queryString += "&" + query;
     }
     return queryString;

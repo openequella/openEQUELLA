@@ -19,7 +19,6 @@
 package com.tle.web.language;
 
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.beans.Language;
 import com.tle.common.Check;
@@ -76,6 +75,7 @@ import java.util.List;
 import java.util.Locale;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public class RootLanguageSection extends OneColumnLayout<OneColumnLayout.OneColumnLayoutModel> {
@@ -320,7 +320,7 @@ public class RootLanguageSection extends OneColumnLayout<OneColumnLayout.OneColu
       final Label name;
       // toString() gets the country, lang and variant and sticks them
       // together. If none of them are populated it returns a blank string
-      if (Strings.isNullOrEmpty(locale.toString())) {
+      if (StringUtils.isEmpty(locale.toString())) {
         name = LABEL_LOCALE_DEFAULT_NAME;
       } else {
         name = new TextLabel(locale.getDisplayName());

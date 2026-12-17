@@ -19,7 +19,6 @@
 package com.tle.mets.importerexporters;
 
 import com.dytech.devlib.PropBagEx;
-import com.google.common.base.Strings;
 import com.google.common.io.ByteStreams;
 import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.item.attachments.FileAttachment;
@@ -46,6 +45,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public abstract class AbstractMetsAttachmentImportExporter
@@ -151,7 +151,7 @@ public abstract class AbstractMetsAttachmentImportExporter
         fileSystemService.write(staging, resultFilepath, new ByteArrayInputStream(bytes), true);
         int size = 0;
         final String sizeNode = xmlData.getNode("size");
-        if (!Strings.isNullOrEmpty(sizeNode)) {
+        if (StringUtils.isNotEmpty(sizeNode)) {
           size = Integer.parseInt(sizeNode);
         }
         if (size == 0) {

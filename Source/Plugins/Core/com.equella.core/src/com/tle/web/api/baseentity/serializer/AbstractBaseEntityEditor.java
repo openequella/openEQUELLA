@@ -18,7 +18,6 @@
 
 package com.tle.web.api.baseentity.serializer;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.entity.BaseEntity;
@@ -52,6 +51,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -91,7 +91,7 @@ public abstract class AbstractBaseEntityEditor<BE extends BaseEntity, BEB extend
 
     final String sourceUuid = source.getUuid();
     if (!editing) {
-      if (Strings.isNullOrEmpty(sourceUuid)) {
+      if (StringUtils.isEmpty(sourceUuid)) {
         entity.setUuid(UUID.randomUUID().toString());
       } else {
         entity.setUuid(sourceUuid);

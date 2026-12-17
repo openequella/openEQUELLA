@@ -20,7 +20,6 @@ package com.tle.web.api.item.resource.impl;
 
 import com.dytech.devlib.PropBagEx;
 import com.dytech.edge.common.FileInfo;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.tle.beans.item.Comment;
@@ -110,6 +109,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.core.UriInfo;
+import org.apache.commons.lang3.StringUtils;
 import org.jboss.resteasy.util.DateUtil;
 
 /**
@@ -216,7 +216,7 @@ public class ItemResourceImpl implements EquellaItemResource {
     if (attachments != null) {
       for (AttachmentBean attachment : attachments) {
         Matcher matcher =
-            UUID_PLACEHOLDER_PATTERN.matcher(Strings.nullToEmpty(attachment.getUuid()));
+            UUID_PLACEHOLDER_PATTERN.matcher(StringUtils.defaultString(attachment.getUuid()));
 
         if (matcher.matches()) {
           String key = matcher.group(0);

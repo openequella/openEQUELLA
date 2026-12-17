@@ -18,7 +18,6 @@
 
 package com.tle.web.viewable.impl;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
@@ -32,6 +31,7 @@ import com.tle.web.viewable.ViewItemLinkFactory;
 import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 @Bind(ViewItemLinkFactory.class)
@@ -90,7 +90,7 @@ public class ViewItemLinkFactoryImpl implements ViewItemLinkFactory {
     @Override
     public String getHref() {
       final StringBuilder url = new StringBuilder("thumbs/").append(itemKey).append('/');
-      if (!Strings.isNullOrEmpty(attachmentUuid)) {
+      if (StringUtils.isNotEmpty(attachmentUuid)) {
         url.append(attachmentUuid);
       }
       return institutionService.institutionalise(url.toString());

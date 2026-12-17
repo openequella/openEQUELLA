@@ -21,7 +21,6 @@ package com.tle.web.integration.generic;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.IItem;
@@ -59,6 +58,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 @NonNullByDefault
@@ -222,7 +222,7 @@ public class GenericIntegrationService
   public String getClose(GenericIntegrationData data) {
     // Referrer should be a LAST resort.
     final String cancelUrl = data.getCancelURL();
-    if (!Strings.isNullOrEmpty(cancelUrl)) {
+    if (StringUtils.isNotEmpty(cancelUrl)) {
       return cancelUrl;
     }
     final UserState userState = CurrentUser.getUserState();
@@ -230,12 +230,12 @@ public class GenericIntegrationService
       final LtiUserState ltiState = (LtiUserState) userState;
       final LtiData ltiData = ltiState.getData();
       final String ltiReturnUrl = ltiData.getReturnUrl();
-      if (!Strings.isNullOrEmpty(ltiReturnUrl)) {
+      if (StringUtils.isNotEmpty(ltiReturnUrl)) {
         return ltiReturnUrl;
       }
     }
     final String cbUrl = data.getCallbackURL();
-    if (!Strings.isNullOrEmpty(cbUrl)) {
+    if (StringUtils.isNotEmpty(cbUrl)) {
       return cbUrl;
     }
     return data.getReferrer();

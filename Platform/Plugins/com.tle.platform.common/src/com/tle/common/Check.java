@@ -19,7 +19,6 @@
 package com.tle.common;
 
 import com.google.common.base.Preconditions;
-import com.google.common.base.Strings;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -27,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public final class Check {
@@ -182,11 +182,11 @@ public final class Check {
   }
 
   /**
-   * @deprecated Use Strings.nullToEmpty() instead.
+   * @deprecated Use StringUtils.defaultString() instead.
    */
   @Deprecated
   public static String nullToEmpty(String s) {
-    return Strings.nullToEmpty(s);
+    return StringUtils.defaultString(s);
   }
 
   private Check() {

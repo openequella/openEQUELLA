@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.equella.utils;
 
-import com.google.common.base.Strings;
 import com.tle.common.Check;
 import com.tle.common.Format;
 import com.tle.common.usermanagement.user.valuebean.RoleBean;
@@ -59,6 +58,7 @@ import com.tle.web.sections.standard.model.Option;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public abstract class AbstractSelectRoleSection<M extends AbstractSelectRoleSection.Model>
@@ -133,7 +133,7 @@ public abstract class AbstractSelectRoleSection<M extends AbstractSelectRoleSect
   }
 
   protected boolean validQuery(String query) {
-    String q = Strings.nullToEmpty(query);
+    String q = StringUtils.defaultString(query);
     for (int i = 0; i < q.length(); i++) {
       if (Character.isLetterOrDigit(q.codePointAt(i))) {
         return true;

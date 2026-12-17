@@ -24,7 +24,6 @@ import com.fasterxml.jackson.core.util.MinimalPrettyPrinter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.base.Strings;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
@@ -73,6 +72,7 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
@@ -161,7 +161,7 @@ public class CanvasIntegration extends AbstractIntegrationService<CanvasSessionD
       if (ltiData != null) {
         data.setApiDomain(ltiData.getCustom(CUSTOM_CANVAS_API_DOMAIN));
         courseId = form.getCourseId();
-        if (Strings.isNullOrEmpty(courseId)) {
+        if (StringUtils.isEmpty(courseId)) {
           courseId = ltiData.getCustom(CUSTOM_CANVAS_COURSE_ID);
         }
         data.setCourseId(courseId);
@@ -259,7 +259,7 @@ public class CanvasIntegration extends AbstractIntegrationService<CanvasSessionD
     String structure = form.getStructure();
     if (structure == null) {
       // if course ID is empty then there is nothing we can do...
-      if (Strings.isNullOrEmpty(courseId)) {
+      if (StringUtils.isEmpty(courseId)) {
         throw new RuntimeException(LABEL_ERROR_NO_COURSE.getText());
       }
       structure = courseStructureCache.get(courseId).orNull();

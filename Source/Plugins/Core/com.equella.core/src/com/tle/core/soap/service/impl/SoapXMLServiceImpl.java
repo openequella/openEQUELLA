@@ -19,7 +19,6 @@
 package com.tle.core.soap.service.impl;
 
 import com.dytech.devlib.PropBagEx;
-import com.google.common.base.Strings;
 import com.tle.beans.entity.Schema;
 import com.tle.beans.entity.itemdef.ItemDefinition;
 import com.tle.beans.item.ItemPack;
@@ -32,6 +31,7 @@ import com.tle.core.item.helper.ItemHelper.ItemHelperSettings;
 import com.tle.core.soap.service.SoapXMLService;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 @SuppressWarnings("nls")
@@ -63,9 +63,9 @@ public class SoapXMLServiceImpl implements SoapXMLService {
     PropBagEx userXML = new PropBagEx().newSubtree("user");
     userXML.setNode("uuid", user.getUniqueID());
     userXML.setNode("username", user.getUsername());
-    userXML.setNode("firstName", Strings.nullToEmpty(user.getFirstName()));
-    userXML.setNode("lastName", Strings.nullToEmpty(user.getLastName()));
-    userXML.setNode("email", Strings.nullToEmpty(user.getEmailAddress()));
+    userXML.setNode("firstName", StringUtils.defaultString(user.getFirstName()));
+    userXML.setNode("lastName", StringUtils.defaultString(user.getLastName()));
+    userXML.setNode("email", StringUtils.defaultString(user.getEmailAddress()));
     return userXML;
   }
 

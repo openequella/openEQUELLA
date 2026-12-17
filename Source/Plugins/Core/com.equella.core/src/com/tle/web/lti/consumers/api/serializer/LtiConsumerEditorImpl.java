@@ -18,7 +18,6 @@
 
 package com.tle.web.lti.consumers.api.serializer;
 
-import com.google.common.base.Strings;
 import com.google.inject.assistedinject.Assisted;
 import com.google.inject.assistedinject.AssistedInject;
 import com.tle.annotation.NonNullByDefault;
@@ -35,6 +34,7 @@ import com.tle.web.lti.consumers.api.beans.LtiConsumerBean;
 import java.util.HashSet;
 import java.util.Set;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 public class LtiConsumerEditorImpl extends AbstractBaseEntityEditor<LtiConsumer, LtiConsumerBean>
@@ -72,7 +72,7 @@ public class LtiConsumerEditorImpl extends AbstractBaseEntityEditor<LtiConsumer,
     entity.setPostfix(bean.getUsernamePostfix());
 
     final String unknownUserAction = bean.getUnknownUserAction();
-    if (!Strings.isNullOrEmpty(unknownUserAction)) {
+    if (StringUtils.isNotEmpty(unknownUserAction)) {
       switch (unknownUserAction) {
         case LtiConsumerBean.ACTION_CREATE_USER:
           entity.setUnknownUser(UnknownUser.CREATE.getValue());
@@ -99,7 +99,7 @@ public class LtiConsumerEditorImpl extends AbstractBaseEntityEditor<LtiConsumer,
     final Set<String> ids = new HashSet<>();
     for (final RoleBean rb : roleBeans) {
       final String id = rb.getId();
-      if (!Strings.isNullOrEmpty(id)) {
+      if (StringUtils.isNotEmpty(id)) {
         ids.add(id);
       }
     }
@@ -114,7 +114,7 @@ public class LtiConsumerEditorImpl extends AbstractBaseEntityEditor<LtiConsumer,
     final Set<String> ids = new HashSet<>();
     for (final GroupBean gb : groupBeans) {
       final String id = gb.getId();
-      if (!Strings.isNullOrEmpty(id)) {
+      if (StringUtils.isNotEmpty(id)) {
         ids.add(id);
       }
     }

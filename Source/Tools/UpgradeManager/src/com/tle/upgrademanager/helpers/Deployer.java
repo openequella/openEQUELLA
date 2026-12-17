@@ -20,7 +20,6 @@ package com.tle.upgrademanager.helpers;
 
 import com.dytech.common.io.FileUtils;
 import com.dytech.common.io.ZipUtils;
-import com.google.common.base.Strings;
 import com.google.common.io.Closeables;
 import com.google.common.io.Files;
 import com.tle.upgrademanager.ManagerConfig;
@@ -30,6 +29,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.zip.ZipInputStream;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -136,7 +136,7 @@ public class Deployer {
       ajax.addHeading(ajaxId, "Upgrade Complete");
     } catch (IOException e) {
       String message = e.getMessage();
-      if (Strings.isNullOrEmpty(message)) {
+      if (StringUtils.isEmpty(message)) {
         message = e.toString();
       }
       ajax.addError(ajaxId, message);

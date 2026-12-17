@@ -19,7 +19,6 @@
 package com.tle.web.viewitem.viewer;
 
 import com.dytech.edge.common.Constants;
-import com.google.common.base.Strings;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.CurrentUser;
@@ -46,6 +45,7 @@ import com.tle.web.viewurl.attachments.AttachmentResourceService;
 import java.util.Collection;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * A file viewing utility to generate a URL which invokes google's doc viewer to render various mime
@@ -170,7 +170,7 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   @Override
   public SectionResult view(RenderContext info, ViewItemResource resource) {
     // FIXME: this should render a redirect...
-    if (!Strings.isNullOrEmpty(resource.getFilepath())) {
+    if (StringUtils.isNotEmpty(resource.getFilepath())) {
       ViewableItem<?> vitem = resource.getViewableItem();
       ViewableResource viewableResource =
           attachmentResourceService.getViewableResource(

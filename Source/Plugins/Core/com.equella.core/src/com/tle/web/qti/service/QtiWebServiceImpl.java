@@ -18,7 +18,6 @@
 
 package com.tle.web.qti.service;
 
-import com.google.common.base.Strings;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.tle.annotation.NonNullByDefault;
@@ -60,6 +59,7 @@ import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import uk.ac.ed.ph.jqtiplus.exception.QtiParseException;
 import uk.ac.ed.ph.jqtiplus.node.item.AssessmentItem;
@@ -592,7 +592,7 @@ public class QtiWebServiceImpl implements QtiWebService {
       if (lisData != null) {
         final String outcomeServiceUrl = lisData.getOutcomeServiceUrl();
         final String resultSourcedid = lisData.getResultSourcedid();
-        if (!Strings.isNullOrEmpty(resultSourcedid) && !Strings.isNullOrEmpty(outcomeServiceUrl)) {
+        if (StringUtils.isNotEmpty(resultSourcedid) && StringUtils.isNotEmpty(outcomeServiceUrl)) {
           ltiService.sendGrade(ltiData, grade);
         }
       }

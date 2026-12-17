@@ -18,7 +18,6 @@
 
 package com.tle.web.itemlist.standard;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.google.inject.Inject;
 import com.tle.annotation.NonNullByDefault;
@@ -81,6 +80,7 @@ import com.tle.web.viewitem.summary.attachment.service.ViewAttachmentWebService;
 import com.tle.web.viewitem.summary.attachment.service.ViewAttachmentWebService.AttachmentRowDisplay;
 import java.util.List;
 import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 public abstract class AbstractItemlikeListAttachmentDisplaySection<
@@ -157,7 +157,7 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
 
             String attDisplay = searchDetails.getAttDisplay();
             attdisplay =
-                (Strings.isNullOrEmpty(attDisplay)
+                (StringUtils.isEmpty(attDisplay)
                     ? AttachmentDisplay.STRUCTURED
                     : AttachmentDisplay.valueOf(attDisplay));
           }

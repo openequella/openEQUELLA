@@ -24,7 +24,6 @@ import com.fasterxml.jackson.core.util.MinimalPrettyPrinter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.common.connectors.ConnectorCourse;
 import com.tle.common.connectors.ConnectorFolder;
@@ -48,6 +47,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Served at /brightspacestructureinit
@@ -104,7 +104,7 @@ public class BrightspaceStructureInitServlet extends HttpServlet {
 
   private String getStructure(String courseId, String connectorUuid, String selected) {
     try {
-      final boolean isDefaultApplicable = !Strings.isNullOrEmpty(selected);
+      final boolean isDefaultApplicable = StringUtils.isNotEmpty(selected);
       final String cacheKey =
           connectorUuid + ":" + courseId + (!isDefaultApplicable ? "" : ":" + selected);
       String structure = courseStructureCache.get(cacheKey).orNull();
@@ -170,7 +170,7 @@ public class BrightspaceStructureInitServlet extends HttpServlet {
       ObjectNode folderNode,
       String selected) {
     try {
-      final boolean isDefaultApplicable = !Strings.isNullOrEmpty(selected);
+      final boolean isDefaultApplicable = StringUtils.isNotEmpty(selected);
       final List<ConnectorFolder> subFolders =
           brightspaceService.getFoldersForFolder(connector, null, courseId, folder.getId(), false);
       if (subFolders.size() > 0) {

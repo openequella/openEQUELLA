@@ -33,7 +33,6 @@ import com.dytech.edge.wizard.beans.FixedMetadata;
 import com.dytech.edge.wizard.beans.Metadata;
 import com.dytech.edge.wizard.beans.NavPage;
 import com.dytech.edge.wizard.beans.WizardPage;
-import com.google.common.base.Strings;
 import com.google.inject.Provider;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.beans.entity.itemdef.ItemDefinition;
@@ -129,6 +128,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -246,7 +246,7 @@ public class WizardServiceImpl
   private String ensureValidThumbnail(WizardState state) {
     final Item item = state.getItem();
     String thumb = state.getThumbnail();
-    if (Strings.isNullOrEmpty(thumb)) {
+    if (StringUtils.isEmpty(thumb)) {
       thumb = item.getThumb();
       if (thumb.contains("initial")) {
         return ThumbnailOption.DEFAULT.toString();

@@ -20,7 +20,6 @@ package com.tle.core.item.edit.impl;
 
 import com.dytech.devlib.PropBagEx;
 import com.dytech.edge.common.ScriptContext;
-import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -97,6 +96,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import org.java.plugin.registry.Extension;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -259,7 +259,7 @@ public final class ItemEditorImpl implements ItemEditor, DeleteHandler, ItemEdit
   public void editItemStatus(String status) {
     if (importing) {
       final ItemStatus s;
-      if (Strings.isNullOrEmpty(status)) {
+      if (StringUtils.isEmpty(status)) {
         s = ItemStatus.DRAFT;
       } else {
         s = ItemStatus.valueOf(status.toUpperCase());

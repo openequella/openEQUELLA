@@ -20,7 +20,6 @@ package com.tle.web.selection.section;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.VersionSelection;
@@ -75,6 +74,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 @Bind
@@ -179,7 +179,7 @@ public class VersionSelectionSection
         final String key = getSelectedResourceAsString(mapper, res);
 
         final HtmlValueState title = titles.getValueState(info, key);
-        if (Strings.isNullOrEmpty(title.getValue())) {
+        if (StringUtils.isEmpty(title.getValue())) {
           title.setValue(res.getTitle());
         }
         title.addClass("title");
@@ -293,7 +293,7 @@ public class VersionSelectionSection
       }
 
       final String title = titlesMap.get(key);
-      if (!Strings.isNullOrEmpty(title)) {
+      if (StringUtils.isNotEmpty(title)) {
         res.setTitle(title);
       }
     }

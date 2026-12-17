@@ -18,7 +18,6 @@
 
 package com.tle.web.connectors.brightspace.editor;
 
-import com.google.common.base.Strings;
 import com.tle.common.connectors.entity.Connector;
 import com.tle.core.connectors.brightspace.BrightspaceConnectorConstants;
 import com.tle.core.connectors.brightspace.service.BrightspaceConnectorService;
@@ -50,6 +49,7 @@ import com.tle.web.sections.standard.annotations.Component;
 import java.util.Map;
 import javax.annotation.PostConstruct;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 @Bind
@@ -232,12 +232,12 @@ public class BrightspaceConnectorEditor
   protected void customValidate(
       SectionInfo info, ConnectorEditingBean connector, Map<String, Object> errors) {
     final BrightspaceConnectorEditorModel model = getModel(info);
-    if (Strings.isNullOrEmpty(appId.getValue(info))) {
+    if (StringUtils.isEmpty(appId.getValue(info))) {
       errors.put("appid", BAD_APP_ID_ERROR.getText());
       return;
     }
 
-    if (Strings.isNullOrEmpty(appKey.getValue(info))) {
+    if (StringUtils.isEmpty(appKey.getValue(info))) {
       errors.put("appkey", BAD_APP_KEY_ERROR.getText());
       return;
     }

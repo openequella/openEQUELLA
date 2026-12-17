@@ -20,7 +20,6 @@ package com.tle.core.taxonomy.impl;
 
 import com.dytech.edge.common.LockedException;
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
@@ -59,6 +58,7 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
@@ -208,7 +208,7 @@ public class TermServiceImpl implements TermService {
       boolean createHierarchy) {
     ensureLocked(taxonomy);
 
-    boolean root = Strings.isNullOrEmpty(parentFullPath);
+    boolean root = StringUtils.isEmpty(parentFullPath);
     Term parent = (root ? null : termDao.getTerm(taxonomy, parentFullPath));
     validateTerm(taxonomy, parent, parentFullPath, term, !root && !createHierarchy);
 
@@ -268,7 +268,7 @@ public class TermServiceImpl implements TermService {
     }
 
     final String fullPathNoRoot;
-    if (Strings.isNullOrEmpty(parentFullPath)) {
+    if (StringUtils.isEmpty(parentFullPath)) {
       fullPathNoRoot = term;
     } else {
       fullPathNoRoot =

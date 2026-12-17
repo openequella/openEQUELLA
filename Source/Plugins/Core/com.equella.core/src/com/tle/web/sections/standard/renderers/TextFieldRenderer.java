@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.standard.renderers;
 
-import com.google.common.base.Strings;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
@@ -32,6 +31,7 @@ import com.tle.web.sections.standard.model.HtmlTextFieldState;
 import com.tle.web.sections.standard.model.HtmlValueState;
 import java.io.IOException;
 import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public class TextFieldRenderer extends AbstractTextFieldRenderer
@@ -88,7 +88,7 @@ public class TextFieldRenderer extends AbstractTextFieldRenderer
     }
 
     final String placeholderText = valueState.getPlaceholderText();
-    if (!Strings.isNullOrEmpty(placeholderText)) {
+    if (StringUtils.isNotEmpty(placeholderText)) {
       attrs.put("placeholder", placeholderText);
       attrs.put("aria-label", placeholderText);
     }

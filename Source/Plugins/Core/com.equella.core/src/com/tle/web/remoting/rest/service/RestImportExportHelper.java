@@ -18,10 +18,10 @@
 
 package com.tle.web.remoting.rest.service;
 
-import com.google.common.base.Strings;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.exceptions.AccessDeniedException;
 import javax.ws.rs.core.UriInfo;
+import org.apache.commons.lang3.StringUtils;
 
 public abstract class RestImportExportHelper {
   private RestImportExportHelper() {
@@ -51,7 +51,7 @@ public abstract class RestImportExportHelper {
     String directiveParam = isImportOp ? "import" : "export";
     final String opParam = uriInfo.getQueryParameters().getFirst(directiveParam);
 
-    boolean operative = !Strings.isNullOrEmpty(opParam);
+    boolean operative = StringUtils.isNotEmpty(opParam);
     operative = operative && Boolean.parseBoolean(opParam);
 
     if (operative) {

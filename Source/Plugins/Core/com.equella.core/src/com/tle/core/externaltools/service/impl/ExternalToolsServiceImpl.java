@@ -19,7 +19,6 @@
 package com.tle.core.externaltools.service.impl;
 
 import com.google.common.base.Objects;
-import com.google.common.base.Strings;
 import com.google.inject.Singleton;
 import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.mime.MimeEntry;
@@ -51,6 +50,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -224,7 +224,8 @@ public class ExternalToolsServiceImpl
           for (ExternalTool hostedP : providerHosts) {
             String baseFilePath = new URL(hostedP.getBaseURL()).getFile();
             if (Objects.equal(
-                Strings.nullToEmpty(launchFilePath), Strings.nullToEmpty(baseFilePath))) {
+                StringUtils.defaultString(launchFilePath),
+                StringUtils.defaultString(baseFilePath))) {
               return hostedP;
             }
           }

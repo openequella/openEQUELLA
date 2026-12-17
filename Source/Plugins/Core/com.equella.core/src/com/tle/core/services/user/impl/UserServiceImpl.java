@@ -18,7 +18,6 @@
 
 package com.tle.core.services.user.impl;
 
-import com.google.common.base.Strings;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.Lists;
@@ -100,6 +99,7 @@ import java.util.regex.Pattern;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.java.plugin.registry.Extension;
 import org.java.plugin.registry.Extension.Parameter;
 import org.slf4j.Logger;
@@ -508,7 +508,7 @@ public class UserServiceImpl
   }
 
   private String fixQuery(String query) {
-    query = Strings.nullToEmpty(query);
+    query = StringUtils.defaultString(query);
 
     if (!query.startsWith("*")) {
       query = "*" + query;

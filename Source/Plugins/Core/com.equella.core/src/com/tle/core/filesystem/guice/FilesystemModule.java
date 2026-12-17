@@ -18,7 +18,6 @@
 
 package com.tle.core.filesystem.guice;
 
-import com.google.common.base.Strings;
 import com.google.inject.TypeLiteral;
 import com.tle.common.filesystem.Filestore;
 import com.tle.core.config.guice.MandatoryConfigModule;
@@ -27,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public class FilesystemModule extends OptionalConfigModule {
@@ -39,7 +39,7 @@ public class FilesystemModule extends OptionalConfigModule {
 
     final Map<String, Filestore> filestores = new HashMap<>();
     final String filestoresProp = getProperty("filestore.additional.ids");
-    if (!Strings.isNullOrEmpty(filestoresProp)) {
+    if (StringUtils.isNotEmpty(filestoresProp)) {
       final String[] filestoreIds = filestoresProp.split(",");
       for (String filestoreId : filestoreIds) {
         String id = filestoreId.trim();

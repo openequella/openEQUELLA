@@ -18,7 +18,6 @@
 
 package com.tle.web.search.actions;
 
-import com.google.common.base.Strings;
 import com.tle.beans.item.Item;
 import com.tle.common.Check;
 import com.tle.common.i18n.CurrentLocale;
@@ -48,6 +47,7 @@ import com.tle.web.sections.standard.Checkbox;
 import com.tle.web.sections.standard.Link;
 import com.tle.web.sections.standard.annotations.Component;
 import com.tle.web.sections.standard.model.HtmlLinkState;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @SuppressWarnings("nls")
@@ -157,7 +157,7 @@ public class StandardShareSearchQuerySection extends AbstractShareSearchQuerySec
     StringBuilder email = new StringBuilder();
 
     email.append(s("intro", getUser(CurrentUser.getDetails())));
-    email.append(s("query", Strings.nullToEmpty(event.getQuery())));
+    email.append(s("query", StringUtils.defaultString(event.getQuery())));
 
     for (Item i : getResults(info, event.getFinalSearch()).getResults()) {
       email.append(s("item.name", CurrentLocale.get(i.getName())));

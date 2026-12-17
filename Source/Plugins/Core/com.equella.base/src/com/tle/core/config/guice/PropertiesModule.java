@@ -18,7 +18,6 @@
 
 package com.tle.core.config.guice;
 
-import com.google.common.base.Strings;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -33,6 +32,7 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Properties;
+import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public abstract class PropertiesModule extends AbstractModule {
@@ -83,7 +83,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindFile(String property) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       bind(File.class).annotatedWith(Names.named(property)).toInstance(new File(value));
     }
@@ -94,7 +94,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindProp(String property, String valueForMissingProperty) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (Check.isEmpty(value)) {
       value = valueForMissingProperty;
     }
@@ -104,21 +104,21 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindInt(String property) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       bind(Integer.class).annotatedWith(Names.named(property)).toInstance(Integer.parseInt(value));
     }
   }
 
   protected void bindInt(String property, int valueForMissingProperty) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     bind(Integer.class)
         .annotatedWith(Names.named(property))
         .toInstance(!Check.isEmpty(value) ? Integer.parseInt(value) : valueForMissingProperty);
   }
 
   protected void bindLong(String property) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       bind(Long.class).annotatedWith(Names.named(property)).toInstance(Long.parseLong(value));
     }
@@ -129,7 +129,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindBoolean(String property, Boolean defaultValue) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     Boolean bindVal = !Check.isEmpty(value) ? Boolean.valueOf(value) : defaultValue;
     if (bindVal != null) {
       // actually important that new Boolean() is used (on this version of guice anyway)
@@ -138,7 +138,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindURL(String property) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       try {
         bind(URL.class).annotatedWith(Names.named(property)).toInstance(new URL(value));
@@ -150,7 +150,7 @@ public abstract class PropertiesModule extends AbstractModule {
 
   @SuppressWarnings("unchecked")
   protected <T> void bindClass(TypeLiteral<T> key, String property) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       try {
         Class<?> clazz = getClass().getClassLoader().loadClass(value);
@@ -162,7 +162,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected <T> void bindNewInstance(String property, Class<T> type) {
-    String value = Strings.nullToEmpty(getPropString(property)).trim();
+    String value = StringUtils.defaultString(getPropString(property)).trim();
     if (!Check.isEmpty(value)) {
       try {
         bind(type)

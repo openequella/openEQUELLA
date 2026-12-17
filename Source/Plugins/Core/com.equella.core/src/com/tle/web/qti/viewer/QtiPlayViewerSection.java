@@ -18,7 +18,6 @@
 
 package com.tle.web.qti.viewer;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
@@ -93,6 +92,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import uk.ac.ed.ph.jqtiplus.node.QtiNode;
 import uk.ac.ed.ph.jqtiplus.node.item.AssessmentItem;
 import uk.ac.ed.ph.jqtiplus.node.test.AssessmentItemRef;
@@ -253,7 +253,7 @@ public class QtiPlayViewerSection extends AbstractViewerSection<QTIPlayViewerMod
     if (ltiData != null) {
       // disable title link
       final String resourceLinkTitle = ltiData.getResourceLinkTitle();
-      if (!Strings.isNullOrEmpty(resourceLinkTitle)) {
+      if (StringUtils.isNotEmpty(resourceLinkTitle)) {
         title.setLabel(info, new TextLabel(resourceLinkTitle));
       }
       title.disable(info);
@@ -575,7 +575,7 @@ public class QtiPlayViewerSection extends AbstractViewerSection<QTIPlayViewerMod
   @EventHandlerMethod
   public void onQuestionSelect(SectionInfo info, String key, int direction) {
     final ViewItemResource resource = rootFileSection.getViewItemResource(info);
-    qtiWebService.selectQuestion(info, resource, Strings.emptyToNull(key), direction);
+    qtiWebService.selectQuestion(info, resource, StringUtils.defaultIfEmpty(key, null), direction);
   }
 
   @Override
