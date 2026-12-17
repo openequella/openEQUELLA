@@ -9,6 +9,8 @@ libraryDependencies ++= Seq(
   "commons-configuration" % "commons-configuration" % "1.10",
   "commons-io"            % "commons-io"            % "2.22.0",
   "commons-lang"          % "commons-lang"          % "2.6",
+  commonsLang3,
+  commonsText,
   // Need these two jackson deps to allow processing log4j yaml config files.
   jacksonDataBind,
   jacksonDataFormatYaml,

@@ -16,6 +16,7 @@ libraryDependencies ++= Seq(
   springWeb,
   springAop,
   springContext,
+  commonsLang3,
   "com.fifesoft"  % "rsyntaxtextarea" % "4.0.2",
   "com.miglayout" % "miglayout-swing" % "11.5.2",
   xstreamDep,

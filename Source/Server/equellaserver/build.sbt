@@ -134,6 +134,8 @@ libraryDependencies ++= Seq(
   log4j,
   log4jCore,
   log4jSlf4jImpl,
+  commonsLang3,
+  commonsText,
   "net.oauth.core"     % "oauth"                    % "20100527",
   "net.oauth.core"     % "oauth-provider"           % "20100527",
   "net.sf.ezmorph"     % "ezmorph"                  % "1.0.6",

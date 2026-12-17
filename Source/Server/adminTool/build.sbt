@@ -18,6 +18,7 @@ libraryDependencies ++= Seq(
   springWeb,
   springAop,
   springContext,
+  commonsLang3,
   "com.google.inject" % "guice" % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
     // Maybe it can be removed when all HTTP Invoker code is gone
