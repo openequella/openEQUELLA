@@ -86,8 +86,13 @@ transitional and on its way out.
 - commons-text for escaping (`StringEscapeUtils`) and `WordUtils`
 
 Do not use Guava's `Strings`, commons-lang 2, or utility classes borrowed from unrelated libraries
-such as ROME, log4j, Spring, or Hibernate and TestNG internals; checkstyle rejects them. Beware that
-the in-house `Check.isEmpty(String)` trims, so it means "blank", not "empty". The Admin Console
+such as ROME, log4j, Spring, or Hibernate and TestNG internals; checkstyle rejects them.
+
+The in-house `Check.isEmpty(String)` is deprecated. It trims, so it means "blank", not "empty"; use
+`StringUtils.isBlank` in new code, bearing in mind that the two disagree on control characters and
+Unicode spaces. The one exception to commons-text for escaping is `Utils.ent`, `Utils.unent` and
+`Utils.jsescape`: the Sections framework and the XML exports depend on their exact output, so keep
+using them where they are already used rather than swapping in `StringEscapeUtils`. The Admin Console
 bundles its own libraries: a library its code needs, including code in `com.equella.base` and
 `com.tle.platform.*`, must be declared in both
 `Source/Plugins/Core/com.equella.core/jarsrc/build.sbt` and `Source/Server/adminTool/build.sbt`.
