@@ -38,12 +38,9 @@ import java.util.regex.Matcher;
 import org.hibernate.dialect.SQLServer2012Dialect;
 import org.hibernate.dialect.unique.UniqueDelegate;
 import org.hibernate.engine.spi.Mapping;
-import org.hibernate.internal.util.StringHelper;
 import org.hibernate.mapping.Column;
 import org.hibernate.type.BasicType;
 import org.hibernate.type.StandardBasicTypes;
-
-// TECH_DEBT - StringHelper is now internal - https://github.com/openequella/openEQUELLA/issues/2507
 
 @SuppressWarnings("nls")
 public class SQLServerDialect extends SQLServer2012Dialect implements ExtendedDialect {
@@ -140,7 +137,7 @@ public class SQLServerDialect extends SQLServer2012Dialect implements ExtendedDi
 
   @Override
   public String getDropIndexSql(String table, String indexName) {
-    return "drop index " + StringHelper.qualify(table, quote(indexName));
+    return "drop index " + table + "." + quote(indexName);
   }
 
   @Override

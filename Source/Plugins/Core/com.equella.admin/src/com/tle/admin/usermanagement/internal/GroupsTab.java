@@ -53,7 +53,7 @@ import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -246,7 +246,7 @@ public class GroupsTab extends JChangeDetectorPanel implements TreeSelectionList
                 public Void construct() {
                   Optional.ofNullable(getSelectedGroupNode())
                       .flatMap(
-                          node -> Optional.ofNullable(node.getId()).filter(Strings::isNotBlank))
+                          node -> Optional.ofNullable(node.getId()).filter(StringUtils::isNotBlank))
                       .ifPresentOrElse(
                           id -> groupService.delete(id, deleteChildren),
                           () -> {

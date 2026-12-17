@@ -32,7 +32,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,7 +52,7 @@ public class UserBulkImporter extends BulkImport<TLEUser> {
   @Override
   public void add(TLEUser u) throws Exception {
     Optional<BasicGroupDetails> group =
-        Optional.ofNullable(groupName).filter(Strings::isNotBlank).map(this::validateGroupName);
+        Optional.ofNullable(groupName).filter(StringUtils::isNotBlank).map(this::validateGroupName);
 
     // add user, preferably avoiding inadvertent recursion
     LOGGER.debug("Adding user: {}", u.getUsername());

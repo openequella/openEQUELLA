@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -92,7 +92,7 @@ public class AdminConsole implements HarnessInterface {
     try {
       // Detect the Mac hack param
       String tempDir = System.getProperty("jnlp.java.io.tmpdir");
-      if (Strings.isNotEmpty(tempDir)) {
+      if (StringUtils.isNotEmpty(tempDir)) {
         System.setProperty("java.io.tmpdir", tempDir);
       }
 

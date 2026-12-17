@@ -27,10 +27,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.StringTokenizer;
+import org.apache.commons.lang3.SerializationUtils;
 import org.hibernate.HibernateException;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
-import org.hibernate.internal.util.SerializationHelper;
-import org.hibernate.type.SerializationException;
 import org.hibernate.usertype.UserType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -175,7 +174,7 @@ public class HibernateCsvType implements UserType {
     if (value == null) {
       return null;
     }
-    return fromBytes(toBytes(value));
+    return SerializationUtils.clone((Serializable) value);
   }
 
   @Override
@@ -183,17 +182,13 @@ public class HibernateCsvType implements UserType {
     return true;
   }
 
-  private static byte[] toBytes(Object object) throws SerializationException {
-    return SerializationHelper.serialize((Serializable) object);
-  }
-
-  private static Object fromBytes(byte[] bytes) throws SerializationException {
-    return SerializationHelper.deserialize(bytes);
+  private static byte[] toBytes(Object object) {
+    return SerializationUtils.serialize((Serializable) object);
   }
 
   @Override
   public Object assemble(Serializable cached, Object owner) throws HibernateException {
-    return (cached == null) ? null : fromBytes((byte[]) cached);
+    return (cached == null) ? null : SerializationUtils.deserialize((byte[]) cached);
   }
 
   @Override
