@@ -50,7 +50,6 @@ public class AjaxExceptionHandler implements SectionsExceptionHandler {
     return (ex instanceof AjaxException);
   }
 
-  @SuppressWarnings("nls")
   @Override
   public void handle(
       Throwable exception, SectionInfo info, SectionsController controller, SectionEvent<?> event) {

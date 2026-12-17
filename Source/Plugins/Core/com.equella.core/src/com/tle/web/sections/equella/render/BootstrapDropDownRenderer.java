@@ -36,7 +36,6 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-@SuppressWarnings("nls")
 public class BootstrapDropDownRenderer extends AbstractFauxDropDownRenderer {
   private static final Label CARET_LABEL =
       new TextLabel("&nbsp;<span class=\"caret\"></span>", true);

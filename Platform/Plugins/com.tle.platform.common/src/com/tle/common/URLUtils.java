@@ -43,9 +43,8 @@ public final class URLUtils {
     throw new UnsupportedOperationException();
   }
 
-  public static final String CHARSET_ENCODING = "UTF-8"; // $NON-NLS-1$
-  private static final Pattern URL_ENCODE_ANCHORS =
-      Pattern.compile("^(.*)%23([^/]*?)$"); // $NON-NLS-1$
+  public static final String CHARSET_ENCODING = "UTF-8";
+  private static final Pattern URL_ENCODE_ANCHORS = Pattern.compile("^(.*)%23([^/]*?)$");
 
   public static URL newURL(String url) {
     try {
@@ -59,7 +58,6 @@ public final class URLUtils {
     return newURL(newURL(context), spec);
   }
 
-  @SuppressWarnings("nls")
   public static URL newURL(URL context, String spec) {
     try {
       String ctx = context.toString();
@@ -105,10 +103,10 @@ public final class URLUtils {
     String encodedUrl = basicUrlEncode(url);
 
     // Ensure forward slashes are still slashes
-    encodedUrl = encodedUrl.replaceAll("%2F", "/"); // $NON-NLS-1$ //$NON-NLS-2$
+    encodedUrl = encodedUrl.replaceAll("%2F", "/");
 
     // Ensure that pluses are changed into the correct %20
-    encodedUrl = encodedUrl.replaceAll("\\+", "%20"); // $NON-NLS-1$ //$NON-NLS-2$
+    encodedUrl = encodedUrl.replaceAll("\\+", "%20");
 
     if (preserveAnchor) {
       // Ensure that the last # after any forward slash is reestablished,
@@ -137,7 +135,6 @@ public final class URLUtils {
     }
   }
 
-  @SuppressWarnings("nls")
   public static Map<String, Set<String>> parseQueryString(String queryString) {
     final Map<String, Set<String>> qs = new HashMap<String, Set<String>>();
     if (queryString != null) {
@@ -165,7 +162,6 @@ public final class URLUtils {
    * @param singleValues
    * @return
    */
-  @SuppressWarnings("nls")
   public static Map<String, String> parseQueryString(String queryString, boolean singleValues) {
     final Map<String, String> qs = new HashMap<String, String>();
     if (queryString != null) {

@@ -55,7 +55,6 @@ import org.mozilla.javascript.commonjs.module.Require;
 import org.mozilla.javascript.commonjs.module.RequireBuilder;
 import org.mozilla.javascript.commonjs.module.provider.SoftCachingModuleScriptProvider;
 
-@SuppressWarnings("nls")
 @Bind(ScriptingService.class)
 @Singleton
 public class ScriptingServiceImpl implements ScriptingService {

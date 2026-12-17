@@ -77,7 +77,6 @@ import javax.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 public abstract class AbstractConnectorEditorSection<
         M extends AbstractConnectorEditorSection<M>.AbstractConnectorEditorModel>
     extends AbstractEntityEditor<ConnectorEditingBean, Connector, M> {

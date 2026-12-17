@@ -41,7 +41,6 @@ public class NodeInQuery extends NodeIsBlankQuery {
     this.displayName = displayName;
   }
 
-  @SuppressWarnings("nls")
   @Override
   public String getCriteriaText() {
     final String orWithSpace =

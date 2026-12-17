@@ -171,7 +171,7 @@ public class ListProgressCallback implements ProgressCallback {
     public String getErrorMessage() {
       // summarise the errors
       if (!Check.isEmpty(errors)) {
-        return Utils.join(errors.toArray(), ", "); // $NON-NLS-1$
+        return Utils.join(errors.toArray(), ", ");
       }
       return null;
     }

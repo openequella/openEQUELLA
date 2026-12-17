@@ -76,7 +76,7 @@ import javax.inject.Singleton;
 public class EquellaConnectorService implements ConnectorRepositoryImplementation {
   private static final String KEY_PFX =
       AbstractPluginService.getMyPluginId(EquellaConnectorService.class) + ".";
-  private static final String VIEW_ITEM = "VIEW_ITEM"; // $NON-NLS-1$
+  private static final String VIEW_ITEM = "VIEW_ITEM";
 
   @Inject private FreeTextService freeTextService;
   @Inject private UserService userService;

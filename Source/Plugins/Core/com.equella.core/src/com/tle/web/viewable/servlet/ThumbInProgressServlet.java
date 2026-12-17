@@ -47,7 +47,6 @@ import org.java.plugin.util.IoUtil;
 @NonNullByDefault
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class ThumbInProgressServlet extends HttpServlet {
   public static final String STANDARD = "standard";
   public static final String GALLERY_THUMBNAIL = "gallery_thumbnail";

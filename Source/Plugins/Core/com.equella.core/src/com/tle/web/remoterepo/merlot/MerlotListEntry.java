@@ -33,7 +33,6 @@ import com.tle.web.sections.standard.renderers.LinkRenderer;
 import java.util.List;
 
 @Bind
-@SuppressWarnings("nls")
 public class MerlotListEntry extends RemoteRepoListEntry<MerlotSearchResult> {
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(MerlotListEntry.class);

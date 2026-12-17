@@ -46,7 +46,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-@SuppressWarnings("nls")
 public class FilterByCreativeCommonsLicencesSection extends AbstractPrototypeSection<Object>
     implements HtmlRenderer, ResetFiltersListener, SearchEventListener<FlickrSearchEvent> {
   public static final String NOT_FOR_DISPLAY = "not-for-display";

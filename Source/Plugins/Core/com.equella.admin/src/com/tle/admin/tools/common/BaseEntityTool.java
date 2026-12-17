@@ -464,8 +464,7 @@ public abstract class BaseEntityTool<T extends BaseEntity> extends AdminToolList
                     Exception exception = getException();
                     Driver.displayError(parentFrame, getLoadingErrorMessage(), exception);
                     LOGGER.warn(
-                        "Could not retrieve " + getEntityNameLower() + " " + uuid,
-                        exception); //$NON-NLS-2$
+                        "Could not retrieve " + getEntityNameLower() + " " + uuid, exception);
                     if (!readonly) {
                       try {
                         forceUnlock(uuid);

@@ -44,7 +44,6 @@ import java.util.List;
  *
  * @author jmaginnis
  */
-@SuppressWarnings("nls")
 @NonNullByDefault
 public abstract class AbstractSection implements Section {
   private boolean treeIndexed;

@@ -104,7 +104,6 @@ import javax.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind(TinyMceService.class)
 @Singleton
 public class TinyMceServiceImpl implements TinyMceService {
