@@ -22,7 +22,6 @@ import com.dytech.edge.common.PropBagWrapper;
 import com.dytech.edge.common.ScriptContext;
 import com.google.common.base.Predicate;
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.common.scripting.ScriptException;
 import com.tle.common.scripting.objects.LoggingScriptObject;
 import com.tle.common.scripting.service.ScriptContextCreationParams;
@@ -42,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ContextAction;
 import org.mozilla.javascript.ContextFactory;
@@ -225,9 +225,9 @@ public class ScriptingServiceImpl implements ScriptingService {
 
     private String constructMsg(String msg, int lineNum, String line, int linePos) {
       String alteredLine =
-          Utils.safeSubstring(line, 0, linePos - 1)
+          StringUtils.substring(line, 0, linePos - 1)
               + "<<<"
-              + Utils.safeSubstring(line, linePos - 1);
+              + StringUtils.substring(line, linePos - 1);
       return msg + "\n" + r.getString("error.line", lineNum, alteredLine, linePos);
     }
 

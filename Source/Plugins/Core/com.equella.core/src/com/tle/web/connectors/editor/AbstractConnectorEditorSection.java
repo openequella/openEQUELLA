@@ -19,7 +19,6 @@
 package com.tle.web.connectors.editor;
 
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.common.connectors.ConnectorConstants;
 import com.tle.common.connectors.entity.Connector;
 import com.tle.common.recipientselector.formatter.ExpressionFormatter;
@@ -74,6 +73,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -166,7 +166,7 @@ public abstract class AbstractConnectorEditorSection<
     String testedUrl = connector.getAttribute(ConnectorConstants.FIELD_TESTED_URL);
     if (!Check.isEmpty(testedUrl)) {
       if (testedUrl.endsWith("/")) {
-        testedUrl = Utils.safeSubstring(testedUrl, 0, -1);
+        testedUrl = StringUtils.substring(testedUrl, 0, -1);
       }
       model.setTestedUrl(testedUrl);
     }

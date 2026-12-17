@@ -20,7 +20,6 @@ package com.tle.web.sections.generic;
 
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
-import com.tle.common.Utils;
 import com.tle.web.sections.Section;
 import com.tle.web.sections.SectionId;
 import com.tle.web.sections.SectionInfo;
@@ -36,6 +35,7 @@ import com.tle.web.sections.render.SectionRenderable;
 import com.tle.web.sections.render.TemplateResult;
 import com.tle.web.sections.render.TemplateResultCollector;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * An Abstract {@link Section}. This is the base class which most {@code Section}'s will end up
@@ -166,7 +166,7 @@ public abstract class AbstractSection implements Section {
   public String getDefaultPropertyName() {
     String className = getClass().getSimpleName();
     if (className.endsWith("Section")) {
-      className = Utils.safeSubstring(className, 0, -("Section".length()));
+      className = StringUtils.substring(className, 0, -("Section".length()));
     }
     String[] caps = className.split("[a-z0-9]*");
     return String.join("", caps).toLowerCase();

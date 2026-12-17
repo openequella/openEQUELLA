@@ -23,7 +23,6 @@ import static com.tle.common.security.SecurityConstants.Recipient.HTTP_REFERRER;
 import static com.tle.common.security.SecurityConstants.Recipient.IP_ADDRESS;
 import static com.tle.common.security.SecurityConstants.Recipient.OWNER;
 
-import com.tle.common.Utils;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.security.SecurityConstants.Recipient;
 import com.tle.core.guice.Bind;
@@ -46,6 +45,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.annotations.AccessType;
 import org.hibernate.annotations.Index;
@@ -76,7 +76,7 @@ public class FixAccessExpressionsMigration extends AbstractHibernateDataMigratio
       final String e = expr.expression;
       final String[] split = e.split("\\s");
       if (split.length == 1 && e.endsWith(" ")) {
-        final String trimExpression = Utils.safeSubstring(e, 0, -1);
+        final String trimExpression = StringUtils.substring(e, 0, -1);
         // NOTE!  We use 'like' instead of '=' since trailing whitespace is ignored with = (by SQL
         // Server at least)
         final FakeAccessExpression existing =

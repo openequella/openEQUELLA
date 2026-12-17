@@ -244,8 +244,8 @@ public final class URLUtils {
     String[] bits = new String[2];
     int questionIndex = url.indexOf("?");
     if (questionIndex >= 0) {
-      bits[0] = Utils.safeSubstring(url, 0, questionIndex);
-      bits[1] = Utils.safeSubstring(url, questionIndex + 1);
+      bits[0] = url.substring(0, questionIndex);
+      bits[1] = url.substring(questionIndex + 1);
     } else {
       bits[0] = url;
       bits[1] = "";

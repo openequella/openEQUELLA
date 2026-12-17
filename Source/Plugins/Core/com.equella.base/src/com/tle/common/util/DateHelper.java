@@ -24,7 +24,6 @@ import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.common.Check;
 import com.tle.common.NameValue;
-import com.tle.common.Utils;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +31,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 public final class DateHelper {
@@ -114,16 +114,18 @@ public final class DateHelper {
             final String fullname1 = o1.getName();
             final String fullname2 = o2.getName();
             // sort by number first
-            final int n1 = Integer.parseInt(Utils.safeSubstring(fullname1, 4, 10).replace(":", ""));
-            final int n2 = Integer.parseInt(Utils.safeSubstring(fullname2, 4, 10).replace(":", ""));
+            final int n1 =
+                Integer.parseInt(StringUtils.substring(fullname1, 4, 10).replace(":", ""));
+            final int n2 =
+                Integer.parseInt(StringUtils.substring(fullname2, 4, 10).replace(":", ""));
             if (n1 > n2) {
               return 1;
             } else if (n1 < n2) {
               return -1;
             }
             // Same zone, sort by name
-            String name1 = Utils.safeSubstring(fullname1, 10);
-            String name2 = Utils.safeSubstring(fullname2, 10);
+            String name1 = StringUtils.substring(fullname1, 10);
+            String name2 = StringUtils.substring(fullname2, 10);
             return name1.compareTo(name2);
           }
         });

@@ -43,7 +43,6 @@ import com.tle.common.Check;
 import com.tle.common.NameValue;
 import com.tle.common.PathUtils;
 import com.tle.common.URLUtils;
-import com.tle.common.Utils;
 import com.tle.common.connectors.ConnectorContent;
 import com.tle.common.connectors.ConnectorCourse;
 import com.tle.common.connectors.ConnectorFolder;
@@ -837,10 +836,10 @@ public class CanvasConnectorService extends AbstractIntegrationConnectorResposit
       final String[] linkAndParts = linkAndRel.split(";");
       String link = linkAndParts[0].trim();
       if (link.startsWith("<")) {
-        link = Utils.safeSubstring(link, 1);
+        link = StringUtils.substring(link, 1);
       }
       if (link.endsWith(">")) {
-        link = Utils.safeSubstring(link, 0, -1);
+        link = StringUtils.substring(link, 0, -1);
       }
       for (int i = 1; i < linkAndParts.length; i++) {
         String part = linkAndParts[i].trim();

@@ -159,64 +159,6 @@ public final class Utils {
   }
 
   /**
-   * Ensures start is a valid point within the string text. The end of the resulting string will be
-   * original end point of the source string
-   *
-   * @param text
-   * @param start If negative, used as a position from the right of the string
-   * @return
-   */
-  public static String safeSubstring(final String text, final int start) {
-    if (text == null) {
-      return null;
-    }
-    return safeSubstring(text, start, text.length());
-  }
-
-  /**
-   * Ensures start and end are valid points within the string text
-   *
-   * @param text
-   * @param start If negative, used as a position from the right of the string
-   * @param end If negative, used as a position from the right of the string
-   * @return
-   */
-  public static String safeSubstring(final String text, final int start, final int end) {
-    if (text == null) {
-      return null;
-    }
-    int newStart = start;
-    int newEnd = end;
-    int textLength = text.length();
-
-    if (newStart < 0) {
-      // from the right
-      newStart = textLength + newStart;
-
-      // went too far
-      if (newStart < 0) {
-        newStart = 0;
-      }
-    }
-
-    if (newEnd > textLength) {
-      newEnd = textLength;
-    } else if (newEnd < 0) {
-      // from the right
-      newEnd = textLength + newEnd;
-    }
-    if (newEnd < 0) {
-      newEnd = 0;
-    }
-
-    // ensure start not too big
-    if (newStart > newEnd) {
-      newStart = newEnd;
-    }
-    return text.substring(newStart, newEnd);
-  }
-
-  /**
    * Accepts very loose definitions of true/false.
    *
    * <table>
