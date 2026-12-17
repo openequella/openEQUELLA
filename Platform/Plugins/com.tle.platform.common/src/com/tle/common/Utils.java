@@ -20,14 +20,37 @@ package com.tle.common;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * String helpers whose exact output other code relies on: the HTML, XML and JavaScript escaping
+ * used by the Sections framework and by XML exports, plus lenient parsing and duration formatting.
+ *
+ * <p>For anything else, use the JDK, commons-lang3 or commons-text, as described in AGENTS.md.
+ */
 public final class Utils {
 
   private Utils() {
     throw new UnsupportedOperationException();
   }
 
+  /** The name of the character encoding used for text throughout the platform. */
   public static final String CHARSET_ENCODING = "UTF-8";
 
+  /**
+   * Escapes text for an HTML or XML attribute value or element body, keeping the result ASCII-only
+   * so that it survives any output encoding.
+   *
+   * <ul>
+   *   <li>{@code <}, {@code >}, {@code &} and {@code "} become entity references; {@code '} is left
+   *       as it is.
+   *   <li>Every other character above U+007F becomes a hexadecimal character reference.
+   *   <li>Characters that XML 1.0 forbids are dropped: control characters other than tab, line feed
+   *       and carriage return; U+FFFE and U+FFFF; and surrogates, so characters outside the Basic
+   *       Multilingual Plane, such as emoji, are lost.
+   * </ul>
+   *
+   * @return the escaped text, or {@code ""} if {@code szStr} is null, empty or only whitespace
+   * @see #unent(String)
+   */
   public static String ent(String szStr) {
     if (Check.isEmpty(szStr)) {
       return "";
@@ -85,6 +108,18 @@ public final class Utils {
     return szOut.toString();
   }
 
+  /**
+   * Decodes the entity references found in HTML text: the named references {@code &nbsp;}, {@code
+   * &quot;}, {@code &apos;}, {@code &lt;}, {@code &gt;} and {@code &amp;}, in any case, and decimal
+   * character references such as {@code &#233;}. Other named references are left as they are.
+   *
+   * <p>This is not the inverse of {@link #ent(String)}: hexadecimal character references, which
+   * {@code ent} produces for non-ASCII characters, are not understood and are dropped from the
+   * result.
+   *
+   * @param szStr the text to decode; must not be null
+   * @return the decoded text
+   */
   public static String unent(String szStr) {
     StringBuilder out = new StringBuilder();
     StringBuilder ent = new StringBuilder();
@@ -159,48 +194,11 @@ public final class Utils {
   }
 
   /**
-   * Accepts very loose definitions of true/false.
+   * Parses a boolean leniently, ignoring case: {@code true}, {@code 1}, {@code yes}, {@code on} and
+   * {@code t} are true; {@code false}, {@code 0}, {@code no}, {@code off} and {@code f} are false.
+   * The value is not trimmed.
    *
-   * <table>
-   * <tr>
-   * <td>1</td>
-   * <td>true</td>
-   * </tr>
-   * <tr>
-   * <td>yes</td>
-   * <td>true</td>
-   * </tr>
-   * <tr>
-   * <td>on</td>
-   * <td>true</td>
-   * </tr>
-   * <tr>
-   * <td>t</td>
-   * <td>true</td>
-   * </tr>
-   * <tr>
-   * <td>0</td>
-   * <td>false</td>
-   * </tr>
-   * <tr>
-   * <td>no</td>
-   * <td>false</td>
-   * </tr>
-   * <tr>
-   * <td>off</td>
-   * <td>false</td>
-   * </tr>
-   * <tr>
-   * <td>f</td>
-   * <td>false</td>
-   * </tr>
-   * </table>
-   *
-   * Anything else will return defaultValue
-   *
-   * @param s
-   * @param defaultValue
-   * @return
+   * @return the parsed value, or {@code defaultValue} for null, blank or anything else
    */
   public static boolean parseLooseBool(String s, boolean defaultValue) {
     if (s == null || s.trim().length() == 0) {
@@ -223,6 +221,12 @@ public final class Utils {
     }
   }
 
+  /**
+   * Parses a decimal integer, falling back to a default rather than throwing. The value is not
+   * trimmed.
+   *
+   * @return the parsed value, or {@code defaultInt} if {@code s} is null, blank or not an integer
+   */
   public static int parseInt(String s, int defaultInt) {
     if (Check.isEmpty(s)) {
       return defaultInt;
@@ -242,6 +246,14 @@ public final class Utils {
     sbuf.append(hex);
   }
 
+  /**
+   * Escapes text for the inside of a JavaScript string literal quoted with either {@code '} or
+   * {@code "}. Backslashes are doubled, and both quote characters and every control character below
+   * U+0020 become <code>&#92;uXXXX</code> escapes. {@code <} and {@code /} are not escaped, so the
+   * result alone is not safe inside an inline {@code <script>} element.
+   *
+   * @return the escaped text, or {@code ""} if {@code szStr} is null
+   */
   public static String jsescape(String szStr) {
     StringBuilder szOut = new StringBuilder();
 
@@ -271,6 +283,12 @@ public final class Utils {
     return szOut.toString();
   }
 
+  /**
+   * Formats a duration for display: under a minute as a plain number of seconds, such as {@code
+   * 45}, otherwise as {@code HH:MM:SS}, with hours not wrapping at a day.
+   *
+   * @param duration the duration in seconds
+   */
   public static String formatDuration(long duration) {
     if (duration < TimeUnit.MINUTES.toSeconds(1)) {
       return Long.toString(duration);
