@@ -107,7 +107,7 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "com.sun.xml.bind"),
     ExclusionRule(organization = "com.sun.jersey")
   ),
-  "com.rometools" % "rome"                 % "2.1.0",
+  "com.rometools" % "rome"                 % "2.1.2",
   "io.swagger"    % "swagger-core"         % SwaggerVersion,
   "io.swagger"    % "swagger-annotations"  % SwaggerVersion,
   "io.swagger"    % "swagger-jaxrs"        % SwaggerVersion,
