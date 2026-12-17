@@ -20,7 +20,7 @@ package com.tle.web.discoverability.scripting.impl;
 
 import com.tle.web.discoverability.scripting.objects.MetaScriptObject;
 import com.tle.web.sections.events.PreRenderContext;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
 public class MetaScriptWrapper implements MetaScriptObject {
   private static final long serialVersionUID = 1L;
@@ -35,9 +35,9 @@ public class MetaScriptWrapper implements MetaScriptObject {
   public void add(String name, String content) {
     StringBuilder tag = new StringBuilder();
     tag.append("<meta name=\"");
-    tag.append(StringEscapeUtils.escapeHtml(name));
+    tag.append(StringEscapeUtils.escapeHtml4(name));
     tag.append("\" content=\"");
-    tag.append(StringEscapeUtils.escapeHtml(content));
+    tag.append(StringEscapeUtils.escapeHtml4(content));
     tag.append("\">\n");
     render.addHeaderMarkup(tag.toString());
   }

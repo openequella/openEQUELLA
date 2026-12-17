@@ -23,7 +23,7 @@ import com.tle.web.sections.render.Label;
 import com.tle.web.sections.render.TextUtils;
 import java.util.Collection;
 import java.util.Collections;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
 public class HighlightableBundleLabel extends BundleLabel {
   private Collection<String> words;
@@ -65,7 +65,7 @@ public class HighlightableBundleLabel extends BundleLabel {
     if (truncate) {
       text = TextUtils.INSTANCE.mostOccurences(text, TextUtils.DESCRIPTION_LENGTH, words);
     }
-    return TextUtils.INSTANCE.highlight(StringEscapeUtils.escapeHtml(text), words);
+    return TextUtils.INSTANCE.highlight(StringEscapeUtils.escapeHtml4(text), words);
   }
 
   public void setWords(Collection<String> words) {

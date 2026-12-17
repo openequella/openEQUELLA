@@ -25,9 +25,8 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.PropertiesConfiguration;
 import org.apache.commons.configuration.PropertiesConfiguration.PropertiesWriter;
 import org.apache.commons.configuration.PropertiesConfigurationLayout;
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
 public class ExtendedPropertiesLayout extends PropertiesConfigurationLayout {
   /** The list of possible key/value separators */
@@ -96,7 +95,7 @@ public class ExtendedPropertiesLayout extends PropertiesConfigurationLayout {
   @SuppressWarnings("nls")
   private String escapeValue(Object value) {
     String escapedValue = StringEscapeUtils.escapeJava(String.valueOf(value));
-    return StringUtils.replace(escapedValue, "\\/", "/");
+    return escapedValue.replace("\\/", "/");
   }
 
   private String escapeKey(String key) {

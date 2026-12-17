@@ -47,7 +47,7 @@ import java.util.Collections;
 import javax.inject.Inject;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
 @SuppressWarnings("nls")
 public class DirListViewer extends AbstractPrototypeSection<Object> implements ViewItemViewer {
@@ -134,11 +134,11 @@ public class DirListViewer extends AbstractPrototypeSection<Object> implements V
       writer.print(
           CurrentLocale.get(
               "viewitem.section.dirlistsection.listing",
-              StringEscapeUtils.escapeHtml(resource.getViewableItem().getItemdir() + dirPath)));
+              StringEscapeUtils.escapeHtml4(resource.getViewableItem().getItemdir() + dirPath)));
       writer.print("</b><ul id=\"listing\">\n");
 
       if (dirPath.length() == 0) {
-        String xml = StringEscapeUtils.escapeHtml(XML_NAME);
+        String xml = StringEscapeUtils.escapeHtml4(XML_NAME);
         writer.print("<li><a href=\"");
         writer.print(xml);
         writer.print("\">");
