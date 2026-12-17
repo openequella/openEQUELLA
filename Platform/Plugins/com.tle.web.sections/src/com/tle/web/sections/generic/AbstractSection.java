@@ -169,6 +169,6 @@ public abstract class AbstractSection implements Section {
       className = Utils.safeSubstring(className, 0, -("Section".length()));
     }
     String[] caps = className.split("[a-z0-9]*");
-    return Utils.join(caps, "").toLowerCase();
+    return String.join("", caps).toLowerCase();
   }
 }

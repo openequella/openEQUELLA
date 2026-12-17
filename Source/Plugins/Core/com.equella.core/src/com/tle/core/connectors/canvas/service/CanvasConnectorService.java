@@ -572,7 +572,7 @@ public class CanvasConnectorService extends AbstractIntegrationConnectorResposit
   }
 
   private String buildContentId(String courseId, String moduleId, String itemId) {
-    return Utils.join(new String[] {courseId, moduleId, itemId}, CONTENT_ID_TOKENISER);
+    return String.join(CONTENT_ID_TOKENISER, courseId, moduleId, itemId);
   }
 
   private List<CanvasCourseBean> getCanvasCourses(

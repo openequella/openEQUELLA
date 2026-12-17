@@ -27,7 +27,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.inject.Provider;
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.common.htmleditor.HtmlEditorConfiguration;
 import com.tle.common.htmleditor.HtmlEditorToolbarConfig;
 import com.tle.common.i18n.CurrentLocale;
@@ -392,7 +391,7 @@ public class TinyMceServiceImpl implements TinyMceService {
       options.put("theme_advanced_resizing", true);
       for (HtmlEditorToolbarConfig row : rows) {
         rowIndex++;
-        final String buttons = Utils.join(row.getButtons().toArray(), ",");
+        final String buttons = String.join(",", row.getButtons());
         options.put("theme_advanced_buttons" + rowIndex, buttons);
         for (String buttonId : row.getButtons()) {
           HtmlEditorButtonDefinition buttonDef = buttonDefs.get(buttonId);
@@ -507,7 +506,7 @@ public class TinyMceServiceImpl implements TinyMceService {
   private String getPlugins(Set<String> usedPlugins) {
     final StringBuilder plugins = new StringBuilder(DEFAULT_PLUGINS);
     // include all plugins required by buttons
-    String used = Utils.join(usedPlugins.toArray(), ",");
+    String used = String.join(",", usedPlugins);
     if (!Check.isEmpty(used)) {
       plugins.append(",").append(used);
     }

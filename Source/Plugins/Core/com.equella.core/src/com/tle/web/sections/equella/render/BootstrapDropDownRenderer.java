@@ -19,7 +19,6 @@
 package com.tle.web.sections.equella.render;
 
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.js.JSCallable;
@@ -81,7 +80,7 @@ public class BootstrapDropDownRenderer extends AbstractFauxDropDownRenderer {
   protected String getDropdownStyleClassesString() {
     String extra = "";
     if (!Check.isEmpty(dropdownStyleClasses)) {
-      extra = " " + Utils.join(dropdownStyleClasses.toArray(), " ");
+      extra = " " + String.join(" ", dropdownStyleClasses);
     }
     return "dropdown-menu" + extra;
   }

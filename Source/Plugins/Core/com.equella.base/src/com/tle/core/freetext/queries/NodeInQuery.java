@@ -20,7 +20,6 @@ package com.tle.core.freetext.queries;
 
 import com.dytech.edge.queries.FreeTextQuery;
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.common.i18n.CurrentLocale;
 import java.util.Collection;
 import java.util.Collections;
@@ -48,7 +47,7 @@ public class NodeInQuery extends NodeIsBlankQuery {
 
     String fieldName = displayName;
     if (Check.isEmpty(fieldName)) {
-      fieldName = Utils.join(fields.toArray(), orWithSpace);
+      fieldName = String.join(orWithSpace, fields);
     }
 
     boolean allEmpty = true;
@@ -63,9 +62,7 @@ public class NodeInQuery extends NodeIsBlankQuery {
     }
 
     return CurrentLocale.get(
-        "com.tle.core.entity.services.query.contains",
-        fieldName,
-        Utils.join(values.toArray(), orWithSpace));
+        "com.tle.core.entity.services.query.contains", fieldName, String.join(orWithSpace, values));
   }
 
   @Override

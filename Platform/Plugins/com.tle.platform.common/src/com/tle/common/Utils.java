@@ -159,26 +159,6 @@ public final class Utils {
   }
 
   /**
-   * The (theoretical) opposite of String.split()
-   *
-   * @param objects
-   * @param joiner
-   * @return
-   */
-  public static String join(Object[] objects, String joiner) {
-    StringBuilder result = new StringBuilder();
-    boolean first = true;
-    for (Object part : objects) {
-      if (!first) {
-        result.append(joiner);
-      }
-      result.append(part);
-      first = false;
-    }
-    return result.toString();
-  }
-
-  /**
    * Ensures start is a valid point within the string text. The end of the resulting string will be
    * original end point of the source string
    *
