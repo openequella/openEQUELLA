@@ -42,6 +42,7 @@ import com.tle.web.sections.js.validators.Confirm;
 import com.tle.web.sections.render.*;
 import com.tle.web.template.Decorations;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 public class LogonNoticeSection
@@ -85,7 +86,7 @@ public class LogonNoticeSection
     final boolean hideNotice = userPreferenceService.isHideLoginNotice();
     String loginNotice = loginNoticeService.getPostLoginNotice();
     final String notice =
-        Check.nullToEmpty(hideNotice ? null : loginNotice).replaceAll("\\\\n", "\n");
+        StringUtils.defaultString(hideNotice ? null : loginNotice).replaceAll("\\\\n", "\n");
 
     getModel(info).setNotice(notice);
 

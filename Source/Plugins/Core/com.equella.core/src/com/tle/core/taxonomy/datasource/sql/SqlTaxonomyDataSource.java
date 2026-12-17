@@ -130,7 +130,8 @@ public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   @Override
   public List<TermResult> getChildTerms(String parentTerm) {
     return executeListQuery(
-        queryGetChildTerms, Collections.singletonMap("parentTerm", Check.nullToEmpty(parentTerm)));
+        queryGetChildTerms,
+        Collections.singletonMap("parentTerm", StringUtils.defaultString(parentTerm)));
   }
 
   /** NOTE: is not using the searchFullTerm parameter! */
@@ -287,7 +288,8 @@ public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   @Override
   public Map<String, String> getAllDataByTermUuid(String termUuid) {
     Map<String, String> data = Maps.newHashMap();
-    Map<String, String> params = Collections.singletonMap("uuid", Check.nullToEmpty(termUuid));
+    Map<String, String> params =
+        Collections.singletonMap("uuid", StringUtils.defaultString(termUuid));
     if (Check.isEmpty(queryGetAllDataForTerm)) {
       return data;
     }

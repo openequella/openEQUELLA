@@ -19,7 +19,6 @@
 package com.tle.web.controls.flickr;
 
 import com.flickr4java.flickr.photos.Photo;
-import com.tle.common.Check;
 import com.tle.web.itemlist.ListEntry;
 import com.tle.web.itemlist.MetadataEntry;
 import com.tle.web.itemlist.item.AbstractListEntry;
@@ -30,6 +29,7 @@ import com.tle.web.sections.render.TextLabel;
 import com.tle.web.sections.standard.model.HtmlBooleanState;
 import com.tle.web.sections.standard.model.HtmlLinkState;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 
 public class FlickrListEntry extends AbstractListEntry {
   private final Photo photo;
@@ -57,7 +57,7 @@ public class FlickrListEntry extends AbstractListEntry {
    */
   @Override
   public Label getDescription() {
-    return new TextLabel(Check.nullToEmpty(photo.getDescription()));
+    return new TextLabel(StringUtils.defaultString(photo.getDescription()));
   }
 
   @Override

@@ -61,6 +61,7 @@ import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpression;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.SQLQuery;
 import org.hibernate.Session;
 import org.hibernate.annotations.AccessType;
@@ -404,7 +405,7 @@ public class MigrateOldTaxonomyToNew extends AbstractHibernateSchemaMigration {
     }
 
     public String getValue() {
-      return Check.nullToEmpty(value);
+      return StringUtils.defaultString(value);
     }
 
     public FakeTerm getTerm() {

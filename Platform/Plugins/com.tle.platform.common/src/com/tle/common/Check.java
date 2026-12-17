@@ -26,7 +26,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
-import org.apache.commons.lang3.StringUtils;
 
 @SuppressWarnings("nls")
 public final class Check {
@@ -179,14 +178,6 @@ public final class Check {
   @Deprecated
   public static int getHashCode(Object... fieldValues) {
     return Arrays.hashCode(fieldValues);
-  }
-
-  /**
-   * @deprecated Use StringUtils.defaultString() instead.
-   */
-  @Deprecated
-  public static String nullToEmpty(String s) {
-    return StringUtils.defaultString(s);
   }
 
   private Check() {

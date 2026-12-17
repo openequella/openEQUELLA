@@ -31,6 +31,7 @@ import com.tle.web.sections.standard.model.SimpleOption;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 public class GroupSearchModel extends DynamicHtmlListModel<GroupBean> {
   private final TextField query;
@@ -82,7 +83,7 @@ public class GroupSearchModel extends DynamicHtmlListModel<GroupBean> {
   }
 
   private boolean searchable(String queryText) {
-    String q = Check.nullToEmpty(queryText);
+    String q = StringUtils.defaultString(queryText);
     for (int i = 0; i < q.length(); i++) {
       if (Character.isLetterOrDigit(q.codePointAt(i))) {
         return true;

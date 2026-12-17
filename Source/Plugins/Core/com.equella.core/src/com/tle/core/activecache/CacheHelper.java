@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Used to calculate the list of urls required by Active Caches. These urls are returns as a string
@@ -334,7 +335,7 @@ public class CacheHelper {
       } else {
         ex.setNode("@itemdefid", query.getItemdefid());
       }
-      ex.setNode(Constants.BLANK, Check.nullToEmpty(query.getQuery()));
+      ex.setNode(Constants.BLANK, StringUtils.defaultString(query.getQuery()));
     }
     bean.updateActiveCacheSettings(userid, settings);
   }

@@ -26,7 +26,6 @@ import com.google.common.io.Files;
 import com.tle.admin.Driver;
 import com.tle.admin.codeeditor.EquellaSyntaxTextArea;
 import com.tle.client.gui.StatusBarContainer;
-import com.tle.common.Check;
 import com.tle.common.applet.client.DialogUtils;
 import com.tle.common.applet.client.DialogUtils.DialogResult;
 import com.tle.common.i18n.CurrentLocale;
@@ -54,6 +53,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.fife.ui.rtextarea.RTextScrollPane;
@@ -143,7 +143,7 @@ public class ScriptPanel extends JTabbedPane
 
   @Override
   public void clearChanges() {
-    originalScript = Check.nullToEmpty(getScript()).trim();
+    originalScript = StringUtils.defaultString(getScript()).trim();
   }
 
   private void setup(ScriptModel model) {

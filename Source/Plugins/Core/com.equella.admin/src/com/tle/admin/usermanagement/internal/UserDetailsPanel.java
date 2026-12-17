@@ -43,6 +43,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import org.apache.commons.lang3.StringUtils;
 
 /*
  * @author Nicholas Read
@@ -262,11 +263,11 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
     saveAction.update();
 
     if (enabled) {
-      identifier.setText(Check.nullToEmpty(user.getUuid()));
-      username.setText(Check.nullToEmpty(user.getUsername()));
-      firstName.setText(Check.nullToEmpty(user.getFirstName()));
-      lastName.setText(Check.nullToEmpty(user.getLastName()));
-      emailAddress.setText(Check.nullToEmpty(user.getEmailAddress()));
+      identifier.setText(StringUtils.defaultString(user.getUuid()));
+      username.setText(StringUtils.defaultString(user.getUsername()));
+      firstName.setText(StringUtils.defaultString(user.getFirstName()));
+      lastName.setText(StringUtils.defaultString(user.getLastName()));
+      emailAddress.setText(StringUtils.defaultString(user.getEmailAddress()));
     } else {
       identifier.setText(""); // $NON-NLS-1$
       username.setText(""); // $NON-NLS-1$
