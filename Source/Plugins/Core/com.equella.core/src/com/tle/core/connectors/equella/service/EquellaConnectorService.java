@@ -345,40 +345,12 @@ public class EquellaConnectorService implements ConnectorRepositoryImplementatio
     return content;
   }
 
-  // private String getExternalTitle(CustomAttachment attachment, Attachment
-  // selectedAttachment, String remoteItemUuid,
-  // int remoteItemVersion, String remoteAttachmentUuid)
   private String getExternalTitle(CustomAttachment attachment) {
     final String description = attachment.getDescription();
     if (description == null) {
       return attachment.getUuid();
     }
     return description;
-    // if( Check.isEmpty(description) )
-    // {
-    // Attachment sel = selectedAttachment;
-    // if( sel == null )
-    // {
-    // try
-    // {
-    // sel = itemService.getAttachmentForUuid(new ItemId(remoteItemUuid,
-    // remoteItemVersion), remoteAttachmentUuid);
-    // }
-    // catch( AttachmentNotFoundException a )
-    // {
-    // return CurrentLocale.get(getKey("finduses.attachmentnotfound"));
-    // }
-    // }
-    // if( sel == null )
-    // {
-    // return Utils.coalesce(description, attachment.getUrl(),
-    // attachment.getUuid());
-    // }
-    // //get the name of the attachment that is linked to
-    // return Utils.coalesce(sel.getDescription(), sel.getUrl(),
-    // sel.getUuid());
-    // }
-    // return description;
   }
 
   @Override
