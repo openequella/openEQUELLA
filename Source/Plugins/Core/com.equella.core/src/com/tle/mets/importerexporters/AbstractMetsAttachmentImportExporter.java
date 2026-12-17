@@ -24,7 +24,6 @@ import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.item.attachments.FileAttachment;
 import com.tle.beans.item.attachments.ImsAttachment;
 import com.tle.common.PathUtils;
-import com.tle.common.Utils;
 import com.tle.common.filesystem.handle.FileHandle;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.mimetypes.MimeTypeService;
@@ -46,6 +45,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 public abstract class AbstractMetsAttachmentImportExporter
     implements MetsAttachmentImporterExporter {
@@ -138,7 +138,7 @@ public abstract class AbstractMetsAttachmentImportExporter
     final PCData pc = getFirst(bin.getContent(), PCData.class);
     if (pc != null) {
       final String resultFilename =
-          Utils.coalesce(xmlData.getNode("url"), filename, UUID.randomUUID().toString());
+          StringUtils.firstNonBlank(xmlData.getNode("url"), filename, UUID.randomUUID().toString());
       final String resultFilepath = PathUtils.filePath(targetFolder, resultFilename);
       final StringBuilder base64data = new StringBuilder();
       for (Object data : pc.getContent()) {
@@ -156,9 +156,10 @@ public abstract class AbstractMetsAttachmentImportExporter
         if (size == 0) {
           size = bytes.length;
         }
-        final String description = Utils.coalesce(xmlData.getNode("description"), resultFilename);
+        final String description =
+            StringUtils.firstNonBlank(xmlData.getNode("description"), resultFilename);
         final String attachmentUuid =
-            Utils.coalesce(xmlData.getNode("uuid"), UUID.randomUUID().toString());
+            StringUtils.firstNonBlank(xmlData.getNode("uuid"), UUID.randomUUID().toString());
         return new ImportInfo(size, description, resultFilepath, attachmentUuid);
       } catch (IOException io) {
         throw new RuntimeException(CurrentLocale.get("com.tle.mets.treebuilder.couldntwrite"));
@@ -180,7 +181,7 @@ public abstract class AbstractMetsAttachmentImportExporter
 
   protected boolean idPrefixMatch(MetsElement elem, String id) {
     return elem instanceof MetsIDElement
-        && Utils.safeStartsWith(((MetsIDElement) elem).getID(), id, true);
+        && Strings.CS.startsWith(((MetsIDElement) elem).getID(), id);
   }
 
   protected static class ImportInfo {

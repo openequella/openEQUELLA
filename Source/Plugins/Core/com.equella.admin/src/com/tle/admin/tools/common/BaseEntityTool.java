@@ -32,7 +32,6 @@ import com.tle.beans.entity.BaseEntity;
 import com.tle.beans.entity.BaseEntityLabel;
 import com.tle.common.EntityPack;
 import com.tle.common.NameValue;
-import com.tle.common.Utils;
 import com.tle.common.adminconsole.RemoteAdminService;
 import com.tle.common.applet.client.ClientService;
 import com.tle.common.applet.client.DialogUtils;
@@ -53,12 +52,15 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -239,7 +241,9 @@ public abstract class BaseEntityTool<T extends BaseEntity> extends AdminToolList
   }
 
   protected String getEntityNameNormal() {
-    return Utils.capitaliseWords(getEntityName());
+    return Arrays.stream(getEntityName().split(" "))
+        .map(StringUtils::capitalize)
+        .collect(Collectors.joining(" "));
   }
 
   // TO BE OVERRIDDEN

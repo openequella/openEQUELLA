@@ -234,60 +234,6 @@ public final class Utils {
     }
   }
 
-  /**
-   * @param text
-   * @param start
-   * @param caseCompare
-   * @return true if both null, or text.startsWith(start)
-   */
-  public static boolean safeStartsWith(String text, String start, boolean caseCompare) {
-    if (text == null && start == null) {
-      return true;
-    }
-    if (text == null || start == null) {
-      return false;
-    }
-    if (!caseCompare) {
-      return text.toLowerCase().startsWith(start.toLowerCase());
-    }
-    return text.startsWith(start);
-  }
-
-  /**
-   * Capitalises the first letter of every word Eg "barry ballshank" becomes "Barry Ballshank" Note
-   * that it only uses spaces to tokenise the words...not any whitespace
-   *
-   * @param text
-   * @return A capitalised version of text
-   */
-  public static String capitaliseWords(String text) {
-    StringBuilder result = new StringBuilder(text.length());
-    String[] words = text.split(" ");
-    for (String word : words) {
-      result.append(Character.toUpperCase(word.charAt(0)));
-      if (word.length() > 1) {
-        result.append(word.substring(1));
-      }
-      result.append(" ");
-    }
-    return result.toString();
-  }
-
-  /**
-   * Same as the SQL COALESCE. Will get first non empty value and return it.
-   *
-   * @param strings Any number of strings
-   * @return The first non empty string
-   */
-  public static String coalesce(String... strings) {
-    for (String s : strings) {
-      if (!Check.isEmpty(s)) {
-        return s;
-      }
-    }
-    return "";
-  }
-
   private static void addHexValue(StringBuilder sbuf, int num) {
     String hex = Integer.toHexString(num);
     for (int len = hex.length(); len < 4; len++) {

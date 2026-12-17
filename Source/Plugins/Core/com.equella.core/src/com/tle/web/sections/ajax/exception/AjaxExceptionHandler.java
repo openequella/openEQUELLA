@@ -20,7 +20,6 @@ package com.tle.web.sections.ajax.exception;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
-import com.tle.common.Utils;
 import com.tle.core.guice.Bind;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionsController;
@@ -32,6 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -64,7 +64,9 @@ public class AjaxExceptionHandler implements SectionsExceptionHandler {
         final Map<String, Object> message = new HashMap<String, Object>();
         final Throwable rootCause = Throwables.getRootCause(exception);
         final String errorMessage =
-            Utils.coalesce(rootCause.getMessage(), rootCause.getClass().getCanonicalName());
+            StringUtils.defaultString(
+                StringUtils.firstNonBlank(
+                    rootCause.getMessage(), rootCause.getClass().getCanonicalName()));
         message.put("message", errorMessage);
         mapper.writeValue(response.getWriter(), message);
       } catch (IOException e) {
