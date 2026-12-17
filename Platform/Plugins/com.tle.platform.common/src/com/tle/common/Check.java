@@ -88,11 +88,17 @@ public final class Check {
 
   /**
    * Returns {@code true} if the string is {@code null} or is zero length <strong>after</strong>
-   * trimming.
+   * trimming, which makes this a test for "blank" rather than "empty".
    *
    * @param s a possible string to test
-   * @return true if empty, false if has length greater than zero after trimming.
+   * @return true if null, empty or only whitespace
+   * @deprecated Use {@link org.apache.commons.lang3.StringUtils#isBlank(CharSequence)} in new code.
+   *     The two differ at the edges: {@link String#trim()} treats every control character as
+   *     whitespace, while {@code isBlank} uses {@link Character#isWhitespace(char)}, which also
+   *     covers Unicode spaces such as U+2003 but not every control character. Migrate a call only
+   *     where that difference does not matter.
    */
+  @Deprecated
   public static boolean isEmpty(String s) {
     return s == null || s.trim().length() == 0;
   }
