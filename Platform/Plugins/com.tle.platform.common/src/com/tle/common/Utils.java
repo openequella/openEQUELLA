@@ -18,11 +18,6 @@
 
 package com.tle.common;
 
-import com.tle.annotation.Nullable;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 public final class Utils {
@@ -32,17 +27,6 @@ public final class Utils {
   }
 
   public static final String CHARSET_ENCODING = "UTF-8";
-
-  public static final String ACCESS_PATH = "/access/";
-  public static final String SIGNON_PATH = "/signon.do";
-
-  public static final String DASHBOARD_PAGE = "home.do";
-  public static final String SEARCHING_PAGE = "searching.do";
-  public static final String HIERARCHY_PAGE = "hierarchy.do";
-  public static final String CLOUDSEARCH_PAGE = "cloudsearch.do";
-
-  // TODO: extension point?
-  public static final String DEFAULT_HOME_PAGE = "access/" + DASHBOARD_PAGE;
 
   public static String ent(String szStr) {
     if (Check.isEmpty(szStr)) {
@@ -329,21 +313,6 @@ public final class Utils {
   }
 
   /**
-   * Parse a boolean from a string, but have a default value if the string is not exactly either
-   * true or false. Boolean.parseBoolean(String) is very similar, but will always default to false
-   * if the string is not exactly "true".
-   */
-  public static boolean parseBool(String s, boolean defaultValue) {
-    if (Boolean.TRUE.toString().equalsIgnoreCase(s)) {
-      return true;
-    } else if (Boolean.FALSE.toString().equalsIgnoreCase(s)) {
-      return false;
-    } else {
-      return defaultValue;
-    }
-  }
-
-  /**
    * @param text
    * @param start
    * @param caseCompare
@@ -444,35 +413,5 @@ public final class Utils {
     long seconds = duration - TimeUnit.HOURS.toSeconds(hours) - TimeUnit.MINUTES.toSeconds(minutes);
 
     return String.format("%02d:%02d:%02d", hours, minutes, seconds);
-  }
-
-  /**
-   * On a parse error, re-throw
-   *
-   * @param dateAsString
-   * @return A UTC Date
-   */
-  @Nullable
-  public static Date parseDate(@Nullable String dateAsString, SimpleDateFormat dateFormat)
-      throws ParseException {
-    if (Check.isEmpty(dateAsString)) {
-      return null;
-    }
-    dateFormat.setTimeZone(TimeZone.getDefault());
-    return dateFormat.parse(dateAsString);
-  }
-
-  /**
-   * On a parse error, re-throw
-   *
-   * @param java.util.Date
-   * @return dateAsString
-   */
-  public static String formatDateToPlainString(@Nullable Date date, SimpleDateFormat dateFormat) {
-    if (date == null) {
-      return null;
-    }
-    dateFormat.setTimeZone(TimeZone.getDefault());
-    return dateFormat.format(date);
   }
 }

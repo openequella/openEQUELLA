@@ -125,7 +125,7 @@ public final class Check {
    * Does an equality check, but checks for nulls on either the LHS or RHS at the same time. It is
    * true if both 'a' and 'b' are null, 'a == b', or 'a.equals(b)'
    */
-  public static boolean deepEqual(Object a, Object b) {
+  private static boolean deepEqual(Object a, Object b) {
     return Arrays.equals(getSerializedForm(a), getSerializedForm(b));
   }
 
