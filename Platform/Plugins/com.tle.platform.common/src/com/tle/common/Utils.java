@@ -196,7 +196,7 @@ public final class Utils {
   /**
    * Parses a boolean leniently, ignoring case: {@code true}, {@code 1}, {@code yes}, {@code on} and
    * {@code t} are true; {@code false}, {@code 0}, {@code no}, {@code off} and {@code f} are false.
-   * The value is not trimmed.
+   * Surrounding whitespace is not ignored, so {@code " yes"} gives the default.
    *
    * @return the parsed value, or {@code defaultValue} for null, blank or anything else
    */
@@ -222,8 +222,8 @@ public final class Utils {
   }
 
   /**
-   * Parses a decimal integer, falling back to a default rather than throwing. The value is not
-   * trimmed.
+   * Parses a decimal integer, falling back to a default rather than throwing. Surrounding
+   * whitespace is not ignored, so {@code " 1"} gives the default.
    *
    * @return the parsed value, or {@code defaultInt} if {@code s} is null, blank or not an integer
    */
