@@ -21,7 +21,6 @@ package com.tle.web.itemadmin.section;
 import com.dytech.common.text.NumberStringComparator;
 import com.dytech.edge.queries.FreeTextQuery;
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
 import com.tle.annotation.Nullable;
@@ -76,8 +75,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class ItemAdminQuerySection
     extends AbstractResetFiltersQuerySection<
         ItemAdminQuerySection.ItemAdminQueryModel, FreetextSearchEvent>
@@ -369,7 +368,7 @@ public class ItemAdminQuerySection
             @Override
             public String convertToString(Option<WithinEntry> t) {
               WithinEntry withinEntry = t.getObject();
-              return Strings.nullToEmpty(
+              return StringUtils.defaultString(
                   withinEntry.getOrder() + " " + t.getGroupName() + " " + t.getName());
             }
           });

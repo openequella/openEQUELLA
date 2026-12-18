@@ -25,7 +25,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Optional;
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.IItem;
@@ -69,13 +68,13 @@ import java.util.Collection;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Bind
 @Singleton
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class GenericLtiIntegration extends AbstractIntegrationService<GenericLtiSessionData> {
   private static final Logger LOGGER = LoggerFactory.getLogger(GenericLtiIntegration.class);
 
@@ -147,7 +146,7 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
         contentId = ltiData.getCustom("custom_content_id");
 
         // Otherwise, try the next possible location
-        if (Strings.isNullOrEmpty(contentId)) {
+        if (StringUtils.isEmpty(contentId)) {
           contentId = ltiData.getCustom("resource_link_id");
         }
 
@@ -171,18 +170,18 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
         courseId = ltiData.getCustom("custom_course_id");
 
         // Otherwise, try the standard location
-        if (Strings.isNullOrEmpty(courseId)) {
+        if (StringUtils.isEmpty(courseId)) {
           courseId = form.getCourseId();
         }
 
         // Fallback
-        if (Strings.isNullOrEmpty(courseId)) {
+        if (StringUtils.isEmpty(courseId)) {
           courseId = ltiData.getContextId();
         }
 
         data.setCourseId(courseId);
         data.setContextTitle(ltiData.getContextTitle());
-        if (Strings.isNullOrEmpty(courseCode)) {
+        if (StringUtils.isEmpty(courseCode)) {
           courseCode = ltiData.getContextLabel();
         }
       }
@@ -263,7 +262,7 @@ public class GenericLtiIntegration extends AbstractIntegrationService<GenericLti
       // LMS didn't send the course folder structure with the LTI request.
 
       // if course ID is empty then there is nothing we can do...
-      if (Strings.isNullOrEmpty(courseId)) {
+      if (StringUtils.isEmpty(courseId)) {
         throw new RuntimeException(LABEL_ERROR_NO_COURSE.getText());
       }
 

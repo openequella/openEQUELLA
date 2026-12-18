@@ -18,7 +18,6 @@
 
 package com.tle.web.sections.equella.utils;
 
-import com.google.common.base.Strings;
 import com.tle.common.Format;
 import com.tle.common.usermanagement.user.valuebean.RoleBean;
 import com.tle.core.services.user.UserService;
@@ -31,6 +30,7 @@ import com.tle.web.sections.standard.model.SimpleOption;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 public class RoleSearchModel extends DynamicHtmlListModel<RoleBean> {
   private final TextField query;
@@ -73,7 +73,7 @@ public class RoleSearchModel extends DynamicHtmlListModel<RoleBean> {
   }
 
   private boolean searchable(String queryText) {
-    String q = Strings.nullToEmpty(queryText);
+    String q = StringUtils.defaultString(queryText);
     for (int i = 0; i < q.length(); i++) {
       if (Character.isLetterOrDigit(q.codePointAt(i))) {
         return true;

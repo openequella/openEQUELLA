@@ -28,6 +28,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeNode;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * A tree node that represents a group in the group hierarchy. This is used to display the group
@@ -65,7 +66,7 @@ public class GroupTreeNode extends DefaultMutableTreeNode implements FieldEquali
 
   @Override
   public String toString() {
-    return Check.nullToEmpty(name);
+    return StringUtils.defaultString(name);
   }
 
   @Override

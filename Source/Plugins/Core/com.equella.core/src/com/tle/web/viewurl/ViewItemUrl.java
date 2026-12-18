@@ -19,7 +19,6 @@
 package com.tle.web.viewurl;
 
 import com.dytech.edge.common.Constants;
-import com.google.common.base.Strings;
 import com.tle.core.institution.InstitutionService;
 import com.tle.encoding.UrlEncodedString;
 import com.tle.web.sections.Bookmark;
@@ -30,10 +29,10 @@ import com.tle.web.sections.events.js.BookmarkAndModify;
 import com.tle.web.sections.generic.InfoBookmark;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-@SuppressWarnings("nls")
 public class ViewItemUrl implements Bookmark {
   private final Log log = LogFactory.getLog(ViewItemUrl.class);
   // public static int FLAG_NO_BACK = 1;
@@ -158,8 +157,8 @@ public class ViewItemUrl implements Bookmark {
       }
       queryString = bookmark.getQuery();
 
-      if (!Strings.isNullOrEmpty(extraQueryString)) {
-        if (!Strings.isNullOrEmpty(queryString)) {
+      if (StringUtils.isNotEmpty(extraQueryString)) {
+        if (StringUtils.isNotEmpty(queryString)) {
           queryString += "&";
         }
         queryString += extraQueryString;

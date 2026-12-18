@@ -21,14 +21,13 @@ package com.tle.web.selection;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tle.beans.item.ItemId;
 import com.tle.beans.item.ItemKey;
-import com.tle.common.Check;
 import java.io.Serializable;
 import java.util.Objects;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlTransient;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @XmlRootElement
 public class SelectedResourceKey implements Serializable {
   private static final long serialVersionUID = 1L;
@@ -118,7 +117,7 @@ public class SelectedResourceKey implements Serializable {
   }
 
   public void setAttachmentUuid(String attachmentUuid) {
-    this.attachmentUuid = Check.nullToEmpty(attachmentUuid);
+    this.attachmentUuid = StringUtils.defaultString(attachmentUuid);
   }
 
   @XmlElement
@@ -127,7 +126,7 @@ public class SelectedResourceKey implements Serializable {
   }
 
   public void setUrl(String url) {
-    this.url = Check.nullToEmpty(url);
+    this.url = StringUtils.defaultString(url);
   }
 
   @XmlElement

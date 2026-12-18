@@ -18,7 +18,6 @@
 
 package com.tle.web.viewitem.summary.content;
 
-import com.google.common.base.Strings;
 import com.tle.beans.item.HistoryEvent.Type;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemStatus;
@@ -68,8 +67,8 @@ import com.tle.web.viewurl.ItemSectionInfo;
 import java.util.Date;
 import java.util.Map;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class HistoryContentSection
     extends AbstractContentSection<HistoryContentSection.HistoryModel> {
   public static final String VIEW_PRIVILEGE = "VIEW_HISTORY_ITEM";
@@ -201,7 +200,7 @@ public class HistoryContentSection
     boolean showEdits = false;
     boolean showAllDetails = false;
 
-    String value = Strings.nullToEmpty(detailsSelection.getSelectedValueAsString(info));
+    String value = StringUtils.defaultString(detailsSelection.getSelectedValueAsString(info));
     if (value.equals("showEditsKey")) {
       showEdits = true;
     } else if (value.equals("showAllKey")) {

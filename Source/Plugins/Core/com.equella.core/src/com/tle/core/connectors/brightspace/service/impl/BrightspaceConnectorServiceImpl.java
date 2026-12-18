@@ -26,7 +26,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.tle.annotation.NonNullByDefault;
@@ -99,6 +98,7 @@ import javax.crypto.spec.SecretKeySpec;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -106,7 +106,6 @@ import org.slf4j.LoggerFactory;
  * For Brightspace API documentation, go to
  *
  */
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind(BrightspaceConnectorService.class)
 @Singleton
@@ -484,13 +483,13 @@ public class BrightspaceConnectorServiceImpl extends AbstractIntegrationConnecto
     qs.append("offset=").append(offset);
     qs.append("&limit=").append(count);
     qs.append("&sort=").append(convertFindAllUsagesSort(sortType));
-    if (!Strings.isNullOrEmpty(query)) {
+    if (StringUtils.isNotEmpty(query)) {
       qs.append("&search=").append(URLUtils.basicUrlEncode(query));
     }
-    if (!Strings.isNullOrEmpty(courseId)) {
+    if (StringUtils.isNotEmpty(courseId)) {
       qs.append("&orgunitid=").append(courseId);
     }
-    if (!Strings.isNullOrEmpty(folderId)) {
+    if (StringUtils.isNotEmpty(folderId)) {
       qs.append("&parentmoduleid=").append(folderId);
     }
     if (archived) {
@@ -609,7 +608,7 @@ public class BrightspaceConnectorServiceImpl extends AbstractIntegrationConnecto
             Method.GET);
 
     contentObject.setTitle(title);
-    if (!Strings.isNullOrEmpty(description)) {
+    if (StringUtils.isNotEmpty(description)) {
       final RichText desc = new RichText();
       desc.setContent(description);
       desc.setType("Text");
@@ -950,7 +949,7 @@ public class BrightspaceConnectorServiceImpl extends AbstractIntegrationConnecto
     final String userId = connector.getAttribute(BrightspaceConnectorConstants.FIELD_ADMIN_USER_ID);
     final String userKey =
         connector.getAttribute(BrightspaceConnectorConstants.FIELD_ADMIN_USER_KEY);
-    if (Strings.isNullOrEmpty(userId) || Strings.isNullOrEmpty(userKey)) {
+    if (StringUtils.isEmpty(userId) || StringUtils.isEmpty(userKey)) {
       throw new LmsRequiresAuthenticationException(
           CurrentLocale.get("com.tle.core.connectors.brightspace.error.noadmin"));
     }
@@ -1126,7 +1125,7 @@ public class BrightspaceConnectorServiceImpl extends AbstractIntegrationConnecto
 
   @Nullable
   private String prettyJson(@Nullable String json) {
-    if (Strings.isNullOrEmpty(json)) {
+    if (StringUtils.isEmpty(json)) {
       return json;
     }
     try {

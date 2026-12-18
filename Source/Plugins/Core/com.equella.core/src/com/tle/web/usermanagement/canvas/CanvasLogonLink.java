@@ -18,7 +18,6 @@
 
 package com.tle.web.usermanagement.canvas;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.usermanagement.canvas.CanvasWrapperSettings;
@@ -39,8 +38,8 @@ import com.tle.web.sections.standard.renderers.LinkRenderer;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind
 public class CanvasLogonLink extends AbstractPrototypeSection<CanvasLogonLink.CanvasLogonModel>
@@ -57,7 +56,7 @@ public class CanvasLogonLink extends AbstractPrototypeSection<CanvasLogonLink.Ca
     if (isEnabled(context)) {
       final String page = model.getPage();
       String ssoLink = institutionService.institutionalise("canvassso");
-      if (!Strings.isNullOrEmpty(page)) {
+      if (StringUtils.isNotEmpty(page)) {
         ssoLink = ssoLink + "?page=" + URLEncoder.encode(page, StandardCharsets.UTF_8);
       }
       link.setBookmark(context, new SimpleBookmark(ssoLink));

@@ -19,7 +19,6 @@
 package com.tle.core.favourites.service;
 
 import com.dytech.edge.web.WebConstants;
-import com.google.common.base.Strings;
 import com.tle.beans.Institution;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.institution.CurrentInstitution;
@@ -52,14 +51,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URIBuilder;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.transaction.annotation.Transactional;
 
-@SuppressWarnings("nls")
 @Bind(FavouriteSearchService.class)
 @Singleton
 public class FavouriteSearchServiceImpl implements FavouriteSearchService, UserChangeListener {
@@ -179,7 +178,7 @@ public class FavouriteSearchServiceImpl implements FavouriteSearchService, UserC
         }
 
         String fullPath =
-            StringUtils.removeEnd(CurrentInstitution.get().getUrl(), "/")
+            Strings.CS.removeEnd(CurrentInstitution.get().getUrl(), "/")
                 + uriBuilder.build().toString();
         info.forwardToUrl(fullPath);
       } catch (URISyntaxException e) {
@@ -211,7 +210,7 @@ public class FavouriteSearchServiceImpl implements FavouriteSearchService, UserC
     Date[] dates = search.getDateRange();
 
     int totalResults =
-        (int) dao.count(Strings.nullToEmpty(search.getQuery()), dates, userId, institution);
+        (int) dao.count(StringUtils.defaultString(search.getQuery()), dates, userId, institution);
     List<FavouriteSearch> results =
         dao.search(
             search.getQuery(),

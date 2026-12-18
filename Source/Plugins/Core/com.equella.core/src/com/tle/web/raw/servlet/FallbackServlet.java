@@ -18,7 +18,6 @@
 
 package com.tle.web.raw.servlet;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Singleton;
 import com.tle.common.PathUtils;
@@ -31,10 +30,10 @@ import javax.inject.Inject;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class FallbackServlet extends AbstractResourcesServlet {
   private static final Map<String, String> CONTENT_TYPES =
       ImmutableMap.of(
@@ -53,10 +52,10 @@ public class FallbackServlet extends AbstractResourcesServlet {
   protected void service(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String pathInfo = request.getPathInfo();
-    String mofo = request.getServletPath() + Strings.nullToEmpty(pathInfo);
+    String mofo = request.getServletPath() + StringUtils.defaultString(pathInfo);
     String mimeType = null;
 
-    if (!Strings.isNullOrEmpty(pathInfo)) {
+    if (StringUtils.isNotEmpty(pathInfo)) {
       String ext = PathUtils.extension(pathInfo);
       if (ext != null && CONTENT_TYPES.containsKey(ext)) {
         mimeType = CONTENT_TYPES.get(ext);

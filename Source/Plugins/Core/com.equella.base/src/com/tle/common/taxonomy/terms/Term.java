@@ -42,6 +42,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.annotations.AccessType;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -336,7 +337,7 @@ public class Term implements Serializable {
     }
 
     public String getValue() {
-      return Check.nullToEmpty(value);
+      return StringUtils.defaultString(value);
     }
 
     public Term getTerm() {

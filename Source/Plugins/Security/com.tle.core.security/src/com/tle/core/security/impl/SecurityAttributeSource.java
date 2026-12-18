@@ -35,6 +35,7 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.inject.Inject;
@@ -46,9 +47,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.BridgeMethodResolver;
 import org.springframework.util.ClassUtils;
-import org.springframework.util.ObjectUtils;
 
-@SuppressWarnings({"unchecked", "nls"})
+@SuppressWarnings("unchecked")
 @Bind
 @Singleton
 public class SecurityAttributeSource {
@@ -205,8 +205,7 @@ public class SecurityAttributeSource {
       attr.setOnCallMode(mode);
     } else if (attr.getOnCallMode() != mode) {
       throw new Error(
-          "Can't mix RequiresPrivilege, RequiresPrivilegeWithNoTarget and"
-              + " SecureOnCall"); //$NON-NLS-1$
+          "Can't mix RequiresPrivilege, RequiresPrivilegeWithNoTarget and" + " SecureOnCall");
     }
   }
 
@@ -223,7 +222,7 @@ public class SecurityAttributeSource {
     if (priv.endsWith(SecurityConstants.VIRTUAL_BASE_ENTITY)) {
       SecureEntity annotation = targetClass.getAnnotation(SecureEntity.class);
       if (annotation == null) {
-        throw new Error(targetClass.getName() + " needs a SecureEntity attribute!"); // $NON-NLS-1$
+        throw new Error(targetClass.getName() + " needs a SecureEntity attribute!");
       }
       priv =
           priv.substring(0, priv.length() - SecurityConstants.VIRTUAL_BASE_ENTITY.length())
@@ -252,7 +251,7 @@ public class SecurityAttributeSource {
         }
       }
     }
-    throw new Error("Could not find a domain object for:" + method); // $NON-NLS-1$
+    throw new Error("Could not find a domain object for:" + method);
   }
 
   /**
@@ -300,7 +299,7 @@ public class SecurityAttributeSource {
       }
       CacheKey otherKey = (CacheKey) other;
       return (this.method.equals(otherKey.method)
-          && ObjectUtils.nullSafeEquals(this.targetClass, otherKey.targetClass));
+          && Objects.equals(this.targetClass, otherKey.targetClass));
     }
 
     @Override

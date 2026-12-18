@@ -19,7 +19,6 @@
 package com.tle.web.userscripts.section;
 
 import com.dytech.edge.common.Constants;
-import com.google.common.base.Strings;
 import com.tle.common.Check;
 import com.tle.common.i18n.LangUtils;
 import com.tle.common.i18n.beans.LanguageBundleBean;
@@ -60,6 +59,7 @@ import com.tle.web.sections.standard.renderers.SpanRenderer;
 import com.tle.web.userscripts.section.UserScriptEditorSection.UserScriptEditorModel;
 import java.util.Map;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 import org.mozilla.javascript.CompilerEnvirons;
 import org.mozilla.javascript.ContextFactory;
 import org.mozilla.javascript.ErrorReporter;
@@ -67,7 +67,6 @@ import org.mozilla.javascript.EvaluatorException;
 import org.mozilla.javascript.Parser;
 
 @Bind
-@SuppressWarnings("nls")
 public class UserScriptEditorSection
     extends AbstractEntityEditor<UserScriptEditingBean, UserScript, UserScriptEditorModel> {
   @PlugKey("editor.scripttypes.")
@@ -210,7 +209,7 @@ public class UserScriptEditorSection
         };
     Parser p = new Parser(ce, er);
     try {
-      p.parse(script, "userscript", 0); // $NON-NLS-1$
+      p.parse(script, "userscript", 0);
     } catch (EvaluatorException e) {
       msgRenderer = new SpanRenderer(e.getMessage());
       msgRenderer.addClass("fail");
@@ -275,7 +274,7 @@ public class UserScriptEditorSection
 
     if (isJavaScript) {
       String moduleName = moduleNameField.getValue(info);
-      if (!Strings.isNullOrEmpty(moduleName)) {
+      if (StringUtils.isNotEmpty(moduleName)) {
         long id = session.getBean().getId();
         boolean isModuleNameExist = userScriptService.isModuleNameExist(moduleName, id);
         if (isModuleNameExist) {
@@ -285,11 +284,11 @@ public class UserScriptEditorSection
         validationErrors.put("error", LABEL_ERROR_MANDATORY);
       }
 
-      if (Strings.isNullOrEmpty(javascriptEditor.getValue(info))) {
+      if (StringUtils.isEmpty(javascriptEditor.getValue(info))) {
         validationErrors.put("errors.noscript", ERROR_MESSAGE_EMPTYSCRIPT);
       }
     } else {
-      if (Strings.isNullOrEmpty(freemakerEditor.getValue(info))) {
+      if (StringUtils.isEmpty(freemakerEditor.getValue(info))) {
         validationErrors.put("errors.noscript", ERROR_MESSAGE_EMPTYSCRIPT);
       }
     }

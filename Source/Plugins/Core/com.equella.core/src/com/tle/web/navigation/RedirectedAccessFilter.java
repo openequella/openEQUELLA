@@ -19,7 +19,6 @@
 package com.tle.web.navigation;
 
 import com.dytech.edge.web.WebConstants;
-import com.google.common.base.Strings;
 import com.tle.common.Check;
 import com.tle.core.guice.Bind;
 import com.tle.web.dispatcher.FilterResult;
@@ -31,6 +30,7 @@ import javax.inject.Singleton;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Originates with EQ-2212/EQ-2203. The "access" in URLs like ../access/hierarchy.do?... is removed
@@ -47,9 +47,9 @@ public class RedirectedAccessFilter implements WebFilter {
       throws IOException, ServletException {
     FilterResult result = new FilterResult(request);
 
-    String contextPath = Strings.nullToEmpty(request.getContextPath());
+    String contextPath = StringUtils.defaultString(request.getContextPath());
     String originalServletPath =
-        (request.getServletPath() + Strings.nullToEmpty(request.getPathInfo())).substring(1);
+        (request.getServletPath() + StringUtils.defaultString(request.getPathInfo())).substring(1);
     String accessNoLeadingSlash = WebConstants.ACCESS_PATH.substring(1);
     if (originalServletPath.endsWith(accessNoLeadingSlash + WebConstants.DASHBOARD_PAGE)
         || originalServletPath.endsWith(accessNoLeadingSlash + WebConstants.SEARCHING_PAGE)

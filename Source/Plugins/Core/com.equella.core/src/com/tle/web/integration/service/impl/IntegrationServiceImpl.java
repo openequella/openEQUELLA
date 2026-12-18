@@ -18,7 +18,6 @@
 
 package com.tle.web.integration.service.impl;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.IItem;
 import com.tle.beans.item.ItemId;
@@ -78,8 +77,8 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @Bind(IntegrationService.class)
 @Singleton
 public class IntegrationServiceImpl extends AbstractSectionFilter implements IntegrationService {
@@ -262,7 +261,7 @@ public class IntegrationServiceImpl extends AbstractSectionFilter implements Int
 
   @Nullable
   private String matchCourseInfo(@Nullable String code) {
-    if (!Strings.isNullOrEmpty(code) && courseInfoService.getByCode(code) != null) {
+    if (StringUtils.isNotEmpty(code) && courseInfoService.getByCode(code) != null) {
       return code;
     }
     return null;
@@ -295,7 +294,7 @@ public class IntegrationServiceImpl extends AbstractSectionFilter implements Int
 
     // Return the first non-empty code (nothing has matched)
     final String firstNonEmpty = Utils.coalesce(courseCodes);
-    if (!Strings.isNullOrEmpty(firstNonEmpty)) {
+    if (StringUtils.isNotEmpty(firstNonEmpty)) {
       return firstNonEmpty;
     }
 
@@ -466,7 +465,6 @@ public class IntegrationServiceImpl extends AbstractSectionFilter implements Int
     return already;
   }
 
-  @SuppressWarnings("nls")
   @Nullable
   private Set<String> uuidSet(Map<String, Object> options, String property) {
     String uuidStr = (String) options.get(property);

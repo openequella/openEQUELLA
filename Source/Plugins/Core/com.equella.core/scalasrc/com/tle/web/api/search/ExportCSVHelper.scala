@@ -23,7 +23,7 @@ import com.tle.beans.entity.Schema
 import com.tle.beans.entity.Schema.SchemaNode
 import com.tle.core.services.item.FreetextResult
 import com.tle.legacy.LegacyGuice
-import org.apache.commons.lang.StringEscapeUtils
+import org.apache.commons.text.StringEscapeUtils
 import java.io.BufferedOutputStream
 import scala.jdk.CollectionConverters._
 

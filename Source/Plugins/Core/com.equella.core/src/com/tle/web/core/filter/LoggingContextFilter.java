@@ -19,7 +19,6 @@
 package com.tle.web.core.filter;
 
 import com.dytech.edge.common.Constants;
-import com.google.common.base.Strings;
 import com.tle.annotation.Nullable;
 import com.tle.common.Utils;
 import com.tle.core.guice.Bind;
@@ -34,11 +33,11 @@ import javax.inject.Singleton;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.ThreadContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class LoggingContextFilter extends AbstractWebFilter {
@@ -130,7 +129,7 @@ public class LoggingContextFilter extends AbstractWebFilter {
               params.append(",");
             }
             if (blankOut) {
-              params.append(Strings.padStart("", value.length(), '*'));
+              params.append(StringUtils.repeat('*', value.length()));
             } else {
               params.append(value);
             }

@@ -19,7 +19,6 @@
 package com.tle.web.api.activation.impl;
 
 import com.dytech.edge.exceptions.BadRequestException;
-import com.google.common.base.Strings;
 import com.tle.beans.activation.ActivateRequest;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemId;
@@ -52,11 +51,11 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
+import org.apache.commons.lang3.StringUtils;
 
 // TODO: anything that returns an error response here should be changed to throw the exception
 // instead,
 // the RestEasyExceptionMapper will turn that into a JSON object
-@SuppressWarnings("nls")
 @Bind(ActivationResource.class)
 @Singleton
 public class ActivationResourceImpl implements ActivationResource {
@@ -110,7 +109,7 @@ public class ActivationResourceImpl implements ActivationResource {
       results = activationService.getAllByStatus(state);
     }
 
-    if (!Strings.isNullOrEmpty(courseUuid)) {
+    if (StringUtils.isNotEmpty(courseUuid)) {
       final CourseInfo course = courseInfoService.getByUuid(courseUuid);
       if (course == null) {
         throw new NotFoundException(

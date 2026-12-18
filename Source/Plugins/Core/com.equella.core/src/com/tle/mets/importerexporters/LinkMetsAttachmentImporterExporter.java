@@ -19,7 +19,6 @@
 package com.tle.mets.importerexporters;
 
 import com.dytech.devlib.PropBagEx;
-import com.google.common.base.Strings;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.attachments.Attachment;
 import com.tle.beans.item.attachments.AttachmentType;
@@ -37,10 +36,10 @@ import edu.harvard.hul.ois.mets.helper.MetsIDElement;
 import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class LinkMetsAttachmentImporterExporter extends AbstractMetsAttachmentImportExporter {
   @Override
   public boolean canExport(Item item, Attachment attachment) {
@@ -75,7 +74,7 @@ public class LinkMetsAttachmentImporterExporter extends AbstractMetsAttachmentIm
       File parentElem, MetsElement elem, PropBagEx xmlData, ItemNavigationNode parentNode) {
     final boolean prefixMatch = idPrefixMatch(elem, "link:");
     final String url = xmlData.getNode("url");
-    return prefixMatch && !Strings.isNullOrEmpty(url);
+    return prefixMatch && StringUtils.isNotEmpty(url);
   }
 
   @Override

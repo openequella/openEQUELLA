@@ -18,7 +18,6 @@
 
 package com.tle.web.search.actions;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.Nullable;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.valuebean.UserBean;
@@ -55,8 +54,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import javax.inject.Inject;
 import javax.mail.internet.AddressException;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractShareSearchQuerySection
     extends AbstractPrototypeSection<AbstractShareSearchQuerySection.ShareSearchModel> {
   protected static final int RESULTS_CAP = 50;
@@ -172,9 +171,9 @@ public abstract class AbstractShareSearchQuerySection
 
     return MessageFormat.format(
         "{0} {1} ({2})",
-        Strings.nullToEmpty(ub.getFirstName()),
-        Strings.nullToEmpty(ub.getLastName()),
-        Strings.nullToEmpty(ub.getEmailAddress()).toString());
+        StringUtils.defaultString(ub.getFirstName()),
+        StringUtils.defaultString(ub.getLastName()),
+        StringUtils.defaultString(ub.getEmailAddress()).toString());
   }
 
   protected AbstractSearchResultsSection<?, ?, ?, ?> getSearchResultsSection() {

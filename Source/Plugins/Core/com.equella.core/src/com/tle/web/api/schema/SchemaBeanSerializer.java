@@ -18,7 +18,6 @@
 
 package com.tle.web.api.schema;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
@@ -38,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 @Bind
@@ -105,7 +105,7 @@ public class SchemaBeanSerializer
       nodeBean.setIndexed(node.isIndexedInBody());
       nodeBean.setNested(node.isAttribute());
       String type = node.getType();
-      if (Strings.isNullOrEmpty(type)) {
+      if (StringUtils.isEmpty(type)) {
         nodeBean.setType(null);
       } else {
         nodeBean.setType(type);

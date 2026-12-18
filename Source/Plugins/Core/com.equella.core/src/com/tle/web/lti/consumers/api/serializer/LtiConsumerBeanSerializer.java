@@ -18,7 +18,6 @@
 
 package com.tle.web.lti.consumers.api.serializer;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.common.lti.consumers.LtiConsumerConstants.UnknownUser;
@@ -37,6 +36,7 @@ import java.util.HashSet;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 @Bind
@@ -99,7 +99,7 @@ public class LtiConsumerBeanSerializer
     }
     final Set<RoleBean> beans = new HashSet<>();
     for (String id : ids) {
-      if (!Strings.isNullOrEmpty(id)) {
+      if (StringUtils.isNotEmpty(id)) {
         beans.add(new RoleBean(id));
       }
     }
@@ -113,7 +113,7 @@ public class LtiConsumerBeanSerializer
     }
     final Set<GroupBean> beans = new HashSet<>();
     for (String id : ids) {
-      if (!Strings.isNullOrEmpty(id)) {
+      if (StringUtils.isNotEmpty(id)) {
         beans.add(new GroupBean(id));
       }
     }

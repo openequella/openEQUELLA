@@ -33,7 +33,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.io.CharStreams;
 import com.tle.annotation.NonNullByDefault;
@@ -82,10 +81,10 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind
 @Singleton
@@ -497,7 +496,7 @@ public class CanvasConnectorService extends AbstractIntegrationConnectorResposit
         final Request moduleItemRequest =
             new Request(
                 apiPath(connector, COURSES, course.getId(), MODULES, module.getId(), MODULE_ITEMS));
-        if (!Strings.isNullOrEmpty(query)) {
+        if (StringUtils.isNotEmpty(query)) {
           moduleItemRequest.addParameter("search_term", query);
         }
 

@@ -77,6 +77,21 @@ and avoid field injection in new code - see
 [Dev/docs/guice.md](Dev/docs/guice.md#injection-style). Do not reach for `LegacyGuice`; it is
 transitional and on its way out.
 
+**String helpers** come from three places only, in every module including the Admin Console:
+
+- The JDK or Scala's own library, where it does the job exactly and readably (`String::isBlank`,
+  `String.join`, `Objects.equals`)
+- commons-lang3 for null-safe helpers - `StringUtils`, `ObjectUtils`, `SerializationUtils` and
+  the like
+- commons-text for escaping (`StringEscapeUtils`) and `WordUtils`
+
+Do not use Guava's `Strings`, commons-lang 2, or utility classes borrowed from unrelated libraries
+such as ROME, log4j, Spring, or Hibernate and TestNG internals; checkstyle rejects them. Beware that
+the in-house `Check.isEmpty(String)` trims, so it means "blank", not "empty". The Admin Console
+bundles its own libraries: a library its code needs, including code in `com.equella.base` and
+`com.tle.platform.*`, must be declared in both
+`Source/Plugins/Core/com.equella.core/jarsrc/build.sbt` and `Source/Server/adminTool/build.sbt`.
+
 ## When to Work Where
 
 **Adding New UI Features:**
@@ -154,6 +169,10 @@ npm run check    # the same tools in verify mode, plus markdown link checking
 
 Pre-commit hooks (husky + lint-staged, installed by `npm ci`) format staged files automatically, but
 they only see what is staged - run the above over the whole change.
+
+Remove Eclipse NLS suppressions from every Java file you change: `// $NON-NLS-n$` comments and
+`@SuppressWarnings("nls")` annotations (or just the `"nls"` element when there are others). Nothing
+uses Eclipse string externalisation any more, so they are noise.
 
 Commit messages are `<type>(<scope>): <description>`, enforced by commitlint, with a body that
 explains _why_. For the full guidelines see

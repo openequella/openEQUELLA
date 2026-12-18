@@ -18,7 +18,6 @@
 
 package com.tle.web.viewable.servlet;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.Item;
@@ -52,6 +51,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * This servlet serves up thumbnails for attachments. The URL format is
@@ -164,7 +164,7 @@ public class ThumbServlet extends HttpServlet {
             null,
             Collections.singletonMap(SectionInfo.KEY_FOR_URLS_ONLY, true));
 
-    if (!Strings.isNullOrEmpty(attachmentUuid)) {
+    if (StringUtils.isNotEmpty(attachmentUuid)) {
       return attachmentResourceService
           .getViewableResource(info, vitem, vitem.getAttachmentByUuid(attachmentUuid))
           .getThumbnailReference(info, gallery);

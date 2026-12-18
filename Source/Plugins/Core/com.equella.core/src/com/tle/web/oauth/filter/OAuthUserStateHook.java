@@ -19,7 +19,6 @@
 package com.tle.web.oauth.filter;
 
 import com.dytech.edge.exceptions.WebException;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.tle.common.usermanagement.user.UserState;
 import com.tle.core.guice.Bind;
@@ -31,6 +30,7 @@ import com.tle.web.oauth.OAuthWebConstants;
 import com.tle.web.oauth.service.OAuthWebService;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Handles OAuth version 2.
@@ -42,7 +42,6 @@ import javax.servlet.http.HttpServletRequest;
 public class OAuthUserStateHook implements UserStateHook {
   @Inject private OAuthWebService oauthWebService;
 
-  @SuppressWarnings("nls")
   @Override
   public UserStateResult getUserState(HttpServletRequest request, UserState existingUserState)
       throws WebException {
@@ -66,7 +65,7 @@ public class OAuthUserStateHook implements UserStateHook {
     // Query string param
     final String tokenParamValue =
         request.getParameter(OAuthWebConstants.AUTHORIZATION_ACCESS_TOKEN);
-    if (!Strings.isNullOrEmpty(tokenParamValue)) {
+    if (StringUtils.isNotEmpty(tokenParamValue)) {
       return userStateFromToken(request, tokenParamValue, true);
     }
 

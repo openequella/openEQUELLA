@@ -61,6 +61,7 @@ import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpression;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.SQLQuery;
 import org.hibernate.Session;
 import org.hibernate.annotations.AccessType;
@@ -72,7 +73,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 @Bind
-@SuppressWarnings("nls")
 public class MigrateOldTaxonomyToNew extends AbstractHibernateSchemaMigration {
   private static final String KEY_PREFIX =
       PluginServiceImpl.getMyPluginId(MigrateOldTaxonomyToNew.class) + ".migration.";
@@ -404,7 +404,7 @@ public class MigrateOldTaxonomyToNew extends AbstractHibernateSchemaMigration {
     }
 
     public String getValue() {
-      return Check.nullToEmpty(value);
+      return StringUtils.defaultString(value);
     }
 
     public FakeTerm getTerm() {

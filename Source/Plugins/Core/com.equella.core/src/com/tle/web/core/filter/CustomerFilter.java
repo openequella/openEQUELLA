@@ -18,7 +18,6 @@
 
 package com.tle.web.core.filter;
 
-import com.google.common.base.Strings;
 import com.tle.common.institution.CurrentInstitution;
 import com.tle.core.filesystem.CustomisationFile;
 import com.tle.core.guice.Bind;
@@ -37,10 +36,10 @@ import javax.servlet.FilterConfig;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class CustomerFilter extends AbstractWebFilter {
   private static final Pattern REMOVE_VERSION_FROM_PATH = Pattern.compile("^p/r/[^/]+/(.*)$");
   private static final Pattern CSS_PROVIDED_BY_PLUGIN =
@@ -63,7 +62,8 @@ public class CustomerFilter extends AbstractWebFilter {
       throws IOException, ServletException {
     if (CurrentInstitution.get() != null) {
       String path =
-          (request.getServletPath() + Strings.nullToEmpty(request.getPathInfo())).substring(1);
+          (request.getServletPath() + StringUtils.defaultString(request.getPathInfo()))
+              .substring(1);
 
       // Disallow overriding of CSS files supplied by plugins. Clients
       // should always override CSS rules in customer.css

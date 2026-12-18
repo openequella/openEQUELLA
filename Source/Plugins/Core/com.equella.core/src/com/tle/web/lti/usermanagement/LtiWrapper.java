@@ -21,7 +21,6 @@ package com.tle.web.lti.usermanagement;
 import com.dytech.devlib.Md5;
 import com.google.api.client.util.Sets;
 import com.google.common.base.Splitter;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
@@ -65,11 +64,11 @@ import java.util.Set;
 import java.util.UUID;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 @NonNullByDefault
 @Bind
-@SuppressWarnings("nls")
 public class LtiWrapper extends AbstractUserDirectory {
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(LtiWrapper.class);
@@ -170,16 +169,16 @@ public class LtiWrapper extends AbstractUserDirectory {
     String username = fallbackUsername;
     for (LtiWrapperExtension extension : extensions.getBeanList()) {
       final String extensionUsername = extension.getUsername(request, consumer);
-      if (!Strings.isNullOrEmpty(extensionUsername)) {
+      if (StringUtils.isNotEmpty(extensionUsername)) {
         username = extensionUsername;
         break;
       }
     }
     if (consumer != null) {
-      if (!Strings.isNullOrEmpty(consumer.getPrefix())) {
+      if (StringUtils.isNotEmpty(consumer.getPrefix())) {
         username = consumer.getPrefix() + username;
       }
-      if (!Strings.isNullOrEmpty(consumer.getPostfix())) {
+      if (StringUtils.isNotEmpty(consumer.getPostfix())) {
         username += consumer.getPostfix();
       }
     }
@@ -230,7 +229,7 @@ public class LtiWrapper extends AbstractUserDirectory {
   private String getFirstName(HttpServletRequest request) {
     for (LtiWrapperExtension extension : extensions.getBeanList()) {
       final String givenName = extension.getFirstName(request);
-      if (!Strings.isNullOrEmpty(givenName)) {
+      if (StringUtils.isNotEmpty(givenName)) {
         return givenName;
       }
     }
@@ -240,7 +239,7 @@ public class LtiWrapper extends AbstractUserDirectory {
   private String getLastName(HttpServletRequest request) {
     for (LtiWrapperExtension extension : extensions.getBeanList()) {
       final String lastName = extension.getLastName(request);
-      if (!Strings.isNullOrEmpty(lastName)) {
+      if (StringUtils.isNotEmpty(lastName)) {
         return lastName;
       }
     }

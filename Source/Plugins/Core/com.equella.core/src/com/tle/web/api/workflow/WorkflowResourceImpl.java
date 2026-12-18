@@ -18,7 +18,6 @@
 
 package com.tle.web.api.workflow;
 
-import com.google.common.base.Strings;
 import com.tle.beans.entity.BaseEntityLabel;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.security.PrivilegeTree.Node;
@@ -51,6 +50,7 @@ import javax.inject.Singleton;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -140,7 +140,7 @@ public class WorkflowResourceImpl
    * @throws BadRequestException If the trend string is null, empty, or invalid.
    */
   private Trend validateTrend(String trend) {
-    if (Strings.isNullOrEmpty(trend)) {
+    if (StringUtils.isEmpty(trend)) {
       throw new BadRequestException(
           CurrentLocale.get("com.tle.web.api.workflow.error.trendmissing"));
     }
@@ -155,7 +155,7 @@ public class WorkflowResourceImpl
   }
 
   private void validateWorkflowUuid(String uuid) {
-    if (Strings.isNullOrEmpty(uuid)) {
+    if (StringUtils.isEmpty(uuid)) {
       throw new BadRequestException(
           CurrentLocale.get("com.tle.web.api.workflow.error.uuidmissing"));
     }

@@ -1,6 +1,5 @@
 package com.tle.webtests.test.admin.multidb;
 
-import com.google.common.base.Strings;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelExec;
 import com.jcraft.jsch.JSch;
@@ -10,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 
 public class DockerControl {
   private JSch jsch = new JSch();
@@ -63,7 +63,7 @@ public class DockerControl {
         }
       }
 
-      if (!Objects.equals(Strings.nullToEmpty(output).trim(), "running")) {
+      if (!Objects.equals(StringUtils.trimToEmpty(output), "running")) {
         throw new RuntimeException("Postgres did not restart successfully");
       }
 

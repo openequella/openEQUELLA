@@ -21,7 +21,6 @@ package com.tle.web.viewitem.summary.content;
 import com.google.common.base.Function;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
-import com.rometools.utils.Strings;
 import com.tle.beans.item.Item;
 import com.tle.common.Format;
 import com.tle.common.usermanagement.user.valuebean.UserBean;
@@ -67,8 +66,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class ChangeOwnershipContentSection
     extends AbstractContentSection<ChangeOwnershipContentSection.ChangeOwnershipModel>
     implements ViewableChildInterface, CurrentUsersCallback {
@@ -301,7 +300,7 @@ public class ChangeOwnershipContentSection
       final ItemSectionInfo iinfo = ParentViewItemSectionUtils.getItemInfo(info);
       final Item item = iinfo.getItem();
       String itemOwner = item.getOwner();
-      if (Strings.isEmpty(itemOwner)) {
+      if (StringUtils.isEmpty(itemOwner)) {
         itemOwner = item.getLastOwner();
       }
       return Collections.singletonList(itemOwner);

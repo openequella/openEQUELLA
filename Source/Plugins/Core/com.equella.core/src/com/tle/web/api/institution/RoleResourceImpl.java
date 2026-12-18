@@ -18,7 +18,6 @@
 
 package com.tle.web.api.institution;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.ump.RoleMapping;
@@ -46,6 +45,7 @@ import javax.inject.Singleton;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.core.UriInfo;
+import org.apache.commons.lang3.StringUtils;
 
 @NonNullByDefault
 @Bind(EquellaRoleResource.class)
@@ -117,7 +117,7 @@ public class RoleResourceImpl implements EquellaRoleResource {
   public Response addRole(RoleBean role) {
     ensurePriv();
     String roleId = role.getId();
-    if (Strings.isNullOrEmpty(roleId)) {
+    if (StringUtils.isEmpty(roleId)) {
       roleId = UUID.randomUUID().toString();
     }
     String expression = role.getExpression();

@@ -104,7 +104,14 @@
     <!-- Checks for imports                              -->
     <!-- See http://checkstyle.sourceforge.net/config_import.html -->
     <!--<module name="AvoidStarImport"/>-->
-    <module name="IllegalImport"/> <!-- defaults to sun.* packages -->
+    <!-- String helpers come from commons-lang3 and commons-text (see AGENTS.md), not from
+         end-of-life libraries or utility classes borrowed from unrelated ones. -->
+    <module name="IllegalImport">
+      <property name="illegalPkgs"
+                value="sun, org.apache.commons.lang, com.rometools.utils, org.hibernate.internal, org.testng.internal"/>
+      <property name="illegalClasses"
+                value="com.google.common.base.Strings, org.apache.logging.log4j.util.Strings, org.springframework.util.ObjectUtils"/>
+    </module>
     <module name="RedundantImport"/>
     <module name="UnusedImports"/>
 

@@ -41,6 +41,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Used to calculate the list of urls required by Active Caches. These urls are returns as a string
@@ -140,7 +141,7 @@ public class CacheHelper {
     // queryNewItemds SHOULD Be the following:
     // liveapprovaldate > lastUpdate or (datecreated > lastUpdate && live &&
     // moderating)
-    String queryBase = dateModified(">", lastUpdate) + " AND "; // $NON-NLS-2$
+    String queryBase = dateModified(">", lastUpdate) + " AND ";
 
     final String queryNewItems = queryBase + LIVECHECK;
 
@@ -327,14 +328,14 @@ public class CacheHelper {
         new LocalDate(current, CurrentTimeZone.get()).format(Dates.ISO_WITH_TIMEZONE));
 
     for (CacheQuery query : queries) {
-      PropBagEx ex = settings.newSubtree(query.isInclude() ? "include" : "exclude"); // $NON-NLS-2$
+      PropBagEx ex = settings.newSubtree(query.isInclude() ? "include" : "exclude");
       String uuid = query.getUuid();
       if (!Check.isEmpty(uuid)) {
         ex.setNode("@uuid", uuid);
       } else {
         ex.setNode("@itemdefid", query.getItemdefid());
       }
-      ex.setNode(Constants.BLANK, Check.nullToEmpty(query.getQuery()));
+      ex.setNode(Constants.BLANK, StringUtils.defaultString(query.getQuery()));
     }
     bean.updateActiveCacheSettings(userid, settings);
   }

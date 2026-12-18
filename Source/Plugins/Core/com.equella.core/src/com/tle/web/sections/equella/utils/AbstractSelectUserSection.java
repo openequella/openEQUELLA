@@ -19,7 +19,6 @@
 package com.tle.web.sections.equella.utils;
 
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
 import com.tle.common.Check;
@@ -71,8 +70,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractSelectUserSection<M extends AbstractSelectUserSection.Model>
     extends AbstractPrototypeSection<M> implements HtmlRenderer {
   static {
@@ -151,7 +150,7 @@ public abstract class AbstractSelectUserSection<M extends AbstractSelectUserSect
   }
 
   protected boolean validQuery(String query) {
-    String q = Strings.nullToEmpty(query);
+    String q = StringUtils.defaultString(query);
     for (int i = 0; i < q.length(); i++) {
       if (Character.isLetterOrDigit(q.codePointAt(i))) {
         return true;

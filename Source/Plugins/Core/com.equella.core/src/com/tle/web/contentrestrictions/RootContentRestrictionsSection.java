@@ -18,7 +18,6 @@
 
 package com.tle.web.contentrestrictions;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.common.FileSizeUtils;
 import com.tle.common.quota.settings.QuotaSettings;
@@ -73,8 +72,8 @@ import com.tle.web.template.Decorations;
 import java.util.Collections;
 import java.util.List;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @TreeIndexed
 public class RootContentRestrictionsSection extends OneColumnLayout<OneColumnLayoutModel> {
   @PlugKey("contentrestrictions.title")
@@ -229,7 +228,7 @@ public class RootContentRestrictionsSection extends OneColumnLayout<OneColumnLay
                 makeAction(
                     LABEL_EDIT_QUOTA,
                     new OverrideHandler(
-                        editFunc, index, quotaSize, Strings.nullToEmpty(quotaExpr))));
+                        editFunc, index, quotaSize, StringUtils.defaultString(quotaExpr))));
 
             actions.add(
                 makeAction(

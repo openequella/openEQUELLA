@@ -18,7 +18,6 @@
 
 package com.tle.common.i18n;
 
-import com.google.common.base.Strings;
 import com.tle.common.Check;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -27,12 +26,12 @@ import java.util.Map;
 import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
 public final class LocaleUtils {
   private static final Pattern LOCALE_REGEX =
       Pattern.compile("^([a-z][a-z])?(?:_([A-Z][A-Z])?(?:_(\\w+))?)?$");
 
-  @SuppressWarnings("nls")
   public static String toHtmlLang(Locale locale) {
     String lang = locale.getLanguage();
     String country = locale.getCountry();
@@ -78,9 +77,9 @@ public final class LocaleUtils {
       Matcher m = LOCALE_REGEX.matcher(localeString.trim());
       if (m.matches()) {
         return new Locale(
-            Strings.nullToEmpty(m.group(1)),
-            Strings.nullToEmpty(m.group(2)),
-            Strings.nullToEmpty(m.group(3)));
+            StringUtils.defaultString(m.group(1)),
+            StringUtils.defaultString(m.group(2)),
+            StringUtils.defaultString(m.group(3)));
       }
     }
     throw new RuntimeException("Error parsing locale: '" + localeString + "'");

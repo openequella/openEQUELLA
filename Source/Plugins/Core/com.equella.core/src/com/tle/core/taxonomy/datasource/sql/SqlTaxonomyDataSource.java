@@ -35,7 +35,6 @@ import static com.tle.common.taxonomy.datasource.sql.SqlTaxonomyDataSourceConsta
 import static com.tle.common.taxonomy.datasource.sql.SqlTaxonomyDataSourceConstants.SQL_RESULT_NAME_TERM;
 import static com.tle.common.taxonomy.datasource.sql.SqlTaxonomyDataSourceConstants.SQL_RESULT_NAME_UUID;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 import com.tle.annotation.Nullable;
 import com.tle.common.Check;
@@ -51,13 +50,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
-@SuppressWarnings("nls")
 public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   private final NamedParameterJdbcTemplate jdbcTemplate;
   private final DataSource dataSource;
@@ -130,7 +129,8 @@ public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   @Override
   public List<TermResult> getChildTerms(String parentTerm) {
     return executeListQuery(
-        queryGetChildTerms, Collections.singletonMap("parentTerm", Check.nullToEmpty(parentTerm)));
+        queryGetChildTerms,
+        Collections.singletonMap("parentTerm", StringUtils.defaultString(parentTerm)));
   }
 
   /** NOTE: is not using the searchFullTerm parameter! */
@@ -216,7 +216,7 @@ public class SqlTaxonomyDataSource implements TaxonomyDataSource {
             String uuid;
             try {
               uuid = rs.getString(SQL_RESULT_NAME_UUID);
-              if (Strings.isNullOrEmpty(uuid)) {
+              if (StringUtils.isEmpty(uuid)) {
                 uuid = rs.getString(SQL_RESULT_NAME_TERM);
               }
             } catch (SQLException sql) {
@@ -287,7 +287,8 @@ public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   @Override
   public Map<String, String> getAllDataByTermUuid(String termUuid) {
     Map<String, String> data = Maps.newHashMap();
-    Map<String, String> params = Collections.singletonMap("uuid", Check.nullToEmpty(termUuid));
+    Map<String, String> params =
+        Collections.singletonMap("uuid", StringUtils.defaultString(termUuid));
     if (Check.isEmpty(queryGetAllDataForTerm)) {
       return data;
     }

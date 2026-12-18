@@ -33,7 +33,7 @@ import com.tle.web.sections.render.Label;
 import com.tle.web.sections.render.TextLabel;
 import java.util.List;
 import javax.inject.Inject;
-import org.apache.commons.lang.WordUtils;
+import org.apache.commons.lang3.StringUtils;
 
 @TreeIndexed
 public class ShowUserScriptsSection
@@ -119,7 +119,7 @@ public class ShowUserScriptsSection
   protected void addDynamicColumnData(
       SectionInfo info, UserScript script, SelectionsTableSelection row) {
     row.addColumn(new TextLabel(script.getModuleName()));
-    row.addColumn(new TextLabel(WordUtils.capitalize(script.getScriptType().toLowerCase())));
+    row.addColumn(new TextLabel(StringUtils.capitalize(script.getScriptType().toLowerCase())));
   }
 
   public class ShowUserScriptsModel extends AbstractShowEntitiesSection.AbstractShowEntitiesModel {}

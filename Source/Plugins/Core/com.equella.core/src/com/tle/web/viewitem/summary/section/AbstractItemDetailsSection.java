@@ -18,7 +18,6 @@
 
 package com.tle.web.viewitem.summary.section;
 
-import com.rometools.utils.Strings;
 import com.tle.beans.entity.itemdef.ItemDefinition;
 import com.tle.beans.entity.itemdef.SummaryDisplayTemplate;
 import com.tle.beans.item.Item;
@@ -58,8 +57,8 @@ import com.tle.web.viewurl.ItemSectionInfo;
 import java.util.List;
 import java.util.Set;
 import javax.inject.Inject;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractItemDetailsSection<
         M extends AbstractItemDetailsSection.ItemDetailsModel>
     extends AbstractParentViewItemSection<M> implements HideableFromDRMSection {
@@ -96,7 +95,7 @@ public abstract class AbstractItemDetailsSection<
     if (!summaryConfig.isHideOwner()) {
       String owner = item.getOwner();
       String lastOwner = item.getLastOwner();
-      if (Strings.isEmpty(owner) && !Strings.isEmpty(lastOwner)) {
+      if (StringUtils.isEmpty(owner) && StringUtils.isNotEmpty(lastOwner)) {
         owner = lastOwner;
       }
       model.setOwnerLink(userLinkSection.createLink(context, owner, null, true));

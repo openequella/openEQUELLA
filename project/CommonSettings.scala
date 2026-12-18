@@ -62,6 +62,9 @@ object CommonSettings extends AutoPlugin {
     lazy val xstreamVersion = "1.4.21"
     lazy val xstreamDep     = "com.thoughtworks.xstream" % "xstream" % xstreamVersion
 
+    lazy val commonsLang3 = "org.apache.commons" % "commons-lang3" % "3.22.0"
+    lazy val commonsText  = "org.apache.commons" % "commons-text"  % "1.15.0"
+
     lazy val jacksonVersion = "2.23.0"
     // Jackson Annotations has chosen to split for sync versions.
     // See https://github.com/FasterXML/jackson-annotations/issues/294

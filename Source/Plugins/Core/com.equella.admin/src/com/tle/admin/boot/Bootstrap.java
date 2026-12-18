@@ -23,7 +23,6 @@ import com.tle.admin.PluginServiceImpl;
 import com.tle.admin.rest.AuthApi;
 import com.tle.client.harness.HarnessInterface;
 import com.tle.client.impl.ClientServiceImpl;
-import com.tle.common.Check;
 import com.tle.exceptions.BadCredentialsException;
 import java.net.CookieHandler;
 import java.net.CookieManager;
@@ -31,8 +30,8 @@ import java.net.URL;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public final class Bootstrap {
   private static final Pattern LOCALE_REGEX =
       Pattern.compile("^([a-z][a-z])?(?:_([A-Z][A-Z])?(?:_(\\w+))?)?$");
@@ -165,9 +164,9 @@ public final class Bootstrap {
       Matcher m = LOCALE_REGEX.matcher(localeString.trim());
       if (m.matches()) {
         return new Locale(
-            Check.nullToEmpty(m.group(1)),
-            Check.nullToEmpty(m.group(2)),
-            Check.nullToEmpty(m.group(3)));
+            StringUtils.defaultString(m.group(1)),
+            StringUtils.defaultString(m.group(2)),
+            StringUtils.defaultString(m.group(3)));
       }
     }
     throw new RuntimeException("Error parsing locale: " + localeString);

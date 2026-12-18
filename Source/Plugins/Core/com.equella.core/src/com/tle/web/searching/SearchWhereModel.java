@@ -25,7 +25,6 @@ import static com.google.common.collect.Sets.newHashSet;
 
 import com.google.common.base.Function;
 import com.google.common.base.Predicate;
-import com.google.common.base.Strings;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -65,8 +64,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class SearchWhereModel extends DynamicHtmlListModel<SearchWhereModel.WhereEntry> {
@@ -265,7 +264,7 @@ public class SearchWhereModel extends DynamicHtmlListModel<SearchWhereModel.Wher
           new WhereEntry(
               CurrentLocale.get(dc.getName()),
               dc.getUuid(),
-              Strings.nullToEmpty(vdc.getVirtualisedValue())));
+              StringUtils.defaultString(vdc.getVirtualisedValue())));
     }
 
     for (BaseEntityLabel bel : powerSearches) {

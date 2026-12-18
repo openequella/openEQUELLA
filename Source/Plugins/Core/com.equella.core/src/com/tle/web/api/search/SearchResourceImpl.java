@@ -20,7 +20,6 @@ package com.tle.web.api.search;
 
 import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.tle.annotation.Nullable;
 import com.tle.beans.entity.DynaCollection;
@@ -73,11 +72,11 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.ws.rs.core.UriInfo;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import scala.jdk.CollectionConverters;
 
-@SuppressWarnings("nls")
 @Bind(EquellaSearchResource.class)
 @Singleton
 public class SearchResourceImpl implements EquellaSearchResource {
@@ -125,7 +124,7 @@ public class SearchResourceImpl implements EquellaSearchResource {
     // String dynaCollectionCompound =
     // uriInfo.getQueryParameters().getFirst("dynacollection");
     final Collection<String> collectionUuids;
-    if (!Strings.isNullOrEmpty(advancedSearch)) {
+    if (StringUtils.isNotEmpty(advancedSearch)) {
       // load the advanced search and find the collections
       final PowerSearch ps = powerSearchService.getByUuid(advancedSearch);
       if (ps == null) {
@@ -340,8 +339,8 @@ public class SearchResourceImpl implements EquellaSearchResource {
         toDate(
             "modifiedBefore",
             modifiedBefore,
-            (!Strings.isNullOrEmpty(modifiedAfter)
-                && !Strings.isNullOrEmpty(modifiedBefore)
+            (StringUtils.isNotEmpty(modifiedAfter)
+                && StringUtils.isNotEmpty(modifiedBefore)
                 && modifiedAfter.equals(modifiedBefore)));
     if (start != null || end != null) {
       search.setDateRange(new Date[] {start, end});
@@ -354,7 +353,7 @@ public class SearchResourceImpl implements EquellaSearchResource {
 
   @Nullable
   private Date toDate(String fieldName, @Nullable String date, boolean addADay) {
-    if (Strings.isNullOrEmpty(date)) {
+    if (StringUtils.isEmpty(date)) {
       return null;
     }
 

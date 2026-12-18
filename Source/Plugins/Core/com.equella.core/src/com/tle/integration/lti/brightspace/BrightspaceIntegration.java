@@ -18,7 +18,6 @@
 
 package com.tle.integration.lti.brightspace;
 
-import com.google.common.base.Strings;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.beans.item.IItem;
@@ -60,11 +59,11 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class BrightspaceIntegration extends AbstractIntegrationService<BrightspaceSessionData> {
   static {
     PluginResourceHandler.init(BrightspaceIntegration.class);
@@ -117,12 +116,12 @@ public class BrightspaceIntegration extends AbstractIntegrationService<Brightspa
       final LtiData ltiData = ltiUserState.getData();
       if (ltiData != null) {
         courseId = form.getCourseId();
-        if (Strings.isNullOrEmpty(courseId)) {
+        if (StringUtils.isEmpty(courseId)) {
           courseId = ltiData.getContextId();
         }
         data.setCourseId(courseId);
         data.setContextTitle(ltiData.getContextTitle());
-        if (Strings.isNullOrEmpty(courseCode)) {
+        if (StringUtils.isEmpty(courseCode)) {
           courseCode = ltiData.getContextLabel();
         }
       }

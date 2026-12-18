@@ -19,7 +19,6 @@
 package com.tle.common;
 
 import com.google.common.base.Preconditions;
-import com.google.common.base.Strings;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -28,7 +27,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
-@SuppressWarnings("nls")
 public final class Check {
   /**
    * Parses the given string into a UUID.
@@ -179,14 +177,6 @@ public final class Check {
   @Deprecated
   public static int getHashCode(Object... fieldValues) {
     return Arrays.hashCode(fieldValues);
-  }
-
-  /**
-   * @deprecated Use Strings.nullToEmpty() instead.
-   */
-  @Deprecated
-  public static String nullToEmpty(String s) {
-    return Strings.nullToEmpty(s);
   }
 
   private Check() {

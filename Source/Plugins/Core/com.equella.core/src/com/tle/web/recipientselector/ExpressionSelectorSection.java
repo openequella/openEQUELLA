@@ -18,7 +18,6 @@
 
 package com.tle.web.recipientselector;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.tle.common.Check;
 import com.tle.common.NameValue;
@@ -104,6 +103,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Stack;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 public class ExpressionSelectorSection
@@ -568,7 +568,7 @@ public class ExpressionSelectorSection
   }
 
   protected boolean validQuery(String query) {
-    String q = Strings.nullToEmpty(query);
+    String q = StringUtils.defaultString(query);
     for (int i = 0; i < q.length(); i++) {
       if (Character.isLetterOrDigit(q.codePointAt(i))) {
         return true;

@@ -22,7 +22,6 @@ import com.dytech.common.io.UnicodeReader;
 import com.dytech.devlib.PropBagEx;
 import com.dytech.edge.common.Constants;
 import com.google.common.io.CharStreams;
-import com.rometools.utils.Strings;
 import com.tle.common.Check;
 import com.tle.common.URLUtils;
 import com.tle.common.Utils;
@@ -63,6 +62,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Node;
@@ -73,7 +73,6 @@ import org.w3c.dom.Node;
  *
  * @author Charles O'Farrell
  */
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class WebdavServlet extends HttpServlet {
@@ -153,7 +152,7 @@ public class WebdavServlet extends HttpServlet {
   }
 
   private Optional<String> getAuthenticationHeader(HttpServletRequest request) {
-    return Optional.ofNullable(request.getHeader("Authorization")).filter(Strings::isNotEmpty);
+    return Optional.ofNullable(request.getHeader("Authorization")).filter(StringUtils::isNotEmpty);
   }
 
   private WebUserDetails getUserDetails(String authContext) {
@@ -227,7 +226,7 @@ public class WebdavServlet extends HttpServlet {
               return true;
             })
         .map(header -> header.substring(BASIC_AUTH.length()).trim())
-        .filter(Strings::isNotEmpty)
+        .filter(StringUtils::isNotEmpty)
         .flatMap(
             authz ->
                 stagingId.map(context -> webDavAuthService.validateCredentials(context, authz)))

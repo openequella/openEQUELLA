@@ -19,7 +19,6 @@
 package com.tle.core.taxonomy.datasource.dummy;
 
 import com.google.common.base.Function;
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.tle.annotation.Nullable;
@@ -41,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
@@ -50,7 +50,6 @@ public class DummyTaxonomyDataSourceFactory implements TaxonomyDataSourceFactory
     return new DummyTaxonomyDataSource();
   }
 
-  @SuppressWarnings("nls")
   public static class DummyTaxonomyDataSource implements TaxonomyDataSource {
     private static Map<String, DummyTermResult> termPaths = new HashMap<String, DummyTermResult>();
     private static Map<String, DummyTermResult> termNodeNames =
@@ -240,7 +239,7 @@ public class DummyTaxonomyDataSourceFactory implements TaxonomyDataSourceFactory
         String termValue,
         boolean createHierarchy) {
       // see if it already exists
-      final boolean rootTerm = Strings.isNullOrEmpty(parentFullPath);
+      final boolean rootTerm = StringUtils.isEmpty(parentFullPath);
       final String fullTermPath =
           (rootTerm ? termValue : parentFullPath + TaxonomyConstants.TERM_SEPARATOR + termValue);
       TermResult existing = getTerm(fullTermPath);

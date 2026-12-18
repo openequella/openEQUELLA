@@ -26,7 +26,7 @@ import com.tle.web.sections.render.TagRenderer;
 import com.tle.web.sections.render.TagState;
 import java.io.IOException;
 import java.util.Map;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 public class ImageRenderer extends TagRenderer {
   private String source;

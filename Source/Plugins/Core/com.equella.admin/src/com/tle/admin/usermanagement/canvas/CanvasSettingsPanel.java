@@ -20,7 +20,6 @@ package com.tle.admin.usermanagement.canvas;
 
 import com.dytech.gui.ChangeDetector;
 import com.dytech.gui.Changeable;
-import com.google.common.base.Strings;
 import com.tle.admin.i18n.Lookup;
 import com.tle.beans.usermanagement.canvas.CanvasWrapperSettings;
 import com.tle.common.i18n.StringLookup;
@@ -38,8 +37,8 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import net.miginfocom.swing.MigLayout;
+import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class CanvasSettingsPanel extends JPanel implements Changeable, MouseListener {
   private static final long serialVersionUID = 5306265445292956845L;
 
@@ -97,7 +96,7 @@ public class CanvasSettingsPanel extends JPanel implements Changeable, MouseList
 
   public void load(CanvasWrapperSettings settings) {
     String canvasUrlVal = settings.getCanvasUrl();
-    if (Strings.isNullOrEmpty(canvasUrlVal)) {
+    if (StringUtils.isEmpty(canvasUrlVal)) {
       canvasUrlVal = "https://canvas.instructure.com/";
     }
     canvasUrl.setText(canvasUrlVal);

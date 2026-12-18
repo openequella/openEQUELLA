@@ -20,7 +20,6 @@ package com.tle.core.activation.service.impl;
 
 import static com.tle.common.security.SecurityConstants.EDIT_VIRTUAL_BASE;
 
-import com.rometools.utils.Strings;
 import com.tle.beans.entity.LanguageBundle;
 import com.tle.beans.item.cal.request.CourseInfo;
 import com.tle.common.BulkImport;
@@ -61,6 +60,7 @@ import java.util.Locale;
 import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,7 +100,7 @@ public class CourseInfoServiceImpl
 
   @Override
   public List<CourseInfo> query(EnumerateOptions options) {
-    if (!Strings.isEmpty(options.getQuery())) {
+    if (StringUtils.isNotEmpty(options.getQuery())) {
       options.addParameter("code", options.getQuery());
     }
     return dao.enumerateAll(options);

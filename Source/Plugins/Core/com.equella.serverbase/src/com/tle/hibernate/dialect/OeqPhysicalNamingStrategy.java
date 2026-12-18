@@ -25,17 +25,13 @@ import org.hibernate.boot.model.naming.Identifier;
 import org.hibernate.boot.model.naming.PhysicalNamingStrategy;
 import org.hibernate.cfg.ImprovedNamingStrategy;
 import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment;
-import org.hibernate.internal.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-// TECH_DEBT - StringHelper is now internal - https://github.com/openequella/openEQUELLA/issues/2507
 
 /**
  * Handles the logic to map the database object names to a consistent format. This includes case and
  * quotes, but may be extended in the future.
  */
-@SuppressWarnings("nls")
 public class OeqPhysicalNamingStrategy extends ImprovedNamingStrategy
     implements PhysicalNamingStrategy, Serializable {
   private static final Logger LOGGER = LoggerFactory.getLogger(OeqPhysicalNamingStrategy.class);
@@ -87,7 +83,8 @@ public class OeqPhysicalNamingStrategy extends ImprovedNamingStrategy
 
   private String getColumnName(String columnName) {
     if (columnName != null) {
-      String col = columnOverrides.get(StringHelper.unqualify(columnName));
+      String unqualified = columnName.substring(columnName.lastIndexOf('.') + 1);
+      String col = columnOverrides.get(unqualified);
       if (col != null) {
         columnName = col;
       }

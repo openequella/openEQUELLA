@@ -19,7 +19,6 @@
 package com.tle.integration.lti.brightspace;
 
 import com.dytech.devlib.Md5;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.tle.common.Utils;
 import com.tle.common.lti.consumers.entity.LtiConsumer;
@@ -28,13 +27,13 @@ import com.tle.web.lti.usermanagement.LtiWrapperExtension;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Checks for Brightspace ext_d2l_username param to match an existing user.
  *
  * @author Aaron
  */
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class BrightspaceLtiWrapperExtension implements LtiWrapperExtension {
@@ -49,12 +48,12 @@ public class BrightspaceLtiWrapperExtension implements LtiWrapperExtension {
   @Override
   public String getUserId(HttpServletRequest request, LtiConsumer consumer) {
     final String rawId = request.getParameter(userIdParameter);
-    if (!Strings.isNullOrEmpty(rawId)) {
+    if (StringUtils.isNotEmpty(rawId)) {
       return truncatedUniqueName(rawId);
     }
     // Fall back to username param (which may mean username and user ID are the same, which is fine)
     final String rawUsername = getUsername(request, consumer);
-    if (!Strings.isNullOrEmpty(rawUsername)) {
+    if (StringUtils.isNotEmpty(rawUsername)) {
       return truncatedUniqueName(rawUsername);
     }
     return null;
