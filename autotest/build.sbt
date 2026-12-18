@@ -49,7 +49,7 @@ libraryDependencies ++= Seq(
   "javax.jws"                 % "javax.jws-api"        % "1.1",
   "org.apache.commons"        % "commons-lang3"        % "3.22.0",
   "org.apache.commons"        % "commons-collections4" % "4.6.0",
-  "org.seleniumhq.selenium"   % "selenium-java"        % "4.54.0",
+  "org.seleniumhq.selenium"   % "selenium-java"        % "4.55.0",
   "com.codeborne"             % "selenide"             % "7.19.3",
   "xalan"                     % "xalan"                % "2.7.3",
   "xalan"                     % "serializer"           % "2.7.3",
