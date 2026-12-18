@@ -63,7 +63,7 @@ public class DockerControl {
         }
       }
 
-      if (!Objects.equals(StringUtils.defaultString(output).trim(), "running")) {
+      if (!Objects.equals(StringUtils.trimToEmpty(output), "running")) {
         throw new RuntimeException("Postgres did not restart successfully");
       }
 

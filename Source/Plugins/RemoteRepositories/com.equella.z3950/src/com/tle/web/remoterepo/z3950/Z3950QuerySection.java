@@ -124,18 +124,18 @@ public class Z3950QuerySection extends RemoteRepoQuerySection<Z3950SearchEvent> 
     final Z3950Settings settings = new Z3950Settings();
     settings.load(search);
     if (settings.isAdvanced()) {
-      String t = StringUtils.defaultString(getQueryField().getValue(info)).trim();
+      String t = StringUtils.trimToEmpty(getQueryField().getValue(info));
 
       String u1 = use1.getSelectedValue(info).getValue();
       event.addExtra(u1, t, null);
 
-      String t2 = StringUtils.defaultString(term2.getValue(info)).trim();
+      String t2 = StringUtils.trimToEmpty(term2.getValue(info));
       if (!Check.isEmpty(t2)) {
         String u2 = use2.getSelectedValue(info).getValue();
         Operator o2 = op2.getSelectedValue(info).getSecond();
         event.addExtra(u2, t2, o2);
 
-        String t3 = StringUtils.defaultString(term3.getValue(info)).trim();
+        String t3 = StringUtils.trimToEmpty(term3.getValue(info));
         if (!Check.isEmpty(t3)) {
           String u3 = use3.getSelectedValue(info).getValue();
           Operator o3 = op3.getSelectedValue(info).getSecond();

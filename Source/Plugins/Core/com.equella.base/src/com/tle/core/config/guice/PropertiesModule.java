@@ -70,19 +70,21 @@ public abstract class PropertiesModule extends AbstractModule {
     return (String) properties.get(property);
   }
 
+  /** The property's value with surrounding whitespace removed, or "" if it is not set. */
+  private String getTrimmedPropString(String property) {
+    return StringUtils.trimToEmpty(getPropString(property));
+  }
+
   /**
-   * External callers may be testing for null, so allow null to propagate.
-   *
-   * @param property
-   * @return
+   * The property's value with surrounding whitespace removed, or null if it is not set: external
+   * callers may test for null.
    */
   public String getProperty(String property) {
-    String rawString = getPropString(property);
-    return rawString == null ? null : rawString.trim();
+    return StringUtils.trim(getPropString(property));
   }
 
   protected void bindFile(String property) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       bind(File.class).annotatedWith(Names.named(property)).toInstance(new File(value));
     }
@@ -93,7 +95,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindProp(String property, String valueForMissingProperty) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (Check.isEmpty(value)) {
       value = valueForMissingProperty;
     }
@@ -103,21 +105,21 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindInt(String property) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       bind(Integer.class).annotatedWith(Names.named(property)).toInstance(Integer.parseInt(value));
     }
   }
 
   protected void bindInt(String property, int valueForMissingProperty) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     bind(Integer.class)
         .annotatedWith(Names.named(property))
         .toInstance(!Check.isEmpty(value) ? Integer.parseInt(value) : valueForMissingProperty);
   }
 
   protected void bindLong(String property) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       bind(Long.class).annotatedWith(Names.named(property)).toInstance(Long.parseLong(value));
     }
@@ -128,7 +130,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindBoolean(String property, Boolean defaultValue) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     Boolean bindVal = !Check.isEmpty(value) ? Boolean.valueOf(value) : defaultValue;
     if (bindVal != null) {
       // actually important that new Boolean() is used (on this version of guice anyway)
@@ -137,7 +139,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected void bindURL(String property) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       try {
         bind(URL.class).annotatedWith(Names.named(property)).toInstance(new URL(value));
@@ -149,7 +151,7 @@ public abstract class PropertiesModule extends AbstractModule {
 
   @SuppressWarnings("unchecked")
   protected <T> void bindClass(TypeLiteral<T> key, String property) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       try {
         Class<?> clazz = getClass().getClassLoader().loadClass(value);
@@ -161,7 +163,7 @@ public abstract class PropertiesModule extends AbstractModule {
   }
 
   protected <T> void bindNewInstance(String property, Class<T> type) {
-    String value = StringUtils.defaultString(getPropString(property)).trim();
+    String value = getTrimmedPropString(property);
     if (!Check.isEmpty(value)) {
       try {
         bind(type)

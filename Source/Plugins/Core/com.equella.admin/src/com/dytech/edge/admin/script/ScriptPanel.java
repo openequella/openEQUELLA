@@ -143,7 +143,7 @@ public class ScriptPanel extends JTabbedPane
 
   @Override
   public void clearChanges() {
-    originalScript = StringUtils.defaultString(getScript()).trim();
+    originalScript = StringUtils.trimToEmpty(getScript());
   }
 
   private void setup(ScriptModel model) {
