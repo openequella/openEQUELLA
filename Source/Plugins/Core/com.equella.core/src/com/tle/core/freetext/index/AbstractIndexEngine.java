@@ -22,14 +22,13 @@ import com.dytech.common.io.FileUtils;
 import com.dytech.edge.exceptions.ErrorDuringSearchException;
 import com.tle.freetext.TLEAnalyzer;
 import io.github.classgraph.ClassGraph;
-import io.github.classgraph.ClassInfoList;
+import io.github.classgraph.ClassInfo;
 import io.github.classgraph.ScanResult;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -216,31 +215,36 @@ public abstract class AbstractIndexEngine {
         // Load the only one analyzer from a specific language package provided by Lucene
         String languageAnalyzerPackage = "org.apache.lucene.analysis." + analyzerLanguage;
         try (ScanResult scanResult =
-            new ClassGraph().enableClassInfo().whitelistPackages(languageAnalyzerPackage).scan()) {
-          ClassInfoList languageAnalyzerClasses =
-              scanResult.getSubclasses(Analyzer.class.getName());
-          List<Class<Analyzer>> languageAnalyzers =
-              languageAnalyzerClasses.loadClasses(Analyzer.class);
-          Optional<Class<Analyzer>> languageAnalyzer =
-              languageAnalyzers.stream()
-                  .filter(
-                      languageAnalyzerClass ->
-                          languageAnalyzerClass.getName().contains(languageAnalyzerPackage))
+            new ClassGraph()
+                .enableClasspath()
+                .enableNonSystemModules()
+                .enableClassInfo()
+                .acceptPackages(languageAnalyzerPackage)
+                .scan()) {
+          Optional<String> languageAnalyzerName =
+              scanResult.getAllSubclasses(Analyzer.class).stream()
+                  .map(ClassInfo::getName)
+                  .filter(name -> name.contains(languageAnalyzerPackage))
                   .findFirst();
 
-          if (languageAnalyzer.isPresent()) {
-            normalAnalyzer = languageAnalyzer.get().getDeclaredConstructor().newInstance();
+          if (languageAnalyzerName.isPresent()) {
+            // ClassGraph only reads class files and no longer loads classes, so load the analyzer
+            // through the class loader that provides Lucene.
+            Class<? extends Analyzer> languageAnalyzer =
+                Class.forName(languageAnalyzerName.get(), true, Analyzer.class.getClassLoader())
+                    .asSubclass(Analyzer.class);
+            normalAnalyzer = languageAnalyzer.getDeclaredConstructor().newInstance();
             // For the non-stemmed analyzer we still use the TLEAnalyzer, however we use the
             // language specific stop words by loading them from the language specific analyzer.
-            Method getDefaultStopSet =
-                languageAnalyzer.get().getDeclaredMethod("getDefaultStopSet");
+            Method getDefaultStopSet = languageAnalyzer.getDeclaredMethod("getDefaultStopSet");
             nonStemmedAnalyzer =
                 new TLEAnalyzer(
                     new CharArraySet((Set) getDefaultStopSet.invoke(null), true), false);
 
-            LOGGER.info("Using Lucene analyzer: " + languageAnalyzer.get().getName());
+            LOGGER.info("Using Lucene analyzer: " + languageAnalyzer.getName());
           }
-        } catch (InstantiationException
+        } catch (ClassNotFoundException
+            | InstantiationException
             | NoSuchMethodException
             | InvocationTargetException
             | IllegalAccessException e) {
