@@ -40,8 +40,8 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/lodash": "4.17.27",
-    "@types/node": "26.6.11",
+    "@types/lodash": "4.17.28",
+    "@types/node": "26.6.12",
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
     "@vitest/eslint-plugin": "1.6.28",
