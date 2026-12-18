@@ -170,6 +170,10 @@ npm run check    # the same tools in verify mode, plus markdown link checking
 Pre-commit hooks (husky + lint-staged, installed by `npm ci`) format staged files automatically, but
 they only see what is staged - run the above over the whole change.
 
+Remove Eclipse NLS suppressions from every Java file you change: `// $NON-NLS-n$` comments and
+`@SuppressWarnings("nls")` annotations (or just the `"nls"` element when there are others). Nothing
+uses Eclipse string externalisation any more, so they are noise.
+
 Commit messages are `<type>(<scope>): <description>`, enforced by commitlint, with a body that
 explains _why_. For the full guidelines see
 [CONTRIBUTING.md](CONTRIBUTING.md#contributing-code--pull-requests).
