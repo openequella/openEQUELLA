@@ -113,7 +113,7 @@ public class ScriptPanel extends JTabbedPane
         advanced.setText(script);
       }
     } else {
-      originalScript = ""; // $NON-NLS-1$
+      originalScript = "";
     }
 
     clearChanges();
@@ -132,7 +132,7 @@ public class ScriptPanel extends JTabbedPane
     if (getSelectedIndex() == BASIC_TAB) {
       String newScript = model.toScript();
       if (newScript == null) {
-        newScript = ""; // $NON-NLS-1$
+        newScript = "";
       }
       newScript = newScript.trim();
       return !newScript.equals(originalScript);
@@ -149,21 +149,16 @@ public class ScriptPanel extends JTabbedPane
   private void setup(ScriptModel model) {
     this.model = model;
 
+    addTab(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.basic"), createBasic());
     addTab(
-        CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.basic"),
-        createBasic()); //$NON-NLS-1$
-    addTab(
-        CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.advanced"), // $NON-NLS-1$
-        createAdvanced());
+        CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.advanced"), createAdvanced());
 
     addChangeListener(this);
   }
 
   private JPanel createAdvanced() {
     JLabel titleLabel =
-        new JLabel(
-            CurrentLocale.get(
-                "com.dytech.edge.admin.script.scriptpanel.javascript")); //$NON-NLS-1$
+        new JLabel(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.javascript"));
 
     advanced = new EquellaSyntaxTextArea(CODE_HEIGHT_LINES, CODE_WIDTH_COLUMNS);
     advanced.addCaretListener(this);
@@ -185,24 +180,16 @@ public class ScriptPanel extends JTabbedPane
 
   private JPanel createBasic() {
     JLabel statementLabel =
-        new JLabel(
-            CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.statement")); // $NON-NLS-1$
+        new JLabel(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.statement"));
     JLabel scriptLabel =
-        new JLabel(
-            CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.script")); // $NON-NLS-1$
+        new JLabel(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.script"));
 
     deleteButton =
-        new JButton(
-            CurrentLocale.get(
-                "com.dytech.edge.admin.script.scriptpanel.deleteline")); //$NON-NLS-1$
+        new JButton(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.deleteline"));
     importButton =
-        new JButton(
-            CurrentLocale.get(
-                "com.dytech.edge.admin.script.scriptpanel.importscript")); //$NON-NLS-1$
+        new JButton(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.importscript"));
     exportButton =
-        new JButton(
-            CurrentLocale.get(
-                "com.dytech.edge.admin.script.scriptpanel.exportscript")); //$NON-NLS-1$
+        new JButton(CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.exportscript"));
 
     importButton.addActionListener(this);
     deleteButton.addActionListener(this);
@@ -272,10 +259,8 @@ public class ScriptPanel extends JTabbedPane
           currentTab = BASIC_TAB;
         } catch (InvalidScriptException ex) {
           Driver.displayInformation(
-              this,
-              CurrentLocale.get(
-                  "com.dytech.edge.admin.script.scriptpanel.customised")); //$NON-NLS-1$
-          LOGGER.warn("Error switching from advanced to basic scripting modes", ex); // $NON-NLS-1$
+              this, CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.customised"));
+          LOGGER.warn("Error switching from advanced to basic scripting modes", ex);
           setSelectedIndex(ADVANCED_TAB);
         }
       } else {
@@ -309,9 +294,8 @@ public class ScriptPanel extends JTabbedPane
           int confirm =
               JOptionPane.showConfirmDialog(
                   this,
-                  CurrentLocale.get(
-                      "com.dytech.edge.admin.script.scriptpanel.overwrite"), //$NON-NLS-1$
-                  CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.sure"), // $NON-NLS-1$
+                  CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.overwrite"),
+                  CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.sure"),
                   JOptionPane.YES_NO_OPTION);
 
           if (confirm == JOptionPane.NO_OPTION) {
@@ -323,8 +307,8 @@ public class ScriptPanel extends JTabbedPane
           try {
             Files.asCharSink(f, Charsets.UTF_8).write(model.toScript());
           } catch (IOException ex) {
-            Driver.displayError(this, "script/exporting", ex); // $NON-NLS-1$
-            LOGGER.error("Error exporting script", ex); // $NON-NLS-1$
+            Driver.displayError(this, "script/exporting", ex);
+            LOGGER.error("Error exporting script", ex);
           }
         }
       }
@@ -332,8 +316,8 @@ public class ScriptPanel extends JTabbedPane
       final int confirm =
           JOptionPane.showConfirmDialog(
               this,
-              CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.replace"), // $NON-NLS-1$
-              CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.sure"), // $NON-NLS-1$
+              CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.replace"),
+              CurrentLocale.get("com.dytech.edge.admin.script.scriptpanel.sure"),
               JOptionPane.YES_NO_OPTION);
 
       if (confirm == JOptionPane.YES_OPTION) {
@@ -343,11 +327,11 @@ public class ScriptPanel extends JTabbedPane
           try (Reader reader = new FileReader(f)) {
             model.importScript(reader);
           } catch (IOException ex) {
-            Driver.displayError(this, "script/importing", ex); // $NON-NLS-1$
-            LOGGER.error("Error importing script", ex); // $NON-NLS-1$
+            Driver.displayError(this, "script/importing", ex);
+            LOGGER.error("Error importing script", ex);
           } catch (InvalidScriptException ex) {
-            Driver.displayError(this, "script/invalid", ex); // $NON-NLS-1$
-            LOGGER.error("Error importing script", ex); // $NON-NLS-1$
+            Driver.displayError(this, "script/invalid", ex);
+            LOGGER.error("Error importing script", ex);
           }
         }
       }
@@ -372,6 +356,6 @@ public class ScriptPanel extends JTabbedPane
             CurrentLocale.get(
                 "com.tle.admin.scripting.editor.lineandcolumn",
                 advanced.getCaretLineNumber() + 1,
-                advanced.getCaretOffsetFromLineStart())); // $NON-NLS-1$
+                advanced.getCaretOffsetFromLineStart()));
   }
 }

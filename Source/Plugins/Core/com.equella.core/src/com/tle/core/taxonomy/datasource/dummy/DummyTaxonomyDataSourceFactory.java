@@ -50,7 +50,6 @@ public class DummyTaxonomyDataSourceFactory implements TaxonomyDataSourceFactory
     return new DummyTaxonomyDataSource();
   }
 
-  @SuppressWarnings("nls")
   public static class DummyTaxonomyDataSource implements TaxonomyDataSource {
     private static Map<String, DummyTermResult> termPaths = new HashMap<String, DummyTermResult>();
     private static Map<String, DummyTermResult> termNodeNames =

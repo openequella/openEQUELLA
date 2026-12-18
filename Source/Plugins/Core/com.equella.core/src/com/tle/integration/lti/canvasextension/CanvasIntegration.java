@@ -77,7 +77,6 @@ import org.apache.commons.lang3.StringUtils;
 @Bind
 @Singleton
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class CanvasIntegration extends AbstractIntegrationService<CanvasSessionData> {
   private static final String CUSTOM_CANVAS_COURSE_ID = "custom_canvas_course_id";
   private static final String CUSTOM_CANVAS_API_DOMAIN = "custom_canvas_api_domain";

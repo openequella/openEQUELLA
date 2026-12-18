@@ -60,7 +60,6 @@ import java.util.List;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractSelectRoleSection<M extends AbstractSelectRoleSection.Model>
     extends AbstractPrototypeSection<M> implements HtmlRenderer {
   static {

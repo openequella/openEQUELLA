@@ -38,7 +38,6 @@ import org.apache.logging.log4j.ThreadContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class LoggingContextFilter extends AbstractWebFilter {

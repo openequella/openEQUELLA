@@ -141,7 +141,7 @@ public class CacheHelper {
     // queryNewItemds SHOULD Be the following:
     // liveapprovaldate > lastUpdate or (datecreated > lastUpdate && live &&
     // moderating)
-    String queryBase = dateModified(">", lastUpdate) + " AND "; // $NON-NLS-2$
+    String queryBase = dateModified(">", lastUpdate) + " AND ";
 
     final String queryNewItems = queryBase + LIVECHECK;
 
@@ -328,7 +328,7 @@ public class CacheHelper {
         new LocalDate(current, CurrentTimeZone.get()).format(Dates.ISO_WITH_TIMEZONE));
 
     for (CacheQuery query : queries) {
-      PropBagEx ex = settings.newSubtree(query.isInclude() ? "include" : "exclude"); // $NON-NLS-2$
+      PropBagEx ex = settings.newSubtree(query.isInclude() ? "include" : "exclude");
       String uuid = query.getUuid();
       if (!Check.isEmpty(uuid)) {
         ex.setNode("@uuid", uuid);

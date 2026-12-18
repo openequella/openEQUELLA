@@ -77,7 +77,6 @@ import java.util.Map;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class ItemAdminQuerySection
     extends AbstractResetFiltersQuerySection<
         ItemAdminQuerySection.ItemAdminQueryModel, FreetextSearchEvent>

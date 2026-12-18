@@ -101,7 +101,6 @@ import org.java.plugin.registry.Extension;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-@SuppressWarnings("nls")
 public final class ItemEditorImpl implements ItemEditor, DeleteHandler, ItemEditorChangeTracker {
   private static final String SAVE_SCRIPT_NAME = "saveOperation";
 

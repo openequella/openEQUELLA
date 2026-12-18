@@ -47,7 +47,6 @@ import java.util.UUID;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractMetsAttachmentImportExporter
     implements MetsAttachmentImporterExporter {
   @Inject private MimeTypeService mimeTypeService;

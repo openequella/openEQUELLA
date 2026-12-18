@@ -67,7 +67,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-@SuppressWarnings("nls")
 @Bind(TermService.class)
 @Singleton
 public class TermServiceImpl implements TermService {

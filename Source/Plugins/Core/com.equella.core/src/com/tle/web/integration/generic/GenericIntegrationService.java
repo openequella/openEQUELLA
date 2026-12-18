@@ -60,7 +60,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind
 @Singleton

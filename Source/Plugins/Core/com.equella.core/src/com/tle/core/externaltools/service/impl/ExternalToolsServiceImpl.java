@@ -57,7 +57,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Bind(ExternalToolsService.class)
 @Singleton
 @SecureEntity("EXTERNAL_TOOL")
-@SuppressWarnings("nls")
 public class ExternalToolsServiceImpl
     extends AbstractEntityServiceImpl<ExternalToolEditingBean, ExternalTool, ExternalToolsService>
     implements ExternalToolsService {

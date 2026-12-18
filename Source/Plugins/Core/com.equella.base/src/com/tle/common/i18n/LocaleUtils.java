@@ -32,7 +32,6 @@ public final class LocaleUtils {
   private static final Pattern LOCALE_REGEX =
       Pattern.compile("^([a-z][a-z])?(?:_([A-Z][A-Z])?(?:_(\\w+))?)?$");
 
-  @SuppressWarnings("nls")
   public static String toHtmlLang(Locale locale) {
     String lang = locale.getLanguage();
     String country = locale.getCountry();

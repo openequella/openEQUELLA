@@ -40,7 +40,6 @@ import java.nio.charset.StandardCharsets;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind
 public class CanvasLogonLink extends AbstractPrototypeSection<CanvasLogonLink.CanvasLogonModel>

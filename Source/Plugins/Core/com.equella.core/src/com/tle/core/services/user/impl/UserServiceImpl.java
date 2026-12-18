@@ -648,8 +648,7 @@ public class UserServiceImpl
     }
     if (extension != null) {
       UserManagementSettings umpSettings =
-          (UserManagementSettings)
-              tracker.getBeanByParameter(extension, "settingsClass"); // $NON-NLS-1$
+          (UserManagementSettings) tracker.getBeanByParameter(extension, "settingsClass");
       return configurationService.getProperties(umpSettings);
     }
     return null;

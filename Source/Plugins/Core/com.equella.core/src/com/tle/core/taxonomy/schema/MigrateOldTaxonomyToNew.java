@@ -73,7 +73,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 @Bind
-@SuppressWarnings("nls")
 public class MigrateOldTaxonomyToNew extends AbstractHibernateSchemaMigration {
   private static final String KEY_PREFIX =
       PluginServiceImpl.getMyPluginId(MigrateOldTaxonomyToNew.class) + ".migration.";

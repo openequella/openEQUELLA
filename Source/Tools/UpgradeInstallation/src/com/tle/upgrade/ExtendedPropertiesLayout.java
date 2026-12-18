@@ -81,7 +81,6 @@ public class ExtendedPropertiesLayout extends PropertiesConfigurationLayout {
     }
   }
 
-  @SuppressWarnings("nls")
   public void writeProperty(
       PropertiesWriter writer, String key, Object value, boolean forceSingleLine)
       throws IOException {
@@ -92,7 +91,6 @@ public class ExtendedPropertiesLayout extends PropertiesConfigurationLayout {
     writer.writeln(null);
   }
 
-  @SuppressWarnings("nls")
   private String escapeValue(Object value) {
     String escapedValue = StringEscapeUtils.escapeJava(String.valueOf(value));
     return escapedValue.replace("\\/", "/");

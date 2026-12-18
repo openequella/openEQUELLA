@@ -74,7 +74,6 @@ import java.util.List;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @TreeIndexed
 public class RootContentRestrictionsSection extends OneColumnLayout<OneColumnLayoutModel> {
   @PlugKey("contentrestrictions.title")

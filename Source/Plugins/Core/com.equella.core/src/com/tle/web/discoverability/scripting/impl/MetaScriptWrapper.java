@@ -30,7 +30,6 @@ public class MetaScriptWrapper implements MetaScriptObject {
     this.render = render;
   }
 
-  @SuppressWarnings("nls")
   @Override
   public void add(String name, String content) {
     StringBuilder tag = new StringBuilder();

@@ -69,7 +69,6 @@ import java.util.Map;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class HistoryContentSection
     extends AbstractContentSection<HistoryContentSection.HistoryModel> {
   public static final String VIEW_PRIVILEGE = "VIEW_HISTORY_ITEM";

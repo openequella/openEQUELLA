@@ -34,7 +34,6 @@ import java.net.URL;
 import java.util.Properties;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class PropertiesModule extends AbstractModule {
   protected static final LoadingCache<String, Properties> propertiesCache =
       CacheBuilder.newBuilder()

@@ -85,19 +85,16 @@ public class HibernateCsvType implements UserType {
     }
 
     List<Object> list = new ArrayList<Object>();
-    StringTokenizer stok = new StringTokenizer(clob, ","); // $NON-NLS-1$
+    StringTokenizer stok = new StringTokenizer(clob, ",");
     String type = stok.nextToken();
     while (stok.hasMoreTokens()) {
       Object obj = null;
       String str = stok.nextToken();
-      if (type.equals("long")) // $NON-NLS-1$
-      {
+      if (type.equals("long")) {
         obj = Long.parseLong(str);
-      } else if (type.equals("int")) // $NON-NLS-1$
-      {
+      } else if (type.equals("int")) {
         obj = Integer.parseInt(str);
-      } else if (type.equals("string")) // $NON-NLS-1$
-      {
+      } else if (type.equals("string")) {
         obj = unescapeString(str);
       }
       list.add(obj);
@@ -107,19 +104,18 @@ public class HibernateCsvType implements UserType {
 
   private Object unescapeString(String str) {
     String result = null;
-    if (!str.equals("\\|")) // $NON-NLS-1$
-    {
-      result = str.replaceAll("\\\\\\\\", "\\\\"); // $NON-NLS-1$ //$NON-NLS-2$
-      result = result.replaceAll("\\\\!", ","); // $NON-NLS-1$ //$NON-NLS-2$
+    if (!str.equals("\\|")) {
+      result = str.replaceAll("\\\\\\\\", "\\\\");
+      result = result.replaceAll("\\\\!", ",");
     }
     return result;
   }
 
   private String escapeString(String str) {
-    String result = "\\|"; // $NON-NLS-1$
+    String result = "\\|";
     if (str != null) {
-      result = str.replaceAll("\\\\", "\\\\\\\\"); // $NON-NLS-1$ //$NON-NLS-2$
-      result = result.replaceAll(",", "\\\\!"); // $NON-NLS-1$ //$NON-NLS-2$
+      result = str.replaceAll("\\\\", "\\\\\\\\");
+      result = result.replaceAll(",", "\\\\!");
     }
     return result;
   }
@@ -143,13 +139,13 @@ public class HibernateCsvType implements UserType {
         for (Object object : col) {
           if (first) {
             if (object instanceof Integer) {
-              sbuf.append("int"); // $NON-NLS-1$
+              sbuf.append("int");
             }
             if (object instanceof Long) {
-              sbuf.append("long"); // $NON-NLS-1$
+              sbuf.append("long");
             }
             if (object instanceof String) {
-              sbuf.append("string"); // $NON-NLS-1$
+              sbuf.append("string");
             }
             first = false;
           }
@@ -161,7 +157,7 @@ public class HibernateCsvType implements UserType {
         }
 
         if (first) {
-          sbuf.append("string"); // $NON-NLS-1$
+          sbuf.append("string");
         }
         res = sbuf.toString();
       }

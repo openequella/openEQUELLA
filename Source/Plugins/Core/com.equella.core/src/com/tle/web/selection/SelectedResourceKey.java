@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlTransient;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @XmlRootElement
 public class SelectedResourceKey implements Serializable {
   private static final long serialVersionUID = 1L;

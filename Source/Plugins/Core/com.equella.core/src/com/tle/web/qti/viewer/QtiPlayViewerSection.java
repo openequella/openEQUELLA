@@ -117,7 +117,6 @@ import uk.ac.ed.ph.jqtiplus.value.Value;
 
 @NonNullByDefault
 @Bind
-@SuppressWarnings("nls")
 public class QtiPlayViewerSection extends AbstractViewerSection<QTIPlayViewerModel>
     implements ResourceViewerAware, HtmlRenderer {
   @PlugKey("viewer.label.questions")

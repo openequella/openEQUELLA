@@ -42,7 +42,6 @@ import org.hibernate.mapping.Column;
 import org.hibernate.type.BasicType;
 import org.hibernate.type.StandardBasicTypes;
 
-@SuppressWarnings("nls")
 public class SQLServerDialect extends SQLServer2012Dialect implements ExtendedDialect {
   // General note on the queries in this class - With the advent of hibernate 5,
   // queries with '?' in them need to be ordinal ( ie `?4` ).  However, this class

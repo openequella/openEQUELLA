@@ -79,7 +79,6 @@ import javax.inject.Singleton;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @Bind(IntegrationService.class)
 @Singleton
 public class IntegrationServiceImpl extends AbstractSectionFilter implements IntegrationService {
@@ -466,7 +465,6 @@ public class IntegrationServiceImpl extends AbstractSectionFilter implements Int
     return already;
   }
 
-  @SuppressWarnings("nls")
   @Nullable
   private Set<String> uuidSet(Map<String, Object> options, String property) {
     String uuidStr = (String) options.get(property);

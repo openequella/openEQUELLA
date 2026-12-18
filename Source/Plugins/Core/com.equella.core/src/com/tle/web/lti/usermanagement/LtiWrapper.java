@@ -69,7 +69,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @NonNullByDefault
 @Bind
-@SuppressWarnings("nls")
 public class LtiWrapper extends AbstractUserDirectory {
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(LtiWrapper.class);

@@ -51,7 +51,6 @@ import org.apache.commons.configuration.PropertiesConfigurationLayout;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class UpgradeToEmbeddedTomcat extends AbstractUpgrader {
   public static final String ID = "UpgradeToEmbeddedTomcat";
   public static final Pattern URL_PATT =

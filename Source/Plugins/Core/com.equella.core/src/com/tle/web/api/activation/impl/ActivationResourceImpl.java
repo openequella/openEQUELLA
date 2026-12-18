@@ -56,7 +56,6 @@ import org.apache.commons.lang3.StringUtils;
 // TODO: anything that returns an error response here should be changed to throw the exception
 // instead,
 // the RestEasyExceptionMapper will turn that into a JSON object
-@SuppressWarnings("nls")
 @Bind(ActivationResource.class)
 @Singleton
 public class ActivationResourceImpl implements ActivationResource {

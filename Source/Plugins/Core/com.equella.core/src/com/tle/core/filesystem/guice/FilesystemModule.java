@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class FilesystemModule extends OptionalConfigModule {
 
   @Override

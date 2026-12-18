@@ -106,7 +106,6 @@ import org.slf4j.LoggerFactory;
  * For Brightspace API documentation, go to
  *
  */
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind(BrightspaceConnectorService.class)
 @Singleton

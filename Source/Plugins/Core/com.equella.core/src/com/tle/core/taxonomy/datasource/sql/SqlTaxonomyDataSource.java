@@ -57,7 +57,6 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
-@SuppressWarnings("nls")
 public class SqlTaxonomyDataSource implements TaxonomyDataSource {
   private final NamedParameterJdbcTemplate jdbcTemplate;
   private final DataSource dataSource;

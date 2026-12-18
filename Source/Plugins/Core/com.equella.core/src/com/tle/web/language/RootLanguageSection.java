@@ -77,7 +77,6 @@ import javax.inject.Inject;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class RootLanguageSection extends OneColumnLayout<OneColumnLayout.OneColumnLayoutModel> {
   @PlugKey("language.title")
   private static Label TITLE_LABEL;

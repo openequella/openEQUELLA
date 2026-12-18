@@ -117,7 +117,6 @@ import org.jboss.resteasy.util.DateUtil;
  *
  * @author larry
  */
-@SuppressWarnings("nls")
 @Bind(EquellaItemResource.class)
 @Singleton
 public class ItemResourceImpl implements EquellaItemResource {

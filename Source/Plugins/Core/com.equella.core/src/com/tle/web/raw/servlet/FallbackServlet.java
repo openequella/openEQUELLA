@@ -34,7 +34,6 @@ import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class FallbackServlet extends AbstractResourcesServlet {
   private static final Map<String, String> CONTENT_TYPES =
       ImmutableMap.of(

@@ -34,7 +34,6 @@ import org.apache.commons.lang3.StringUtils;
  *
  * @author Aaron
  */
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class BrightspaceLtiWrapperExtension implements LtiWrapperExtension {

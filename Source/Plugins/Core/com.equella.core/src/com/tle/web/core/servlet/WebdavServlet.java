@@ -73,7 +73,6 @@ import org.w3c.dom.Node;
  *
  * @author Charles O'Farrell
  */
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class WebdavServlet extends HttpServlet {

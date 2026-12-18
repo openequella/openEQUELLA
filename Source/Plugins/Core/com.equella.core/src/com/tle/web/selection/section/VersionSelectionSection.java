@@ -76,7 +76,6 @@ import java.util.Map;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @Bind
 public class VersionSelectionSection
     extends AbstractPrototypeSection<VersionSelectionSection.VersionSelectionTableModel>

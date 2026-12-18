@@ -34,7 +34,6 @@ import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
 
 @Singleton
-@SuppressWarnings("nls")
 @Bind(SoapXMLService.class)
 public class SoapXMLServiceImpl implements SoapXMLService {
   @Inject private ItemHelper itemHelper;

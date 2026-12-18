@@ -64,7 +64,6 @@ import org.apache.commons.lang3.StringUtils;
 @Bind
 @Singleton
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class BrightspaceIntegration extends AbstractIntegrationService<BrightspaceSessionData> {
   static {
     PluginResourceHandler.init(BrightspaceIntegration.class);

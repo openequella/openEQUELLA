@@ -58,7 +58,7 @@ public class LogonNoticeSection
 
   @Override
   public String getDefaultPropertyName() {
-    return ""; //$NON-NLS-1$
+    return "";
   }
 
   @Override
@@ -68,10 +68,9 @@ public class LogonNoticeSection
     if (!Check.isEmpty(notice)) {
       body.addReadyStatements(
           events.getSubmitValuesHandler(
-              "confirmed", //$NON-NLS-1$
-              new FunctionCallExpression(Confirm.CONFIRM, new TextLabel(notice))));
+              "confirmed", new FunctionCallExpression(Confirm.CONFIRM, new TextLabel(notice))));
     } else {
-      body.addReadyStatements(events.getSubmitValuesHandler("confirmed", true)); // $NON-NLS-1$
+      body.addReadyStatements(events.getSubmitValuesHandler("confirmed", true));
     }
 
     Decorations decs = Decorations.getDecorations(context);
@@ -80,7 +79,6 @@ public class LogonNoticeSection
     return new SimpleSectionResult("");
   }
 
-  @SuppressWarnings("nls")
   @DirectEvent(priority = SectionEvent.PRIORITY_BEFORE_EVENTS)
   public void checkForNotices(SectionInfo info) throws Exception {
     final boolean hideNotice = userPreferenceService.isHideLoginNotice();
@@ -105,7 +103,7 @@ public class LogonNoticeSection
         userSessionService.removeAttribute(WebConstants.PAGE_AFTER_LOGON_KEY);
       }
       if (homepage == null) {
-        homepage = info.getTreeAttribute("HOMEPAGE"); // $NON-NLS-1$
+        homepage = info.getTreeAttribute("HOMEPAGE");
       }
       if (homepage == null) {
         homepage = WebConstants.DEFAULT_HOME_PAGE;
@@ -120,7 +118,7 @@ public class LogonNoticeSection
         }
       }
     } else {
-      homepage = "logon.do?logout=true"; // $NON-NLS-1$
+      homepage = "logon.do?logout=true";
     }
 
     info.forwardToUrl(institutionService.institutionalise(homepage));

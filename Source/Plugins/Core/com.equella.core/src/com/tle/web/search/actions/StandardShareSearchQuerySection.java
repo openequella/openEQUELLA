@@ -50,7 +50,6 @@ import com.tle.web.sections.standard.model.HtmlLinkState;
 import org.apache.commons.lang3.StringUtils;
 
 @Bind
-@SuppressWarnings("nls")
 public class StandardShareSearchQuerySection extends AbstractShareSearchQuerySection
     implements HtmlRenderer {
   @ViewFactory protected FreemarkerFactory viewFactory;

@@ -42,7 +42,6 @@ import org.apache.commons.lang3.StringUtils;
 public class OAuthUserStateHook implements UserStateHook {
   @Inject private OAuthWebService oauthWebService;
 
-  @SuppressWarnings("nls")
   @Override
   public UserStateResult getUserState(HttpServletRequest request, UserState existingUserState)
       throws WebException {

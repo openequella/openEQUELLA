@@ -40,7 +40,6 @@ import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class CustomerFilter extends AbstractWebFilter {
   private static final Pattern REMOVE_VERSION_FROM_PATH = Pattern.compile("^p/r/[^/]+/(.*)$");
   private static final Pattern CSS_PROVIDED_BY_PLUGIN =

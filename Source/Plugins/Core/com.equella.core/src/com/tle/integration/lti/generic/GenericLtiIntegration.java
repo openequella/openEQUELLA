@@ -75,7 +75,6 @@ import org.slf4j.LoggerFactory;
 @Bind
 @Singleton
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class GenericLtiIntegration extends AbstractIntegrationService<GenericLtiSessionData> {
   private static final Logger LOGGER = LoggerFactory.getLogger(GenericLtiIntegration.class);
 

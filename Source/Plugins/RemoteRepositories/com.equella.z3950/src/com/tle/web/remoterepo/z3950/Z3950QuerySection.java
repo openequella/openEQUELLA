@@ -51,7 +51,6 @@ import java.util.List;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public class Z3950QuerySection extends RemoteRepoQuerySection<Z3950SearchEvent> {
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(Z3950QuerySection.class);

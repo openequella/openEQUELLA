@@ -76,32 +76,26 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
   private void setupGui() {
     JLabel identifierLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.identifier")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.identifier"));
     JLabel usernameLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.username")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.username"));
     JLabel firstNameLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.first")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.first"));
     JLabel lastNameLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.last")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.last"));
     JLabel emailAddressLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.email")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.email"));
     JLabel newPasswordLabel =
         new JLabel(
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.newpswd")); //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.newpswd"));
     JLabel passwordConfirmLabel =
         new JLabel(
             CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.confirmpswd")); //$NON-NLS-1$
+                "com.tle.admin.usermanagement.internal.userdetailspanel.confirmpswd"));
 
     identifier = new JTextField();
     identifier.setEditable(false);
@@ -184,7 +178,7 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
               JOptionPane.showMessageDialog(
                   getComponent(),
                   CurrentLocale.get(
-                      "com.tle.admin.usermanagement.internal.userdetailspanel.saved")); //$NON-NLS-1$
+                      "com.tle.admin.usermanagement.internal.userdetailspanel.saved"));
             }
 
             @Override
@@ -209,17 +203,14 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
     } else {
       Object[] buttons =
           new Object[] {
-            CurrentLocale.get(
-                "com.tle.admin.usermanagement.internal.userdetailspanel.save"), //$NON-NLS-1$
+            CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.save"),
             CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.dontsave")
-          }; //$NON-NLS-1$
+          };
       int results =
           JOptionPane.showOptionDialog(
               this,
-              CurrentLocale.get(
-                  "com.tle.admin.usermanagement.internal.userdetailspanel.confirm"), //$NON-NLS-1$
-              CurrentLocale.get(
-                  "com.tle.admin.usermanagement.internal.userdetailspanel.saveuser"), //$NON-NLS-1$
+              CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.confirm"),
+              CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.saveuser"),
               JOptionPane.YES_NO_OPTION,
               JOptionPane.QUESTION_MESSAGE,
               null,
@@ -235,8 +226,7 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
             saveLoadedUser();
             JOptionPane.showMessageDialog(
                 getComponent(),
-                CurrentLocale.get(
-                    "com.tle.admin.usermanagement.internal.userdetailspanel.saved")); //$NON-NLS-1$
+                CurrentLocale.get("com.tle.admin.usermanagement.internal.userdetailspanel.saved"));
           }
 
           @Override
@@ -269,14 +259,14 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
       lastName.setText(StringUtils.defaultString(user.getLastName()));
       emailAddress.setText(StringUtils.defaultString(user.getEmailAddress()));
     } else {
-      identifier.setText(""); // $NON-NLS-1$
-      username.setText(""); // $NON-NLS-1$
-      firstName.setText(""); // $NON-NLS-1$
-      lastName.setText(""); // $NON-NLS-1$
-      emailAddress.setText(""); // $NON-NLS-1$
+      identifier.setText("");
+      username.setText("");
+      firstName.setText("");
+      lastName.setText("");
+      emailAddress.setText("");
     }
-    newPassword.setText(""); // $NON-NLS-1$
-    passwordConfirm.setText(""); // $NON-NLS-1$
+    newPassword.setText("");
+    passwordConfirm.setText("");
 
     clearChanges();
   }
@@ -339,8 +329,7 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
   void clearErrors() {
     for (JLabel label : labels.values()) {
       String t = label.getText();
-      if (t.endsWith("*")) // $NON-NLS-1$
-      {
+      if (t.endsWith("*")) {
         label.setText(t.substring(0, t.length() - 1));
       }
     }
@@ -350,9 +339,8 @@ public class UserDetailsPanel extends JChangeDetectorPanel {
     ValidationError error = ide.getErrors().get(0);
     for (ValidationError e : ide.getErrors()) {
       JLabel label = labels.get(e.getField());
-      if (label != null && !label.getText().endsWith("*")) // $NON-NLS-1$
-      {
-        label.setText(label.getText() + "*"); // $NON-NLS-1$
+      if (label != null && !label.getText().endsWith("*")) {
+        label.setText(label.getText() + "*");
       }
     }
     return error;

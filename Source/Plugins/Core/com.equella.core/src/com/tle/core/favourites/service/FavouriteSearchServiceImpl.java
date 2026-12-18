@@ -59,7 +59,6 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.transaction.annotation.Transactional;
 
-@SuppressWarnings("nls")
 @Bind(FavouriteSearchService.class)
 @Singleton
 public class FavouriteSearchServiceImpl implements FavouriteSearchService, UserChangeListener {

@@ -138,7 +138,6 @@ import org.slf4j.LoggerFactory;
  * @dytech.jira see Jira System Change Request (SCR) TLE-683 :
  *     http://apps.dytech.com.au/jira/browse/TLE-683
  */
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind(WizardService.class)
 @Singleton

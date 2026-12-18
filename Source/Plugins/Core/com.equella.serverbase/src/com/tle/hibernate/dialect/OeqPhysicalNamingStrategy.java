@@ -32,7 +32,6 @@ import org.slf4j.LoggerFactory;
  * Handles the logic to map the database object names to a consistent format. This includes case and
  * quotes, but may be extended in the future.
  */
-@SuppressWarnings("nls")
 public class OeqPhysicalNamingStrategy extends ImprovedNamingStrategy
     implements PhysicalNamingStrategy, Serializable {
   private static final Logger LOGGER = LoggerFactory.getLogger(OeqPhysicalNamingStrategy.class);

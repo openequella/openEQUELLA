@@ -49,7 +49,6 @@ import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.text.StringEscapeUtils;
 
-@SuppressWarnings("nls")
 public class DirListViewer extends AbstractPrototypeSection<Object> implements ViewItemViewer {
   private static final Collection<String> RAW_VIEW_ITEM = Collections.singleton("RAW_VIEW_ITEM");
   private static final String LIST_NAME = "~";

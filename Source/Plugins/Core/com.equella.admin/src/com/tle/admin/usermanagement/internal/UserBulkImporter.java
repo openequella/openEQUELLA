@@ -89,7 +89,6 @@ public class UserBulkImporter extends BulkImport<TLEUser> {
     return null;
   }
 
-  @SuppressWarnings("nls")
   @Override
   public void update(CsvReader reader, TLEUser t, boolean create) throws IOException {
     if (create) {

@@ -63,7 +63,6 @@ public class ViewItemLinkFactoryImpl implements ViewItemLinkFactory {
       this.attachmentUuid = attachmentUuid;
     }
 
-    @SuppressWarnings("nls")
     @Override
     public String getHref() {
       Map<String, Object> params = Maps.newHashMap();

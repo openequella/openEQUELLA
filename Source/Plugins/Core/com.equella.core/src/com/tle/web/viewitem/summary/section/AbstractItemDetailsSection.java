@@ -59,7 +59,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractItemDetailsSection<
         M extends AbstractItemDetailsSection.ItemDetailsModel>
     extends AbstractParentViewItemSection<M> implements HideableFromDRMSection {

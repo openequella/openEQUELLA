@@ -56,7 +56,6 @@ import javax.inject.Inject;
 import javax.mail.internet.AddressException;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractShareSearchQuerySection
     extends AbstractPrototypeSection<AbstractShareSearchQuerySection.ShareSearchModel> {
   protected static final int RESULTS_CAP = 50;

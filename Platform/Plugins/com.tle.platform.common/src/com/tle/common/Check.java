@@ -27,7 +27,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
-@SuppressWarnings("nls")
 public final class Check {
   /**
    * Parses the given string into a UUID.

@@ -66,7 +66,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 @Bind
 @Singleton
 public class SearchWhereModel extends DynamicHtmlListModel<SearchWhereModel.WhereEntry> {

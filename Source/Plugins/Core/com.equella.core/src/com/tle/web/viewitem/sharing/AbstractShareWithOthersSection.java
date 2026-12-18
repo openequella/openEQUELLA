@@ -52,7 +52,6 @@ import javax.inject.Inject;
 import javax.mail.internet.AddressException;
 import org.apache.commons.lang3.StringUtils;
 
-@SuppressWarnings("nls")
 public abstract class AbstractShareWithOthersSection
     extends AbstractContentSection<AbstractShareWithOthersSection.ShareModel>
     implements ViewableChildInterface {

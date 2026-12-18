@@ -40,7 +40,6 @@ import org.apache.commons.lang3.StringUtils;
 
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class LinkMetsAttachmentImporterExporter extends AbstractMetsAttachmentImportExporter {
   @Override
   public boolean canExport(Item item, Attachment attachment) {

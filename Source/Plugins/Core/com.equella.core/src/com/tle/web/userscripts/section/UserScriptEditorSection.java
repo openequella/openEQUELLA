@@ -67,7 +67,6 @@ import org.mozilla.javascript.EvaluatorException;
 import org.mozilla.javascript.Parser;
 
 @Bind
-@SuppressWarnings("nls")
 public class UserScriptEditorSection
     extends AbstractEntityEditor<UserScriptEditingBean, UserScript, UserScriptEditorModel> {
   @PlugKey("editor.scripttypes.")
@@ -210,7 +209,7 @@ public class UserScriptEditorSection
         };
     Parser p = new Parser(ce, er);
     try {
-      p.parse(script, "userscript", 0); // $NON-NLS-1$
+      p.parse(script, "userscript", 0);
     } catch (EvaluatorException e) {
       msgRenderer = new SpanRenderer(e.getMessage());
       msgRenderer.addClass("fail");

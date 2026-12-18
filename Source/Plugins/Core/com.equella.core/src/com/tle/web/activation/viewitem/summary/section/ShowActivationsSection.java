@@ -73,7 +73,6 @@ import java.util.Set;
 import javax.inject.Inject;
 import org.apache.commons.lang3.time.FastDateFormat;
 
-@SuppressWarnings("nls")
 @Bind
 public class ShowActivationsSection
     extends AbstractContentSection<ShowActivationsSection.ShowActivationsModel> {
@@ -172,7 +171,7 @@ public class ShowActivationsSection
           try {
             String link = description.trim();
             if (link.indexOf('@') != -1) {
-              link = "mailto:" + link; // $NON-NLS-1$
+              link = "mailto:" + link;
             }
             new URL(link);
             activation.setCourse(new LinkRenderer(new SimpleLink(link, description, null)));
@@ -312,7 +311,7 @@ public class ShowActivationsSection
               case ActivateRequest.TYPE_INACTIVE:
                 return 2;
               default:
-                throw new RuntimeException("Unknown status"); // $NON-NLS-1$
+                throw new RuntimeException("Unknown status");
             }
           }
         });

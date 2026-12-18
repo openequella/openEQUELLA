@@ -70,7 +70,6 @@ import org.apache.commons.lang3.StringUtils;
  */
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   /**
    * The string which acts as a link between specified mime types and the GoogleDoc action (in
