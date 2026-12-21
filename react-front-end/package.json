@@ -52,9 +52,9 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@storybook/addon-a11y": "11.0.4",
-    "@storybook/addon-docs": "11.0.4",
-    "@storybook/react-vite": "11.0.4",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -74,8 +74,8 @@
     "html-validate": "11.15.0",
     "jsdom": "31.0.1",
     "npm-run-all2": "9.1.0",
-    "storybook": "11.0.4",
-    "tsx": "4.23.15",
+    "storybook": "11.0.5",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"
