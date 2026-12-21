@@ -21,7 +21,6 @@ package com.tle.core.security.convert;
 import com.tle.beans.Institution;
 import com.tle.beans.security.AccessEntry;
 import com.tle.beans.security.AccessExpression;
-import com.tle.common.Utils;
 import com.tle.common.filesystem.handle.TemporaryFileHandle;
 import com.tle.core.dao.AccessExpressionDao;
 import com.tle.core.dao.AclDao;
@@ -41,6 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -195,7 +195,7 @@ public class AclConverter extends AbstractConverter<AclConverter.AclPostReadMigr
       final String e = expression.getExpression();
       final String[] split = e.split("\\s");
       if (split.length == 1 && e.endsWith(" ")) {
-        expression.setExpression(Utils.safeSubstring(e, 0, -1));
+        expression.setExpression(StringUtils.substring(e, 0, -1));
       }
       final AccessExpression preSaved = uniqueExpressions.get(expression.getExpression());
       if (preSaved != null) {

@@ -19,7 +19,6 @@
 package com.tle.common.beans.progress;
 
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
@@ -171,7 +170,7 @@ public class ListProgressCallback implements ProgressCallback {
     public String getErrorMessage() {
       // summarise the errors
       if (!Check.isEmpty(errors)) {
-        return Utils.join(errors.toArray(), ", "); // $NON-NLS-1$
+        return String.join(", ", errors);
       }
       return null;
     }

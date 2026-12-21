@@ -24,7 +24,6 @@ import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemId;
 import com.tle.beans.item.attachments.IAttachment;
 import com.tle.common.PathUtils;
-import com.tle.common.Utils;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.core.filesystem.staging.StagingFileUrl;
@@ -234,7 +233,7 @@ public class ThumbServlet extends HttpServlet {
 
   private String stripJpeg(String filename) {
     if (filename.endsWith(FileSystemService.THUMBNAIL_EXTENSION)) {
-      return Utils.safeSubstring(filename, 0, -FileSystemService.THUMBNAIL_EXTENSION.length());
+      return StringUtils.substring(filename, 0, -FileSystemService.THUMBNAIL_EXTENSION.length());
     }
     return filename;
   }
@@ -250,7 +249,7 @@ public class ThumbServlet extends HttpServlet {
     }
 
     if (path.startsWith("/")) {
-      path = Utils.safeSubstring(path, 1);
+      path = StringUtils.substring(path, 1);
     }
 
     int slash = path.indexOf('/');
@@ -259,7 +258,7 @@ public class ThumbServlet extends HttpServlet {
     }
     // uuid
     parts[0] = path.substring(0, slash);
-    path = Utils.safeSubstring(path, slash + 1);
+    path = StringUtils.substring(path, slash + 1);
 
     slash = path.indexOf('/');
     if (slash < 0) {
@@ -267,7 +266,7 @@ public class ThumbServlet extends HttpServlet {
     }
     // version
     parts[1] = path.substring(0, slash);
-    path = Utils.safeSubstring(path, slash + 1);
+    path = StringUtils.substring(path, slash + 1);
 
     // leftovers
     parts[2] = path;

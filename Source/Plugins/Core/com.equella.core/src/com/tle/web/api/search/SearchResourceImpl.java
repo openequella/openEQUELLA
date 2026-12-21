@@ -256,7 +256,7 @@ public class SearchResourceImpl implements EquellaSearchResource {
     for (MatrixEntry matrixEntry : matrixResults.getEntries()) {
       final FacetBean facet = new FacetBean();
       facet.setCount(matrixEntry.getCount());
-      facet.setTerm(Utils.join(matrixEntry.getFieldValues().toArray(), ","));
+      facet.setTerm(String.join(",", matrixEntry.getFieldValues()));
       facetBeans.add(facet);
     }
     resultsBean.setResults(facetBeans);

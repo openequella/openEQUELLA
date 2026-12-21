@@ -33,13 +33,9 @@ import com.tle.web.sections.standard.renderers.LinkRenderer;
 import java.util.List;
 
 @Bind
-@SuppressWarnings("nls")
 public class MerlotListEntry extends RemoteRepoListEntry<MerlotSearchResult> {
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(MerlotListEntry.class);
-
-  // @Inject
-  // private MerlotWebService merlotWebService;
 
   @Override
   public Label getDescription() {
@@ -69,47 +65,6 @@ public class MerlotListEntry extends RemoteRepoListEntry<MerlotSearchResult> {
       addField(entries, "result.url", new LinkRenderer(state));
     }
 
-    /*
-     * //FIXME: no! not toString addField(entries, new
-     * KeyLabel(getKeyPrefix() + "result.creationdate"),
-     * result.getPublishedDate() == null ? null :
-     * result.getPublishedDate().toString()); //FIXME: no! not toString
-     * addField(entries, new KeyLabel(getKeyPrefix() +
-     * "result.modifieddate"), result.getModifiedDate() == null ? null :
-     * result.getModifiedDate().toString());
-     */
-
-    // addField(entries, "result.creativecommons",
-    // result.getCreativeCommons());
-
-    /*
-     * addField( entries, "result.categories", result.getCategories() ==
-     * null ? null : Utils.join(result.getCategories().toArray(), ", "));
-     */
-    /*
-     * addField( entries, "result.audiences", result.getAudiences() == null
-     * ? null : Utils .join(result.getAudiences().toArray(), ", "));
-     */
-    /*
-     * List<String> langs = result.getLanguages(); List<String> niceLangs =
-     * new ArrayList<String>(); if( langs != null ) { for( String lang :
-     * langs ) { niceLangs.add(merlotWebService.lookupLanguage(info, lang));
-     * } addField(entries, "result.languages",
-     * Utils.join(niceLangs.toArray(), ", ")); }
-     */
-    /*
-     * addLabelField(entries, new KeyLabel(getKeyPrefix() +
-     * "result.technicalrequirements"), new
-     * TextLabel(result.getTechnicalRequirements(), true));
-     * addField(entries, "result.community", result.getCommunity());
-     * addField(entries, "result.copyright", result.getCopyright());
-     * addField(entries, "result.cost", result.getCost()); addField(entries,
-     * "result.materialtype", result.getMaterialType()); addField(entries,
-     * "result.section508compliant", result.getSection508Compliant());
-     * addField(entries, "result.sourceavailable",
-     * result.getSourceAvailable()); addField(entries, "result.submitter",
-     * result.getSubmitter());
-     */
     return entries;
   }
 

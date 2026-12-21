@@ -34,7 +34,6 @@ import com.tle.beans.item.IItem;
 import com.tle.beans.item.ViewableItemType;
 import com.tle.common.Check;
 import com.tle.common.URLUtils;
-import com.tle.common.Utils;
 import com.tle.common.connectors.ConnectorContent;
 import com.tle.common.connectors.ConnectorCourse;
 import com.tle.common.connectors.ConnectorFolder;
@@ -561,7 +560,7 @@ public class BrightspaceConnectorServiceImpl extends AbstractIntegrationConnecto
         if (linkTarget.contains("?")) {
           Map<String, String> params =
               URLUtils.parseQueryString(
-                  Utils.safeSubstring(linkTarget, linkTarget.indexOf("?")), true);
+                  StringUtils.substring(linkTarget, linkTarget.indexOf("?")), true);
           usage.setAttachmentUuid(params.get("attachment.uuid"));
         }
       }

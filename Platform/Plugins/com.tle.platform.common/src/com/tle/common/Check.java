@@ -27,6 +27,13 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Argument preconditions, and null-safe emptiness and equality tests, that predate commons-lang3
+ * and {@link java.util.Objects}.
+ *
+ * <p>New code should prefer those libraries. The string checks here treat a whitespace-only string
+ * as empty, unlike their namesakes in commons-lang3.
+ */
 public final class Check {
   /**
    * Parses the given string into a UUID.
@@ -50,7 +57,8 @@ public final class Check {
    * Checks if the string is a valid UUID.
    *
    * <p>Note: This method is lenient. It accepts any format parseable by {@link
-   * java.util.UUID#fromString(String)}, including non-canonical uppercase UUIDs (e.g., "A-B-C").
+   * java.util.UUID#fromString(String)}, including non-canonical uppercase UUIDs and short groups
+   * (e.g., "A-B-C-D-E").
    *
    * @param uuid The string to check.
    * @return true if the string is a valid UUID, false otherwise.
@@ -64,12 +72,23 @@ public final class Check {
     }
   }
 
+  /**
+   * Requires every argument to be non-null.
+   *
+   * @throws NullPointerException if any argument is null
+   */
   public static void checkNotNull(Object... os) {
     for (Object o : os) {
       Preconditions.checkNotNull(o);
     }
   }
 
+  /**
+   * Requires every argument to have content: a string that is null, empty or only whitespace is
+   * rejected, as {@link #isEmpty(String)} judges it.
+   *
+   * @throws IllegalArgumentException if any argument has no content
+   */
   public static void checkNotEmpty(String... ss) {
     for (String s : ss) {
       if (isEmpty(s)) {
@@ -78,6 +97,12 @@ public final class Check {
     }
   }
 
+  /**
+   * Requires every argument to be zero or greater, as judged by {@link Number#longValue()}, so a
+   * fraction between -1 and 0 is accepted.
+   *
+   * @throws IllegalArgumentException if any argument is negative
+   */
   public static void checkNotNegative(Number... ns) {
     for (Number n : ns) {
       if (n.longValue() < 0) {
@@ -88,30 +113,45 @@ public final class Check {
 
   /**
    * Returns {@code true} if the string is {@code null} or is zero length <strong>after</strong>
-   * trimming.
+   * trimming, which makes this a test for "blank" rather than "empty".
    *
    * @param s a possible string to test
-   * @return true if empty, false if has length greater than zero after trimming.
+   * @return true if null, empty or only whitespace
+   * @deprecated Use {@link org.apache.commons.lang3.StringUtils#isBlank(CharSequence)} in new code.
+   *     The two differ at the edges: {@link String#trim()} treats every control character as
+   *     whitespace, while {@code isBlank} uses {@link Character#isWhitespace(char)}, which also
+   *     covers Unicode spaces such as U+2003 but not every control character. Migrate a call only
+   *     where that difference does not matter.
    */
+  @Deprecated
   public static boolean isEmpty(String s) {
     return s == null || s.trim().length() == 0;
   }
 
+  /** Returns {@code true} if the collection is {@code null} or has no elements. */
   public static boolean isEmpty(Collection<?> s) {
     return s == null || s.isEmpty();
   }
 
+  /** Returns {@code true} if the array is {@code null} or has no elements. */
   public static <T> boolean isEmpty(T[] s) {
     return s == null || s.length == 0;
   }
 
+  /** Returns {@code true} if the map is {@code null} or has no entries. */
   public static boolean isEmpty(Map<?, ?> s) {
     return s == null || s.isEmpty();
   }
 
   /**
-   * Does an equality check, but checks for nulls on either the LHS or RHS at the same time. It is
-   * true if both 'a' and 'b' are null, 'a == b', or 'a.equals(b)'
+   * Compares two objects by their Java serialised form rather than by {@link Object#equals}. Two
+   * nulls, or the same reference, are equal; a null and a non-null are not.
+   *
+   * <p>Both arguments must be {@link java.io.Serializable}. Objects that {@code equals} considers
+   * the same can still compare unequal here if they serialise differently, for example hash-based
+   * collections whose iteration order differs.
+   *
+   * @throws RuntimeException if either argument cannot be serialised
    */
   public static boolean bothNullOrDeepEqual(Object a, Object b) {
     if ((a == null) ^ (b == null)) {
@@ -121,11 +161,7 @@ public final class Check {
     }
   }
 
-  /**
-   * Does an equality check, but checks for nulls on either the LHS or RHS at the same time. It is
-   * true if both 'a' and 'b' are null, 'a == b', or 'a.equals(b)'
-   */
-  public static boolean deepEqual(Object a, Object b) {
+  private static boolean deepEqual(Object a, Object b) {
     return Arrays.equals(getSerializedForm(a), getSerializedForm(b));
   }
 
@@ -140,19 +176,19 @@ public final class Check {
   }
 
   /**
-   * Performs the standard checks, and then does a callback if necessary. See the following web page
-   * for why this is like this: http://www.javaworld.com/javaworld/jw-06-2004/jw-0614-equals.html
-   * Example: <code>
-   *     public boolean equals(Object obj)
-   *     {
-   *         return Check.commonEquals(this, obj, this);
-   *     }
+   * Implements {@link Object#equals} for a class that implements {@link FieldEquality}. The same
+   * reference is equal; {@code null} and an object of a different runtime class are not; anything
+   * else is decided by {@link FieldEquality#checkFields}.
    *
-   *  public boolean checkFields(SomeClass rhs)
-   *  {
-   *      return this.field.equals(rhs.field);
-   *  }
-   * </code>
+   * <pre>{@code
+   * public boolean equals(Object obj) {
+   *   return Check.commonEquals(this, obj);
+   * }
+   *
+   * public boolean checkFields(SomeClass rhs) {
+   *   return Objects.equals(field, rhs.field);
+   * }
+   * }</pre>
    */
   public static <T extends FieldEquality<T>> boolean commonEquals(T a, Object b) {
     if (a == b) {
@@ -172,6 +208,8 @@ public final class Check {
   }
 
   /**
+   * Returns a hash code for the given field values.
+   *
    * @deprecated Use Arrays.hashCode() instead.
    */
   @Deprecated
@@ -183,6 +221,10 @@ public final class Check {
     throw new Error("Do not invoke");
   }
 
+  /**
+   * The field-by-field comparison behind {@link Check#commonEquals}, which has already established
+   * that {@code rhs} is a non-null object of the same class.
+   */
   public interface FieldEquality<T> {
     boolean checkFields(T rhs);
   }

@@ -20,7 +20,6 @@ package com.tle.web.core.filter;
 
 import com.dytech.edge.common.Constants;
 import com.tle.annotation.Nullable;
-import com.tle.common.Utils;
 import com.tle.core.guice.Bind;
 import com.tle.web.dispatcher.AbstractWebFilter;
 import com.tle.web.dispatcher.FilterResult;
@@ -72,7 +71,7 @@ public class LoggingContextFilter extends AbstractWebFilter {
       threadName = oldThreadName;
       int tilde = oldThreadName.indexOf(" ~ ");
       if (tilde >= 0) {
-        threadName = Utils.safeSubstring(threadName, 0, tilde);
+        threadName = StringUtils.substring(threadName, 0, tilde);
       }
 
       threadName = threadName + " ~ " + requestURI;

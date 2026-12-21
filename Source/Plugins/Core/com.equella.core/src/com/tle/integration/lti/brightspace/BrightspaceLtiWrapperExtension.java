@@ -20,7 +20,6 @@ package com.tle.integration.lti.brightspace;
 
 import com.dytech.devlib.Md5;
 import com.google.inject.Inject;
-import com.tle.common.Utils;
 import com.tle.common.lti.consumers.entity.LtiConsumer;
 import com.tle.core.guice.Bind;
 import com.tle.web.lti.usermanagement.LtiWrapperExtension;
@@ -69,11 +68,11 @@ public class BrightspaceLtiWrapperExtension implements LtiWrapperExtension {
     int rawIdLength = rawName.length();
     if (rawIdLength >= 40) {
       // 14 chars from front, (rest of chars hashed = 11 chars), 14 chars from end
-      final String head = Utils.safeSubstring(rawName, 0, 14);
-      final String tail = Utils.safeSubstring(rawName, -14);
+      final String head = StringUtils.substring(rawName, 0, 14);
+      final String tail = StringUtils.substring(rawName, -14);
       final String hashedMiddle =
-          Utils.safeSubstring(
-              new Md5(Utils.safeSubstring(rawName, 14, -14)).getStringDigest(), 0, 11);
+          StringUtils.substring(
+              new Md5(StringUtils.substring(rawName, 14, -14)).getStringDigest(), 0, 11);
 
       final StringBuilder result = new StringBuilder(head);
       result.append(hashedMiddle);

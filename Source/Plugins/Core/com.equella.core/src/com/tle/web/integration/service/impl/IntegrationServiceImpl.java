@@ -24,7 +24,6 @@ import com.tle.beans.item.ItemId;
 import com.tle.beans.item.attachments.IAttachment;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.core.activation.service.CourseInfoService;
 import com.tle.core.guice.Bind;
 import com.tle.core.i18n.CoreStrings;
@@ -293,7 +292,7 @@ public class IntegrationServiceImpl extends AbstractSectionFilter implements Int
     }
 
     // Return the first non-empty code (nothing has matched)
-    final String firstNonEmpty = Utils.coalesce(courseCodes);
+    final String firstNonEmpty = StringUtils.firstNonBlank(courseCodes);
     if (StringUtils.isNotEmpty(firstNonEmpty)) {
       return firstNonEmpty;
     }

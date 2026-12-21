@@ -19,7 +19,6 @@
 package com.tle.web.viewable.servlet;
 
 import com.tle.annotation.NonNullByDefault;
-import com.tle.common.Utils;
 import com.tle.core.guice.Bind;
 import com.tle.web.stream.ContentStream;
 import com.tle.web.stream.ContentStreamWriter;
@@ -34,6 +33,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.java.plugin.util.IoUtil;
 
 /**
@@ -47,7 +47,6 @@ import org.java.plugin.util.IoUtil;
 @NonNullByDefault
 @Bind
 @Singleton
-@SuppressWarnings("nls")
 public class ThumbInProgressServlet extends HttpServlet {
   public static final String STANDARD = "standard";
   public static final String GALLERY_THUMBNAIL = "gallery_thumbnail";
@@ -63,7 +62,7 @@ public class ThumbInProgressServlet extends HttpServlet {
       throws ServletException, IOException {
     String path = request.getPathInfo();
     if (path.startsWith("/")) {
-      path = Utils.safeSubstring(path, 1);
+      path = StringUtils.substring(path, 1);
     }
 
     final int i;

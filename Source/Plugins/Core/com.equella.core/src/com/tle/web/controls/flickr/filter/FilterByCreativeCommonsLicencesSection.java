@@ -21,7 +21,6 @@ package com.tle.web.controls.flickr.filter;
 import com.tle.common.Check;
 import com.tle.common.NameValue;
 import com.tle.common.NameValueExtra;
-import com.tle.common.Utils;
 import com.tle.web.controls.flickr.FlickrSearchEvent;
 import com.tle.web.controls.flickr.FlickrSearchResultsSection;
 import com.tle.web.controls.flickr.FlickrUtils;
@@ -46,7 +45,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-@SuppressWarnings("nls")
 public class FilterByCreativeCommonsLicencesSection extends AbstractPrototypeSection<Object>
     implements HtmlRenderer, ResetFiltersListener, SearchEventListener<FlickrSearchEvent> {
   public static final String NOT_FOR_DISPLAY = "not-for-display";
@@ -121,7 +119,7 @@ public class FilterByCreativeCommonsLicencesSection extends AbstractPrototypeSec
    */
   public String getLicenceFilter(SectionInfo info) {
     Set<String> licences = licenceList.getSelectedValuesAsStrings(info);
-    return Check.isEmpty(licences) ? null : Utils.join(licences.toArray(), ",");
+    return Check.isEmpty(licences) ? null : String.join(",", licences);
   }
 
   @Override

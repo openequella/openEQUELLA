@@ -23,7 +23,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.tle.annotation.Nullable;
 import com.tle.common.Pair;
-import com.tle.common.Utils;
 import com.tle.common.beans.exception.InvalidDataException;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.taxonomy.SelectionRestriction;
@@ -141,7 +140,7 @@ public class DummyTaxonomyDataSourceFactory implements TaxonomyDataSourceFactory
         path.add(parent.getTerm());
       }
       Collections.reverse(path);
-      return Utils.join(path.toArray(), TaxonomyConstants.TERM_SEPARATOR);
+      return String.join(TaxonomyConstants.TERM_SEPARATOR, path);
     }
 
     @Override

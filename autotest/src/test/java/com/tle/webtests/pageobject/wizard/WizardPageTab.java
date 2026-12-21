@@ -1,12 +1,12 @@
 package com.tle.webtests.pageobject.wizard;
 
-import com.tle.common.Utils;
 import com.tle.webtests.framework.PageContext;
 import com.tle.webtests.pageobject.ExpectWaiter;
 import com.tle.webtests.pageobject.ExpectedConditions2;
 import com.tle.webtests.pageobject.WaitingPageObject;
 import java.util.Map;
 import java.util.Optional;
+import org.apache.commons.lang3.StringUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -168,7 +168,7 @@ public class WizardPageTab extends AbstractWizardControlPage<WizardPageTab> {
 
     return Optional.ofNullable(id)
         .filter(idValue -> idValue.startsWith(prefix))
-        .map(idValue -> Utils.safeSubstring(idValue, prefix.length()))
+        .map(idValue -> StringUtils.substring(idValue, prefix.length()))
         .map(Integer::parseInt)
         .orElse(null);
   }

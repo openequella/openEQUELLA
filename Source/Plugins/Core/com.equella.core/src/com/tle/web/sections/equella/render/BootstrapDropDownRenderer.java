@@ -19,7 +19,6 @@
 package com.tle.web.sections.equella.render;
 
 import com.tle.common.Check;
-import com.tle.common.Utils;
 import com.tle.web.sections.SectionWriter;
 import com.tle.web.sections.events.PreRenderContext;
 import com.tle.web.sections.js.JSCallable;
@@ -36,7 +35,6 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-@SuppressWarnings("nls")
 public class BootstrapDropDownRenderer extends AbstractFauxDropDownRenderer {
   private static final Label CARET_LABEL =
       new TextLabel("&nbsp;<span class=\"caret\"></span>", true);
@@ -82,7 +80,7 @@ public class BootstrapDropDownRenderer extends AbstractFauxDropDownRenderer {
   protected String getDropdownStyleClassesString() {
     String extra = "";
     if (!Check.isEmpty(dropdownStyleClasses)) {
-      extra = " " + Utils.join(dropdownStyleClasses.toArray(), " ");
+      extra = " " + String.join(" ", dropdownStyleClasses);
     }
     return "dropdown-menu" + extra;
   }
