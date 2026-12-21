@@ -65,7 +65,7 @@ object CommonSettings extends AutoPlugin {
     lazy val commonsLang3 = "org.apache.commons" % "commons-lang3" % "3.22.0"
     lazy val commonsText  = "org.apache.commons" % "commons-text"  % "1.15.0"
 
-    lazy val jacksonVersion = "2.23.0"
+    lazy val jacksonVersion = "2.23.1"
     // Jackson Annotations has chosen to split for sync versions.
     // See https://github.com/FasterXML/jackson-annotations/issues/294
     lazy val jacksonAnnotationsVersion = "2.20"
