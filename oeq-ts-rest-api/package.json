@@ -10,7 +10,7 @@
     "src"
   ],
   "engines": {
-    "node": "26.13.1"
+    "node": "26.15.0"
   },
   "scripts": {
     "prepare": "cd gen-io-ts && npm ci && npm run gen && cd -",
