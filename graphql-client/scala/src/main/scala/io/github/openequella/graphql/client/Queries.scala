@@ -44,6 +44,13 @@ object Queries {
   ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
     _root_.caliban.client.SelectionBuilder.Field("collection", Obj(innerSelection))
 
+  /** Queries for Dynamic Collections
+    */
+  def dynaCollection[A](
+      innerSelection: SelectionBuilder[DynaCollectionQueries, A]
+  ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
+    _root_.caliban.client.SelectionBuilder.Field("dynaCollection", Obj(innerSelection))
+
   /** Queries for JavaScript
     */
   def javaScript[A](
@@ -93,4 +100,11 @@ object Queries {
       innerSelection: SelectionBuilder[UserDirectoryQueries, A]
   ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
     _root_.caliban.client.SelectionBuilder.Field("userDirectory", Obj(innerSelection))
+
+  /** Queries for Workflows
+    */
+  def workflow[A](
+      innerSelection: SelectionBuilder[WorkflowQueries, A]
+  ): SelectionBuilder[_root_.caliban.client.Operations.RootQuery, A] =
+    _root_.caliban.client.SelectionBuilder.Field("workflow", Obj(innerSelection))
 }

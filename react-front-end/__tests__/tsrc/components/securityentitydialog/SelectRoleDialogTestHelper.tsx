@@ -17,7 +17,6 @@
  */
 import * as OEQ from "@openequella/rest-api-client";
 import { render, RenderResult } from "@testing-library/react";
-import * as React from "react";
 
 import SelectRoleDialog, {
   SelectRoleDialogProps,
@@ -35,7 +34,7 @@ const { queryFieldLabel } = languageStrings.roleSearchComponent;
 export const commonSelectRoleDialogProps: SelectRoleDialogProps = {
   open: true,
   value: new Set<OEQ.UserQuery.RoleDetails>(),
-  onClose: jest.fn(),
+  onClose: vi.fn(),
   searchRolesProvider: searchRoles,
 };
 

@@ -20,20 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.NameValueView
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
+  assertNotFoundError,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
-class JavaScriptApiTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class JavaScriptApiTest extends GraphQLApiSpec {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
@@ -60,22 +54,22 @@ class JavaScriptApiTest
       val libraryId = getFirstLibraryId
 
       When("calling modulesByLibraryId with the ID")
-      val modules = JavaScriptApi.modulesByLibraryId(libraryId).value.value
+      val modules = JavaScriptApi.modulesByLibraryId(libraryId).value
 
       Then("returns module entries with non-blank name and value")
 
       modules.foreach(assertNameValue)
     }
 
-    it("returns None for an unknown library ID") {
+    it("returns a NotFoundError for an unknown library ID") {
       Given("an invalid JavaScript library ID")
       val invalidLibraryId = "invalid-library-id"
 
       When("calling modulesByLibraryId with the invalid ID")
       val result = JavaScriptApi.modulesByLibraryId(invalidLibraryId)
 
-      Then("returns None")
-      result shouldBe Right(None)
+      Then("returns a NotFoundError, not an empty list")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {

@@ -48,14 +48,17 @@ object JavaScriptApi extends NestedQueryApi[JavaScriptQueries] {
     *
     * @param libraryId
     *   The unique identifier of the JavaScript library.
+    * @return
+    *   The library's modules - empty if it has none - or a [[NotFoundError]] if the library ID
+    *   cannot be resolved.
     */
   def modulesByLibraryId(libraryId: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[List[NameValueView]]] = {
+  ): Either[List[ApiError], List[NameValueView]] = {
     val q = JavaScriptQueries.modules(libraryId) {
       NameValueView.selector
     }
 
-    query(q)
+    flatQuery(q)
   }
 }

@@ -1,0 +1,52 @@
+<com.tle.common.lti.consumers.entity.LtiConsumer>
+  <id>10053</id>
+  <uuid>9aa2419b-9a7f-4ebb-b391-963c46b6adef</uuid>
+  <owner>TLE_ADMINISTRATOR</owner>
+  <dateModified class="sql-timestamp">2026-09-08 16:10:37.331</dateModified>
+  <dateCreated class="sql-timestamp">2026-09-08 16:10:37.331</dateCreated>
+  <description>
+    <id>20234</id>
+    <strings/>
+  </description>
+  <name>
+    <id>20235</id>
+    <strings>
+      <entry>
+        <string>aa</string>
+        <com.tle.beans.entity.LanguageString>
+          <id>10232</id>
+          <locale>aa</locale>
+          <priority>0</priority>
+          <text>Test LTI Consumer</text>
+          <bundle reference="../../../.."/>
+        </com.tle.beans.entity.LanguageString>
+      </entry>
+    </strings>
+  </name>
+  <attributes>
+    <com.tle.beans.entity.BaseEntity_-Attribute>
+      <key>ATT_CUSTOM_USERNAME</key>
+      <value></value>
+    </com.tle.beans.entity.BaseEntity_-Attribute>
+    <com.tle.beans.entity.BaseEntity_-Attribute>
+      <key>ATT_CUSTOM_USER_ID</key>
+      <value></value>
+    </com.tle.beans.entity.BaseEntity_-Attribute>
+    <com.tle.beans.entity.BaseEntity_-Attribute>
+      <key>ATT_CUSTOM_ENABLE_ID_PREFIX</key>
+      <value>true</value>
+    </com.tle.beans.entity.BaseEntity_-Attribute>
+  </attributes>
+  <systemType>false</systemType>
+  <disabled>false</disabled>
+  <consumerKey>bb524ed0-2709-46bb-9040-f6ee941e0b55</consumerKey>
+  <consumerSecret>z42crsFsPN36JexZlu8oXdImAzb1FwwUqmOlKQkzQchTQnXbx7oemB2Sycxh4fxH</consumerSecret>
+  <prefix></prefix>
+  <postfix></postfix>
+  <allowedExpression>*</allowedExpression>
+  <instructorRoles/>
+  <otherRoles/>
+  <customRoles/>
+  <unknownUser>0</unknownUser>
+  <unknownGroups/>
+</com.tle.common.lti.consumers.entity.LtiConsumer>

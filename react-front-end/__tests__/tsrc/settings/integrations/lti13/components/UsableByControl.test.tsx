@@ -15,9 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, RenderResult } from "@testing-library/react";
-import * as React from "react";
 import { defaultACLEntityResolvers } from "../../../../../../__mocks__/ACLExpressionBuilder.mock";
 import { aclEveryone } from "../../../../../../__mocks__/ACLExpressionModule.mock";
 import UsableByControl, {
@@ -33,7 +31,7 @@ describe("<UsableControl />", () => {
     const { findByText } = renderUsableByControl({
       aclEntityResolversProvider: defaultACLEntityResolvers,
       value: aclEveryone,
-      onChange: jest.fn(),
+      onChange: vi.fn(),
     });
 
     const aclExpressionString = await findByText(aclEveryoneInfix);

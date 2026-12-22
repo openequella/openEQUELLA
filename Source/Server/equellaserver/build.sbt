@@ -15,23 +15,22 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 (Runtime / unmanagedClasspath) += (LocalProject("learningedge_config") / baseDirectory).value
 
-val RestEasyVersion   = "3.15.6.Final"
-val SwaggerVersion    = "1.6.16"
-val TomcatVersion     = "9.0.120"
-val axis2Version      = "2.0.1"
-val circeVersion      = "0.14.5"
-val curatorVersion    = "5.9.0"
-val cxfVersion        = "3.6.11"
-val fs2Version        = "3.13.0"
-val guiceVersion      = "6.0.0"
-val jsassVersion      = "5.11.1"
-val jsoupVersion      = "1.22.2"
-val prometheusVersion = "0.16.0"
-val sttpVersion       = "3.11.0"
-val tikaVersion       = "3.3.1"
-val luceneVersion     = "10.5.0"
-val nettyVersion      = "4.2.16.Final"
-val rampartVersion    = "1.8.0"
+val RestEasyVersion           = "3.15.6.Final"
+val SwaggerVersion            = "1.6.17"
+val TomcatVersion             = "9.0.124"
+val circeVersion              = "0.14.5"
+val curatorVersion            = "5.9.0"
+val cxfVersion                = "3.6.13"
+val fs2Version                = "3.16.0"
+val guiceVersion              = "6.0.0"
+val jsassVersion              = "5.11.1"
+val jsoupVersion              = "1.24.1"
+val owaspHtmlSanitizerVersion = "20260313.1"
+val prometheusVersion         = "0.16.0"
+val sttpVersion               = "3.11.0"
+val tikaVersion               = "4.2.0"
+val luceneVersion             = "10.6.0"
+val nettyVersion              = "4.2.21.Final"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core",
@@ -49,13 +48,13 @@ libraryDependencies ++= Seq(
 
 // Libraries needed for JWT validation in LTI 1.3 / OpenID connect
 libraryDependencies ++= Seq(
-  "com.auth0" % "java-jwt" % "4.6.0",
-  "com.auth0" % "jwks-rsa" % "0.24.1"
+  "com.auth0" % "java-jwt" % "4.6.2",
+  "com.auth0" % "jwks-rsa" % "0.24.2"
 )
 
 // Libraries needed for GraphQL
 libraryDependencies ++= Seq(
-  "com.github.ghostdogpr" %% "caliban" % "3.0.0"
+  "com.github.ghostdogpr" %% "caliban" % "3.2.1"
 )
 
 // Jackson dependencies
@@ -82,12 +81,12 @@ libraryDependencies ++= Seq(
   "com.flickr4java"                % "flickr4java" % "3.0.11" excludeAll (
     ExclusionRule(organization = "org.apache.axis", name = "axis")
   ),
-  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.2.4",
-  "com.google.api-client"         % "google-api-client"           % "2.9.0",
-  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.0.0",
-  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20260608-2.0.0",
-  "com.google.code.gson"          % "gson"                        % "2.14.0",
-  "com.google.guava"              % "guava"                       % "33.6.0-jre",
+  "com.github.ben-manes.caffeine" % "caffeine"                    % "3.3.1",
+  "com.google.api-client"         % "google-api-client"           % "2.9.2",
+  "com.google.apis"               % "google-api-services-books"   % "v1-rev20240214-2.9.2",
+  "com.google.apis"               % "google-api-services-youtube" % "v3-rev20261104-2.9.2",
+  "com.google.code.gson"          % "gson"                        % "2.15.0",
+  "com.google.guava"              % "guava"                       % "33.7.2-jre",
   "com.google.inject"             % "guice"                       % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
@@ -100,7 +99,7 @@ libraryDependencies ++= Seq(
     // Due to deduplicates with aopalliance via Spring AOP.
     ExclusionRule(organization = "aopalliance", name = "aopalliance")
   ),
-  "com.ibm.icu" % "icu4j" % "78.3",
+  "com.ibm.icu" % "icu4j" % "79.1",
   sqlServerDep excludeAll (
     // Conflicts with RESTeasy jakarta.xml.bind-api
     ExclusionRule(organization = "javax.xml.bind"),
@@ -116,7 +115,7 @@ libraryDependencies ++= Seq(
   // Exclude slf4j due to issue: https://github.com/brettwooldridge/HikariCP/issues/1746
   "com.zaxxer" % "HikariCP" % "7.1.0" excludeAll ExclusionRule(organization = "org.slf4j"),
   "commons-beanutils"         % "commons-beanutils"     % "1.11.0",
-  "commons-codec"             % "commons-codec"         % "1.22.0",
+  "commons-codec"             % "commons-codec"         % "1.23.0",
   "commons-collections"       % "commons-collections"   % "3.2.2",
   "commons-configuration"     % "commons-configuration" % "1.10",
   "commons-daemon"            % "commons-daemon"        % "1.6.1",
@@ -141,10 +140,6 @@ libraryDependencies ++= Seq(
   "net.sf.ezmorph"     % "ezmorph"                  % "1.0.6",
   "net.sf.json-lib"    % "json-lib"                 % "2.4" classifier "jdk15",
   "net.sf.transmorph"  % "transmorph"               % "3.1.3",
-  "org.apache.axis2"   % "axis2-kernel"             % axis2Version,
-  "org.apache.axis2"   % "axis2-adb"                % axis2Version,
-  "org.apache.axis2"   % "axis2-transport-http"     % axis2Version,
-  "org.apache.axis2"   % "axis2-transport-local"    % axis2Version,
   "org.apache.commons" % "commons-compress"         % "1.28.0",
   "org.apache.curator" % "curator-client"           % curatorVersion,
   "org.apache.curator" % "curator-framework"        % curatorVersion,
@@ -176,29 +171,15 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "com.sun.xml.fastinfoset"),
     ExclusionRule(organization = "net.sf.ehcache")
   ),
-  "org.apache.httpcomponents" % "httpclient"             % "4.5.14",
-  "org.apache.httpcomponents" % "httpcore"               % "4.4.16",
-  "org.apache.lucene"         % "lucene-core"            % luceneVersion,
-  "org.apache.lucene"         % "lucene-analysis-common" % luceneVersion,
-  "org.apache.lucene"         % "lucene-queryparser"     % luceneVersion,
-  "org.apache.lucene"         % "lucene-queries"         % luceneVersion,
-  "org.apache.lucene"         % "lucene-backward-codecs" % luceneVersion,
-  "org.apache.rampart"        % "rampart-core"           % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces"),
-    ExclusionRule(organization = "org.bouncycastle")
-  ),
-  "org.apache.rampart" % "rampart-policy" % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces")
-  ),
-  "org.apache.rampart" % "rampart-trust" % rampartVersion excludeAll (
-    ExclusionRule(organization = "org.apache.xalan"),
-    ExclusionRule(organization = "org.apache.xerces"),
-    ExclusionRule(organization = "org.bouncycastle")
-  ),
-  "org.apache.tika" % "tika-core"                     % tikaVersion,
-  "org.apache.tika" % "tika-parsers-standard-package" % tikaVersion excludeAll (
+  "org.apache.httpcomponents" % "httpclient"                    % "4.5.14",
+  "org.apache.httpcomponents" % "httpcore"                      % "4.4.16",
+  "org.apache.lucene"         % "lucene-core"                   % luceneVersion,
+  "org.apache.lucene"         % "lucene-analysis-common"        % luceneVersion,
+  "org.apache.lucene"         % "lucene-queryparser"            % luceneVersion,
+  "org.apache.lucene"         % "lucene-queries"                % luceneVersion,
+  "org.apache.lucene"         % "lucene-backward-codecs"        % luceneVersion,
+  "org.apache.tika"           % "tika-core"                     % tikaVersion,
+  "org.apache.tika"           % "tika-parsers-standard-package" % tikaVersion excludeAll (
     ExclusionRule(organization = "org.apache.logging.log4j"),
     ExclusionRule(organization = "org.bouncycastle")
   ),
@@ -214,12 +195,11 @@ libraryDependencies ++= Seq(
   "org.apache.tomcat"               % "tomcat-util"                    % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-util-scan"               % TomcatVersion,
   "org.apache.tomcat"               % "tomcat-ssi"                     % TomcatVersion,
-  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.85",
+  "org.bouncycastle"                % "bcprov-jdk18on"                 % "1.87",
   "org.ccil.cowan.tagsoup"          % "tagsoup"                        % "1.2.1",
   "org.codehaus.xfire"              % "xfire-aegis"                    % "1.2.6",
-  "org.dspace"                      % "cql-java"                       % "1.0",
   "org.omegat"                      % "jmyspell-core"                  % "1.0.0-beta-2",
-  "org.freemarker"                  % "freemarker"                     % "2.3.34",
+  "org.freemarker"                  % "freemarker"                     % "2.3.35",
   "com.github.equella.legacy"       % "hurl"                           % "1.1",
   "org.jboss.resteasy"              % "resteasy-jaxrs"                 % RestEasyVersion,
   "org.jboss.spec.javax.annotation" % "jboss-annotations-api_1.3_spec" % "2.0.1.Final",
@@ -227,11 +207,12 @@ libraryDependencies ++= Seq(
   "org.jboss.spec.javax.ws.rs"      % "jboss-jaxrs-api_2.1_spec"       % "2.0.2.Final",
   "javax.json.bind"                 % "javax.json.bind-api"            % "1.0",
   "org.jsoup"                       % "jsoup"                          % jsoupVersion,
+  "com.googlecode.owasp-java-html-sanitizer" % "owasp-java-html-sanitizer" % owaspHtmlSanitizerVersion,
   xstreamDep,
   postgresDep,
   "org.scannotation" % "scannotation"   % "1.0.3",
-  "org.slf4j"        % "jcl-over-slf4j" % "2.0.18",
-  "org.slf4j"        % "slf4j-api"      % "2.0.18",
+  "org.slf4j"        % "jcl-over-slf4j" % "2.0.20",
+  "org.slf4j"        % "slf4j-api"      % "2.0.20",
   springAop,
   springWeb,
   springContext,
@@ -248,12 +229,12 @@ libraryDependencies ++= Seq(
     ExclusionRule(organization = "net.sf.saxon")
   ),
   "xml-resolver"                  % "xml-resolver"             % "1.2",
-  "org.scala-sbt"                %% "io"                       % "1.12.2",
-  "org.mozilla"                   % "rhino"                    % "1.9.1",
+  "org.scala-sbt"                %% "io"                       % "1.13.6",
+  "org.mozilla"                   % "rhino"                    % "1.9.2",
   "io.lemonlabs"                 %% "scala-uri"                % "4.0.3",
-  "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.4.0",
-  "io.github.classgraph"          % "classgraph"               % "4.8.184",
-  "com.fasterxml"                 % "classmate"                % "1.7.3",
+  "org.scala-lang.modules"       %% "scala-parser-combinators" % "2.5.0",
+  "io.github.classgraph"          % "classgraph"               % "4.8.200",
+  "com.fasterxml"                 % "classmate"                % "1.8.0",
   "org.glassfish"                 % "javax.el"                 % "3.0.1-b12",
   "jakarta.validation"            % "jakarta.validation-api"   % "3.1.1",
   "com.github.stephenc.jcip"      % "jcip-annotations"         % "1.0-1",
@@ -341,6 +322,25 @@ excludeDependencies ++= Seq(
   "log4j" % "log4j"
 )
 
+/** JPMS packages the server needs reflective access to on Java 17+. Installed instances get these
+  * from the v20252 UpdateAddOpens upgrader (see
+  * Source/Tools/UpgradeInstallation/.../UpdateAddOpens.scala); the dev server has to set them here
+  * or XStream fails on institution import/delete with InaccessibleObjectException. Keep the two
+  * lists in step.
+  */
+val devServerAddOpens = Vector(
+  "java.base/java.io",
+  "java.base/java.lang.ref",
+  "java.base/java.lang",
+  "java.base/java.util.concurrent",
+  "java.base/java.util",
+  "java.desktop/javax.swing.tree",
+  "java.naming/com.sun.jndi.ldap",
+  "java.naming/javax.naming.directory",
+  "java.naming/javax.naming.ldap",
+  "java.naming/javax.naming"
+).map(pkg => s"--add-opens=$pkg=ALL-UNNAMED")
+
 run := {
   val cp = (Runtime / fullClasspath).value
   val o  = ForkOptions().withRunJVMOptions(
@@ -348,18 +348,8 @@ run := {
       "-cp",
       Path.makeString(cp.files),
       "-Dequella.devmode=true",
-      "-Dequella.autotest=true",
-      "--add-opens=java.base/java.io=ALL-UNNAMED",
-      "--add-opens=java.base/java.lang.ref=ALL-UNNAMED",
-      "--add-opens=java.base/java.lang=ALL-UNNAMED",
-      "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
-      "--add-opens=java.base/java.util=ALL-UNNAMED",
-      "--add-opens=java.desktop/javax.swing.tree=ALL-UNNAMED",
-      "--add-opens=java.naming/com.sun.jndi.ldap=ALL-UNNAMED",
-      "--add-opens=java.naming/javax.naming.directory=ALL-UNNAMED",
-      "--add-opens=java.naming/javax.naming.ldap=ALL-UNNAMED",
-      "--add-opens=java.naming/javax.naming=ALL-UNNAMED"
-    )
+      "-Dequella.autotest=true"
+    ) ++ devServerAddOpens
   )
   Fork.java(o, Seq("com.tle.core.equella.runner.EQUELLAServer"))
 }
@@ -382,7 +372,6 @@ run := {
       ) =>
     MergeStrategy.last
   case PathList("META-INF", "jdom-info.xml")   => MergeStrategy.first
-  case PathList("META-INF", "axiom.xml")       => MergeStrategy.first
   case PathList("javax", "wsdl", _*)           => MergeStrategy.last
   case PathList("javax", "xml", "soap", _*)    => MergeStrategy.first
   case PathList("javax", "transaction", _*)    => MergeStrategy.first
@@ -404,8 +393,9 @@ run := {
   case PathList("javax", "activation", _*)                  => MergeStrategy.first
   case PathList("org", "xmlpull", "v1", _*)                 => MergeStrategy.first
   case PathList("junit", _*)                                => MergeStrategy.discard
-  case PathList("org", "apache", "axis2", "transport", "http", "util", "ComplexPart.class") =>
-    MergeStrategy.first
+  // Each Tika 4 module jar carries its own component index; merge them like service files.
+  case PathList("META-INF", "tika", _*) => MergeStrategy.filterDistinctLines
+
   // Three duplicate classes caused by upgrading tika to version 2.
   case PathList("org", "slf4j", "impl", "StaticMDCBinder.class")    => MergeStrategy.first
   case PathList("org", "slf4j", "impl", "StaticLoggerBinder.class") => MergeStrategy.first
@@ -418,13 +408,6 @@ run := {
   // ...
   // As per https://github.com/johnrengelman/shadow/issues/309 , combining the files.
   case PathList("META-INF", "cxf", "bus-extensions.txt") => MergeStrategy.filterDistinctLines
-
-  // Rampart/WSS4J upgrade introduces duplicate schema resources via CXF policy and WSS4J stax.
-  // Keep one deterministic set to avoid assembly deduplicate failures.
-  case PathList("schemas", "xml.xsd")                                     => MergeStrategy.first
-  case PathList("schemas", "oasis-200401-wss-wssecurity-secext-1.0.xsd")  => MergeStrategy.first
-  case PathList("schemas", "oasis-200401-wss-wssecurity-utility-1.0.xsd") => MergeStrategy.first
-  case PathList("schemas", "xmldsig-core-schema.xsd")                     => MergeStrategy.first
 
   // Due to the error: deduplicate: different file contents found in the following:
   // ...
@@ -513,9 +496,9 @@ upgradeZip := {
     assembly.value -> "equella-server.jar",
     // This new JAR filename for UpgradeInstallation, must match the string at:
     // com.tle.upgrademanager.helpers.Deployer.UPGRADER_JAR
-    upgraderJar                                         -> "installation-upgrader.jar",
-    (LocalProject("conversion") / assembly).value       -> "conversion-service.jar",
-    (LocalProject("equella") / versionProperties).value -> "version.properties"
+    upgraderJar                                             -> "installation-upgrader.jar",
+    (LocalProject("conversion") / assembly).value           -> "conversion-service.jar",
+    (LocalProject("openEQUELLA") / versionProperties).value -> "version.properties"
   )
   val pluginJars =
     writeJars.value.map(t => (t.file, s"plugins/${t.group}/${t.pluginId}-$plugVer.jar"))

@@ -36,6 +36,7 @@ class Schema {
   @Inject private var adminConsolePluginSchema: AdminConsolePluginSchema   = _
   @Inject private var baseEntitySchema: BaseEntitySchema                   = _
   @Inject private var collectionSchema: CollectionSchema                   = _
+  @Inject private var dynaCollectionSchema: DynaCollectionSchema           = _
   @Inject private var javaScriptSchema: JavaScriptSchema                   = _
   @Inject private var languageSchema: LanguageSchema                       = _
   @Inject private var metadataSchemaSchema: MetadataSchemaSchema           = _
@@ -43,6 +44,7 @@ class Schema {
   @Inject private var tleUserSchema: TLEUserSchema                         = _
   @Inject private var userDirectoryConfigSchema: UserDirectoryConfigSchema = _
   @Inject private var userDirectorySchema: UserDirectorySchema             = _
+  @Inject private var workflowSchema: WorkflowSchema                       = _
 
   /** Get the full API for the GraphQL interface.
     */
@@ -57,13 +59,15 @@ class Schema {
       adminConsolePluginSchema,
       baseEntitySchema,
       collectionSchema,
+      dynaCollectionSchema,
       javaScriptSchema,
       languageSchema,
       metadataSchemaSchema,
       tleGroupSchema,
       tleUserSchema,
       userDirectoryConfigSchema,
-      userDirectorySchema
+      userDirectorySchema,
+      workflowSchema
     ).map(_.getApi).reduce(_ |+| _)
   }
 }

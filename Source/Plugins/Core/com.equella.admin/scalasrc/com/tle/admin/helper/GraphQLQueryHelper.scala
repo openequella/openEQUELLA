@@ -37,7 +37,7 @@ object GraphQLQueryHelper {
 
   /** A sensible page size for GraphQL queries.
     */
-  var PAGE_SIZE = 100
+  private val PAGE_SIZE = 100
 
   /** Executes a GraphQL operation, logging before and after the call and throwing an exception if
     * there are errors.
@@ -67,43 +67,6 @@ object GraphQLQueryHelper {
       case Left(errors) =>
         throw new ClientRequestException(s"Error $operation", errors)
     }
-  }
-
-  /** Get an optional entity by its identifier, logging the result and throwing an exception if
-    * there are errors.
-    *
-    * @param label
-    *   the label for the entity type - useful for logging
-    * @param identifier
-    *   the identifier of the entity to use with the getter
-    * @param getter
-    *   the function to get the entity by its identifier
-    * @param logger
-    *   the logger to use for logging
-    * @tparam A
-    *   the type of the identifier
-    * @tparam E
-    *   the type of the entity optionally returned by the getter
-    * @return
-    *   the entity if it exists, or `None` if it does not
-    * @throws ClientRequestException
-    *   if there are errors getting the entity - i.e. if the getter returns `Left`
-    */
-  def getOptionalEntity[A, E](
-      label: String,
-      identifier: A,
-      getter: A => Either[List[ApiError], Option[E]]
-  )(implicit
-      logger: Logger
-  ): Option[E] = getter(identifier) match {
-    case Right(Some(entity)) =>
-      logger.debug("Successfully retrieved {}: {}", label, identifier)
-      Some(entity)
-    case Right(None) =>
-      logger.debug("No {} found for identifier: {}", label, identifier)
-      None
-    case Left(errors) =>
-      throw new ClientRequestException(s"Error getting $label: $identifier", errors)
   }
 
   /** Get an entity by its identifier, treating NotFoundError responses as `None`.
@@ -184,7 +147,10 @@ object GraphQLQueryHelper {
       throw new ClientRequestException(s"Error getting $label: $identifier", errors)
   }
 
-  private def isNotFound(errors: List[ApiError]): Boolean =
+  /** Whether every error reported is a [[NotFoundError]], i.e. the API is saying the thing is not
+    * there rather than that the call failed.
+    */
+  def isNotFound(errors: List[ApiError]): Boolean =
     errors.forall(_.isInstanceOf[NotFoundError])
 
   /** Checks whether the given exception is a [[ClientRequestException]] reporting an access denied
@@ -200,9 +166,12 @@ object GraphQLQueryHelper {
     case _                         => false
   }
 
-  /** Get an entity by its identifier and throwing a NotFoundException if it does not exist. This is
-    * an alternative to `getOptionalEntity` that is useful when providing implementations to match
-    * `com.tle.core.entity.service.impl.AbstractEntityServiceImpl#get(long)`.
+  /** Get an entity by its identifier, throwing a NotFoundException if it does not exist, where the
+    * getter may report absence either as `Right(None)` or as a NotFoundError.
+    *
+    * Use this for a lookup whose result is genuinely optional on success - such as a collection's
+    * schema ID, which is absent for a collection that has no schema. Where the value is always
+    * present on success, prefer [[getEntityOrNotFound]].
     *
     * @param label
     *   the label for the entity type - useful for logging
@@ -230,9 +199,48 @@ object GraphQLQueryHelper {
   )(implicit
       logger: Logger
   ): E =
-    getOptionalEntity(label, identifier, getter).getOrElse {
-      throw new NotFoundException(s"$label not found for identifier: $identifier")
+    getOptionalEntityOrNoneOnNotFound(label, identifier, getter).getOrElse {
+      throw entityNotFoundException(label, identifier)
     }
+
+  /** Get an entity by its identifier, throwing a NotFoundException if the API reports it as not
+    * found. This is the error-semantics counterpart of [[getOptionalEntityOrNotFound]], for the
+    * common case where a successful result always carries a value, and is useful when providing
+    * implementations to match
+    * `com.tle.core.entity.service.impl.AbstractEntityServiceImpl#get(long)`.
+    *
+    * @param label
+    *   the label for the entity type - useful for logging
+    * @param identifier
+    *   the identifier of the entity to use with the getter
+    * @param getter
+    *   the function to get the entity by its identifier
+    * @param logger
+    *   the logger to use for logging
+    * @tparam A
+    *   the type of the identifier
+    * @tparam E
+    *   the type of the entity returned by the getter
+    * @return
+    *   the entity if it exists
+    * @throws NotFoundException
+    *   if the API reports no entity for the given identifier
+    * @throws ClientRequestException
+    *   if there are errors other than NotFoundError getting the entity
+    */
+  def getEntityOrNotFound[A, E](
+      label: String,
+      identifier: A,
+      getter: A => Either[List[ApiError], E]
+  )(implicit
+      logger: Logger
+  ): E =
+    getEntityOrNoneOnNotFound(label, identifier, getter).getOrElse {
+      throw entityNotFoundException(label, identifier)
+    }
+
+  private def entityNotFoundException[A](label: String, id: A): NotFoundException =
+    new NotFoundException(s"$label not found for identifier: $id")
 
   /** Get all items from a paginated query, logging the result and throwing an exception if there
     * are errors.

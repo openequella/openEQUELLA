@@ -29,7 +29,7 @@ import * as O from "fp-ts/Option";
 import { pipe } from "fp-ts/function";
 import { useState } from "react";
 import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { Date as DateDisplay } from "../../components/Date";
 import MessageDialog from "../../components/MessageDialog";
 import { OEQLink } from "../../components/OEQLink";
@@ -69,7 +69,7 @@ export interface ModerationSearchResultProps {
 export const ModerationSearchResult = ({
   result,
 }: ModerationSearchResultProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const [rejectionMessage, setRejectionMessage] = useState<string>();
 
   const buildTitle = ({
@@ -78,7 +78,7 @@ export const ModerationSearchResult = ({
     name,
   }: OEQ.Search.SearchResultItem): React.JSX.Element =>
     pipe(
-      buildOpenSummaryPageHandler(uuid, version, history),
+      buildOpenSummaryPageHandler(uuid, version, navigate),
       ({ url, onClick }) => (
         <OEQLink
           routeLinkUrlProvider={() => url}

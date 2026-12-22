@@ -16,7 +16,7 @@
  * limitations under the License.
  */
 import { Card, CardContent } from "@mui/material";
-import { useCallback, useContext } from "react";
+import { use, useCallback } from "react";
 import * as React from "react";
 import { shallowEqual } from "shallow-equal-object";
 import SettingPageTemplate from "../../components/SettingPageTemplate";
@@ -48,7 +48,7 @@ const SearchPageSettings = ({ updateTemplate }: TemplateUpdateProps) => {
   const [loadSettings, setLoadSettings] = React.useState<boolean>(true);
   const [showSuccess, setShowSuccess] = React.useState<boolean>(false);
   const [disableSettings, setDisableSettings] = React.useState<boolean>(false);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const setError = useCallback(
     (error: string | Error) => {

@@ -31,7 +31,7 @@ import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as React from "react";
 import { useEffect, useState } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { OEQLink } from "../../components/OEQLink";
 import OEQThumb, { classes as thumbClasses } from "../../components/OEQThumb";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
@@ -136,7 +136,7 @@ export const StyledCard = styled(Card, {
  * A card view of a key resource for hierarchy.
  */
 const KeyResource = ({ keyResource, onPinIconClick }: KeyResourceProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const {
     uuid,
@@ -160,7 +160,7 @@ const KeyResource = ({ keyResource, onPinIconClick }: KeyResourceProps) => {
 
   useEffect(() => {
     (async () => {
-      const { onClick } = buildOpenSummaryPageHandler(uuid, version, history);
+      const { onClick } = buildOpenSummaryPageHandler(uuid, version, navigate);
 
       // If there is nothing requiring DRM permission check then return undefined.
       const dialog = showDrmDialog
@@ -175,11 +175,11 @@ const KeyResource = ({ keyResource, onPinIconClick }: KeyResourceProps) => {
         : undefined;
       setDrmDialog(dialog);
     })();
-  }, [uuid, version, drmStatus, history, showDrmDialog]);
+  }, [uuid, version, drmStatus, navigate, showDrmDialog]);
 
   const itemLink = () => {
     const itemTitle = name ?? uuid;
-    const { url } = buildOpenSummaryPageHandler(uuid, version, history);
+    const { url } = buildOpenSummaryPageHandler(uuid, version, navigate);
 
     return (
       <OEQLink

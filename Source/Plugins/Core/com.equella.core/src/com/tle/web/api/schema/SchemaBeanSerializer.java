@@ -39,7 +39,6 @@ import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 @Bind
 @Singleton
@@ -60,8 +59,8 @@ public class SchemaBeanSerializer
 
   @Override
   protected SchemaEditor createExistingEditor(
-      Schema entity, String stagingUuid, String lockId, boolean importing) {
-    return schemaEditoryFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      Schema entity, String stagingUuid, boolean importing) {
+    return schemaEditoryFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

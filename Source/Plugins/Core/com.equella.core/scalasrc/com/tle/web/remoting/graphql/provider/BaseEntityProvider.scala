@@ -45,11 +45,13 @@ class BaseEntityProvider @Inject() (baseEntityService: BaseEntityService) {
     * @param id
     *   the unique ID of the entity to retrieve
     * @return
-    *   the GraphQL `LanguageBundle` object, or `None` if no entity is found
+    *   the GraphQL `LanguageBundle`, or a `NOT_FOUND` error if no entity has that ID
     */
   @RequiresLogin(message = "Guest (unauthenticated) users cannot get base entity name.")
-  def nameById(id: Long): Option[LanguageBundle] =
-    Option(baseEntityService.getNameForId(id)).map(LanguageBundle.apply)
+  def nameById(id: Long): Either[ProviderError, LanguageBundle] =
+    Option(baseEntityService.getNameForId(id))
+      .map(LanguageBundle.apply)
+      .toRight(entityNotFound(id))
 
   /** Retrieve the access control details of any Base Entity by its unique ID.
     *

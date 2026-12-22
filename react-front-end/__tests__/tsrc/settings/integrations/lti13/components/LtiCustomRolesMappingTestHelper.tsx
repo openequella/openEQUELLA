@@ -15,10 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, RenderResult, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import { searchRoles } from "../../../../../../__mocks__/RoleModule.mock";
 
 import LtiCustomRolesMapping, {
@@ -33,7 +31,7 @@ const { customRoleSelectLtiRoleLabel } =
 
 export const commonLtiCustomRolesMappingProps = {
   value: new Map(),
-  onChange: jest.fn(),
+  onChange: vi.fn(),
   searchRoleProvider: searchRoles,
 };
 

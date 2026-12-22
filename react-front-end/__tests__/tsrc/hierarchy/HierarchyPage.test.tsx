@@ -18,16 +18,14 @@
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import {
-  act,
   getAllByLabelText,
   getByText,
   render,
   RenderResult,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Route, Router } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import {
   getHierarchyDetails,
   getMyAcls,
@@ -40,12 +38,12 @@ import {
   virtualTopics,
 } from "../../../__mocks__/Hierarchy.mock";
 import {
+  getEmptySearchResult,
   getSearchResult,
   itemNotInKeyResource,
 } from "../../../__mocks__/SearchResult.mock";
 import * as HierarchyModule from "../../../tsrc//modules/HierarchyModule";
 import RootHierarchyPage from "../../../tsrc/hierarchy/RootHierarchyPage";
-import "@testing-library/jest-dom";
 import { languageStrings } from "../../../tsrc/util/langstrings";
 import {
   initialiseEssentialMocks,
@@ -80,17 +78,17 @@ initialiseEssentialMocks({
   mockListClassification,
   mockSearchSettings,
 });
-const searchPromise = mockSearch.mockResolvedValue(getSearchResult);
+mockSearch.mockResolvedValue(getSearchResult);
 
-const mockGetHierarchy = jest
+const mockGetHierarchy = vi
   .spyOn(HierarchyModule, "getHierarchyDetails")
   .mockImplementation(getHierarchyDetails);
 
-jest.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
+vi.spyOn(HierarchyModule, "getMyAcls").mockImplementation(getMyAcls);
 
 const renderHierarchyPage = async (
   compoundUuid: string,
-  isNewPath: boolean = true,
+  isNewPath = true,
 ): Promise<RenderResult> => {
   const NEW_HIERARCHY_PATH = "/page/hierarchy/";
   const OLD_HIERARCHY_PATH = "/hierarchy.do";
@@ -101,34 +99,38 @@ const renderHierarchyPage = async (
   // Create a mock window.location object with testing pathname and query parameters.
   mockWindowLocation(pathname, isNewPath ? "" : `topic=${compoundUuid}`);
 
-  const history = createMemoryHistory();
-  history.push(pathname);
+  // Resolve the expected hierarchy before rendering. Awaiting anything between `render` and the
+  // gates below would let the page's own mocked requests settle outside `act`.
+  const hierarchy = await getHierarchyDetails(compoundUuid);
 
   const result = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
-        <Route
-          path={
-            isNewPath
-              ? `${NEW_HIERARCHY_PATH}:compoundUuid`
-              : OLD_HIERARCHY_PATH
-          }
-        >
-          <RootHierarchyPage updateTemplate={jest.fn()} />
-        </Route>
-      </Router>
+      <MemoryRouter initialEntries={[pathname]}>
+        <Routes>
+          <Route
+            path={
+              isNewPath
+                ? `${NEW_HIERARCHY_PATH}:compoundUuid`
+                : OLD_HIERARCHY_PATH
+            }
+            element={<RootHierarchyPage updateTemplate={vi.fn()} />}
+          />
+        </Routes>
+      </MemoryRouter>
     </ThemeProvider>,
   );
 
-  const hierarchy = await getHierarchyDetails(compoundUuid);
-  // Wait for search result
-  await act(async () => {
-    await searchPromise;
-  });
   // Wait for the hierarchy panel to finish rendering.
   await result.findByText(hierarchy.summary.name!, {
     selector: "h4",
   });
+  // The search only starts once the hierarchy has loaded, so wait for its results separately. The
+  // list is rendered empty behind a spinner while searching, so wait for its items, not the list.
+  // Once the search completes there is always at least one: a result, or "No results found".
+  if (hierarchy.summary.showResults) {
+    const searchResults = await result.findByTestId("search-result-list");
+    await within(searchResults).findAllByRole("listitem");
+  }
   return result;
 };
 
@@ -258,6 +260,17 @@ describe("Search result", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows 'No results found' if the search returns nothing", async () => {
+    mockSearch.mockResolvedValueOnce(getEmptySearchResult);
+    const { getByText } = await renderHierarchyPage(
+      topicWithChildren.compoundUuid,
+    );
+
+    expect(
+      getByText(languageStrings.searchpage.noResultsFound),
+    ).toBeInTheDocument();
+  });
+
   it("hide `add to hierarchy` button", async () => {
     const { queryAllByLabelText } = await renderHierarchyPage(
       topicWithChildren.compoundUuid,
@@ -295,7 +308,7 @@ describe("Share search", () => {
   });
 
   it("generates a link for sharing the current Hierarchy search", async () => {
-    const mockClipboard = jest
+    const mockClipboard = vi
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValueOnce();
 

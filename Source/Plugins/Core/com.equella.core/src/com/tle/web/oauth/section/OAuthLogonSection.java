@@ -31,6 +31,7 @@ import com.tle.core.oauth.service.OAuthService;
 import com.tle.core.services.user.UserService;
 import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.BadCredentialsException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.web.freemarker.FreemarkerFactory;
 import com.tle.web.freemarker.annotations.ViewFactory;
 import com.tle.web.oauth.OAuthException;
@@ -123,6 +124,9 @@ public class OAuthLogonSection extends AbstractPrototypeSection<OAuthLogonSectio
 
   @PlugKey("logon.error.badcredentials")
   private static Label LABEL_ERROR_CREDENTIALS;
+
+  @PlugKey("logon.throttled")
+  private static Label LABEL_ERROR_THROTTLED;
 
   @PlugKey("oauth.logon.title")
   private static Label LABEL_TITLE;
@@ -277,6 +281,9 @@ public class OAuthLogonSection extends AbstractPrototypeSection<OAuthLogonSectio
     } catch (BadCredentialsException bce) {
       info.preventGET();
       model.setAuthError(LABEL_ERROR_CREDENTIALS);
+    } catch (TooManyAttemptsException e) {
+      info.preventGET();
+      model.setAuthError(LABEL_ERROR_THROTTLED);
     }
   }
 

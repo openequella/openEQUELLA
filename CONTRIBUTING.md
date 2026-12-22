@@ -18,18 +18,18 @@ us on one of the following platforms:
 
 ## Documentation Resources
 
-For a comprehensive overview of the openEQUELLA architecture, technology stack, and coding
-conventions, refer to [.github/copilot-instructions.md](.github/copilot-instructions.md). This
-document provides detailed guidance on:
+The developer guides live in [`Dev/docs`](Dev/docs/README.md). Start with the
+[architecture overview](Dev/docs/architecture.md) for how the system fits together - runtime
+topology, the JPF plugin model, the request surfaces and multi-tenancy - then the task-specific
+guides for [REST endpoints](Dev/docs/restendpoint.md), [GraphQL](Dev/docs/graphql.md),
+[security](Dev/docs/security.md), [Guice](Dev/docs/guice.md) and the
+[New UI](Dev/docs/mainui.md).
 
-- Technology stack and architecture (Scala, Java, TypeScript/React)
-- Code quality standards and formatting requirements
-- Project structure and navigation
-- Testing standards and best practices
-- Common development tasks
+[AGENTS.md](AGENTS.md) holds the conventions expected of code contributed here - style, testing and
+the rules an AI coding agent is given. It is worth reading whether or not you use one.
 
-This resource is valuable for both AI assistants and human developers getting familiar with the
-codebase.
+This file covers the rest: getting a development environment working, and the contribution
+workflow.
 
 ## Submitting Issues
 
@@ -68,8 +68,16 @@ or:
 
 If you're unsure which to use, default to using `feature/<issue#>-<short_desc>`.
 
-Please ensure you provide [quality commit messages](https://chris.beams.io/posts/git-commit/),
-and in the PR please detail what testing you have undertaken. Also, ideally provide some tests as
+Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/) spec -
+`<type>(<scope>): <description>`, with types `feat`, `fix`, `docs`, `style`, `refactor`, `test` and
+`chore`. This is enforced by commitlint through the pre-commit hooks, so a non-conforming message
+will be rejected before it lands.
+
+Within that shape, please also write
+[quality commit messages](https://chris.beams.io/posts/git-commit/) - imperative mood, a subject that
+fits on one line, and a body explaining *why* rather than restating the diff.
+
+In the PR please detail what testing you have undertaken. Also, ideally provide some tests as
 part of your PR and/or details of any manual tests you performed.
 
 ### Git Workflow and Layout
@@ -175,6 +183,10 @@ Once you have an instance running, make sure you create a database with a user f
     CREATE USER equellauser WITH PASSWORD 'password';
     GRANT ALL PRIVILEGES ON DATABASE "equella" to equellauser;
 
+These names are only a convention - nothing in the build depends on them, and you point
+`hibernate.properties` at whatever you choose. If you expect to run
+[more than one instance](#running-more-than-one-dev-instance), give each one its own database.
+
 And according to
 the [Hikari's recommendation](https://github.com/brettwooldridge/HikariCP/wiki/Setting-Driver-or-OS-TCP-Keepalive)
 it's better to set Driver or OS TCP Keepalive. The Driver will be set to keepalive by default after
@@ -250,6 +262,10 @@ devconfig {
 
 Then run `./sbt prepareDevConfig` so openEQUELLA knows where to find your custom installation.
 
+The `devconfig` block carries the rest of your dev server settings too - notably `port`,
+`hostname` and `adminurl`. See
+[Running more than one dev instance](#running-more-than-one-dev-instance).
+
 ### Install FFmpeg
 
 ```
@@ -269,6 +285,11 @@ setup node and npm version
 ```
 nvm use
 ```
+
+Do this in every shell you build from, and re-run it after pulling: `.nvmrc` is updated regularly.
+`./sbt compile` runs `npm ci` itself for the TypeScript modules, so an out-of-date Node fails the
+_sbt_ build - often with what looks like a genuine dependency conflict (`ERESOLVE`, `Conflicting
+peer dependency`) rather than a version complaint.
 
 ### Pre-commit hook
 
@@ -295,7 +316,9 @@ This will create a configuration in the `{openEQUELLA repo}/Dev/learningedge-con
 you can modify for your needs, in particular you will need to configure `hibernate.properties` to
 point to the database that you have created for openEQUELLA.
 
-The default admin url will be: `http://localhost:8080/`
+The default admin url will be `http://localhost:8080/`. To use a different port - which you
+will need if you run [more than one instance](#running-more-than-one-dev-instance) - set
+`devconfig.port` in `build.conf` before running the task.
 
 ### Updating plugin library jars for dev mode
 
@@ -310,12 +333,9 @@ task is required to copy the jars into a known location for the runner. This tas
 
 ### Dependency on the GraphQL client library
 
-The Admin Console requires the Scala GraphQL client. Until this is published to Maven Central, you must build it locally (and re-run this whenever the library code changes):
-
-```bash
-# From the project root:
-(cd graphql-client/scala && ./sbt publishLocal)
-```
+The Admin Console requires the Scala GraphQL client, which lives in its own SBT build under
+`graphql-client/scala`. The main build depends on it from source, so there is nothing to set up:
+changes to the library are picked up by the next compile, the same as any other module.
 
 For more details on the client module, see the [GraphQL Client README](graphql-client/scala/README.md).
 
@@ -347,6 +367,11 @@ Ensure that your runner settings compiles the whole project before running:
 
 - IntelliJ - `Before Launch -> Build Project`
 
+If the server starts but lists no institutions, and every request redirects to the institutions
+page, look for "A database requires migration" there. It is common after pulling in schema changes.
+Log in to server administration, run the migration from the database page, and the institutions
+return without a rebuild.
+
 ### Running the Admin Console
 
 Once you have successfully started the server with the above commands, you can then launch the Admin
@@ -365,6 +390,94 @@ To create the various distribution packages (installer / upgrader):
 ```bash
 ./sbt installerZip
 ```
+
+### Full clean rebuild
+
+After switching branches, or any change large enough that stale artefacts are a plausible
+explanation for what you are seeing:
+
+```bash
+./sbt devrebuild
+```
+
+This rebuilds the New UI from scratch as well, and triggers a build of the REST client and its io-ts
+codecs. It takes a while, so it is the thing to reach for when an incremental build has gone wrong,
+not a routine step.
+
+## Running more than one dev instance
+
+You may want a second or third instance running: to review one branch while another stays up, to
+check behaviour against an older release, or simply to keep the data for separate lines of work
+apart. Each instance needs its own checkout, and within it a handful of settings that must not
+collide.
+
+### What has to be unique
+
+| Setting | Where it lives | Regenerated by `prepareDevConfig`? |
+| --- | --- | --- |
+| HTTP port and admin URL | `build.conf` → `devconfig.port` | **Yes** - rewritten on every run |
+| Database | `Dev/learningedge-config/hibernate.properties` | No - created once, then left alone |
+| Filestore and search index | `Dev/learningedge-config/mandatory-config.properties` | Yes, but derived from the checkout's own path, so always correct |
+| GraphQL schema target | `graphql-client/scala/local.properties` → `oeq.institution.url` | Not generated - copy `local.properties.sample` |
+| GraphQL test target | `graphql-client/scala/src/test/resources/test.properties` → `oeq.test.port` | Not generated - copy `test.properties.sample` |
+
+**Everything that carries a port defaults to 8080** - the dev server itself, the GraphQL schema
+target and the GraphQL test target. Leave any of those unset and it addresses whichever instance
+owns 8080, so a second instance will quietly read from - or report the status of - the first.
+
+The database is the same trap in a different shape: `hibernate.properties` always starts out
+pointing at the one name, so two instances share a schema until you change it. Only the filestore
+and search index look after themselves, their paths being taken from the checkout. Set the rest
+explicitly, including the ones you do not expect to need yet.
+
+### Setting up a second instance
+
+1. **Get a second checkout.** Either clone the repository again, or add a
+   [git worktree](https://git-scm.com/docs/git-worktree) beside the one you have:
+
+   ```bash
+   git worktree add ../oeq-second my-branch
+   ```
+
+   Git will not check the same local branch out into two worktrees at once. To work from the same
+   branch in both, check the second one out detached - any number of worktrees may sit at the same
+   commit:
+
+   ```bash
+   git worktree add --detach ../oeq-second origin/develop
+   ```
+
+2. **Choose a port** before generating any configuration, by creating `build.conf` in the root of
+   the new checkout:
+
+   ```conf
+   devconfig {
+     port = 9090
+   }
+   ```
+
+   The order matters. `prepareDevConfig` rewrites `mandatory-config.properties` from `build.conf`
+   every time it runs, so a port edited directly into the generated file is discarded on the next
+   run. `build.conf` is not tracked by git, so each checkout keeps its own.
+
+3. **Create a separate database**, as described in
+   [Install a local database](#install-a-local-database), giving it a name of its own.
+
+4. **Generate the configuration** and point `hibernate.properties` at that database:
+
+   ```bash
+   ./sbt prepareDevConfig
+   ```
+
+   If there is no `build.conf`, the task writes an annotated one for you - so you can equally run
+   it first, set the port, and run it again. Filestore and search index paths come from the
+   checkout's own location and need no attention.
+
+5. **Point the GraphQL client at the new instance**, if you plan to use it or run its tests. See
+   [graphql-client/scala/README.md](graphql-client/scala/README.md).
+
+Re-running `prepareDevConfig` afterwards is safe: `hibernate.properties`, `optional-config.properties`
+and `build.conf` are only ever created, never overwritten.
 
 ## Working with the JS and TS code
 
@@ -407,7 +520,8 @@ npm run storybook
 
 Once built, it will launch the endpoint for Storybook into your browser.
 
-Lastly, to run the Jest tests, you can go into either of the modules directories and run:
+Lastly, to run the tests - both modules use Vitest - you can go into either of the modules
+directories and run:
 
 ```bash
 npm run test
@@ -460,19 +574,6 @@ the Scala plugin as well as support for Typescript and Gradle (you have Java by 
 
 Plugins can be configured in File -> settings -> Plugins.
 
-### Eclipse - Scala IDE 4.6
-
-You must use the [sbteclipse](https://github.com/typesafehub/sbteclipse) plug-in to write projects
-out Eclipse projects and you must configure it with the following settings:
-
-```sbtshell
-import com.typesafe.sbteclipse.plugin.EclipsePlugin._
-
-EclipseKeys.withBundledScalaContainers := false
-EclipseKeys.createSrc := EclipseCreateSrc.Default + EclipseCreateSrc.ManagedClasses
-EclipseKeys.eclipseOutput := Some("target/scala-2.11/classes/")
-```
-
 ## Code Formatters
 
 All code should be formatted using the following tools. Assuming you've followed the above steps to
@@ -491,8 +592,11 @@ Each formatter has various IDE plugins, in particular IntelliJ is well supported
 
 ## Build configuration
 
-Some aspects of the build can be configured by editing the `build.conf` file. This is typically
-though only done for CI builds.
+Some aspects of the build can be configured by editing the `build.conf` file in the root of the
+repository. It is not tracked by git, and `prepareDevConfig` will write an annotated copy if you
+do not have one. The `devconfig` block configures your own dev server - see
+[Running more than one dev instance](#running-more-than-one-dev-instance) - while the remaining
+settings are mostly of interest to CI builds.
 
 ### Keystore
 

@@ -47,10 +47,10 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
 
   private val queries = Queries(
     collection = CollectionQueryOps(
-      list = args => collectionProvider.listCollections(args.includeSystem.getOrElse(false)),
-      export = args => collectionProvider.exportCollection(args.id, args.withSecurity),
-      idForUuid = uuid => collectionProvider.collectionIdForUuid(uuid),
-      byId = args => collectionProvider.collectionById(args.id),
+      list = args => collectionProvider.list(args.includeSystem.getOrElse(false)),
+      export = args => collectionProvider.export(args.id, args.withSecurity),
+      idForUuid = uuid => collectionProvider.getIdForUuid(uuid),
+      byId = args => collectionProvider.byId(args.id),
       byUuid = args => collectionProvider.collectionByUuid(args.uuid),
       categories = () => collectionProvider.listCategories(),
       listForSchema = args => collectionProvider.listCollectionsForSchema(args.schemaId)
@@ -62,10 +62,9 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
       startEdit = args => collectionProvider.startEdit(args.id),
       startCreate = () => collectionProvider.startCreate(),
       add = args => collectionProvider.add(args.details, args.lockAfterwards),
-      cloneCollection = args => collectionProvider.cloneCollection(args.id),
-      delete =
-        args => collectionProvider.deleteCollection(args.id, args.checkReferences.getOrElse(true)),
-      importCollection = args => collectionProvider.importCollection(args.zipBase64),
+      cloneCollection = args => collectionProvider.clone(args.id),
+      delete = args => collectionProvider.delete(args.id, args.checkReferences.getOrElse(true)),
+      importCollection = args => collectionProvider.importEntity(args.zipBase64),
       cancelEdit = args => collectionProvider.cancelEdit(args.id, args.force.getOrElse(false)),
       stopEdit = args => collectionProvider.stopEdit(args.details, args.unlock)
     )
@@ -80,14 +79,20 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
   case class CollectionQueryOps(
       @GQLDescription("List all collections")
       list: CollectionListArgs => List[BaseEntityReference],
-      @GQLDescription("Export a collection, returning a base64 encoded zip file")
-      export: CollectionExportArgs => Option[String],
-      @GQLDescription("Get the collection ID for a given UUID")
-      idForUuid: String => Option[Long],
-      @GQLDescription("Get a collection by ID")
-      byId: CollectionByIdArgs => Option[CollectionDefinition],
-      @GQLDescription("Get a collection by UUID")
-      byUuid: CollectionByUuidArgs => Option[CollectionDefinition],
+      @GQLDescription(
+        "Export a collection, returning a base64 encoded zip file. Returns NOT_FOUND if no collection has that ID."
+      )
+      export: CollectionExportArgs => ResultWithErrors[String],
+      @GQLDescription(
+        "Get the collection ID for a given UUID. Returns NOT_FOUND if no collection has that UUID."
+      )
+      idForUuid: String => ResultWithErrors[Long],
+      @GQLDescription("Get a collection by ID. Returns NOT_FOUND if no collection has that ID.")
+      byId: CollectionByIdArgs => ResultWithErrors[CollectionDefinition],
+      @GQLDescription(
+        "Get a collection by UUID. Returns NOT_FOUND if no collection has that UUID."
+      )
+      byUuid: CollectionByUuidArgs => ResultWithErrors[CollectionDefinition],
       @GQLDescription("List the wizard categories in use across all collections")
       categories: () => List[String],
       @GQLDescription("List the collections which use the specified schema")
@@ -131,9 +136,11 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
   @GQLName("CollectionMutations")
   case class CollectionMutationOps(
       @GQLDescription(
-        "Start editing an existing collection. Expected to be followed by a stopEdit or cancelEdit operation."
+        "Start editing an existing collection. Expected to be followed by a stopEdit or " +
+          "cancelEdit operation. Returns NOT_FOUND if no collection has that ID, or LOCKED if " +
+          "it is being edited in another session."
       )
-      startEdit: CollectionStartEditArgs => EditableEntity[CollectionDefinition],
+      startEdit: CollectionStartEditArgs => ResultWithErrors[EditableEntity[CollectionDefinition]],
       @GQLDescription(
         "Start creating a new collection. Typically followed by an add operation with details for new collection."
       )
@@ -202,7 +209,7 @@ class CollectionSchema @Inject() (collectionProvider: CollectionProvider) extend
   )
 
   case class CollectionCancelEditArgs(
-      @GQLDescription("ID of the collection edit session to cancel")
+      @GQLDescription("ID of the collection to cancel editing")
       id: Long,
       @GQLDescription(
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."

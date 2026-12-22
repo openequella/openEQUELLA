@@ -47,10 +47,10 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
 
   private val queries = Queries(
     metadataSchema = MetadataSchemaQueryOps(
-      list = args => metadataSchemaProvider.listSchemas(args.includeSystem.getOrElse(false)),
-      export = args => metadataSchemaProvider.exportSchema(args.id, args.withSecurity),
-      idForUuid = uuid => metadataSchemaProvider.schemaIdForUuid(uuid),
-      byId = args => metadataSchemaProvider.schemaById(args.id),
+      list = args => metadataSchemaProvider.list(args.includeSystem.getOrElse(false)),
+      export = args => metadataSchemaProvider.export(args.id, args.withSecurity),
+      idForUuid = uuid => metadataSchemaProvider.getIdForUuid(uuid),
+      byId = args => metadataSchemaProvider.byId(args.id),
       uses = args => metadataSchemaProvider.getUses(args.id),
       importTypes = args => metadataSchemaProvider.getImportTypes(args.id),
       hasReferences = args => metadataSchemaProvider.hasReferences(args.id)
@@ -66,7 +66,7 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
       stopEdit = args => metadataSchemaProvider.stopEdit(args.details, args.unlock),
       delete = args => metadataSchemaProvider.delete(args.id, args.checkReferences.getOrElse(true)),
       cloneSchema = args => metadataSchemaProvider.clone(args.id),
-      importSchema = args => metadataSchemaProvider.importSchema(args.zipBase64)
+      importSchema = args => metadataSchemaProvider.importEntity(args.zipBase64)
     )
   )
 
@@ -79,12 +79,18 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   case class MetadataSchemaQueryOps(
       @GQLDescription("List all metadata schemas")
       list: SchemaListArgs => List[BaseEntityReference],
-      @GQLDescription("Export a metadata schema, returning a base64 encoded zip file")
-      export: SchemaExportArgs => Option[String],
-      @GQLDescription("Get the metadata schema ID for a given UUID")
-      idForUuid: String => Option[Long],
-      @GQLDescription("Get a metadata schema by ID")
-      byId: SchemaByIdArgs => Option[MetadataSchema],
+      @GQLDescription(
+        "Export a metadata schema, returning a base64 encoded zip file. Returns NOT_FOUND if no metadata schema has that ID."
+      )
+      export: SchemaExportArgs => ResultWithErrors[String],
+      @GQLDescription(
+        "Get the metadata schema ID for a given UUID. Returns NOT_FOUND if no metadata schema has that UUID."
+      )
+      idForUuid: String => ResultWithErrors[Long],
+      @GQLDescription(
+        "Get a metadata schema by ID. Returns NOT_FOUND if no metadata schema has that ID."
+      )
+      byId: SchemaByIdArgs => ResultWithErrors[MetadataSchema],
       @GQLDescription("Get the uses of a metadata schema by ID")
       uses: SchemaByIdArgs => List[BaseEntityReference],
       @GQLDescription("Get the types of schema import transformations for a metadata schema by ID")
@@ -120,9 +126,11 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   @GQLName("MetadataSchemaMutations")
   case class MetadataSchemaMutationOps(
       @GQLDescription(
-        "Start editing an existing metadata schema. Expected that it will be followed by a stopEdit or cancelEdit operation."
+        "Start editing an existing metadata schema. Expected that it will be followed by a " +
+          "stopEdit or cancelEdit operation. Returns NOT_FOUND if no metadata schema has that " +
+          "ID, or LOCKED if it is being edited in another session."
       )
-      startEdit: MetadataSchemaStartEditArgs => EditableEntity[MetadataSchema],
+      startEdit: MetadataSchemaStartEditArgs => ResultWithErrors[EditableEntity[MetadataSchema]],
       @GQLDescription(
         "Start creating a new metadata schema. Typically followed by an add operation with details for new schema."
       )
@@ -161,7 +169,7 @@ class MetadataSchemaSchema @Inject() (metadataSchemaProvider: MetadataSchemaProv
   )
 
   case class MetadataSchemaCancelEditArgs(
-      @GQLDescription("ID of the metadata schema edit session to cancel")
+      @GQLDescription("ID of the metadata schema to cancel editing")
       id: Long,
       @GQLDescription(
         "Whether to force cancel the edit session, if true, removes the lock regardless of which session owns it (forced unlock); if false, only removes the lock if the current session owns it. Defaults to false if not provided."

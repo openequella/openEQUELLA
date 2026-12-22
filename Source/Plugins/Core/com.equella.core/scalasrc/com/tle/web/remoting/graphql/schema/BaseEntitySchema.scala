@@ -52,8 +52,10 @@ class BaseEntitySchema @Inject() (baseEntityProvider: BaseEntityProvider) extend
 
   @GQLName("BaseEntityQueries")
   case class BaseEntityQueryOps(
-      @GQLDescription("Retrieve the name of the base entity by its unique ID")
-      nameById: NameByIdArgs => Option[LanguageBundle],
+      @GQLDescription(
+        "Retrieve the name of the base entity by its unique ID. Returns NOT_FOUND if no entity has that ID."
+      )
+      nameById: NameByIdArgs => ResultWithErrors[LanguageBundle],
       @GQLDescription(
         "Retrieve the access control details (ACLs) of the base entity by its unique ID. Entity " +
           "type agnostic - the owning entity service is resolved from the ID. An entity with no " +

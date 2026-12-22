@@ -17,11 +17,13 @@
  */
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
-import { LocationDescriptor } from "history";
+import { To } from "react-router";
 import * as React from "react";
 import { getRelativeUrl } from "../AppConfig";
-import { FAVOURITES_TYPE_PARAM } from "../favourites/FavouritesPageHelper";
-import { FavouritesType } from "../modules/FavouriteModule";
+import {
+  FAVOURITES_TYPE_PARAM,
+  FavouritesType,
+} from "../modules/FavouriteModule";
 import { convertNewTopicIdToLegacyFormat } from "../modules/HierarchyModule";
 import { buildMyResourceUrl } from "../modules/MyResourceModule";
 import {
@@ -38,6 +40,7 @@ import {
   SEARCH_OPTIONS_PARAM,
 } from "../search/SearchPageHelper";
 import { TemplateUpdate } from "./Template";
+import { encodeURL as encodeBase64UrlSafe } from "js-base64";
 
 const ThemePage = React.lazy(() => import("../theme/ThemePage"));
 const LtiPlatformsSettingsPage = React.lazy(
@@ -81,10 +84,16 @@ const RootHierarchyPage = React.lazy(
 const Dashboard = React.lazy(() => import("../dashboard/Dashboard"));
 const FavouritesPage = React.lazy(() => import("../favourites/FavouritesPage"));
 
+/**
+ * Navigates to `to`, pushing it onto the browser history. Satisfied by both the `push` of a
+ * History object and the function returned by React Router's `useNavigate`, so that code needing
+ * only to navigate does not have to depend on either.
+ */
+export type NavigateTo = (to: string) => void;
+
 export interface BaseOEQRouteComponentProps {
   updateTemplate: (edit: TemplateUpdate) => void;
-  redirect: (to: LocationDescriptor) => void;
-  setPreventNavigation: (b: boolean) => void;
+  redirect: (to: To) => void;
   isReloadNeeded: boolean;
 }
 
@@ -192,6 +201,12 @@ export const OLD_HIERARCHY_PATH = "/hierarchy.do";
 export const NEW_DASHBOARD_PATH = "/page/home";
 export const OLD_DASHBOARD_PATH = "/home.do";
 
+export const EDIT_LTI13_PLATFORM_PATH = "/page/editLti13Platform";
+
+export const NEW_SETTINGS_PATH = "/page/settings";
+// Legacy alias for the Settings page, which is still linked to from the Legacy UI.
+export const OLD_SETTINGS_PATH = "/access/settings.do";
+
 export const routes: Routes = {
   BrowseHierarchy: {
     path: "/page/hierarchies",
@@ -215,8 +230,9 @@ export const routes: Routes = {
   },
   EditLti13Platform: {
     // normally platform ID will be an URL which need to be encoded first
-    to: (platformId: string) => `/page/editLti13Platform/${btoa(platformId)}`,
-    path: `/page/editLti13Platform/:platformIdBase64`,
+    to: (platformId: string) =>
+      `${EDIT_LTI13_PLATFORM_PATH}/${encodeBase64UrlSafe(platformId)}`,
+    path: `${EDIT_LTI13_PLATFORM_PATH}/:platformIdBase64`,
     component: EditLti13PlatformPage,
     permissionChecks: [isEditSystemSettingsGranted("lti13platforms")],
   },
@@ -317,8 +333,8 @@ export const routes: Routes = {
     permissionChecks: [isEditSystemSettingsGranted("searching")],
   },
   Settings: {
-    path: "(/access/settings.do|/page/settings)",
-    to: "/page/settings",
+    path: NEW_SETTINGS_PATH,
+    to: NEW_SETTINGS_PATH,
     component: SettingsPage,
   },
   TaskList: {

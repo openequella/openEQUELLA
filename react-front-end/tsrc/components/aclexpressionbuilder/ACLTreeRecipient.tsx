@@ -60,7 +60,7 @@ export const ACLTreeRecipient = ({
   ...other
 }: ACLTreeRecipientProps): React.JSX.Element => {
   const [expressionName, setExpressionName] = useState(
-    recipient.name ?? showRecipient(recipient),
+    () => recipient.name ?? showRecipient(recipient),
   );
 
   useEffect(() => {

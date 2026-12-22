@@ -9,20 +9,20 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
-    "@mui/material": "9.2.0",
-    "axios": "1.18.1",
+    "@mui/material": "9.6.0",
+    "axios": "1.21.1",
     "babel-polyfill": "6.26.0",
     "buffer": "6.0.3",
     "jss": "10.10.0",
     "md5": "2.3.0",
-    "query-string": "9.4.1",
-    "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "query-string": "10.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/md5": "2.3.6",
-    "@types/react": "19.2.17",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "mkdirp": "3.0.1",
     "parcel": "2.16.4",
     "typescript": "6.0.3"

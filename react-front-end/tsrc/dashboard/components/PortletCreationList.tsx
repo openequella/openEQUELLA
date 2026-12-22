@@ -19,9 +19,8 @@ import { Alert, List, ListItem, ListItemText } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import AddIcon from "@mui/icons-material/Add";
 import { pipe } from "fp-ts/function";
-import { useCallback, useContext } from "react";
-import * as React from "react";
-import { useHistory } from "react-router";
+import { use, useCallback } from "react";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import { AppContext } from "../../mainui/App";
@@ -50,8 +49,8 @@ interface PortletCreationListProps {
 export const PortletCreationList = ({
   creatablePortletTypes,
 }: PortletCreationListProps) => {
-  const history = useHistory();
-  const { appErrorHandler } = useContext(AppContext);
+  const navigate = useNavigate();
+  const { appErrorHandler } = use(AppContext);
 
   const createPortlet = useCallback(
     (portletType: OEQ.Dashboard.PortletType) =>
@@ -60,9 +59,9 @@ export const PortletCreationList = ({
           () => getLegacyPortletCreationPageRoute(portletType),
           (e) => sprintf(failedToOpenCreationPage, `${e}`),
         ),
-        TE.match(appErrorHandler, history.push),
+        TE.match(appErrorHandler, (route) => navigate(route)),
       )(),
-    [appErrorHandler, history],
+    [appErrorHandler, navigate],
   );
 
   return A.isNonEmpty(creatablePortletTypes) ? (

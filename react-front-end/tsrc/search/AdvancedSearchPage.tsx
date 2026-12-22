@@ -20,8 +20,7 @@ import { constFalse, flow, pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as E from "fp-ts/Either";
 import * as TE from "fp-ts/TaskEither";
-import * as React from "react";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import {
   extractDefaultValues,
@@ -66,10 +65,10 @@ export const AdvancedSearchPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const [openAdvSearchPanel, setOpenAdvSearchPanel] = useState(true);
 
   const location = useLocation();
-  const [advancedSearchId] = useState(
+  const [advancedSearchId] = useState(() =>
     getAdvancedSearchIdFromLocation(location),
   );
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   useEffect(() => {
     const getDefinition = pipe(
@@ -160,7 +159,7 @@ export const AdvancedSearchPage = ({ updateTemplate }: TemplateUpdateProps) => {
   });
 
   return (
-    <AdvancedSearchPageContext.Provider
+    <AdvancedSearchPageContext
       value={{
         updateFieldValueMap: setFieldValueMap,
         openAdvancedSearchPanel: setOpenAdvSearchPanel,
@@ -200,7 +199,7 @@ export const AdvancedSearchPage = ({ updateTemplate }: TemplateUpdateProps) => {
           )}
         </SearchContext.Consumer>
       </Search>
-    </AdvancedSearchPageContext.Provider>
+    </AdvancedSearchPageContext>
   );
 };
 

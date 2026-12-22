@@ -19,10 +19,9 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import * as H from "history";
 import type { ReactNode } from "react";
-import * as React from "react";
 import {
+  FAVOURITES_TYPE_PARAM,
   type FavouritesType,
   FavouritesTypeUnion,
   searchFavouriteSearches,
@@ -45,8 +44,6 @@ const { title } = languageStrings.searchpage.sortOptions;
 const { dateFavourited } = languageStrings.favourites.sortOptions;
 
 export const SORT_ORDER_ADDED_AT = "added_at";
-
-export const FAVOURITES_TYPE_PARAM = "favouritesType";
 
 export const defaultFavouritesPageOptions: SearchPageOptions = {
   ...defaultSearchPageOptions,
@@ -175,12 +172,14 @@ export const sortOrderOptions = (
       ]);
 
 /**
- * Read the value of favourites type from History.
+ * Read the value of favourites type from the custom data of a History state.
+ *
+ * @param state The History state to read from, which is absent on a first visit.
  */
-export const getFavouritesTypeFromHistory = (
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
+export const getFavouritesTypeFromState = (
+  state: SearchPageHistoryState<FavouritesType> | undefined,
 ): O.Option<FavouritesType> =>
-  O.fromNullable(history.location.state?.customData?.["favouritesType"]);
+  O.fromNullable(state?.customData?.["favouritesType"]);
 
 /**
  * Read the value of favourites type from URL search parameters.
@@ -200,37 +199,15 @@ export const getFavouriteTypeFromSearchParams = (
  * Get the initial favourites type from either History custom data or URL search parameters.
  * Defaults to "resources" if neither are present.
  *
- * @param history The history to read from.
+ * @param state The History state to read from, which is absent on a first visit.
+ * @param search The URL search string to fall back to.
  */
 export const getInitialFavouritesType = (
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
+  state: SearchPageHistoryState<FavouritesType> | undefined,
+  search: string,
 ): FavouritesType =>
   pipe(
-    getFavouritesTypeFromHistory(history),
-    O.alt(() =>
-      getFavouriteTypeFromSearchParams(
-        new URLSearchParams(history.location.search),
-      ),
-    ),
+    getFavouritesTypeFromState(state),
+    O.alt(() => getFavouriteTypeFromSearchParams(new URLSearchParams(search))),
     O.getOrElse<FavouritesType>(() => "resources"),
   );
-
-/**
- * Write the value of favourites type to History custom data.
- *
- * @param favouritesType The type of Favourites.
- * @param history The history to write to.
- */
-export const writeFavouritesTypeToHistory = (
-  favouritesType: FavouritesType,
-  history: H.History<SearchPageHistoryState<FavouritesType>>,
-) =>
-  history.replace({
-    ...history.location,
-    state: {
-      ...history.location.state,
-      customData: {
-        favouritesType,
-      },
-    },
-  });

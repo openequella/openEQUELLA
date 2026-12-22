@@ -72,7 +72,9 @@ const ACLExpressionTree = ({
   aclEntityResolvers,
 }: ACLExpressionTreeProps): React.JSX.Element => {
   // expand all nodes by default
-  const [expanded, setExpanded] = useState<string[]>(flattenIds(aclExpression));
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    flattenIds(aclExpression),
+  );
   const [selected, setSelected] = useState<string[]>([]);
 
   const handleTreeToggle = (_: SyntheticEvent | null, nodeIds: string[]) =>

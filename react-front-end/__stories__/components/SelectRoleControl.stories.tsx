@@ -16,10 +16,9 @@
  * limitations under the License.
  */
 import { action } from "storybook/actions";
-import { Meta, StoryFn } from "@storybook/react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import { pipe } from "fp-ts/function";
 import * as RS from "fp-ts/ReadonlySet";
-import * as React from "react";
 import { eqRoleById, roleIds } from "../../tsrc/modules/RoleModule";
 import SelectRoleControl, {
   SelectRoleControlProps,

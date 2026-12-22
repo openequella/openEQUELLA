@@ -15,10 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { Mock } from "vitest";
 import { render, waitFor } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getSearchResult } from "../../../__mocks__/SearchResult.mock";
 import { Search } from "../../../tsrc/search/Search";
 import {
@@ -48,27 +47,24 @@ initialiseEssentialMocks({
 });
 mockSearch.mockResolvedValue(getSearchResult);
 
-type RenderSearchOptions = {
+interface RenderSearchOptions {
   queryString?: string;
-  listModeSearchProvider?: jest.Mock;
-};
+  listModeSearchProvider?: Mock;
+}
 
 const renderSearch = async ({
   queryString,
   listModeSearchProvider,
 }: RenderSearchOptions = {}) => {
-  const history = createMemoryHistory();
-  if (queryString) history.push(queryString);
-
   const page = render(
-    <Router history={history}>
+    <MemoryRouter initialEntries={queryString ? [queryString] : undefined}>
       <Search
-        updateTemplate={jest.fn()}
+        updateTemplate={vi.fn()}
         listModeSearchProvider={listModeSearchProvider}
       >
         <div />
       </Search>
-    </Router>,
+    </MemoryRouter>,
   );
 
   await waitFor(() =>
@@ -84,7 +80,7 @@ describe("performing general tasks", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("retrieves Search settings", () => {
@@ -106,7 +102,7 @@ describe("performing general tasks", () => {
 
 describe("conversion of parameters to SearchPageOptions", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   const searchPageOptions: SearchPageOptions = {
@@ -124,11 +120,11 @@ describe("conversion of parameters to SearchPageOptions", () => {
 
 describe("custom listModeSearchProvider", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("uses custom searchItemsProvider when provided", async () => {
-    const customSearch = jest.fn().mockResolvedValue(getSearchResult);
+    const customSearch = vi.fn().mockResolvedValue(getSearchResult);
 
     await renderSearch({ listModeSearchProvider: customSearch });
     expect(customSearch).toHaveBeenCalledTimes(1);

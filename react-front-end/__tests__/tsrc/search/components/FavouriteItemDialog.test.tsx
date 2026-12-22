@@ -15,10 +15,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { render } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import * as React from "react";
-import FavouriteItemDialog from "../../../../tsrc/search/components/FavouriteItemDialog";
+import { act, render, RenderResult } from "@testing-library/react";
+import FavouriteItemDialog, {
+  FavouriteItemDialogProps,
+} from "../../../../tsrc/search/components/FavouriteItemDialog";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
 
 const { selectVersion, toThisVersion, versionOptions } =
@@ -27,14 +27,27 @@ const { selectVersion, toThisVersion, versionOptions } =
 describe("<FavouriteItemDialog />", () => {
   const commonProps = {
     open: true,
-    closeDialog: jest.fn(),
-    updateFavouriteItem: jest.fn(),
+    closeDialog: vi.fn(),
+    updateFavouriteItem: vi.fn(),
   };
 
-  it("shows a RadioGroup of two options for adding an Item that's on the latest version", () => {
-    const { queryByLabelText, queryByText } = render(
-      <FavouriteItemDialog {...commonProps} isAdded={false} isLatestVersion />,
+  /**
+   * The dialog focuses its confirm button on open, and MUI then shows a focus ripple on it - the
+   * pulsing highlight that marks a focused button. MUI mounts the ripple asynchronously, so render
+   * inside an async `act` to let it settle first.
+   */
+  const renderFavouriteItemDialog = (
+    props: Pick<FavouriteItemDialogProps, "isAdded" | "isLatestVersion">,
+  ): Promise<RenderResult> =>
+    act(async () =>
+      render(<FavouriteItemDialog {...commonProps} {...props} />),
     );
+
+  it("shows a RadioGroup of two options for adding an Item that's on the latest version", async () => {
+    const { queryByLabelText, queryByText } = await renderFavouriteItemDialog({
+      isAdded: false,
+      isLatestVersion: true,
+    });
     expect(queryByText(selectVersion)).toBeInTheDocument();
     expect(queryByLabelText(versionOptions.useThisVersion)).toBeInTheDocument();
     expect(
@@ -42,21 +55,19 @@ describe("<FavouriteItemDialog />", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a text saying the favourite only points current version if Item is on older version", () => {
-    const { queryByText } = render(
-      <FavouriteItemDialog
-        {...commonProps}
-        isAdded={false}
-        isLatestVersion={false}
-      />,
-    );
+  it("shows a text saying the favourite only points current version if Item is on older version", async () => {
+    const { queryByText } = await renderFavouriteItemDialog({
+      isAdded: false,
+      isLatestVersion: false,
+    });
     expect(queryByText(toThisVersion)).toBeInTheDocument();
   });
 
-  it("shows an alert for deleting a favourite Item", () => {
-    const { queryByText } = render(
-      <FavouriteItemDialog {...commonProps} isAdded isLatestVersion={false} />,
-    );
+  it("shows an alert for deleting a favourite Item", async () => {
+    const { queryByText } = await renderFavouriteItemDialog({
+      isAdded: true,
+      isLatestVersion: false,
+    });
     expect(
       queryByText(languageStrings.searchpage.favouriteItem.removeAlert),
     ).toBeInTheDocument();

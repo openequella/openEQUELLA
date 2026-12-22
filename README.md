@@ -1,6 +1,5 @@
 # openEQUELLA
 
-[![openEQUELLA CI](https://github.com/openequella/openEQUELLA/workflows/openEQUELLA%20CI/badge.svg?branch=develop)](https://github.com/openequella/openEQUELLA/actions?query=workflow%3A%22openEQUELLA+CI%22+branch%3Adevelop)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/)
 
 openEQUELLA is a digital repository that provides a single platform to house your teaching and
@@ -20,7 +19,9 @@ Guidelines](CONTRIBUTING.md) - which also include details of how to get in touch
 requests and issue reports. And if you'd like to assist with documentation, please head on over to
 the documentation repository at <https://github.com/openequella/openEQUELLA.github.io>.
 
-You can find further information for developers wishing to work with the source code in [Contributor Guidelines](CONTRIBUTING.md).
+You can find further information for developers wishing to work with the source code in [Contributor
+Guidelines](CONTRIBUTING.md), and architectural and task-specific developer guides in
+[`Dev/docs`](Dev/docs/README.md).
 
 ## Optional code
 

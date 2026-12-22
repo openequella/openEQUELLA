@@ -1,9 +1,11 @@
 # REST API endpoints
 
 The new architecture emphasizes communicating to the backend server via REST endpoints using JSON
-representations.
+representations. There is also a [GraphQL API](graphql.md), under active development; its only
+consumer today is the Swing Admin Console, so a new endpoint for the New UI belongs here. GraphQL is
+intended to become an option for New UI work as well, so it is worth a look before you start.
 
-RestEasy 3.5.0 configured using [JAX-RS](https://docs.oracle.com/javaee/6/tutorial/doc/giepu.html) annotations and Jackson for JSON de/serialization.
+RestEasy 3.15.6.Final configured using [JAX-RS](https://docs.oracle.com/javaee/6/tutorial/doc/giepu.html) annotations and Jackson for JSON de/serialization.
 On top of that Swagger annotations are used for documentation.
 
 - [Add an endpoint](#adding-a-new-api-resource)
@@ -49,16 +51,25 @@ class TestResource {
 }
 ```
 
-Edit `RestEasyServlet.java` to add the class to scan for annotations and provide an instance of the class.
+Register the class in [RestEasyServlet.java](../../Source/Plugins/Core/com.equella.core/src/com/tle/web/remoting/resteasy/RestEasyServlet.java).
+There is no per-class wiring code to write - the servlet holds two static lists of resource classes
+and iterates them, so you just add your class to the right one:
 
-```java
-registry.addSingletonResource(new TestResource());
-// If you need to wire in services with Guice use this:
-// registry.addResourceFactory(new BeanLocatorResource(TestResource.class, coreLocator));
-classes.add(TestResource.class);
-```
+- **`apiClasses`** - use this for new code. These are registered via `BeanLocatorResource` and get
+  normal Guice dependency injection.
+- **`legacyGuiceApiClasses`** - the older path, for resources which reach services through
+  `LegacyGuice`. These are instantiated and registered as singletons. Existing classes are being
+  migrated off this list; don't add to it.
 
 Voila! You should now have a new REST API accessible from `<insturl>/api/testrest` and it should show up on the Swagger docs.
+
+### Don't stop at the server
+
+If the New UI is going to call your endpoint, the server side is only half the job. Add the matching
+method and types to the typed REST client in [oeq-ts-rest-api](../../oeq-ts-rest-api/), and
+regenerate the io-ts codecs which validate server responses at runtime - see
+[gen-io-ts](../../oeq-ts-rest-api/gen-io-ts/README.md). `react-front-end` depends on the built client,
+so it is built first.
 
 ## Important annotations
 
@@ -176,30 +187,33 @@ public class TestResource {
     }
 }
 ```
+
 ## Batch operations
 
-If a REST request contains multiple resources, then the successful response code should be 207,  which provides status
+If a REST request contains multiple resources, then the successful response code should be 207, which provides status
 and messages for multiple independent operations.
 
-The response body is a list of JSON data in below structure  
+The response body is a list of JSON data in below structure
 
 ```json
-
-[{
-  "id": "2daeba28-ce4e-48d5-9de8-149be32f09c9",
-  "status": 200,
-  "message": "A new filter has been created. ID: 2daeba28-ce4e-48d5-9de8-149be32f09c9"
- },
- {
-   "id": "2daeba28-ce4e-48d5-9de8-149be32f0929",
-   "status": 400,
-   "message": "Filter name cannot be empty."
+[
+  {
+    "id": "2daeba28-ce4e-48d5-9de8-149be32f09c9",
+    "status": 200,
+    "message": "A new filter has been created. ID: 2daeba28-ce4e-48d5-9de8-149be32f09c9"
+  },
+  {
+    "id": "2daeba28-ce4e-48d5-9de8-149be32f0929",
+    "status": 400,
+    "message": "Filter name cannot be empty."
   }
 ]
-
 ```
+
 For each operation, the result should be represented by this structure. The Scala case class 'ApiBatchOperationResponse'
 has been created for this purpose.
 
-In client-side, 'BatchOperationResponse.ts' has been created to help read the data. Also, the function
-'groupErrorMessages' can help retrieve non-2xx status and their messages.
+On the client side,
+[BatchOperationResponse.ts](../../oeq-ts-rest-api/src/BatchOperationResponse.ts) has been created to
+help read the data. Also, the function `groupErrorMessages` can help retrieve non-2xx status and
+their messages.

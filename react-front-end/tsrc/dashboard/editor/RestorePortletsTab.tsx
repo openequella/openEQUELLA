@@ -69,9 +69,8 @@ const updateStateByRemovingPortlet = (
 export const RestorePortletsTab = ({
   closedPortletsProvider = getClosedPortlets,
 }: RestorePortletsTabProps) => {
-  const { appErrorHandler } = React.useContext(AppContext);
-  const { restorePortlet, dashboardDetails } =
-    React.useContext(DashboardPageContext);
+  const { appErrorHandler } = React.use(AppContext);
+  const { restorePortlet, dashboardDetails } = React.use(DashboardPageContext);
   const [closedPortlets, setClosedPortlets] =
     React.useState<ClosedPortletsRequestState>({ state: "loading" });
 

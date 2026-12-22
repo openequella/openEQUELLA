@@ -102,17 +102,16 @@ object MetadataSchemaApi
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of ApiError or an Option containing the MetadataSchemaView if found, None if
-    *   not found.
+    *   The matching metadata schema, or a [[NotFoundError]] if the ID cannot be resolved.
     */
   def getById(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[MetadataSchemaView]] = {
+  ): Either[List[ApiError], MetadataSchemaView] = {
     val q = MetadataSchemaQueries.byId(id) {
       MetadataSchemaView.selector
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the ID of a metadata schema by its UUID.
@@ -122,15 +121,15 @@ object MetadataSchemaApi
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of ApiError or an Option containing the ID of the metadata schema if found,
-    *   None if not found.
+    *   The ID of the matching metadata schema, or a [[NotFoundError]] if the UUID cannot be
+    *   resolved.
     */
   def getIdByUuid(uuid: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Long]] = {
+  ): Either[List[ApiError], Long] = {
     val q = MetadataSchemaQueries.idForUuid(uuid)
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Get the uses of a Metadata Schema
@@ -200,7 +199,7 @@ object MetadataSchemaApi
     */
   def exportSchema(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Array[Byte]]] =
+  ): Either[List[ApiError], Array[Byte]] =
     exportZip(MetadataSchemaQueries.export(id, withSecurity = false))
 
   /** Exports a metadata schema as a ZIP file, including security ACL information.
@@ -216,7 +215,7 @@ object MetadataSchemaApi
     */
   def exportSchemaWithSecurity(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Array[Byte]]] =
+  ): Either[List[ApiError], Array[Byte]] =
     exportZip(MetadataSchemaQueries.export(id, withSecurity = true))
 
   /** Imports a metadata schema from a ZIP file.
@@ -253,7 +252,7 @@ object MetadataSchemaApi
       MetadataSchemaEditView.selector
     }
 
-    mutate(mutation)
+    flatMutate(mutation)
   }
 
   /** Start creating a new metadata schema.

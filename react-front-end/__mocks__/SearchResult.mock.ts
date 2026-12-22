@@ -1,5 +1,3 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 /*
  * Licensed to The Apereo Foundation under one or more contributor license
  * agreements. See the NOTICE file distributed with this work for additional
@@ -17,6 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-nocheck
 import * as OEQ from "@openequella/rest-api-client";
 import { range } from "lodash";
 import { DateTime } from "luxon";
@@ -67,6 +67,16 @@ export const itemWithAttachment: OEQ.Search.SearchResultItem = {
   },
   isLatestVersion: true,
 };
+
+/** A search result containing only `itemWithAttachment`. */
+export const itemWithAttachmentSearchResult: OEQ.Search.SearchResult<OEQ.Search.SearchResultItem> =
+  {
+    start: 0,
+    length: 1,
+    available: 1,
+    results: [itemWithAttachment],
+    highlight: [],
+  };
 
 export const normalItemWithoutName: OEQ.Search.SearchResultItem = {
   uuid: "266bb0ff-a730-4658-aec0-c68bbefc227c",

@@ -30,16 +30,15 @@ import MUILink from "@mui/material/Link";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import * as OEQ from "@openequella/rest-api-client";
 import * as React from "react";
-import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getBaseUrl } from "../AppConfig";
+import { use, useEffect, useState } from "react";
+import { Link } from "react-router";
+import { getBaseUrl, getRouterBaseName } from "../AppConfig";
 import { AppContext } from "../mainui/App";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
 import { fetchSettings } from "../modules/GeneralSettingsModule";
 import AdminDownloadDialog from "../settings/AdminDownloadDialog";
 import { languageStrings } from "../util/langstrings";
 import { groupMap, SettingGroup } from "./SettingGroups";
-import UISettingEditor from "./UISettingEditor";
 
 const PREFIX = "SettingsPage";
 
@@ -69,16 +68,77 @@ const Root = styled("div")(({ theme }) => {
 
 interface SettingsPageProps extends TemplateUpdateProps {
   isReloadNeeded: boolean;
+  /**
+   * Render the links to individual settings as plain anchors, so that following one loads a whole
+   * new page. Required wherever no React component matches the settings routes, which is the case
+   * when this page is embedded in the Old UI.
+   */
+  useFullPageLinks?: boolean;
 }
+
+interface SettingLinkProps {
+  /**
+   * An oEQ general setting.
+   */
+  setting: OEQ.Settings.GeneralSetting;
+  /**
+   * Whether to link to the setting's page with a full page load rather than through the router.
+   */
+  useFullPageLinks: boolean;
+  /**
+   * Handler for clicking the link of the Admin Console download setting.
+   */
+  onAdminConsoleDownloadClick: () => void;
+}
+
+/**
+ * A link to a setting's page.
+ */
+const SettingLink = ({
+  setting,
+  useFullPageLinks,
+  onAdminConsoleDownloadClick,
+}: SettingLinkProps) => {
+  let link = <div />;
+  if (setting.links.route) {
+    const route = setting.links.route;
+    link = useFullPageLinks ? (
+      <MUILink href={`${getRouterBaseName()}${route}`}>{setting.name}</MUILink>
+    ) : (
+      <Link to={route}>{setting.name}</Link>
+    );
+  } else if (setting.links.href) {
+    link = <MUILink href={setting.links.href}>{setting.name}</MUILink>;
+  } else if (setting.id === languageStrings.adminconsoledownload.id) {
+    link = (
+      <MUILink
+        style={{ cursor: "pointer" }}
+        onClick={(
+          e:
+            | React.MouseEvent<HTMLAnchorElement>
+            | React.MouseEvent<HTMLSpanElement>,
+        ) => {
+          e.preventDefault();
+          onAdminConsoleDownloadClick();
+        }}
+      >
+        {setting.name}
+      </MUILink>
+    );
+  }
+
+  return link;
+};
 
 const SettingsPage = ({
   updateTemplate,
   isReloadNeeded,
+  useFullPageLinks = false,
 }: SettingsPageProps) => {
   const [adminDialogOpen, setAdminDialogOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [settingGroups, setSettingGroups] = useState<SettingGroup[]>([]);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   React.useEffect(() => {
     if (isReloadNeeded) {
@@ -111,69 +171,30 @@ const SettingsPage = ({
   }, [appErrorHandler]);
 
   /**
-   * Given a SettingGroup determine when the UI Settings Editor should be displayed.
-   * This is done by checking the `group` is for the Settings Editor, and that there are settings
-   * present to be managed by it.
-   */
-  const showUiSettings = ({
-    category: { name },
-    settings: { length },
-  }: SettingGroup) => name === languageStrings.settings.ui.name && length > 0;
-
-  /**
    * Create the UI content for setting category
    * @param settingGroup Contains pre-defined `categories` and `settings` of the category
-   * @returns {ReactElement} Either a List or UISettingEditor, depending on the category
+   * @returns {ReactElement} A List of the category's settings
    */
-  const buildAccordionContent = (settingGroup: SettingGroup) =>
-    showUiSettings(settingGroup) ? (
-      <UISettingEditor />
-    ) : (
-      <AccordionDetails>
-        <List>
-          {settingGroup.settings.map((setting) => (
-            <ListItem key={setting.id}>
-              <ListItemText
-                primary={<SettingLink {...setting} />}
-                secondary={setting.description}
-              />
-            </ListItem>
-          ))}
-        </List>
-      </AccordionDetails>
-    );
-
-  /**
-   * Create a link for each setting
-   * @param {GeneralSetting} setting - A oEQ general setting
-   * @returns {ReactElement} A link to the setting's page
-   */
-  const SettingLink = (setting: OEQ.Settings.GeneralSetting) => {
-    let link = <div />;
-    if (setting.links.route) {
-      link = <Link to={setting.links.route}>{setting.name}</Link>;
-    } else if (setting.links.href) {
-      link = <MUILink href={setting.links.href}>{setting.name}</MUILink>;
-    } else if (setting.id === languageStrings.adminconsoledownload.id) {
-      link = (
-        <MUILink
-          style={{ cursor: "pointer" }}
-          onClick={(
-            e:
-              | React.MouseEvent<HTMLAnchorElement>
-              | React.MouseEvent<HTMLSpanElement>,
-          ) => {
-            e.preventDefault();
-            setAdminDialogOpen(true);
-          }}
-        >
-          {setting.name}
-        </MUILink>
-      );
-    }
-
-    return link;
-  };
+  const buildAccordionContent = (settingGroup: SettingGroup) => (
+    <AccordionDetails>
+      <List>
+        {settingGroup.settings.map((setting) => (
+          <ListItem key={setting.id}>
+            <ListItemText
+              primary={
+                <SettingLink
+                  setting={setting}
+                  useFullPageLinks={useFullPageLinks}
+                  onAdminConsoleDownloadClick={() => setAdminDialogOpen(true)}
+                />
+              }
+              secondary={setting.description}
+            />
+          </ListItem>
+        ))}
+      </List>
+    </AccordionDetails>
+  );
 
   return (
     <Root id="settingsPage">

@@ -15,7 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
+import type { MockInstance } from "vitest";
+import { waitFor } from "@testing-library/react";
 import { pipe } from "fp-ts/function";
 import { languageStrings } from "../../../../../tsrc/util/langstrings";
 import { mockRoleAndGroupApis } from "../../../components/securityentitydialog/SelectEntityDialogTestHelper";
@@ -61,8 +62,6 @@ const {
     apiClientSecret: apiClientSecretLabel,
   },
 } = languageStrings.settings.integration.oidc.apiDetails;
-
-jest.setTimeout(10000);
 
 mockRoleAndGroupApis();
 
@@ -194,11 +193,14 @@ describe("Mapping section", () => {
 });
 
 describe("Save button", () => {
-  jest
-    .spyOn(OidcModule, "updateOidcSettings")
-    .mockImplementation(
-      () => new Promise((resolve) => setTimeout(resolve, 1000)),
-    );
+  /**
+   * Mocks the save with a promise that never settles, so the page stays in its saving state for as
+   * long as the test needs. Use it when asserting on UI that is only present mid-save.
+   */
+  const mockNeverCompletingSave = (): MockInstance =>
+    vi
+      .spyOn(OidcModule, "updateOidcSettings")
+      .mockReturnValue(new Promise<void>(() => {}));
 
   it("Enable save button if settings are changed", async () => {
     const { container } = await renderOidcSettings();
@@ -223,6 +225,7 @@ describe("Save button", () => {
   });
 
   it("Disable save button while saving", async () => {
+    mockNeverCompletingSave();
     const { container } = await renderOidcSettings();
 
     await fillAllRequiredFields(container);
@@ -232,12 +235,40 @@ describe("Save button", () => {
   });
 
   it("Display loading circle while saving", async () => {
+    mockNeverCompletingSave();
     const { container } = await renderOidcSettings();
 
     await fillAllRequiredFields(container);
     await clickSaveButton(container);
 
     expect(getLoadingCircle(container)).toBeInTheDocument();
+  });
+
+  it("Sends one save request per click", async () => {
+    const save = mockNeverCompletingSave();
+    const { container } = await renderOidcSettings();
+
+    await fillAllRequiredFields(container);
+    // Nothing resets the mocks between tests, and the tests above also save.
+    save.mockClear();
+    await clickSaveButton(container);
+
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("Re-enable save button if saving fails", async () => {
+    vi.spyOn(OidcModule, "updateOidcSettings").mockRejectedValue(
+      new Error("Server said no"),
+    );
+    const { container } = await renderOidcSettings();
+
+    await fillAllRequiredFields(container);
+    await clickSaveButton(container);
+
+    await waitFor(() =>
+      expect(getLoadingCircle(container)).not.toBeInTheDocument(),
+    );
+    expect(getSaveButton(container)).toBeEnabled();
   });
 });
 
@@ -308,10 +339,10 @@ describe("Oidc settings page", () => {
   );
 
   it("Should be able to save the settings after filling all the required fields", async () => {
-    const mockUpdateOidcSettings = jest.fn();
-    jest
+    // Not `mockImplementationOnce`, which would let a second call through to the real function.
+    const save = vi
       .spyOn(OidcModule, "updateOidcSettings")
-      .mockImplementationOnce(mockUpdateOidcSettings);
+      .mockResolvedValue(undefined);
 
     const expectedResult = {
       enabled: false,
@@ -334,6 +365,6 @@ describe("Oidc settings page", () => {
     await fillAllRequiredFields(container);
     await clickSaveButton(container);
 
-    expect(mockUpdateOidcSettings).toHaveBeenLastCalledWith(expectedResult);
+    expect(save).toHaveBeenCalledWith(expectedResult);
   });
 });

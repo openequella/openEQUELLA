@@ -46,7 +46,6 @@ import net.miginfocom.swing.MigLayout;
 import org.java.plugin.registry.Extension;
 import org.java.plugin.registry.Extension.Parameter;
 
-@SuppressWarnings("nls")
 public class ItemSummaryTemplateTab extends AbstractItemdefTab {
   private PluginTracker<SummaryDisplayConfig> tracker;
   private ListWithView<SummarySectionsConfig, SummaryDisplayView> displayNodeList;
@@ -141,9 +140,7 @@ public class ItemSummaryTemplateTab extends AbstractItemdefTab {
             // deleted) but it any of the 3 critical values is
             // present we require that they all are
             if (notTheCaseTheyAllEmpty && incomplete) {
-              throw new EditorException(
-                  CurrentLocale.get(
-                      "com.tle.admin.collection.tool.itemsummarytemplatetab.validation.incomplete"));
+              throw new EditorException(getString("itemsummarytemplatetab.validation.incomplete"));
             }
           }
         }

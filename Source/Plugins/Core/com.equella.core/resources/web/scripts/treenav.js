@@ -52,7 +52,7 @@ TreeNav.prototype.nodeCreatedCallback = function(node)
 	{
 		node.link.removeAttr("href");
 		node.label.filter("a").hide();
-		node.link.unbind("click");
+		node.link.off("click");
 		node.nodeline.removeClass("selectable");
 		node.nodeline.toggleClass("file folder");
 	}
@@ -96,25 +96,21 @@ TreeNav.prototype.setupTopNav = function(nextlink, prevlink, firstlink, lastlink
 	this.g_prevlink = prevlink;
 	this.g_lastlink = lastlink;
 
-	nextlink.bind("click", function (event)
-	{
-		return tree.select(tree.findNext(tree.selected, false, true));
-	});
+  nextlink.on("click", () =>
+    tree.select(tree.findNext(tree.selected, false, true))
+  );
 
-	prevlink.bind("click", function (event)
-	{
-		return tree.select(tree.findPrev(tree.selected, false));
-	});
+  prevlink.on("click", () =>
+    tree.select(tree.findPrev(tree.selected, false))
+  );
 
-	firstlink.bind("click", function (event)
-	{
-		return tree.select(tree.findNext(null, false, true));
-	});
+  firstlink.on("click", () =>
+    tree.select(tree.findNext(null, false, true))
+  );
 
-	lastlink.bind("click", function (event)
-	{
-		return tree.select(tree.findPrev(null, false));
-	});
+  lastlink.on("click", () =>
+    tree.select(tree.findPrev(null, false))
+  );
 
 	this.updateNavigation();
 }
@@ -198,8 +194,8 @@ TreeNav.prototype.updateNavigation = function()
 
 	if (this.findNext(this.selected, false, true))
 	{
-		this.g_nextlink.removeAttr("disabled");
-		this.g_lastlink.removeAttr("disabled");
+		this.g_nextlink.each(function() { this.removeAttribute("disabled"); });
+		this.g_lastlink.each(function() { this.removeAttribute("disabled"); });
 	}
 	else
 	{
@@ -209,8 +205,8 @@ TreeNav.prototype.updateNavigation = function()
 
 	if (this.findPrev(this.selected, false))
 	{
-		this.g_prevlink.removeAttr("disabled");
-		this.g_firstlink.removeAttr("disabled");
+		this.g_prevlink.each(function() { this.removeAttribute("disabled"); });
+		this.g_firstlink.each(function() { this.removeAttribute("disabled"); });
 	}
 	else
 	{
@@ -278,13 +274,12 @@ function resizeContent(hideBar) {
 
 function resizeCols(resize, hideBar) {
 	var h = resize ? getWinHeight() : getDocHeight();
-	var msie = $.browser.msie ? 1 : 0;
 	var barSize = hideBar ? 0 : $('.navbar').height();
 
-	$('#pv-content-left').height(h - barSize - msie);
-	$('#pv-content-right').height(h - barSize - msie);
-	$('#pv-content-right-inner').height(h - barSize - msie - 3);
-	$('#content1 iframe').height(h - barSize - msie);
+	$('#pv-content-left').height(h - barSize);
+	$('#pv-content-right').height(h - barSize);
+	$('#pv-content-right-inner').height(h - barSize - 3);
+	$('#content1 iframe').height(h - barSize);
 
 	var $navButtons = $('#pv-content-left .btn-group');
 	// 10 is 5 padding top and bottom
@@ -295,11 +290,10 @@ function resizeCols(resize, hideBar) {
 
 function positionDivider(resize, hideBar) {
 	var h = resize ? getWinHeight() : getDocHeight();
-	var msie = $.browser.msie ? 1 : 0;
 	var barSize = hideBar ? 0 : 33;
 
-	$('#pv-divider').css('height', h - barSize - 2 - msie);
-	$('#pv-divider-inner').css('height', h - barSize - 4 - msie);
+	$('#pv-divider').css('height', h - barSize - 2);
+	$('#pv-divider-inner').css('height', h - barSize - 4);
 }
 
 function initTreeNav(treedef, nextId, prevId, firstId, lastId)

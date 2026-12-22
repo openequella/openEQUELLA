@@ -27,6 +27,4 @@ public interface BaseEntityEditor<BE extends BaseEntity, BEB extends BaseEntityB
   void doEdits(BEB bean);
 
   void finishEditing();
-
-  void setKeepLocked(boolean keepLocked);
 }

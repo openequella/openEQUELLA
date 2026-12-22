@@ -73,7 +73,7 @@ import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.events.js.SubmitValuesFunction;
 import com.tle.web.sections.events.js.SubmitValuesHandler;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.JQuerySortable;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSAssignable;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -127,7 +127,6 @@ import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
 
 @NonNullByDefault
-@SuppressWarnings("nls")
 public class CustomLinksSection extends OneColumnLayout<CustomLinksModel> {
   private static final String FILE_NAME_KEY = "fileName";
 
@@ -137,7 +136,7 @@ public class CustomLinksSection extends OneColumnLayout<CustomLinksModel> {
       ResourcesService.getResourceHelper(CustomLinksSection.class);
   private static final JSCallable SETUP_LINKS =
       new ExternallyDefinedFunction(
-          "setupLinks", JQuerySortable.PRERENDER, new IncludeFile(R.url("js/setuplinks.js")));
+          "setupLinks", JQueryUICore.PRERENDER, new IncludeFile(R.url("js/setuplinks.js")));
 
   @PlugKey("edit.delete")
   private static Label DELETE_LABEL;
@@ -251,7 +250,7 @@ public class CustomLinksSection extends OneColumnLayout<CustomLinksModel> {
     componentFactory.registerComponent(id, "selector", tree, selector);
 
     displayNameField.addReadyStatements(
-        new JQueryStatement(displayNameField, new FunctionCallExpression("focus")));
+        new JQueryStatement(displayNameField, new FunctionCallExpression("trigger", "focus")));
 
     TagState tag = new TagState();
     tag.addReadyStatements(

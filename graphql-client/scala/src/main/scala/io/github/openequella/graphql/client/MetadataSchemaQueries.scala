@@ -36,7 +36,8 @@ object MetadataSchemaQueries {
       arguments = List(Argument("includeSystem", includeSystem, "Boolean"))
     )
 
-  /** Export a metadata schema, returning a base64 encoded zip file
+  /** Export a metadata schema, returning a base64 encoded zip file. Returns NOT_FOUND if no
+    * metadata schema has that ID.
     */
   def `export`(id: Long, withSecurity: Boolean)(implicit
       encoder0: ArgEncoder[Long],
@@ -49,7 +50,8 @@ object MetadataSchemaQueries {
         List(Argument("id", id, "Long!"), Argument("withSecurity", withSecurity, "Boolean!"))
     )
 
-  /** Get the metadata schema ID for a given UUID
+  /** Get the metadata schema ID for a given UUID. Returns NOT_FOUND if no metadata schema has that
+    * UUID.
     */
   def idForUuid(value: String)(implicit
       encoder0: ArgEncoder[String]
@@ -57,7 +59,7 @@ object MetadataSchemaQueries {
     _root_.caliban.client.SelectionBuilder
       .Field("idForUuid", OptionOf(Scalar()), arguments = List(Argument("value", value, "String!")))
 
-  /** Get a metadata schema by ID
+  /** Get a metadata schema by ID. Returns NOT_FOUND if no metadata schema has that ID.
     */
   def byId[A](id: Long)(
       innerSelection: SelectionBuilder[MetadataSchema, A]

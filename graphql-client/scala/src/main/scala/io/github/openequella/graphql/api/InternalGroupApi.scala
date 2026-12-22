@@ -79,17 +79,16 @@ object InternalGroupApi extends NestedApi[InternalGroupQueries, InternalGroupMut
     * @param cfg
     *   The client configuration.
     * @return
-    *   `Left` containing a list of errors or `Right` if the operation was successful. `Some` if
-    *   group was found, `None` if not.
+    *   The matching group, or a [[NotFoundError]] if the ID cannot be resolved.
     */
   def getByUniqueId(uniqueId: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[InternalGroupView]] = {
+  ): Either[List[ApiError], InternalGroupView] = {
     val q = InternalGroupQueries.byId(uniqueId) {
       tleGroup
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the details of an individual group by its name.
@@ -99,17 +98,16 @@ object InternalGroupApi extends NestedApi[InternalGroupQueries, InternalGroupMut
     * @param cfg
     *   The client configuration.
     * @return
-    *   `Left` containing a list of errors or `Right` if the operation was successful. `Some` if
-    *   group was found, `None` if not.
+    *   The matching group, or a [[NotFoundError]] if the name cannot be resolved.
     */
   def getByName(name: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[InternalGroupView]] = {
+  ): Either[List[ApiError], InternalGroupView] = {
     val q = InternalGroupQueries.byName(name) {
       tleGroup
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the details of multiple groups by their unique identifiers.

@@ -124,7 +124,7 @@ public class GroupCtrl extends GroupWebControl<WebControlModel> {
             new JQueryStatement(
                 checkState,
                 new FunctionCallExpression(
-                    "click", new AnonymousFunction(new FunctionCallStatement(onClick)))));
+                    "on", "click", new AnonymousFunction(new FunctionCallStatement(onClick)))));
       }
       final CheckboxRenderer check = new CheckboxRenderer(checkState, cgroup.getCheckType());
       check.setNestedRenderable(new LabelRenderer(new TextLabel(item.getName())));

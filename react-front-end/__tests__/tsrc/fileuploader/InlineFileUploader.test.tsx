@@ -15,38 +15,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { fireEvent, render, RenderResult, act } from "@testing-library/react";
-import * as React from "react";
 import {
   failedUploadResponse,
   files,
-  successfulUploadResponse,
-  uploadedFileEntry,
+  uploadHandlers,
 } from "../../../__mocks__/FileUploader.mock";
 import {
   InlineFileUploader,
   InlineFileUploaderProps,
 } from "../../../tsrc/fileuploader/InlineFileUploader";
 import * as FileUploaderModule from "../../../tsrc/modules/FileUploaderModule";
+import { mockAxiosPost, postedTo } from "../AxiosPostHelper";
 
-const mockNewUpload = jest.spyOn(FileUploaderModule, "newUpload");
-mockNewUpload.mockImplementation(() =>
-  Promise.resolve({
-    ...successfulUploadResponse,
-    entry: { ...uploadedFileEntry, id: crypto.randomUUID() },
-  }),
-);
-const mockUpdateDuplicateMessage = jest.spyOn(
+const commandUrl = "https://localhost:8080/test/upload";
+
+// FileUploaderModule makes the upload requests from within itself, where a spy on `newUpload`
+// cannot reach, so the requests are intercepted instead.
+const mockUploadRequest = mockAxiosPost(uploadHandlers(commandUrl));
+const mockUpdateDuplicateMessage = vi.spyOn(
   FileUploaderModule,
   "updateDuplicateMessage",
 );
-mockUpdateDuplicateMessage.mockImplementation(jest.fn);
-const mockUpdateCtrlErrorText = jest.spyOn(
+mockUpdateDuplicateMessage.mockImplementation(() => {});
+const mockUpdateCtrlErrorText = vi.spyOn(
   FileUploaderModule,
   "updateCtrlErrorText",
 );
-mockUpdateCtrlErrorText.mockImplementation(jest.fn);
+mockUpdateCtrlErrorText.mockImplementation(() => {});
 
 const props: InlineFileUploaderProps = {
   elem: document.createElement("div"),
@@ -54,9 +50,9 @@ const props: InlineFileUploaderProps = {
   entries: [],
   maxAttachments: 2,
   canUpload: true,
-  dialog: jest.fn(),
+  dialog: vi.fn(),
   editable: true,
-  commandUrl: "https://localhost:8080/test/upload",
+  commandUrl,
   strings: {
     edit: "edit",
     replace: "replace",
@@ -75,6 +71,16 @@ const props: InlineFileUploaderProps = {
 describe("<InlineFileUploader />", () => {
   let component: RenderResult;
 
+  // react-dropzone reads the dropped files from `DataTransfer.items` and no longer falls back to
+  // `DataTransfer.files` since v19.
+  const toDataTransferItem = (file: File): DataTransferItem => ({
+    kind: "file",
+    type: file.type,
+    getAsFile: () => file,
+    getAsString: () => {},
+    webkitGetAsEntry: () => null,
+  });
+
   const dropFiles = async (container: HTMLElement, files: File[]) => {
     const dropZone = container.querySelector<HTMLDivElement>(".filedrop");
     if (dropZone) {
@@ -82,6 +88,7 @@ describe("<InlineFileUploader />", () => {
         await fireEvent.drop(dropZone, {
           dataTransfer: {
             files,
+            items: files.map(toDataTransferItem),
             types: ["Files"],
           },
         });
@@ -98,9 +105,10 @@ describe("<InlineFileUploader />", () => {
   it("supports drag and drop", async () => {
     const { container, queryByText } = component;
     // Make the first upload fail.
-    mockNewUpload.mockResolvedValueOnce(failedUploadResponse);
+    mockUploadRequest.mockResolvedValueOnce({ data: failedUploadResponse });
     await dropFiles(container, files);
-    expect(mockNewUpload).toHaveBeenCalledTimes(2);
+    // Each file starts its upload with a `newupload` command.
+    expect(postedTo(mockUploadRequest, commandUrl)).toHaveLength(2);
     // The first upload fails so show the file name in a 'div' and failure reason in a 'p'.
     expect(queryByText("test1.png", { selector: "div" })).toBeInTheDocument();
     expect(

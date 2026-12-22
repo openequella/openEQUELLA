@@ -19,6 +19,7 @@
 package com.tle.web.remoting.graphql.schema.conversion
 
 import com.tle.common.EntityPack
+import com.tle.web.remoting.graphql.schema.conversion.OtherTargetListConverter.toTargetListMap
 import com.tle.web.remoting.graphql.schema.conversion.TargetListEntryConverter.toTargetList
 import com.tle.web.remoting.graphql.schema.types.EditableEntity
 
@@ -26,7 +27,7 @@ import com.tle.web.remoting.graphql.schema.types.EditableEntity
   *
   * This is a generic converter that works with any entity type, delegating the specific entity
   * conversion to a provided function while handling the common wrapper fields (staging ID, version,
-  * and target list).
+  * and target lists).
   */
 object EditableEntityConverter {
 
@@ -41,19 +42,18 @@ object EditableEntityConverter {
     * @tparam E
     *   the target Hibernate entity type (must extend [[com.tle.beans.entity.BaseEntity]])
     * @return
-    *   a new [[EntityPack]] containing the converted entity and access control list
+    *   a new [[EntityPack]] containing the converted entity and its access control lists
     */
   def toEntityPack[A, E <: com.tle.beans.entity.BaseEntity](
       from: EditableEntity[A],
       toBaseEntity: A => E
   ): EntityPack[E] = {
-    val to = new EntityPack[E]()
+    val entity = from.entity convert toBaseEntity
+    val to     = new EntityPack(entity, from.stagingId)
 
-    to.setStagingID(from.stagingId)
     from.version.foreach(to.setVersion)
-
     to.setTargetList(from.targetList convert toTargetList)
-    to.setEntity(from.entity convert toBaseEntity)
+    to.setOtherTargetLists(toTargetListMap(from.otherTargetLists, entity))
 
     to
   }

@@ -19,11 +19,12 @@ import { Card, CardContent, Divider, Grid } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import * as E from "fp-ts/Either";
 import { pipe } from "fp-ts/function";
+import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as R from "fp-ts/Record";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useContext, useState } from "react";
-import { useHistory } from "react-router-dom";
+import { memo, use, useCallback, useState } from "react";
+import { useNavigate } from "react-router";
 import { CustomRolesMappings } from "../../../../components/CustomRoleHelper";
 import SettingPageTemplate from "../../../../components/SettingPageTemplate";
 import { AppContext } from "../../../../mainui/App";
@@ -39,11 +40,11 @@ import { isNonEmptyString, isValidURL } from "../../../../util/validation";
 import AccessControlSection, {
   UnknownUserHandlingData,
 } from "./AccessControlSection";
-import GeneralDetailsSection, {
+import { GeneralDetailsSection } from "../../../../components/generaldetailssection/GeneralDetailsSection";
+import {
   checkValidations,
-  FieldRenderOptions,
-  plainTextFiled,
-} from "../../../../components/GeneralDetailsSection";
+  FieldDescriptor,
+} from "../../../../components/generaldetailssection/GeneralDetailsHelper";
 import { validateUsernameClaim } from "./LtiUsernameClaimParser";
 import RoleMappingsSection from "./RoleMappingsSection";
 import { UsableByControlProps } from "./UsableByControl";
@@ -160,6 +161,14 @@ export interface ConfigureLti13PlatformProps
   KeyRotationSection?: React.ReactNode;
 }
 
+/**
+ * Typing in any field re-renders this whole page on every keystroke. Memoising these two controls
+ * lets React skip them each time, which is safe because none of their props change while a field
+ * is being edited.
+ */
+const MemoAccessControlSection = memo(AccessControlSection);
+const MemoRoleMappingsSection = memo(RoleMappingsSection);
+
 // An empty string should be allowed as users may put some values in and delete them later.
 const validateClaim = (claim: unknown) =>
   S.isString(claim) && (S.isEmpty(claim) || validateUsernameClaim(claim));
@@ -181,8 +190,8 @@ const ConfigureLti13Platform = ({
   aclEntityResolversProvider = defaultACLEntityResolvers,
   KeyRotationSection,
 }: ConfigureLti13PlatformProps) => {
-  const { appErrorHandler } = useContext(AppContext);
-  const history = useHistory();
+  const { appErrorHandler } = use(AppContext);
+  const navigate = useNavigate();
 
   // Indicates whether the page is waiting for a save request
   const [saving, setSaving] = useState<boolean>(false);
@@ -199,7 +208,7 @@ const ConfigureLti13Platform = ({
   // initialize general details value, using the default values and replacing those
   // in the retrieved 'platform' value.
   const [ltiGeneralDetails, setLtiGeneralDetails] =
-    React.useState<LtiGeneralDetails>(
+    React.useState<LtiGeneralDetails>(() =>
       pipe(
         defaultGeneralDetails,
         R.mapWithIndex((key, defaultValue) => {
@@ -225,129 +234,88 @@ const ConfigureLti13Platform = ({
     useState<CustomRolesMappings>(value.customRoles);
 
   // Update the corresponding value in generalDetailsRenderOptions based on the provided key.
-  const onGeneralDetailsChange = (key: string, newValue: unknown) =>
-    setLtiGeneralDetails({
-      ...ltiGeneralDetails,
-      [key]: newValue,
-    });
+  // Every field is memoised on a shallow comparison of its props, so this has to keep the same
+  // identity across renders; the functional update is what lets it, since there is nothing left
+  // for it to close over - `current` is supplied by React at the point the update is applied.
+  const onGeneralDetailsChange = useCallback(
+    (key: string, newValue: string | boolean) =>
+      setLtiGeneralDetails((current) => ({ ...current, [key]: newValue })),
+    [],
+  );
 
   /**
-   * Build the render options for GeneralDetailsSection.
+   * Describe the general details fields as data; the change handler and validation display flag
+   * are supplied on the section below.
    */
-  const ltiGeneralDetailsRenderOptions: Record<string, FieldRenderOptions> = {
-    platformId: {
-      label: platformId,
-      required: true,
-      validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: platformId,
+  const ltiGeneralDetailsRenderOptions: RNEA.ReadonlyNonEmptyArray<FieldDescriptor> =
+    [
+      {
+        kind: "text",
+        label: platformId,
+        required: true,
+        validate: isNonEmptyString,
+        fieldKey: "platformId",
         value: ltiGeneralDetails.platformId,
-        // Disable platform ID field if there is a pre-defined value(ID can't be changed in edit page).
         disabled: !S.isEmpty(value?.generalDetails["platformId"] ?? ""),
+      },
+      {
+        kind: "text",
+        label: name,
         required: true,
-        onChange: (value) => onGeneralDetailsChange("platformId", value),
-        showValidationErrors,
         validate: isNonEmptyString,
-      }),
-    },
-    name: {
-      label: name,
-      required: true,
-      validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: name,
+        fieldKey: "name",
         value: ltiGeneralDetails.name,
-        disabled: false,
+      },
+      {
+        kind: "text",
+        label: clientId,
         required: true,
-        onChange: (value) => onGeneralDetailsChange("name", value),
-        showValidationErrors,
         validate: isNonEmptyString,
-      }),
-    },
-    clientId: {
-      label: clientId,
-      required: true,
-      validate: isNonEmptyString,
-      component: plainTextFiled({
-        name: clientId,
+        fieldKey: "clientId",
         value: ltiGeneralDetails.clientId,
-        disabled: false,
+      },
+      {
+        kind: "text",
+        label: platformAuthenticationRequestURL,
+        desc: needUrl,
         required: true,
-        onChange: (value) => onGeneralDetailsChange("clientId", value),
-        showValidationErrors,
-        validate: isNonEmptyString,
-      }),
-    },
-    authUrl: {
-      label: platformAuthenticationRequestURL,
-      desc: needUrl,
-      required: true,
-      validate: validateUrl,
-      component: plainTextFiled({
-        name: platformAuthenticationRequestURL,
+        validate: validateUrl,
+        fieldKey: "authUrl",
         value: ltiGeneralDetails.authUrl,
-        disabled: false,
+      },
+      {
+        kind: "text",
+        label: platformKeysetURL,
+        desc: needUrl,
         required: true,
-        onChange: (value) => onGeneralDetailsChange("authUrl", value),
-        showValidationErrors,
         validate: validateUrl,
-      }),
-    },
-    keysetUrl: {
-      label: platformKeysetURL,
-      desc: needUrl,
-      required: true,
-      validate: validateUrl,
-      component: plainTextFiled({
-        name: platformKeysetURL,
+        fieldKey: "keysetUrl",
         value: ltiGeneralDetails.keysetUrl,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("keysetUrl", value),
-        showValidationErrors,
-        validate: validateUrl,
-      }),
-    },
-    usernameClaim: {
-      label: usernameClaim,
-      desc: usernameClaimDesc,
-      required: false,
-      validate: validateClaim,
-      component: plainTextFiled({
-        name: usernameClaim,
-        value: ltiGeneralDetails.usernameClaim,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernameClaim", value),
-        showValidationErrors,
+      },
+      {
+        kind: "text",
+        label: usernameClaim,
+        desc: usernameClaimDesc,
+        required: false,
         validate: validateClaim,
-      }),
-    },
-    usernamePrefix: {
-      label: usernamePrefix,
-      required: false,
-      component: plainTextFiled({
-        name: usernamePrefix,
+        fieldKey: "usernameClaim",
+        value: ltiGeneralDetails.usernameClaim,
+      },
+      {
+        kind: "text",
+        label: usernamePrefix,
+        required: false,
+        fieldKey: "usernamePrefix",
         value: ltiGeneralDetails.usernamePrefix,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernamePrefix", value),
-        showValidationErrors,
-      }),
-    },
-    usernameSuffix: {
-      label: usernameSuffix,
-      required: false,
-      component: plainTextFiled({
-        name: usernameSuffix,
+      },
+      {
+        kind: "text",
+        label: usernameSuffix,
+        required: false,
+        fieldKey: "usernameSuffix",
         value: ltiGeneralDetails.usernameSuffix,
-        disabled: false,
-        required: true,
-        onChange: (value) => onGeneralDetailsChange("usernameSuffix", value),
-        showValidationErrors,
-      }),
-    },
-  };
+      },
+    ];
 
   React.useEffect(() => {
     updateTemplate((tp) => ({
@@ -421,8 +389,8 @@ const ConfigureLti13Platform = ({
   // back to setting page if platform has been saved
   React.useEffect(() => {
     if (!saved) return;
-    history.push(routes.Lti13PlatformsSettings.path);
-  }, [history, saved]);
+    navigate(routes.Lti13PlatformsSettings.path);
+  }, [navigate, saved]);
 
   const handleSubmit = async () => {
     // once user try to submit the value, the validation error can be displayed.
@@ -439,7 +407,7 @@ const ConfigureLti13Platform = ({
     <SettingPageTemplate
       onSave={handleSubmit}
       onCancel={() => {
-        history.push(routes.Lti13PlatformsSettings.path);
+        navigate(routes.Lti13PlatformsSettings.path);
       }}
       saveButtonDisabled={saveButtonDisabled}
       snackBarOnClose={() => setShowSnackBar(false)}
@@ -452,13 +420,15 @@ const ConfigureLti13Platform = ({
             <GeneralDetailsSection
               title={title}
               fields={ltiGeneralDetailsRenderOptions}
+              onChange={onGeneralDetailsChange}
+              showValidationErrors={showValidationErrors}
             />
           </Grid>
 
           <Divider variant="middle" />
 
           <Grid sx={{ mt: 2 }}>
-            <AccessControlSection
+            <MemoAccessControlSection
               aclExpression={aclExpression}
               setAclExpression={setAclExpression}
               unknownUserHandling={selectedUnknownUserHandling}
@@ -474,7 +444,7 @@ const ConfigureLti13Platform = ({
           <Divider variant="middle" />
 
           <Grid sx={{ mt: 2 }}>
-            <RoleMappingsSection
+            <MemoRoleMappingsSection
               instructorRoles={selectedInstructorRoles}
               setInstructorRoles={setSelectedInstructorRoles}
               customRolesMapping={selectedCustomRolesMapping}

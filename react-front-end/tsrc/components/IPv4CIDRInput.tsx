@@ -29,7 +29,7 @@ import * as RNEA from "fp-ts/ReadonlyNonEmptyArray";
 import * as S from "fp-ts/string";
 import * as t from "io-ts";
 import * as React from "react";
-import { createRef, RefObject, useRef, useState } from "react";
+import { RefObject, useRef, useState } from "react";
 import { simpleUnionMatch } from "../util/match";
 
 /**
@@ -88,7 +88,7 @@ const IPv4CIDRInput = ({ value = "", onChange }: IPv4CIDRInputProps) => {
 
   const [ipAddress, setIPAddress] = useState<
     RNEA.ReadonlyNonEmptyArray<string>
-  >(
+  >(() =>
     pipe(
       separatedValue,
       RNEA.head,
@@ -99,16 +99,16 @@ const IPv4CIDRInput = ({ value = "", onChange }: IPv4CIDRInputProps) => {
       O.getOrElse(() => pipe(ipElements, RNEA.replicate(""))),
     ),
   );
-  const [netmask, setNetmask] = useState<string>(
+  const [netmask, setNetmask] = useState<string>(() =>
     pipe(separatedValue, RNEA.last),
   );
 
-  const ipInputRefs = useRef<
+  const ipInputsRef = useRef<
     NEA.NonEmptyArray<RefObject<HTMLInputElement | null>>
   >(
     pipe(
       NEA.range(1, ipElements),
-      NEA.map((_) => createRef()),
+      NEA.map((_) => ({ current: null })),
     ),
   );
   const netmaskInputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +116,7 @@ const IPv4CIDRInput = ({ value = "", onChange }: IPv4CIDRInputProps) => {
   // focus corresponding ip input if index is within 0-3, otherwise focus on netmask input.
   const focusInput = (index: number) =>
     pipe(
-      ipInputRefs.current,
+      ipInputsRef.current,
       A.lookup(index),
       O.fold(
         () => netmaskInputRef.current?.focus(),
@@ -289,7 +289,7 @@ const IPv4CIDRInput = ({ value = "", onChange }: IPv4CIDRInputProps) => {
         size="small"
         type="tel"
         slotProps={createKeyDownProps(index, currentValue)}
-        inputRef={ipInputRefs.current[index]}
+        inputRef={ipInputsRef.current[index]}
         className={classes.ipInput}
         placeholder="255"
         variant="outlined"

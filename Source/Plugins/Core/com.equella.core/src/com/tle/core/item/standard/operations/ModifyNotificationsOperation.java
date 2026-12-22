@@ -21,12 +21,12 @@ package com.tle.core.item.standard.operations;
 import com.google.inject.assistedinject.Assisted;
 import com.google.inject.assistedinject.AssistedInject;
 import com.tle.beans.item.Item;
+import com.tle.core.security.impl.SecureOnCall;
 import java.util.Set;
 
-// Sonar maintains that 'Class cannot be instantiated and does not provide any
-// static methods or fields', but methinks thats bunkum
-public final class ModifyNotificationsOperation extends AbstractStandardWorkflowOperation // NOSONAR
-{
+// Changing who is notified about an item requires the same privilege as sharing it.
+@SecureOnCall(priv = "SHARE_ITEM")
+public final class ModifyNotificationsOperation extends AbstractStandardWorkflowOperation {
   private Set<String> userIds;
 
   @AssistedInject

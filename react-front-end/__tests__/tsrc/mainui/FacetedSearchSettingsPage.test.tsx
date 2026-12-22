@@ -18,7 +18,6 @@
 import { pipe } from "fp-ts/function";
 import * as A from "fp-ts/Array";
 import * as O from "fp-ts/Option";
-import * as React from "react";
 import {
   act,
   getByLabelText,
@@ -32,7 +31,6 @@ import {
   getByText,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
 import FacetedSearchSettingsPage from "../../../tsrc/settings/Search/facetedsearch/FacetedSearchSettingsPage";
 import * as FacetedSearchSettingsModule from "../../../tsrc/modules/FacetedSearchSettingsModule";
 import { FacetedSearchClassificationWithFlags } from "../../../tsrc/modules/FacetedSearchSettingsModule";
@@ -67,15 +65,9 @@ const mockFacets: OEQ.FacetedSearchSettings.FacetedSearchClassification[] = [
   },
 ];
 
-jest.mock("@openequella/rest-api-client");
-(
-  OEQ.Schema.listSchemas as jest.Mock<
-    Promise<OEQ.Common.PagedResult<OEQ.Common.BaseEntity>>
-  >
-).mockResolvedValue(getSchemasResp);
-(
-  OEQ.Schema.getSchema as jest.Mock<Promise<OEQ.Schema.EquellaSchema>>
-).mockResolvedValue(getSchemaUuidResp);
+vi.mock("@openequella/rest-api-client");
+vi.mocked(OEQ.Schema.listSchemas).mockResolvedValue(getSchemasResp);
+vi.mocked(OEQ.Schema.getSchema).mockResolvedValue(getSchemaUuidResp);
 
 const mockFacetsWithFlags: FacetedSearchClassificationWithFlags[] =
   mockFacets.map((f) => {
@@ -83,18 +75,18 @@ const mockFacetsWithFlags: FacetedSearchClassificationWithFlags[] =
   });
 
 // This test does not need NavigationGuard which is part of the Setting page template.
-jest.mock("../../../tsrc/components/NavigationGuard", () => ({
+vi.mock("../../../tsrc/components/NavigationGuard", () => ({
   NavigationGuard: (_: NavigationGuardProps) => {
     return <div />;
   },
 }));
 
-const mockGetFacetsFromServer = jest.spyOn(
+const mockGetFacetsFromServer = vi.spyOn(
   FacetedSearchSettingsModule,
   "getFacetsFromServer",
 );
-const mockBatchDelete = jest.spyOn(FacetedSearchSettingsModule, "batchDelete");
-const mockBatchUpdateOrAdd = jest.spyOn(
+const mockBatchDelete = vi.spyOn(FacetedSearchSettingsModule, "batchDelete");
+const mockBatchUpdateOrAdd = vi.spyOn(
   FacetedSearchSettingsModule,
   "batchUpdateOrAdd",
 );
@@ -108,7 +100,7 @@ describe("<FacetedSearchSettingsPage />", () => {
     languageStrings.settings.searching.facetedsearchsetting;
   let page: RenderResult;
   beforeEach(async () => {
-    page = render(<FacetedSearchSettingsPage updateTemplate={jest.fn()} />);
+    page = render(<FacetedSearchSettingsPage updateTemplate={vi.fn()} />);
     await act(async () => {
       await getFacetsPromise;
     });

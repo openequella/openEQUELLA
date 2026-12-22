@@ -28,8 +28,7 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
-import * as React from "react";
-import { useContext, useState } from "react";
+import { use, useState } from "react";
 import { AppContext } from "../mainui/App";
 import { languageStrings } from "../util/langstrings";
 import ConfirmDialog from "./ConfirmDialog";
@@ -79,7 +78,7 @@ const SelectItemVersionDialog = ({
   title,
   tagDescription,
 }: SelectItemVersionDialogProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [tags, setTags] = useState<string[]>([]);
   const [versionOption, setVersionOption] =

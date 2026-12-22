@@ -4,17 +4,18 @@ function focusOnLoad(callBack)
 	{
 		callBack();
 	}
-	
+
 	// close modal dialog on Esc press
-	$(document).keyup(function(event)
-	{
-		if(event.which == 27 && $("img.modal_close").length > 0)
-		{
-			$("img.modal_close").click();
-		}
+	$(document).on("keyup", (event) => {
+    if (event.key === "Escape") {
+      const $modalClose = $("img.modal_close");
+      if ($modalClose.length > 0) {
+        $modalClose.trigger('click');
+      }
+    }
 	});
 
-	
+
 //	firstInput = $('html.accessibility #fancybox-inner .focus');
 	firstInput = $('html #fancybox-inner .focus');
 	// timeout so a focus isn't attempted before dialog loaded

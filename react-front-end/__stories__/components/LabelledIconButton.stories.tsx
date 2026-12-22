@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import AddCircleIcon from "@mui/icons-material/AddCircle";
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import {
   LabelledIconButton,
   LabelledIconButtonProps,

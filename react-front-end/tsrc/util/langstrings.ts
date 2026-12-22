@@ -250,6 +250,8 @@ export const languageStrings = {
     groups: "Groups",
     roles: "Roles",
     thumbnail: "Thumbnail",
+    // Names a count shown beside a setting, e.g. "Default roles selected".
+    selectedCount: "%s selected",
   },
   courseedit: {
     title: "Editing course - %s",
@@ -552,6 +554,8 @@ export const languageStrings = {
     },
     errors: {
       permissions: "You do not have permission to edit these settings.",
+      disallowedContent:
+        "This notice contains content that is not allowed and could not be saved. Please refer to documentation for more information.",
     },
     scheduling: {
       title: "Schedule settings",
@@ -1170,9 +1174,6 @@ export const languageStrings = {
       path: "Path",
       title: "Search facets",
     },
-    enableNew: "Enable new UI",
-    enableSearch: "Enable new search page",
-    themeSettingsButton: "Edit Theme Settings",
   },
   selectCustomRoleDialog: {
     title: "Select Custom and openEQUELLA roles",

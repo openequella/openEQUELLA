@@ -78,6 +78,7 @@ import com.tle.core.services.TaskStatus;
 import com.tle.core.services.impl.BeanClusteredTask;
 import com.tle.core.xml.service.XmlService;
 import com.tle.exceptions.AccessDeniedException;
+import com.tle.exceptions.PrivilegeRequiredException;
 import com.tle.web.api.browsehierarchy.HierarchyCompoundUuid;
 import java.io.Serializable;
 import java.net.URL;
@@ -86,6 +87,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -100,7 +102,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Singleton
-@SuppressWarnings("nls")
 @Bindings({@Bind(HierarchyService.class), @Bind(HierarchyServiceImpl.class)})
 public class HierarchyServiceImpl
     implements HierarchyService,
@@ -112,15 +113,35 @@ public class HierarchyServiceImpl
   private static final Collection<String> EDIT_PRIV_LIST =
       Collections.singleton("EDIT_HIERARCHY_TOPIC");
 
-  @Inject private HierarchyDao dao;
-  @Inject private EntityRegistry registry;
-  @Inject private TLEAclManager aclManager;
-  @Inject private FreeTextService freeTextService;
-  @Inject private ItemService itemService;
-  @Inject private SearchSetService searchSetService;
-  @Inject private TaskService taskService;
-  @Inject private XmlService xmlService;
+  private final HierarchyDao dao;
+  private final EntityRegistry registry;
+  private final TLEAclManager aclManager;
+  private final FreeTextService freeTextService;
+  private final ItemService itemService;
+  private final SearchSetService searchSetService;
+  private final TaskService taskService;
+  private final XmlService xmlService;
   private XStream xstream;
+
+  @Inject
+  public HierarchyServiceImpl(
+      HierarchyDao dao,
+      EntityRegistry registry,
+      TLEAclManager aclManager,
+      FreeTextService freeTextService,
+      ItemService itemService,
+      SearchSetService searchSetService,
+      TaskService taskService,
+      XmlService xmlService) {
+    this.dao = dao;
+    this.registry = registry;
+    this.aclManager = aclManager;
+    this.freeTextService = freeTextService;
+    this.itemService = itemService;
+    this.searchSetService = searchSetService;
+    this.taskService = taskService;
+    this.xmlService = xmlService;
+  }
 
   @Override
   @SecureOnReturn(priv = "VIEW_HIERARCHY_TOPIC")
@@ -189,8 +210,12 @@ public class HierarchyServiceImpl
   @Override
   @Transactional(propagation = Propagation.REQUIRED)
   public void addKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
+    saveKeyResource(compoundUuid, itemId);
+  }
+
+  private void saveKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
     HierarchyTopicKeyResource newKeyResources = new HierarchyTopicKeyResource();
-    newKeyResources.setHierarchyCompoundUuid(compoundUuid.buildString(true));
+    newKeyResources.setHierarchyCompoundUuid(compoundUuid.buildLegacyFormatString());
     newKeyResources.setItemUuid(itemId.getUuid());
     newKeyResources.setItemVersion(itemId.getVersion());
     newKeyResources.setInstitution(CurrentInstitution.get());
@@ -230,7 +255,12 @@ public class HierarchyServiceImpl
   @Override
   @Transactional
   public void deleteKeyResources(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
-    dao.deleteKeyResource(compoundUuid.buildString(true), itemId.getUuid(), itemId.getVersion());
+    removeKeyResource(compoundUuid, itemId);
+  }
+
+  private void removeKeyResource(HierarchyCompoundUuid compoundUuid, ItemKey itemId) {
+    dao.deleteKeyResource(
+        compoundUuid.buildLegacyFormatString(), itemId.getUuid(), itemId.getVersion());
   }
 
   @Override
@@ -396,18 +426,25 @@ public class HierarchyServiceImpl
   }
 
   @Override
-  public Boolean hasViewAccess(HierarchyTopic topic) {
+  public boolean hasViewAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.VIEW_HIERARCHY_TOPIC);
   }
 
   @Override
-  public Boolean hasEditAccess(HierarchyTopic topic) {
+  public boolean hasEditAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.EDIT_HIERARCHY_TOPIC);
   }
 
   @Override
-  public Boolean hasModifyKeyResourceAccess(HierarchyTopic topic) {
+  public boolean hasModifyKeyResourceAccess(HierarchyTopic topic) {
     return aclManager.hasPrivilege(topic, Privilege.MODIFY_KEY_RESOURCE);
+  }
+
+  @Override
+  public boolean hasModifyKeyResourceAccess(String topicId) {
+    return Optional.ofNullable(getHierarchyTopicByUuid(topicId))
+        .map(this::hasModifyKeyResourceAccess)
+        .orElse(false);
   }
 
   @Override
@@ -760,7 +797,7 @@ public class HierarchyServiceImpl
 
   @Override
   public List<HierarchyTopicKeyResource> getKeyResources(HierarchyCompoundUuid compoundUuid) {
-    return dao.getKeyResources(compoundUuid.buildString(true), CurrentInstitution.get());
+    return dao.getKeyResources(compoundUuid.buildLegacyFormatString(), CurrentInstitution.get());
   }
 
   @Override
@@ -790,20 +827,83 @@ public class HierarchyServiceImpl
   public Optional<HierarchyTopicKeyResource> getKeyResource(
       HierarchyCompoundUuid compoundUuid, String itemUuid, int itemVersion) {
     return dao.getKeyResource(
-        compoundUuid.buildString(true), itemUuid, itemVersion, CurrentInstitution.get());
+        compoundUuid.buildLegacyFormatString(), itemUuid, itemVersion, CurrentInstitution.get());
   }
 
   @Override
   public Collection<String> getTopicIdsWithKeyResource(Item item) {
-    Collection<String> ids = new ArrayList<String>();
+    return getTopicIdsWithKeyResource(item.getItemId());
+  }
 
-    String uuid = item.getUuid();
-    int version = item.getVersion();
-    List<HierarchyTopicKeyResource> keyResources =
-        dao.getKeyResources(uuid, version, CurrentInstitution.get());
+  private Set<String> getTopicIdsWithKeyResource(ItemKey itemId) {
+    return dao
+        .getKeyResources(itemId.getUuid(), itemId.getVersion(), CurrentInstitution.get())
+        .stream()
+        .map(HierarchyTopicKeyResource::getHierarchyCompoundUuid)
+        // Keep the original order.
+        .collect(Collectors.toCollection(LinkedHashSet::new));
+  }
 
-    keyResources.forEach(k -> ids.add(k.getHierarchyCompoundUuid()));
-    return ids;
+  @Override
+  @Transactional
+  public void updateTopicKeyResourcesForItem(Set<String> topicIds, ItemKey itemId) {
+    final TopicKeyResourceChanges changes =
+        calculateTopicKeyResourceChangesForItem(topicIds, itemId);
+    // Check every change before making any, so that a failure leaves nothing partly applied.
+    ensureCanApplyTopicKeyResourceChanges(changes);
+    applyTopicKeyResourceChangesForItem(changes, itemId);
+  }
+
+  /** The topics to add an item to and remove it from as a key resource. */
+  record TopicKeyResourceChanges(Set<String> toAdd, Set<String> toRemove) {
+    /** Returns every topic to be added to or removed from. */
+    Stream<String> allTopics() {
+      return Stream.concat(toAdd.stream(), toRemove.stream());
+    }
+  }
+
+  /**
+   * Calculates the topics to add or remove for an item's key resources.
+   *
+   * <p>Topics to add are those in {@code topicIds} but not in the existing topics. They are not
+   * filtered by permission, so that {@link #ensureCanApplyTopicKeyResourceChanges} can reject the
+   * entire update if the user lacks permission to modify any of them.
+   *
+   * <p>Topics to remove are those in the existing topics but not in {@code topicIds}. Only topics
+   * the user can modify are included; others are preserved.
+   */
+  TopicKeyResourceChanges calculateTopicKeyResourceChangesForItem(
+      Set<String> topicIds, ItemKey itemId) {
+    final Set<String> existingTopicIds = getTopicIdsWithKeyResource(itemId);
+
+    final Set<String> toAdd =
+        topicIds.stream()
+            .filter(topicId -> !existingTopicIds.contains(topicId))
+            .collect(Collectors.toSet());
+    final Set<String> toRemove =
+        existingTopicIds.stream()
+            .filter(topicId -> !topicIds.contains(topicId))
+            .filter(this::hasModifyKeyResourceAccess)
+            .collect(Collectors.toSet());
+
+    return new TopicKeyResourceChanges(toAdd, toRemove);
+  }
+
+  /** Checks the user has MODIFY_KEY_RESOURCE on every topic to be added to or removed from. */
+  private void ensureCanApplyTopicKeyResourceChanges(TopicKeyResourceChanges changes) {
+    if (!changes.allTopics().allMatch(this::hasModifyKeyResourceAccess)) {
+      throw new PrivilegeRequiredException(Privilege.MODIFY_KEY_RESOURCE.name());
+    }
+  }
+
+  private void applyTopicKeyResourceChangesForItem(
+      TopicKeyResourceChanges changes, ItemKey itemId) {
+    changes.toRemove().stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> removeKeyResource(compoundUuid, itemId));
+    changes.toAdd().stream()
+        .map(HierarchyCompoundUuid::applyWithLegacyFormat)
+        .forEach(compoundUuid -> saveKeyResource(compoundUuid, itemId));
   }
 
   /**

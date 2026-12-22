@@ -28,9 +28,8 @@ import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{
   executeOrThrow,
   getAllUnpaginated,
-  getOptionalEntityOrNotFound
+  getEntityOrNotFound
 }
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntityLabel, Schema}
 import com.tle.common.EntityPack
 import io.github.openequella.graphql.ClientConfiguration
@@ -44,8 +43,7 @@ import scala.jdk.CollectionConverters._
 
 @Singleton
 class AdminSchemaServiceImpl @Inject() (implicit
-    val cfg: ClientConfiguration,
-    val restCfg: RestConfiguration
+    val cfg: ClientConfiguration
 ) extends AdminEntityService[Schema]
     with AdminSchemaService {
   private implicit val LOGGER: Logger = LoggerFactory.getLogger(classOf[AdminSchemaServiceImpl])
@@ -53,7 +51,7 @@ class AdminSchemaServiceImpl @Inject() (implicit
   override def entityDescription: String = "schema"
 
   override def get(id: Long): Schema =
-    getOptionalEntityOrNotFound("Schema [by id]", id, MetadataSchemaApi.getById) convert toSchema
+    getEntityOrNotFound("Schema [by id]", id, MetadataSchemaApi.getById) convert toSchema
 
   override def getSchemaUses(id: Long): util.List[BaseEntityLabel] =
     getAllUnpaginated("Schema uses", id, MetadataSchemaApi.getUses).map(toBaseEntityLabel).asJava

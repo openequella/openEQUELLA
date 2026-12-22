@@ -26,14 +26,19 @@ import com.tle.common.filesystem.handle.AllStagingFile;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.security.SecurityConstants;
 import com.tle.common.usermanagement.user.CurrentUser;
+import com.tle.core.filesystem.staging.StagingFileRef;
+import com.tle.core.filesystem.staging.StagingFileUrl;
 import com.tle.core.filesystem.staging.dao.StagingDao;
 import com.tle.core.filesystem.staging.service.StagingService;
 import com.tle.core.guice.Bind;
+import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.security.ItemSecurityConstants;
 import com.tle.core.security.TLEAclManager;
 import com.tle.core.services.FileSystemService;
+import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
 import java.io.IOException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -45,13 +50,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Bind(StagingService.class)
 @Singleton
-@SuppressWarnings("nls")
 public class StagingServiceImpl implements StagingService {
   private static final Logger LOGGER = LoggerFactory.getLogger(StagingServiceImpl.class);
 
-  @Inject private StagingDao stagingDao;
-  @Inject private FileSystemService fileSystemService;
-  @Inject private TLEAclManager aclService;
+  private final StagingDao stagingDao;
+  private final FileSystemService fileSystemService;
+  private final TLEAclManager aclService;
+  private final InstitutionService institutionService;
+
+  @Inject
+  public StagingServiceImpl(
+      StagingDao stagingDao,
+      FileSystemService fileSystemService,
+      TLEAclManager aclService,
+      InstitutionService institutionService) {
+    this.stagingDao = stagingDao;
+    this.fileSystemService = fileSystemService;
+    this.aclService = aclService;
+    this.institutionService = institutionService;
+  }
 
   @Override
   @Transactional
@@ -136,6 +153,11 @@ public class StagingServiceImpl implements StagingService {
   }
 
   @Override
+  public URI getStagingFileUrl(StagingFileRef file) {
+    return institutionService.getInstitutionUri().resolve(StagingFileUrl.getPath(file));
+  }
+
+  @Override
   public void ensureFileExists(String stagingUuid, String filepath) {
     final StagingFile stagingFile = getStagingFile(stagingUuid);
     if (!fileSystemService.fileExists(stagingFile, filepath)) {
@@ -152,6 +174,12 @@ public class StagingServiceImpl implements StagingService {
 
   @Override
   public void checkStagingPrivileges() {
+    // Explicitly block guest users even if they hold the required privileges,
+    // e.g. when CREATE_ITEM is granted to Everyone on a collection.
+    if (CurrentUser.isGuest()) {
+      throw new AccessDeniedException("Guest (unauthenticated) users cannot access staging area.");
+    }
+
     final List<String> requiredStagingPermissions =
         Arrays.asList(SecurityConstants.CREATE_ITEM, SecurityConstants.EDIT_ITEM);
 

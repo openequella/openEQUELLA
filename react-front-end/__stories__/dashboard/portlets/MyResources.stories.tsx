@@ -15,8 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import { privateMyResourcesPortlet } from "../../../__mocks__/Dashboard.mock";
 import { getMyResourceCategoriesTransformedResp } from "../../../__mocks__/myResourcesCategories_mock_data";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
@@ -37,11 +36,10 @@ export default {
 } as Meta<PortletMyResourcesProps>;
 
 const Template: StoryFn<StoryProps> = ({
-  // eslint-disable-next-line react/prop-types
   currentUser = getCurrentUserMock,
   ...args
 }) => (
-  <AppContext.Provider
+  <AppContext
     value={{
       appErrorHandler: () => {},
       currentUser,
@@ -49,7 +47,7 @@ const Template: StoryFn<StoryProps> = ({
     }}
   >
     <PortletMyResources {...args} />
-  </AppContext.Provider>
+  </AppContext>
 );
 
 const mockMyResourcesTypeProvider = async (

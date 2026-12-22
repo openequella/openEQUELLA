@@ -18,26 +18,22 @@
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import * as OEQ from "@openequella/rest-api-client";
 import { render } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   topicWithChildren,
   topicWithoutSearchResults,
 } from "../../../__mocks__/Hierarchy.mock";
-import "@testing-library/jest-dom";
 import HierarchyTopic from "../../../tsrc/hierarchy/components/HierarchyTopic";
 
 const renderHierarchyTopic = (
   topic: OEQ.BrowseHierarchy.HierarchyTopicSummary,
 ) => {
-  const history = createMemoryHistory();
   return render(
-    <Router history={history}>
+    <MemoryRouter>
       <SimpleTreeView>
         <HierarchyTopic topic={topic} expandedNodes={[]} />
       </SimpleTreeView>
-    </Router>,
+    </MemoryRouter>,
   );
 };
 

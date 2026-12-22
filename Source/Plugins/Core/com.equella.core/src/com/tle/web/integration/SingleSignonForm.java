@@ -31,6 +31,21 @@ public class SingleSignonForm {
   @Bookmarked(stateful = false)
   private String returnurl;
 
+  /**
+   * How to return the selection to the LMS. {@code postmessage-v1} posts it to the parent window
+   * instead of submitting a form to {@link #returnurl}; when absent, the legacy form POST is used.
+   */
+  @Bookmarked(stateful = false)
+  private String returnmethod;
+
+  /**
+   * The LMS's one-time token for this launch, 32 lowercase hex characters. It is echoed back with
+   * the selection so the LMS accepts only the reply to its own launch. Required when {@link
+   * #returnmethod} is {@code postmessage-v1}.
+   */
+  @Bookmarked(stateful = false)
+  private String returnstate;
+
   @Bookmarked(stateful = false)
   private String returnprefix;
 
@@ -91,6 +106,22 @@ public class SingleSignonForm {
 
   public void setAction(String action) {
     this.action = action;
+  }
+
+  public String getReturnmethod() {
+    return returnmethod;
+  }
+
+  public void setReturnmethod(String returnmethod) {
+    this.returnmethod = returnmethod;
+  }
+
+  public String getReturnstate() {
+    return returnstate;
+  }
+
+  public void setReturnstate(String returnstate) {
+    this.returnstate = returnstate;
   }
 
   public String getReturnprefix() {

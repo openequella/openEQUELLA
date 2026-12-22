@@ -33,8 +33,8 @@ import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { useContext, useEffect, useRef } from "react";
-import { useHistory } from "react-router";
+import { use, useEffect, useRef } from "react";
+import { useNavigate } from "react-router";
 import { sprintf } from "sprintf-js";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
@@ -138,16 +138,16 @@ const PortletItem = ({
 
   type ActionType = "Delete" | "Close";
 
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
   const {
     closePortlet,
     deletePortlet,
     minimisePortlet,
     scrollToRestoredPortletAndReset,
-  } = useContext(DashboardPageContext);
+  } = use(DashboardPageContext);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [actionType, setActionType] = useState<ActionType>("Close");
-  const history = useHistory();
+  const navigate = useNavigate();
   const cardRef = useRef(null);
 
   // When the portlet is highlighted (i.e., just restored), scroll it into view
@@ -161,7 +161,7 @@ const PortletItem = ({
   const handleEdit = () => {
     pipe(
       TE.tryCatch(() => editPortlet(uuid), String),
-      TE.match(appErrorHandler, (path) => history.push(path)),
+      TE.match(appErrorHandler, (path) => navigate(path)),
     )();
   };
 

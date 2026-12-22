@@ -19,15 +19,8 @@
 package com.tle.admin.service
 
 import com.tle.admin.graphql.conversion.BaseEntityReferenceViewConverter.toBaseEntityLabel
+import com.tle.admin.helper.GraphQLQueryHelper.isNotFound
 import com.tle.admin.graphql.conversion.EntityPackBuilder
-import com.tle.admin.rest.{
-  splitPath,
-  RestConfiguration,
-  RestError,
-  StagingApi,
-  StagingFileTree,
-  StatusCodeError
-}
 import com.tle.beans.entity.{BaseEntity, BaseEntityLabel}
 import com.tle.common.EntityPack
 import com.tle.common.beans.exception.NotFoundException
@@ -36,8 +29,6 @@ import com.tle.core.remoting.RemoteAbstractEntityService
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.{ApiError, BaseEntityApi}
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, BaseEntitySecurityView}
-
-import sttp.model.StatusCode
 
 import java.{lang, util}
 import scala.jdk.CollectionConverters._
@@ -68,11 +59,6 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     * in this class. Satisfied by subclasses via an injected constructor parameter.
     */
   protected implicit def cfg: ClientConfiguration
-
-  /** Configuration for the REST API client, used by the staging file operations implemented in this
-    * class. Satisfied by subclasses via an injected constructor parameter.
-    */
-  protected implicit def restCfg: RestConfiguration
 
   /** This method is used to flag which methods in a RemoteAbstractEntityService instance need to be
     * implemented. It is intended to be overridden by the subclasses to provide a map back to an
@@ -106,8 +92,8 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
   private type GraphQLClientResult[A] = Either[List[ApiError], A]
 
   /** Unwraps an `Either` result, delegating successful values to `onSuccess` and throwing the
-    * exception produced by `makeException` on errors. The GraphQL and REST handlers below delegate
-    * their `Either` pattern-match to this method.
+    * exception produced by `makeException` on errors. The GraphQL handlers below delegate their
+    * `Either` pattern-match to this method.
     *
     * @param result
     *   the `Either` result from a client call
@@ -126,7 +112,7 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     * @return
     *   the value produced by `onSuccess`
     */
-  private def unwrapOrThrow[Err, A, B](
+  protected def unwrapOrThrow[Err, A, B](
       result: Either[Err, A],
       errorMessage: String,
       makeException: (String, Err) => Exception
@@ -162,19 +148,6 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
       errorMessage: String
   ): Unit = handleEither(result, errorMessage)(_ => ())
 
-  /** The REST counterpart of [[handleEither]]: unwraps a REST client `Either` result, throwing a
-    * `RestRequestException` on errors. Used by the staging file operations, which go over the REST
-    * API rather than GraphQL.
-    *
-    * @throws RestRequestException
-    *   on REST errors
-    */
-  private def handleRestEither[A, B](
-      result: Either[RestError, A],
-      errorMessage: String
-  )(onSuccess: A => B): B =
-    unwrapOrThrow(result, errorMessage, new RestRequestException(_, _))(onSuccess)
-
   /** Lists all entities using a GraphQL lister that returns `BaseEntityReferenceView`, converting
     * each result to a `BaseEntityLabel`.
     *
@@ -204,11 +177,16 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     *   on GraphQL errors
     */
   protected def idByUuid(
-      getter: String => GraphQLClientResult[Option[Long]]
-  )(uuid: String): Long =
-    handleEither(getter(uuid), s"Error identifying $entityDescription by UUID: $uuid") {
-      _.getOrElse(0L)
-    }
+      getter: String => GraphQLClientResult[Long]
+  )(uuid: String): Long = getter(uuid) match {
+    case Right(id)                          => id
+    case Left(errors) if isNotFound(errors) => 0L
+    case Left(errors)                       =>
+      throw new ClientRequestException(
+        s"Error identifying $entityDescription by UUID: $uuid",
+        errors
+      )
+  }
 
   /** Exports an entity as a ZIP file, choosing the appropriate API call based on the `useSecurity`
     * flag.
@@ -229,20 +207,19 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     *   on GraphQL errors
     */
   protected def exportWith(
-      withoutSecurity: Long => GraphQLClientResult[Option[Array[Byte]]],
-      withSecurity: Long => GraphQLClientResult[Option[Array[Byte]]]
+      withoutSecurity: Long => GraphQLClientResult[Array[Byte]],
+      withSecurity: Long => GraphQLClientResult[Array[Byte]]
   )(id: Long, useSecurity: Boolean): Array[Byte] = {
     val exportResult = if (useSecurity) withSecurity(id) else withoutSecurity(id)
 
-    handleEither(
-      exportResult,
-      s"Error exporting $entityDescription with ID: $id"
-    ) {
-      case Some(bytes) => bytes
-      case None        =>
+    exportResult match {
+      case Right(bytes)                       => bytes
+      case Left(errors) if isNotFound(errors) =>
         throw new NotFoundException(
           s"${entityDescription.capitalize} with ID: $id not found or export failed."
         )
+      case Left(errors) =>
+        throw new ClientRequestException(s"Error exporting $entityDescription with ID: $id", errors)
     }
   }
 
@@ -546,51 +523,26 @@ abstract class AdminEntityService[E <: BaseEntity] extends RemoteAbstractEntityS
     _.clone(id)
   }
 
-  // ---------------------------------------------------------------------------
-  // Staging file operations (REST implementations)
-  // These operate purely on the staging area identified by the staging ID — no entity type is
-  // involved — so they are implemented once here, over the REST staging API, for all entities.
-  // ---------------------------------------------------------------------------
-
+  // Staging file operations. Only the services whose editors manage staging files implement these,
+  // by mixing in StagingFileOperations.
   override def uploadFile(stagingID: String, filename: String, bytes: Array[Byte]): Unit =
-    handleRestEither(
-      StagingApi.putFile(stagingID, filename, bytes),
-      s"Error uploading file '$filename' to staging area: $stagingID"
-    )(identity)
-
-  override def downloadFile(stagingID: String, filename: String): Array[Byte] =
-    handleRestEither(
-      StagingApi.getFile(stagingID, filename),
-      s"Error downloading file '$filename' from staging area: $stagingID"
-    )(identity)
-
-  /** Treats a NotFound response as success: deleting a path that no longer exists (e.g. a stale
-    * tree entry) is a silent no-op, matching the legacy invoker behaviour.
-    */
-  private def ignoreNotFound(result: Either[RestError, Unit]): Either[RestError, Unit] =
-    result match {
-      case Left(StatusCodeError(_, code)) if code == StatusCode.NotFound => Right(())
-      case other                                                         => other
+    implementMe {
+      _.uploadFile(stagingID, filename, bytes)
     }
 
-  override def deleteFileFolder(stagingID: String, path: String): Unit =
-    handleRestEither(
-      ignoreNotFound(StagingApi.deleteFile(stagingID, path)),
-      s"Error deleting '$path' from staging area: $stagingID"
-    )(identity)
+  override def downloadFile(stagingID: String, filename: String): Array[Byte] = implementMe {
+    _.downloadFile(stagingID, filename)
+  }
 
-  override def createFolder(stagingID: String, path: String, name: String): Unit =
-    handleRestEither(
-      // path + name preserves the caller's concatenation (path arrives with a trailing slash)
-      StagingApi.createFolder(stagingID, path + name),
-      s"Error creating folder '$name' in staging area: $stagingID"
-    )(identity)
+  override def deleteFileFolder(stagingID: String, path: String): Unit = implementMe {
+    _.deleteFileFolder(stagingID, path)
+  }
 
-  override def buildStagingTree(stagingID: String, path: String): FileEntry =
-    handleRestEither(
-      StagingApi.getStaging(stagingID, Some(path)),
-      s"Error listing files in staging area: $stagingID"
-    ) { listing =>
-      StagingFileTree.buildFileEntryTree(listing.files, splitPath(path).lastOption.getOrElse(""))
-    }
+  override def createFolder(stagingID: String, path: String, name: String): Unit = implementMe {
+    _.createFolder(stagingID, path, name)
+  }
+
+  override def buildStagingTree(stagingID: String, path: String): FileEntry = implementMe {
+    _.buildStagingTree(stagingID, path)
+  }
 }

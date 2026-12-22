@@ -20,19 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, MetadataSchemaView}
-import io.github.openequella.graphql.test.TestHelper.{
-  INVALID_ENTITY_ID,
-  INVALID_ENTITY_UUID,
-  MY_CONTENT_SCHEMA_UUID,
-  assertAccessDeniedError,
-  assertNotFoundError,
-  checkApiError,
-  loginToRestInstitution
+import io.github.openequella.graphql.test.GraphQLApiSpec
+import io.github.openequella.graphql.test.TestHelper._
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig,
+  SystemEntityListingBehaviourConfig
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the MetadataSchemaApi.
   *
@@ -40,16 +35,7 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * retrieving schema details, and exporting schemas. They also verify proper error handling for
   * invalid inputs and unauthenticated access.
   */
-class MetadataSchemaApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with SystemEntityListingTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks {
+class MetadataSchemaApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** The ID of a schema the concurrently running mutation suites will not delete, for tests which
@@ -68,6 +54,9 @@ class MetadataSchemaApiQueriesTest
 
   private def aStableSchemaId: Long = aStableSchema.id
 
+  private def schemaIfPresent(id: Long): Option[MetadataSchemaView] =
+    getIfPresent("metadata schema", id)(MetadataSchemaApi.getById)
+
   /** The ID of a schema which has at least one import transformation. Scanned rather than assumed,
     * so that a cross-institution test cannot pass vacuously by comparing an empty list to an empty
     * list. Lowest ID first, so it settles on an institution fixture rather than a test's own
@@ -79,11 +68,11 @@ class MetadataSchemaApiQueriesTest
       .value
       .sortBy(_.id)
       .view
-      .flatMap(ref => MetadataSchemaApi.getById(ref.id).value)
+      .flatMap(ref => schemaIfPresent(ref.id))
       .collectFirst { case schema if schema.importTransforms.nonEmpty => schema.details.id }
       .getOrElse(fail("No metadata schema in this institution has an import transformation"))
 
-  private val systemListingConfig = SystemEntityListingBehaviorConfig(
+  private val systemListingConfig = SystemEntityListingBehaviourConfig(
     entityName = "metadata schema",
     systemEntityUuid = MY_CONTENT_SCHEMA_UUID,
     listFn = MetadataSchemaApi.listSchemas()(_),
@@ -101,7 +90,7 @@ class MetadataSchemaApiQueriesTest
       result.value.head.uuid should not be empty
     }
 
-    systemEntityExcludedBehavior(systemListingConfig)
+    systemEntityExcludedBehaviour(systemListingConfig)
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(MetadataSchemaApi.listSchemas()(_))
@@ -109,7 +98,7 @@ class MetadataSchemaApiQueriesTest
   }
 
   describe("listSchemasIncludingSystem") {
-    systemEntityIncludedBehavior(systemListingConfig)
+    systemEntityIncludedBehaviour(systemListingConfig)
   }
 
   describe("getIdByUuid") {
@@ -121,20 +110,18 @@ class MetadataSchemaApiQueriesTest
       val result = MetadataSchemaApi.getIdByUuid(schema.uuid)
 
       Then("returns the schema ID")
-      result.isRight shouldBe true
-      result.value.get shouldBe schema.id
+      result.value shouldBe schema.id
     }
 
-    it("returns None for an invalid schema UUID") {
+    it("returns a NotFoundError for an invalid schema UUID") {
       Given("an invalid schema UUID")
       val invalidUuid = INVALID_ENTITY_UUID
 
       When("calling getIdByUuid with the invalid UUID")
       val result = MetadataSchemaApi.getIdByUuid(invalidUuid)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -201,8 +188,8 @@ class MetadataSchemaApiQueriesTest
     }
 
     // Reaches the entity lookup by a different path to getById - via getReferencingClasses.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Boolean](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[Boolean](
         entityName = "metadata schema's references",
         entityId = () => aStableSchemaId,
         lookup = (id, session) => MetadataSchemaApi.hasReferences(id)(session),
@@ -243,8 +230,8 @@ class MetadataSchemaApiQueriesTest
 
     // Sourced from a schema which does have import transformations: one with none would make this
     // vacuous, since the leak returned the real list rather than an empty one.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[List[String]](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[List[String]](
         entityName = "metadata schema's import types",
         entityId = () => schemaIdWithImportTransforms,
         lookup = (id, session) => MetadataSchemaApi.getImportTypes(id)(session),
@@ -255,8 +242,8 @@ class MetadataSchemaApiQueriesTest
   }
 
   describe("exportSchema") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "metadata schema",
         getFirstIdFn = () => aStableSchema.id,
         exportFn = MetadataSchemaApi.exportSchema(_)(_),
@@ -275,35 +262,33 @@ class MetadataSchemaApiQueriesTest
       val result = MetadataSchemaApi.getById(schema.id)
 
       Then("returns the schema")
-      result.isRight shouldBe true
-      val fetchedSchema = result.value.value
+      val fetchedSchema = result.value
       fetchedSchema.details.id shouldBe schema.id
       fetchedSchema.details.uuid shouldBe schema.uuid
     }
 
-    it("returns None for an invalid schema ID") {
+    it("returns a NotFoundError for an invalid schema ID") {
       Given("an invalid schema ID")
       val invalidSchemaId = INVALID_ENTITY_ID
 
       When("calling getById with the invalid schema ID")
       val result = MetadataSchemaApi.getById(invalidSchemaId)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(MetadataSchemaApi.getById(1)(_))
     }
 
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Option[MetadataSchemaView]](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[MetadataSchemaView](
         entityName = "metadata schema",
         entityId = () => aStableSchemaId,
         lookup = (id, session) => MetadataSchemaApi.getById(id)(session),
-        assertFound = _.value shouldBe defined,
-        assertNotFound = _.value shouldBe None
+        assertFound = _.value.details.id should be > 0L,
+        assertNotFound = assertNotFoundError
       )
     )
   }

@@ -1,20 +1,29 @@
 # Scala GraphQL Client for openEQUELLA
 
-This library is currently intended to be built and published locally before you then run the oEQ
-build. Long term, the idea will be to publish this to a public Maven repository.
+This library has its own SBT build, separate from the main openEQUELLA one, so that it keeps its own
+tests, its own code generation, and stricter compiler options (`-Werror`, scapegoat) than the rest of
+the codebase. The main build consumes it **from source** - `graphqlClient` in
+`project/CommonSettings.scala` - so there is no publishing step and nothing to install before
+building openEQUELLA. Its own test suite runs from this directory with `sbt test`, against a local
+openEQUELLA instance - see [Test Configuration](#test-configuration).
 
 > **Prerequisites:** Ensure you have the openEQUELLA development environment set up as described
 > in the root [CONTRIBUTING.md](../../CONTRIBUTING.md) before following these instructions.
 
-Guide for later on how to do publishing: <https://www.scala-sbt.org/1.x/docs/Publishing.html>
+## Why this is not a published library
 
-To build and publish locally, run the following command from the `graphql-client/scala` directory:
+It was once intended to be published to Maven Central so that integrators could build against
+openEQUELLA in Scala. That is not being pursued: it has no consumers outside this repository, its
+main consumer (the Swing Admin Console) is being migrated to the New UI, and the GraphQL API has no
+versioning policy for a published client to make compatibility promises against. Publishing is a
+commitment that only pays for a real audience, so the module keeps a clean boundary without the
+distribution ceremony - and carries no version of its own, since nothing consumes one.
 
-```bash
-sbt publishLocal
-```
-
-This places the library in your local Ivy repository, where the main oEQ build can then find it.
+Worth revisiting if either of those changes: an external consumer actually asks for it, or the
+GraphQL API gains a versioning policy. Because this remains a standalone build, that is a `publish`
+task and a dependency change away. Note that for enabling integrators the more valuable artefact is
+probably the schema itself (served at `/graphql/schema`, see `downloadSchema` below) rather than a
+Scala-only client.
 
 ## Code Generation
 
@@ -87,7 +96,7 @@ The test suite runs integration tests against a local openEQUELLA instance on th
 The `vanilla` institution must also be present. The cross-institution security tests source an entity
 from `rest` and confirm it is invisible to a `vanilla` session — entity IDs are globally unique, so a
 by-ID lookup which is not institution filtered would return another institution's entity. Both
-institutions are in the standard dev fixture set (`autotest/Tests/tests/<name>/institution`). Those
+institutions are in the standard dev fixture set (`autotest/institutions/<name>/institution`). Those
 tests authenticate to `vanilla` as `TLE_ADMINISTRATOR`, so no user or ACL setup is needed there.
 
 ### Quick Start (CLI override only)
@@ -139,13 +148,78 @@ Tests run against the `rest` institution (the standard test institution) to ensu
 expectations and data fixtures. The only exception is the cross-institution security tests, which
 additionally require `vanilla` — see [Test Configuration](#test-configuration).
 
+## Writing tests
+
+The tests are ScalaTest `AnyFunSpec` suites that run against a live server, logging in with
+`loginToRestInstitution()` from `TestHelper`. `TestHelper` is also the home for shared constants
+and assertions - add to it rather than repeating a literal across suites.
+
+### The suites run concurrently
+
+sbt runs the suites in parallel against the same institution, and the mutation suites create and
+delete entities while the query suites are reading. Most flaky failures here come from forgetting
+that. The symptom is a test that passes when run on its own and fails one full run in N.
+
+- **Mutation tests create their own entities** with the loan-pattern helpers in
+  `*MutationsTestHelper` (`withTestCollection`, `withTestSchema`), under names no other test uses,
+  and never modify the fixture entities.
+- **Never `.head` a listing and assume the entity is still there.** Scan for the first entity whose
+  lookup succeeds, with `.view` so the scan stops at the first match. `TestHelper.getIfPresent`
+  treats a `NotFoundError` as "gone" and fails on any other error, so a real fault is not
+  mistaken for a vanished entity.
+- **Don't compare counts across two calls** to prove one result is a superset of another; entities
+  come and go between them. Assert a property that concurrent churn cannot break instead.
+
+### Derive expectations from the API, not the fixtures
+
+Source entities from listing calls rather than hardcoding IDs, and derive expected values from other
+API calls - list the collections and fetch each one, say, rather than restating institution data.
+When a test needs an entity with a particular property, scan for one that has it, and `fail` if
+none does; the fixtures differ between institutions and are not always what their exports suggest.
+Where both sides of an assertion come from live data, also assert that the expectation is non-empty,
+so a data change fails loudly instead of passing empty against empty.
+
+### What to cover for each operation
+
+1. **Found** - a real entity, checked by identity (`details.id`, `details.uuid`).
+2. **Not found** - `TestHelper.INVALID_ENTITY_ID` or `INVALID_ENTITY_UUID`, asserted with
+   `assertNotFoundError` for a lookup, or an empty result for a listing. See the
+   [not-found convention](../../Dev/docs/graphql.md#errors).
+3. **Unauthenticated** - `assertAccessDeniedError(<Entity>Api.method(...)(_))`.
+4. **Another institution**, for a by-id lookup - `CrossInstitutionTestBehaviours` checks that an ID
+   from `rest` is `NOT_FOUND` from `vanilla`.
+
+When the change is a flag or a filter, **test the contrast** as well as the new behaviour. "The
+variant including system entities contains My Content" passes even if the flag is ignored, as long
+as the plain listing contains it too; the assertion that catches the bug is that the plain listing
+_does not_. `SystemEntityListingTestBehaviours` and `ExportTestBehaviours` show how to share such a
+pair between entity types.
+
+Behaviours shared between entity types live in the `test.behaviours` package. A suite mixes in
+`BaseEntityQueryBehaviours` or `BaseEntityMutationBehaviours` to get the whole group, and calls just
+the behaviours its API supports.
+
+### Traps
+
+- **`shouldBe None` against a value that is not an `Option` compiles**, because `shouldBe` takes
+  `Any`, and then fails only at run time. After changing an API method's return type, search the
+  tests for `shouldBe None`, `Right(None)` and `shouldBe Some` rather than trusting a green compile.
+- **Sorted means natural order.** Server-side sorting generally uses `Format.STRING_COMPARATOR`,
+  which is case-insensitive and digit-aware, so a result does not equal Scala's default `.sorted`.
+  Compare contents with `contain theSameElementsAs`, and check the ordering separately.
+- **`TLE_ADMINISTRATOR` bypasses all method security**, so tests of privilege behaviour must use an
+  ordinary user such as `CREDENTIALS_AUTOTEST`. See
+  [Using security](../../Dev/docs/security.md#the-aop-annotations-and-what-they-dont-do).
+
 ## IntelliJ Setup
 
 ### Add the graphql-client module
 
-Because this Scala GraphQL client is a standalone SBT project — not a sub-project of the root
-openEQUELLA build — it must be manually added to IntelliJ to work on it within the same IDE
-instance. To do this:
+This is a standalone SBT project rather than a sub-project of the root openEQUELLA build, but the
+root build depends on it from source, so importing or refreshing the root SBT project should bring
+it in as a module automatically.
+
+If it does not appear, add it by hand:
 
 1. Open `File > Project Structure` (or `Ctrl+Alt+Shift+S`).
 2. Navigate to `Project Settings > Modules`.
@@ -166,28 +240,6 @@ import as always used:
 3. Select the **Imports** tab.
 4. In the **Imports always marked as used** section (bottom right), add
    `caliban.schema.ArgBuilder.auto._`.
-
-### Dedicated working directory
-
-> **Temporary:** This section is only relevant while the GraphQL feature branch has not yet been
-> merged to `develop`. It can be removed once that merge is complete.
-
-Switching between the main branches (e.g. `develop`) and the GraphQL feature branches
-(e.g. `component/admin-comms`) can cause issues due to the additional module. The recommended
-approach is to maintain a dedicated working directory:
-
-1. Use [git worktrees](https://git-scm.com/docs/git-worktree) to create an additional working
-   directory — this avoids the overhead of a full clone.
-2. Create a separate local database for the new working directory.
-3. In the new working directory, run `./sbt prepareDevConfig` and then adjust the generated
-   configuration:
-  - Point it at your new database.
-  - Set a different port (e.g. `9090`) so it doesn't clash with your main working directory.
-
-> **Note on git hooks:** Pre-commit hooks are shared across worktrees because there is only one
-> real `.git` directory (in the original working directory). In practice this is usually fine —
-> Husky delegates to tooling in the active working directory — but it is worth keeping in mind if
-> anything unexpected happens with the pre-commit hooks.
 
 ## Code Quality
 

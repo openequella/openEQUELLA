@@ -22,6 +22,7 @@ import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.test.PaginationTestHelper.assertSupportsPagination
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
+  assertNotFoundError,
   checkApiError,
   loginToRestInstitution,
   specialCharacters
@@ -50,12 +51,11 @@ class InternalUserApiTest extends AnyFunSpec with Matchers {
   describe("getByUsername") {
     it("should be able to retrieve a known user by username") {
       val u = InternalUserApi.getByUsername(knownUser.username)
-      u shouldBe Right(Some(knownUser))
+      u shouldBe Right(knownUser)
     }
 
-    it("should return None for an unknown user") {
-      val u = InternalUserApi.getByUsername("unknown")
-      u shouldBe Right(None)
+    it("should return a NotFoundError for an unknown user") {
+      assertNotFoundError(InternalUserApi.getByUsername("unknown"))
     }
 
     it("should return an AccessDeniedError if not authenticated") {
@@ -66,12 +66,11 @@ class InternalUserApiTest extends AnyFunSpec with Matchers {
   describe("getByUniqueId") {
     it("should be able to retrieve a known user by uniqueId") {
       val u = InternalUserApi.getByUniqueId(knownUser.uniqueId)
-      u shouldBe Right(Some(knownUser))
+      u shouldBe Right(knownUser)
     }
 
-    it("should return None for an unknown user") {
-      val u = InternalUserApi.getByUniqueId("unknown")
-      u shouldBe Right(None)
+    it("should return a NotFoundError for an unknown user") {
+      assertNotFoundError(InternalUserApi.getByUniqueId("unknown"))
     }
 
     it("should return an AccessDeniedError if not authenticated") {
@@ -88,10 +87,10 @@ class InternalUserApiTest extends AnyFunSpec with Matchers {
       } yield InternalUserApi.deleteUser(uniqueId)
 
       response shouldBe a[Right[_, _]]
-      InternalUserApi.getByUsername(testUsername) shouldBe Right(None)
+      assertNotFoundError(InternalUserApi.getByUsername(testUsername))
     }
 
-    it("should return None for an unknown user") {
+    it("should return a NotFoundError for an unknown user") {
       val response = InternalUserApi.deleteUser("no such user")
       checkApiError(response) shouldBe a[NotFoundError]
     }
@@ -115,11 +114,8 @@ class InternalUserApiTest extends AnyFunSpec with Matchers {
           Some(updated),
           None
         )
-        retrievedUser <- InternalUserApi.getByUniqueId(uniqueId).map {
-          case Some(u) => u
-          case _       => fail("Failed to retrieve updated user")
-        }
-        _ <- InternalUserApi.deleteUser(uniqueId)
+        retrievedUser <- InternalUserApi.getByUniqueId(uniqueId)
+        _             <- InternalUserApi.deleteUser(uniqueId)
       } yield (updatedUser, retrievedUser)
 
       results match {

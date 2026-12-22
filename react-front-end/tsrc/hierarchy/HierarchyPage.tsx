@@ -22,7 +22,7 @@ import { constFalse, pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
 import * as TE from "fp-ts/TaskEither";
 import * as React from "react";
-import { ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { ReactNode, use, useEffect, useMemo, useState } from "react";
 import { AppContext } from "../mainui/App";
 import { NEW_HIERARCHY_PATH } from "../mainui/routes";
 import { TemplateUpdateProps } from "../mainui/Template";
@@ -85,7 +85,7 @@ const HierarchyPage = ({
   updateTemplate,
   compoundUuid,
 }: HierarchyPageProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [hierarchy, setHierarchy] = useState<
     | OEQ.BrowseHierarchy.HierarchyTopic<OEQ.BrowseHierarchy.KeyResource>
@@ -225,6 +225,12 @@ const HierarchyPage = ({
       from,
       content: { results: searchResults, highlight },
     } = searchResult;
+
+    // Return nothing rather than an empty list, so that the result list shows its "No results found"
+    // message.
+    if (searchResults.length < 1) {
+      return null;
+    }
 
     if (isListItems(from, searchResults)) {
       return pipe(

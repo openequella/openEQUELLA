@@ -1,8 +1,8 @@
-val tikaVersion = "3.3.1"
+val tikaVersion = "4.2.0"
 
 libraryDependencies ++= Seq(
-  "org.slf4j"       % "slf4j-api"                     % "2.0.18",
-  "org.slf4j"       % "slf4j-simple"                  % "2.0.18",
+  "org.slf4j"       % "slf4j-api"                     % "2.0.20",
+  "org.slf4j"       % "slf4j-simple"                  % "2.0.20",
   "org.apache.tika" % "tika-core"                     % tikaVersion,
   "org.apache.tika" % "tika-parsers-standard-package" % tikaVersion excludeAll (
     ExclusionRule(organization = "org.apache.logging.log4j"),
@@ -13,6 +13,9 @@ libraryDependencies ++= Seq(
 excludeDependencies += "commons-logging" % "commons-logging"
 (assembly / assemblyOption)             := (assembly / assemblyOption).value.withIncludeScala(false)
 (assembly / assemblyMergeStrategy)      := {
+  // Each Tika 4 module jar carries its own component index; merge them like service files.
+  case PathList("META-INF", "tika", _*) => MergeStrategy.filterDistinctLines
+
   // Three duplicate classes caused by upgrading tika to version 2.
   case PathList("org", "slf4j", "impl", "StaticMDCBinder.class")    => MergeStrategy.first
   case PathList("org", "slf4j", "impl", "StaticLoggerBinder.class") => MergeStrategy.first

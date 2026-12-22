@@ -74,11 +74,8 @@ public class CollectionBeanSerializer
 
   @Override
   protected CollectionEditor createExistingEditor(
-      ItemDefinition entity,
-      @Nullable String stagingUuid,
-      @Nullable String lockId,
-      boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      ItemDefinition entity, @Nullable String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   private List<DynamicRuleBean> getDynamicRules(ItemDefinition entity) {

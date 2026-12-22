@@ -15,10 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../../RouterTestHelper";
 import { render, RenderResult } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Route, Router } from "react-router-dom";
 import {
   defaultACLEntityResolversMulti,
   defaultACLEntityResolvers,
@@ -27,6 +25,7 @@ import { searchGroups } from "../../../../../../__mocks__/GroupModule.mock";
 import { getPlatform } from "../../../../../../__mocks__/Lti13PlatformsModule.mock";
 import { searchRoles } from "../../../../../../__mocks__/RoleModule.mock";
 import { listUsers } from "../../../../../../__mocks__/UserModule.mock";
+import { EDIT_LTI13_PLATFORM_PATH } from "../../../../../../tsrc/mainui/routes";
 import EditLti13Platform, {
   EditLti13PlatformProps,
 } from "../../../../../../tsrc/settings/Integrations/lti13/components/EditLti13Platform";
@@ -51,16 +50,15 @@ export const renderEditLti13Platform = async (
   props: EditLti13PlatformProps = commonEditLti13PlatformProps,
   encodedPlatformId: string,
 ): Promise<RenderResult> => {
-  const urlPrefix = "/page/editLti13Platform/";
-  const history = createMemoryHistory();
-  history.push(`${urlPrefix}${encodedPlatformId}`);
+  const urlPrefix = `${EDIT_LTI13_PLATFORM_PATH}/`;
 
   const renderResult = render(
-    <Router history={history}>
-      <Route path={`${urlPrefix}:platformIdBase64`}>
-        <EditLti13Platform {...props} />
-      </Route>
-    </Router>,
+    <DataMemoryRouter
+      path={`${urlPrefix}:platformIdBase64`}
+      initialEntries={[`${urlPrefix}${encodedPlatformId}`]}
+    >
+      <EditLti13Platform {...props} />
+    </DataMemoryRouter>,
   );
 
   await renderResult.findByText(cancelLabel);

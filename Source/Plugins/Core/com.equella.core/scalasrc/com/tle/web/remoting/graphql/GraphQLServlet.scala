@@ -19,13 +19,16 @@
 package com.tle.web.remoting.graphql
 
 import caliban.CalibanError.ExecutionError
+import caliban.ResponseValue.{ListValue, ObjectValue}
+import caliban.Value.StringValue
 import caliban.{CalibanError, GraphQL, GraphQLRequest}
-import com.github.plokhotnyuk.jsoniter_scala.core.readFromString
+import com.github.plokhotnyuk.jsoniter_scala.core.{ReaderConfig, readFromString}
 import com.google.common.io.ByteStreams
 import com.tle.core.guice.Bind
 import com.tle.web.remoting.graphql.ErrorCode.{ACCESS_DENIED, INTERNAL_ERROR, IO_ERROR}
 import com.tle.web.remoting.graphql.Errors.mapException
 import com.tle.web.remoting.graphql.GraphQLConfig.{CFG_GRAPHQL_SCHEMA, CFG_GRAPHQL_UI}
+import com.tle.web.remoting.graphql.GraphQLServlet._
 import com.tle.web.remoting.graphql.schema.Schema
 import org.slf4j.LoggerFactory
 
@@ -103,43 +106,80 @@ class GraphQLServlet extends HttpServlet {
   override def doPost(req: HttpServletRequest, resp: HttpServletResponse): Unit = {
     LOGGER.debug("doPost() called")
 
-    if (req.getHeader("Content-Type") != MediaType.APPLICATION_JSON) {
-      resp.sendError(
-        HttpServletResponse.SC_BAD_REQUEST,
-        s"Content-Type must be ${MediaType.APPLICATION_JSON}"
-      )
-      return
+    val result = for {
+      _          <- requireJson(req)
+      body       <- readBody(req).left.map(ReadFailure)
+      gqlRequest <- parseRequest(body).left.map(ParseFailure)
+      output     <- execute(gqlRequest).left.map(ExecutionFailure)
+    } yield output
+
+    result.fold(writeFailure(resp, _), writeResult(resp, _))
+  }
+
+  private def requireJson(req: HttpServletRequest): Either[RequestFailure, Unit] =
+    Either.cond(
+      req.getHeader("Content-Type") == MediaType.APPLICATION_JSON,
+      (),
+      UnsupportedContentType
+    )
+
+  private def readBody(req: HttpServletRequest): Either[Throwable, String] =
+    Try(Source.fromInputStream(req.getInputStream).mkString).toEither
+
+  private def parseRequest(body: String): Either[Throwable, GraphQLRequest] =
+    Try(readFromString[GraphQLRequest](body, readerConfigFor(body))).toEither
+
+  // Writes the response for a request which failed at any stage of processing.
+  private def writeFailure(resp: HttpServletResponse, failure: RequestFailure): Unit =
+    failure match {
+      case UnsupportedContentType =>
+        resp.sendError(
+          HttpServletResponse.SC_BAD_REQUEST,
+          s"Content-Type must be ${MediaType.APPLICATION_JSON}"
+        )
+      case ParseFailure(cause)     => writeParseError(resp, cause)
+      case ReadFailure(cause)      => writeInternalError(resp, cause)
+      case ExecutionFailure(cause) => writeInternalError(resp, cause)
     }
 
-    try {
-      val query      = Source.fromInputStream(req.getInputStream).mkString
-      val processing = for {
-        gqlRequest <- Try(
-          readFromString[GraphQLRequest](query)
-        ).toEither
-        result <- execute(gqlRequest)
-      } yield result
+  // Writes a successfully executed GraphQL result.
+  private def writeResult(resp: HttpServletResponse, result: String): Unit = {
+    resp.setStatus(HttpServletResponse.SC_OK)
+    resp.setContentType(MediaType.APPLICATION_JSON)
+    resp.setHeader("Access-Control-Allow-Origin", "*")
+    resp.getWriter.write(result)
+  }
 
-      processing match {
-        case Left(error) =>
-          LOGGER.error("Error executing query", error)
-          resp.setStatus(HttpServletResponse.SC_BAD_REQUEST)
-        case Right(result) =>
-          resp.setStatus(HttpServletResponse.SC_OK)
-          resp.setContentType(MediaType.APPLICATION_JSON)
-          resp.setHeader("Access-Control-Allow-Origin", "*")
-          resp.getWriter.write(result)
-      }
-    } catch {
-      case e: Exception =>
-        // UUID for easy tracking of the error in logs to client side
-        val msg = s"Error executing query (${UUID.randomUUID()})"
-        LOGGER.error(msg, e)
+  // Returns a 400 for a request body which could not be parsed, with the reason, as it describes
+  // the client's own request.
+  private def writeParseError(resp: HttpServletResponse, error: Throwable): Unit = {
+    LOGGER.error("Error parsing request", error)
+    writeError(
+      resp,
+      HttpServletResponse.SC_BAD_REQUEST,
+      s"Failed to parse GraphQL request: ${error.getMessage}"
+    )
+  }
 
-        resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR)
-        resp.setContentType(MediaType.APPLICATION_JSON)
-        resp.getWriter.write(s"""{"errors": [{"message": "$msg"}]}""")
-    }
+  /** Logs an unexpected failure and returns a 500 whose message holds only an ID, so the client can
+    * match it up with the logged error without seeing internal details.
+    */
+  private def writeInternalError(resp: HttpServletResponse, error: Throwable): Unit = {
+    // UUID for easy tracking of the error in logs to client side
+    val msg = s"Error executing query (${UUID.randomUUID()})"
+    LOGGER.error(msg, error)
+
+    writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, msg)
+  }
+
+  // Writes an error in the GraphQL response format: {"errors": [{"message": ...}]}.
+  private def writeError(resp: HttpServletResponse, status: Int, message: String): Unit = {
+    val body = ObjectValue(
+      List("errors" -> ListValue(List(ObjectValue(List("message" -> StringValue(message))))))
+    )
+    resp.setStatus(status)
+    resp.setContentType(MediaType.APPLICATION_JSON)
+    resp.getWriter.write(body.toString)
   }
 
   import zio._
@@ -229,4 +269,36 @@ class GraphQLServlet extends HttpServlet {
         resp.sendError(HttpServletResponse.SC_NOT_FOUND)
     }
   }
+}
+
+object GraphQLServlet {
+
+  /** The reasons a POST request can fail before a GraphQL result is produced. */
+  private[graphql] sealed trait RequestFailure
+
+  /** The request was not sent as `application/json`. */
+  private[graphql] case object UnsupportedContentType extends RequestFailure
+
+  /** The request body could not be read. */
+  private[graphql] final case class ReadFailure(cause: Throwable) extends RequestFailure
+
+  /** The request body is not a valid GraphQL request. */
+  private[graphql] final case class ParseFailure(cause: Throwable) extends RequestFailure
+
+  /** The GraphQL request could not be executed. */
+  private[graphql] final case class ExecutionFailure(cause: Throwable) extends RequestFailure
+
+  /** Base reader configuration with hex dumps disabled in parsing errors. */
+  private[graphql] val JsonReaderConfig: ReaderConfig =
+    ReaderConfig.withAppendHexDumpToParseException(false)
+
+  /** Configures the reader to handle JSON strings up to the request body length.
+    *
+    * Large entities, such as collection definitions, are embedded directly in the GraphQL `query`
+    * string and can exceed jsoniter's default 4 MB `maxCharBufSize` limit. Since no JSON string can
+    * be longer than the request body, the limit is raised accordingly. The body is already held in
+    * memory, so this keeps the parsing buffer limit proportional to the request size.
+    */
+  private[graphql] def readerConfigFor(body: String): ReaderConfig =
+    JsonReaderConfig.withMaxCharBufSize(math.max(body.length, JsonReaderConfig.maxCharBufSize))
 }

@@ -15,8 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import * as OEQ from "@openequella/rest-api-client";
 import { privateFavouritePortlet } from "../../../__mocks__/Dashboard.mock";
 import {
@@ -36,7 +35,7 @@ export default {
 } as Meta<PortletFavouritesProps>;
 
 const Template: StoryFn<PortletFavouritesProps> = (args) => (
-  <AppContext.Provider
+  <AppContext
     value={{
       appErrorHandler: () => {},
       currentUser: getCurrentUserMock,
@@ -44,7 +43,7 @@ const Template: StoryFn<PortletFavouritesProps> = (args) => (
     }}
   >
     <PortletFavourites {...args} />
-  </AppContext.Provider>
+  </AppContext>
 );
 
 const emptyResolver: <T>() => Promise<OEQ.Search.SearchResult<T>> = () =>

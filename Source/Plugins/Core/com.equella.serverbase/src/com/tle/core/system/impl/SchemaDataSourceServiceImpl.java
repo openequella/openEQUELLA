@@ -32,9 +32,9 @@ import com.tle.core.hibernate.SystemDatabase;
 import com.tle.core.hibernate.event.SchemaListener;
 import com.tle.core.system.dao.DatabaseSchemaDao;
 import com.tle.core.system.service.SchemaDataSourceService;
-import java.io.Closeable;
-import java.io.IOException;
 import java.util.Collection;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -137,22 +137,25 @@ public class SchemaDataSourceServiceImpl implements SchemaDataSourceService, Sch
 
   @Override
   public void removeSchemaDataSource(long schemaId) {
-    DatabaseSchema schema = getSchemaById(schemaId);
-    if (!schema.isUseSystem() && !isSystemSchemaEquivalent(schema)) {
-      try {
-        ((Closeable) getDataSourceForId(schemaId).getDataSource()).close();
-      } catch (IOException e) {
-        // Whatevva. I do what I want.
-      }
-      dataSourceService.removeDataSource(
-          schema.getUrl(), schema.getUsername(), schema.getPassword());
-    }
+    Optional.ofNullable(getSchemaById(schemaId))
+        .filter(this::hasOwnDataSource)
+        .ifPresent(this::removeDataSource);
+    removeFromCache(schemaId);
+  }
+
+  /** True when the schema has a pool of its own, rather than using the system one. */
+  private boolean hasOwnDataSource(DatabaseSchema schema) {
+    return !schema.isUseSystem() && !isSystemSchemaEquivalent(schema);
+  }
+
+  private void removeDataSource(DatabaseSchema schema) {
+    dataSourceService.removeDataSource(schema.getUrl(), schema.getUsername(), schema.getPassword());
   }
 
   private boolean isSystemSchemaEquivalent(DatabaseSchema schema) {
-    return dataSourceService.getSystemUrl().equals(schema.getUrl())
-        && dataSourceService.getSystemUsername().equals(schema.getUsername())
-        && dataSourceService.getSystemPassword().equals(schema.getPassword());
+    return Objects.equals(dataSourceService.getSystemUrl(), schema.getUrl())
+        && Objects.equals(dataSourceService.getSystemUsername(), schema.getUsername())
+        && Objects.equals(dataSourceService.getSystemPassword(), schema.getPassword());
   }
 
   @Override

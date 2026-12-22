@@ -32,8 +32,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-public interface WorkflowService
-    extends AbstractEntityService<EntityEditingBean, Workflow>, RemoteWorkflowService {
+public interface WorkflowService extends AbstractEntityService<EntityEditingBean, Workflow> {
+  String ENTITY_TYPE = "WORKFLOW";
+
   /**
    * Returns a list of moderators for a given workflow item. This is useful in the case of unanimous
    * acceptance, where all users that must moderate this item. For this to succeed all the

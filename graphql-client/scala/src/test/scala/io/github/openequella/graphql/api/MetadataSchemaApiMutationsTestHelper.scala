@@ -37,18 +37,6 @@ object MetadataSchemaApiMutationsTestHelper {
       (id, c) => MetadataSchemaApi.cancelEditForced(id)(c)
     )
 
-  /** Gets the ID of the first schema in the system for use in tests.
-    *
-    * @param cfg
-    *   The client configuration.
-    * @return
-    *   The ID of the first metadata schema.
-    * @throws NoSuchElementException
-    *   if no schemas exist in the system.
-    */
-  def getFirstSchemaId()(implicit cfg: ClientConfiguration): Long =
-    BaseEntityApiTestHelper.getFirstEntityId(MetadataSchemaApi.listSchemas _)
-
   /** Extracts the default locale name text from a MetadataSchemaView.
     *
     * @param schema
@@ -98,7 +86,8 @@ object MetadataSchemaApiMutationsTestHelper {
     *
     * Creates a new metadata schema using `startCreate` / `add`, resolves its ID, and passes it to
     * the test body. In the `finally` block, any lingering edit lock is force-cancelled and the
-    * schema is deleted — ensuring no resource leaks even when assertions fail.
+    * schema is deleted — ensuring no resource leaks even when assertions fail. Used as a fixture by
+    * tests that need an existing schema, such as the delete tests.
     *
     * @param name
     *   The name for the test schema. Defaults to "Test Schema".
@@ -113,62 +102,11 @@ object MetadataSchemaApiMutationsTestHelper {
       name: String = "Test Schema",
       description: Option[String] = Some("A test schema")
   )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
-    withTestSchemaUsing(MetadataSchemaApi.add)(name, description)(test)
-
-  /** Loan-pattern helper that creates a locked test schema, runs the test body, and guarantees
-    * cleanup.
-    *
-    * Like [[withTestSchema]] but keeps the schema locked for editing after creation. Use this when
-    * the test needs to perform further edit operations without a separate `startEdit` call.
-    *
-    * @param name
-    *   The name for the test schema. Defaults to "Test Schema".
-    * @param description
-    *   Optional description. Defaults to Some("A test schema").
-    * @param test
-    *   The test body, receiving the newly created schema reference.
-    * @param cfg
-    *   The client configuration.
-    */
-  def withTestSchemaLocked(
-      name: String = "Test Schema",
-      description: Option[String] = Some("A test schema")
-  )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
-    withTestSchemaUsing(MetadataSchemaApi.addAndLock)(name, description)(test)
-
-  private def withTestSchemaUsing(
-      addFn: MetadataSchemaEditView => Either[List[ApiError], BaseEntityReferenceView]
-  )(
-      name: String,
-      description: Option[String]
-  )(test: BaseEntityReferenceView => Unit)(implicit cfg: ClientConfiguration): Unit =
     BaseEntityApiTestHelper.withTestEntity(
       MetadataSchemaApi.startCreate _,
       buildNewSchemaDetails(_, name = name, description = description),
-      addFn,
+      MetadataSchemaApi.add,
       MetadataSchemaApi.cancelEditForced,
       MetadataSchemaApi.delete
-    )(test)
-
-  /** Loan-pattern helper that starts an edit session on an existing schema and guarantees cleanup.
-    *
-    * Calls `startEdit` for the given schema, passes the resulting `MetadataSchemaEditView` to the
-    * test body, and in the `finally` block force-cancels the edit session — ensuring the lock is
-    * released even when assertions fail.
-    *
-    * @param schemaId
-    *   The numeric ID of the schema to edit.
-    * @param test
-    *   The test body, receiving the `MetadataSchemaEditView` from `startEdit`.
-    * @param cfg
-    *   The client configuration.
-    */
-  def withEditSession(schemaId: Long)(test: MetadataSchemaEditView => Unit)(implicit
-      cfg: ClientConfiguration
-  ): Unit =
-    BaseEntityApiTestHelper.withEditSession(
-      schemaId,
-      MetadataSchemaApi.startEdit,
-      MetadataSchemaApi.cancelEditForced
     )(test)
 }

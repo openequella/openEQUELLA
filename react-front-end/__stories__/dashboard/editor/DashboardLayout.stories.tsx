@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import type { Decorator, Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Decorator, Meta, StoryFn } from "@storybook/react-vite";
 import { dashboardDetailsWithLayout } from "../../../__mocks__/Dashboard.mock";
 import {
   DashboardPageContext,
@@ -34,14 +33,14 @@ export default {
 export const buildDashboardPageContextDecorator =
   (details?: OEQ.Dashboard.DashboardDetails): Decorator =>
   (Story) => (
-    <DashboardPageContext.Provider
+    <DashboardPageContext
       value={{
         ...defaultDashboardPageContextValue,
         dashboardDetails: details,
       }}
     >
       {Story()}
-    </DashboardPageContext.Provider>
+    </DashboardPageContext>
   );
 
 export const WithDashboardDetails: StoryFn = () => <DashboardLayout />;

@@ -15,13 +15,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import * as OEQ from "@openequella/rest-api-client";
 import { composeStories } from "@storybook/react";
+import { DateTime } from "luxon";
 import * as React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
+import { newLocationTracker, TrackLocation } from "../../RouterTestHelper";
 import { publicRecentContributionsPortlet } from "../../../../__mocks__/Dashboard.mock";
 import {
+  itemWithAttachmentSearchResult,
   itemWithAttachment,
   itemWithLongDescription,
 } from "../../../../__mocks__/SearchResult.mock";
@@ -35,15 +37,6 @@ const strings = {
   actionShowAll: languageStrings.common.action.showAll,
 };
 
-// Mock react-router to capture history.push calls
-const mockHistoryPush = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
-  useHistory: () => ({
-    push: mockHistoryPush,
-  }),
-}));
-
 const { Default, TitleOnly, NoResults, ErrorOnSearch, SlowLoading } =
   composeStories(stories);
 
@@ -52,9 +45,10 @@ const waitForPortletReady = async (
   findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>,
 ) => await findByRole("button", { name: strings.actionShowAll });
 
-/** Setup function without waiting for portlet to be ready. Focused on supporting Storybook stories. */
+/** Setup function without waiting for portlet to be ready. Focused on supporting Storybook stories.
+ * The stories supply their own Router, so one must not be added here. */
 const setupNoWait = (element: React.ReactElement) =>
-  setupStoryComponent(<MemoryRouter>{element}</MemoryRouter>);
+  setupStoryComponent(element);
 
 const readyStateCheck = async (ctx: RenderContext) => {
   await waitForPortletReady(ctx.findByRole);
@@ -62,7 +56,7 @@ const readyStateCheck = async (ctx: RenderContext) => {
 
 /** Setup function that waits for portlet to be ready. Focused on supporting Storybook stories. */
 const setup = async (element: React.ReactElement) =>
-  setupStoryComponent(<MemoryRouter>{element}</MemoryRouter>, readyStateCheck);
+  setupStoryComponent(element, readyStateCheck);
 
 /** Setup function for tests that need to mock search provider and history
  */
@@ -71,12 +65,12 @@ const setupWithMocks = async (
   portletConfig: OEQ.Dashboard.RecentContributionsPortlet = publicRecentContributionsPortlet,
 ) => {
   // Create mock search provider
-  const mockSearchProvider = jest.fn().mockResolvedValue(searchResponse);
-  // Clear previous history calls
-  mockHistoryPush.mockClear();
+  const mockSearchProvider = vi.fn().mockResolvedValue(searchResponse);
+  const locationTracker = newLocationTracker();
 
   const context = await setupStoryComponent(
     <MemoryRouter>
+      <TrackLocation tracker={locationTracker} />
       <PortletRecentContributions
         cfg={portletConfig}
         searchProvider={mockSearchProvider}
@@ -87,7 +81,7 @@ const setupWithMocks = async (
 
   return {
     mockSearchProvider,
-    mockHistory: mockHistoryPush,
+    locationTracker,
     ...context,
   };
 };
@@ -185,29 +179,16 @@ describe("<PortletRecentContributions />", () => {
   });
 
   it("navigates to search page when Show All button is clicked", async () => {
-    const searchResponse = {
-      start: 0,
-      length: 1,
-      available: 1,
-      results: [itemWithAttachment],
-      highlight: [],
-    };
-
-    const { user, mockHistory, findByRole, getByRole } =
-      await setupWithMocks(searchResponse);
+    const { user, locationTracker, findByRole, getByRole } =
+      await setupWithMocks(itemWithAttachmentSearchResult);
     await waitForPortletReady(findByRole);
 
     // Click the Show All button
     const showAllButton = getByRole("button", { name: strings.actionShowAll });
     await user.click(showAllButton);
 
-    // Verify that history.push was called
-    expect(mockHistory).toHaveBeenCalledTimes(1);
-
-    // Verify that it was called with a search page route
-    expect(mockHistory).toHaveBeenCalledWith(
-      expect.stringContaining("/page/search"),
-    );
+    // Verify that it navigated to a search page route
+    expect(locationTracker.location?.pathname).toContain("/page/search");
   });
 
   it("uses default maxAge of 30 days when not specified", async () => {
@@ -218,16 +199,8 @@ describe("<PortletRecentContributions />", () => {
       query: "",
     };
 
-    const searchResponse = {
-      start: 0,
-      length: 1,
-      available: 1,
-      results: [itemWithAttachment],
-      highlight: [],
-    };
-
     const { mockSearchProvider, findByRole } = await setupWithMocks(
-      searchResponse,
+      itemWithAttachmentSearchResult,
       configWithoutMaxAge,
     );
     await waitForPortletReady(findByRole);
@@ -235,9 +208,9 @@ describe("<PortletRecentContributions />", () => {
     expect(mockSearchProvider).toHaveBeenCalled();
 
     // Calculate what the modifiedAfter date should be (30 days ago)
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const expectedModifiedAfter = thirtyDaysAgo.toISOString().split("T")[0];
+    const expectedModifiedAfter = DateTime.now()
+      .minus({ days: 30 })
+      .toISODate();
 
     // Verify the search provider was called with modifiedAfter set to 30 days ago
     expect(mockSearchProvider).toHaveBeenCalledWith(

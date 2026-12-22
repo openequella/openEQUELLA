@@ -23,9 +23,7 @@ import {
   screen,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Route, Router } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { DRM_VIOLATION, drmTerms } from "../../../__mocks__/Drm.mock";
 import {
   keyResourceWithAttachment,
@@ -44,7 +42,6 @@ import {
 import KeyResource from "../../../tsrc/hierarchy/components/KeyResource";
 import * as DrmModule from "../../../tsrc/modules/DrmModule";
 import { languageStrings } from "../../../tsrc/util/langstrings";
-import "@testing-library/jest-dom";
 
 const { removeKeyResource: removeKeyResourceText } = languageStrings.hierarchy;
 
@@ -52,26 +49,29 @@ const renderKeyResource = (
   keyResource: OEQ.BrowseHierarchy.KeyResource,
 ): RenderResult => {
   const path = "/page/hierarchy/uuid";
-  const history = createMemoryHistory();
-  history.push(path);
 
   return render(
-    <Router history={history}>
-      <Route path={path}>
-        <KeyResource
-          keyResource={keyResource}
-          onPinIconClick={Promise.resolve}
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route
+          path={path}
+          element={
+            <KeyResource
+              keyResource={keyResource}
+              onPinIconClick={Promise.resolve}
+            />
+          }
         />
-      </Route>
-    </Router>,
+      </Routes>
+    </MemoryRouter>,
   );
 };
 
 describe("<KeyResource/>", () => {
-  jest
-    .spyOn(DrmModule, "listDrmViolations")
-    .mockResolvedValue({ violation: DRM_VIOLATION });
-  jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+  vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+    violation: DRM_VIOLATION,
+  });
+  vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
   it("displays title if item has name", async () => {
     const { findByText } = renderKeyResource(normalKeyResource);

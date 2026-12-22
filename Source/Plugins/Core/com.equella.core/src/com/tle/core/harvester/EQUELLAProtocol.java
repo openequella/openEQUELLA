@@ -23,7 +23,6 @@ import com.thoughtworks.xstream.XStream;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.harvester.HarvesterException;
 import com.tle.common.harvester.HarvesterProfile;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.searching.Search;
 import com.tle.common.security.streaming.XStreamSecurityManager;
 import com.tle.common.util.Dates;
@@ -48,7 +47,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Bind
-@SuppressWarnings("nls")
 public class EQUELLAProtocol extends AbstractHarvesterProtocol {
   private static final Logger LOGGR = LoggerFactory.getLogger(EQUELLAProtocol.class);
   private static final String HARVESTER_END_POINT = "services/SoapHarvesterService";
@@ -84,7 +82,7 @@ public class EQUELLAProtocol extends AbstractHarvesterProtocol {
         soapService.logout();
       }
     } catch (Exception ex) {
-      LOGGR.error(CurrentLocale.get(KEY_PFX + "error.equella.setupandrun"), ex);
+      LOGGR.error(getString("error.equella.setupandrun"), ex);
       // Don't send the cause the the admin console, it won't know what to
       // do with it
       throw new HarvesterException(ex.getMessage());
@@ -224,12 +222,12 @@ public class EQUELLAProtocol extends AbstractHarvesterProtocol {
   private void applyTransform(PropBagEx xml) throws Exception {
     String xsltName = getProfile().getAttribute("schemaInputTransform");
     if (xsltName != null && !xsltName.isEmpty()) {
-      LOGGR.info(CurrentLocale.get(KEY_PFX + "log.transform.before"));
+      LOGGR.info(getString("log.transform.before"));
       LOGGR.info(xml.toString());
 
       xml.setXML(transformSchema(xml, xsltName));
 
-      LOGGR.info(CurrentLocale.get(KEY_PFX + "log.transform.after"));
+      LOGGR.info(getString("log.transform.after"));
       LOGGR.info(xml.toString());
     }
   }

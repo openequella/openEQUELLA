@@ -19,15 +19,8 @@
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import * as React from "react";
-import {
-  type ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
-import { useHistory } from "react-router";
+import { type ReactNode, use, useCallback, useMemo, useState } from "react";
+import { useLocation } from "react-router";
 import { AppContext } from "../mainui/App";
 import { NEW_FAVOURITES_PATH } from "../mainui/routes";
 import type { TemplateUpdateProps } from "../mainui/Template";
@@ -55,6 +48,7 @@ import {
   type SearchPageRefinePanelConfig,
 } from "../search/SearchPageHelper";
 import type { SearchPageSearchResult } from "../search/SearchPageReducer";
+import { updateHistoryState } from "../util/history";
 import { languageStrings } from "../util/langstrings";
 import FavouritesSelector from "./components/FavouritesSelector";
 import {
@@ -67,19 +61,24 @@ import {
   isFavouritesResources,
   listFavouriteSearches,
   SORT_ORDER_ADDED_AT,
-  writeFavouritesTypeToHistory,
 } from "./FavouritesPageHelper";
 
 const { title } = languageStrings.favourites;
 const { title: favouritesSelectorTitle } =
   languageStrings.favourites.favouritesSelector;
 
-const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { currentUser } = useContext(AppContext);
+// The page does not support classifications: it shows no classification panel, and its searches
+// never list them.
+const ENABLE_CLASSIFICATION = false;
 
-  const history = useHistory<SearchPageHistoryState<FavouritesType>>();
-  const [favouritesType, setFavouritesType] = useState<FavouritesType>(
-    getInitialFavouritesType(history),
+const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
+  const { currentUser } = use(AppContext);
+
+  const location = useLocation();
+  const favouritesHistoryState = location.state as
+    SearchPageHistoryState<FavouritesType> | undefined;
+  const [favouritesType, setFavouritesType] = useState<FavouritesType>(() =>
+    getInitialFavouritesType(favouritesHistoryState, location.search),
   );
 
   const initialSearchConfig = useMemo<InitialSearchConfig>(() => {
@@ -87,13 +86,12 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
       searchPageOptions: SearchPageOptions,
     ): SearchPageOptions => ({
       ...searchPageOptions,
-      filterExpansion: false,
       sortOrder: SORT_ORDER_ADDED_AT,
     });
 
     return {
       ready: currentUser !== undefined,
-      listInitialClassifications: false,
+      listInitialClassifications: ENABLE_CLASSIFICATION,
       customiseInitialSearchOptions,
     };
   }, [currentUser]);
@@ -102,8 +100,10 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
     ({ search }: SearchContextProps) =>
     (value: FavouritesType) => {
       setFavouritesType(value);
-      writeFavouritesTypeToHistory(value, history);
-      search(defaultFavouritesPageOptions);
+      updateHistoryState<SearchPageHistoryState<FavouritesType>>({
+        customData: { favouritesType: value },
+      });
+      search(defaultFavouritesPageOptions, ENABLE_CLASSIFICATION);
     };
 
   const favouritesPageRefinePanelConfig = (
@@ -170,7 +170,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   const buildOnFavouriteRemoved =
     ({ search, searchState }: SearchContextProps) =>
     () =>
-      search(searchState.options);
+      search(searchState.options, ENABLE_CLASSIFICATION);
 
   const renderCustomSearchResult =
     (searchContextProps: SearchContextProps) =>
@@ -226,7 +226,7 @@ const FavouritesPage = ({ updateTemplate }: TemplateUpdateProps) => {
             customRenderSearchResults={renderCustomSearchResult(
               searchContextProps,
             )}
-            enableClassification={false}
+            enableClassification={ENABLE_CLASSIFICATION}
             searchBarConfig={
               !isFavouritesResources(favouritesType)
                 ? { enableWildcardToggle: false }

@@ -56,7 +56,7 @@ import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
 import com.tle.web.sections.jquery.Jq;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallAndReference;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -83,7 +83,6 @@ import java.util.List;
 import java.util.Map;
 
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractItemlikeListAttachmentDisplaySection<
         I extends IItem<?>, LE extends ItemlikeListEntry<I>>
     extends AbstractPrototypeSection<
@@ -92,7 +91,7 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
   private static final PluginResourceHelper resources =
       ResourcesService.getResourceHelper(AbstractItemlikeListAttachmentDisplaySection.class);
   private static final IncludeFile JS =
-      new IncludeFile(resources.url("scripts/itemlistattachments.js"));
+      new IncludeFile(resources.url("scripts/itemlistattachments.js"), JQueryUICore.PRERENDER);
   private static final JSCallAndReference ATTACHMENT_LIST_CLASS =
       new ExternallyDefinedFunction("ItemListAttachments", JS);
   private static final JSCallable TOGGLE =
@@ -297,15 +296,14 @@ public abstract class AbstractItemlikeListAttachmentDisplaySection<
 
   private TagState createAttDivState(final SimpleElementId attId) {
     final TagState attDivState = new TagState(attId);
-    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("blind"));
-    attDivState.addPreRenderable(JQueryUIEffects.getEffectLibrary("transfer"));
+    attDivState.addPreRenderable(JQueryUICore.PRERENDER);
     return attDivState;
   }
 
   private Map<String, Object> getEffectMap() {
     final Map<String, Object> params = Maps.newHashMap();
-    params.put("showEffect", "blind");
-    params.put("hideEffect", "blind");
+    params.put("showEffect", "fade");
+    params.put("hideEffect", "fade");
     return params;
   }
 

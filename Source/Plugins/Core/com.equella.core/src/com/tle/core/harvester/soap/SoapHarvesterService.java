@@ -47,12 +47,7 @@ public interface SoapHarvesterService {
    */
   String loginWithToken(String token) throws Exception;
 
-  /**
-   * Logout the current user.
-   *
-   * @param ssid The current session id (<strong>Important</strong>: please see documentation on
-   *     {@link com.tle.core.remoting.SoapInterfaceV1 sessions})
-   */
+  /** Logout the current user. */
   void logout();
 
   /**

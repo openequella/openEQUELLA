@@ -20,20 +20,13 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{LanguageBundleNameView, LanguageView}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
-class LanguageApiTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class LanguageApiTest extends GraphQLApiSpec {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
@@ -105,8 +98,8 @@ class LanguageApiTest
     schemaIds should not be empty
     schemaIds.tail should not be empty
 
-    val firstNameBundleId  = BaseEntityApi.getNameById(schemaIds.head).value.value.id
-    val secondNameBundleId = BaseEntityApi.getNameById(schemaIds.tail.head).value.value.id
+    val firstNameBundleId  = BaseEntityApi.getNameById(schemaIds.head).value.id
+    val secondNameBundleId = BaseEntityApi.getNameById(schemaIds.tail.head).value.id
 
     List(firstNameBundleId, secondNameBundleId)
   }

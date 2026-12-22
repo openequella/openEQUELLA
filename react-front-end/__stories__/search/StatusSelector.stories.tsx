@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import { action } from "storybook/actions";
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import { liveStatuses, nonLiveStatuses } from "../../tsrc/modules/SearchModule";
 import StatusSelector, {
   StatusSelectorProps,

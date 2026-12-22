@@ -31,7 +31,6 @@ import com.tle.web.sections.SectionContext;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionResult;
 import com.tle.web.sections.SectionTree;
-import com.tle.web.sections.SimpleBookmarkModifier;
 import com.tle.web.sections.ajax.AjaxGenerator;
 import com.tle.web.sections.ajax.handler.AjaxFactory;
 import com.tle.web.sections.ajax.handler.AjaxMethod;
@@ -144,12 +143,7 @@ public class RootThemeSection
     if (model.isExistsCurrentTheme()) {
 
       download.setBookmark(
-          context,
-          new BookmarkAndModify(
-              context,
-              events.getNamedModifier("download"),
-              // add disable new UI parameter for the download request
-              new SimpleBookmarkModifier(RenderNewTemplate.DisableNewUI(), "true")));
+          context, new BookmarkAndModify(context, events.getNamedModifier("download")));
       gtr.addNamedResult(
           OneColumnLayout.BODY, viewFactory.createResult("currentcustomisation.ftl", context));
     } else {
@@ -171,6 +165,7 @@ public class RootThemeSection
   public void download(SectionContext context) {
     RootCustomisationModel model = getModel(context);
     model.setDoDownload(true);
+    context.setAttribute(RenderNewTemplate.DisableNewUI(), true);
   }
 
   @EventHandlerMethod

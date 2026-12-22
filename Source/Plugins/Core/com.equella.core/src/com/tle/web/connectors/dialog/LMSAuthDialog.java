@@ -21,7 +21,6 @@ package com.tle.web.connectors.dialog;
 import com.tle.annotation.NonNullByDefault;
 import com.tle.annotation.Nullable;
 import com.tle.common.connectors.entity.Connector;
-import com.tle.core.connectors.blackboard.BlackboardRESTConnectorConstants;
 import com.tle.core.connectors.service.ConnectorRepositoryService;
 import com.tle.core.connectors.service.ConnectorService;
 import com.tle.core.guice.Bind;
@@ -80,7 +79,7 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
   @Override
   protected SectionRenderable getRenderableContents(RenderContext context) {
     final Model model = getModel(context);
-    String forwardUrl =
+    final String forwardUrl =
         new BookmarkAndModify(context, events.getNamedModifier("finishedAuth")).getHref();
 
     final String authUrl;
@@ -92,12 +91,6 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
         throw new RuntimeException("No connector UUID supplied to LMSAuthDialog");
       }
       final Connector connector = connectorService.getByUuid(connectorUuid);
-      if (connector.getLmsType().equals(BlackboardRESTConnectorConstants.CONNECTOR_TYPE)) {
-        model.setShowNewTabLauncher(true);
-        forwardUrl =
-            new BookmarkAndModify(context, events.getNamedModifier("finishedAuthNewTab")).getHref();
-      }
-
       authUrl = repositoryService.getAuthorisationUrl(connector, forwardUrl, null);
     }
     LOGGER.trace("Setting authUrl to [" + authUrl + "].");
@@ -135,7 +128,8 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
         new ScriptExpression(
             "window.parent.document")); // The script is possible in the iframe, for example in
     // BrightSpace.
-    return new JQueryStatement(closeBtn, new ScriptExpression("click()")); // Click the button
+    return new JQueryStatement(
+        closeBtn, new ScriptExpression("trigger('click')")); // Click the button
   }
 
   @EventHandlerMethod
@@ -147,15 +141,6 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
         info,
         new FunctionCallStatement(parentCallback),
         this.isExternalAuthDialog ? this.closeExternalAuthDialog(info) : null);
-  }
-
-  @EventHandlerMethod
-  public void finishedAuthNewTab(SectionInfo info) {
-    LOGGER.trace("Finishing up the auth sequence via new tab.");
-    // Dialog is on a different tab, not able to close it.
-    // This is just a workaround until this flow is converted to
-    // the modern UI and we are done with FTL.
-    getModel(info).setShowReceipt(true);
   }
 
   @Override
@@ -192,12 +177,6 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
 
     private String authUrl;
 
-    // Default behavior
-    private boolean showNewTabLauncher = false;
-
-    // Default behavior
-    private boolean showReceipt = false;
-
     public String getConnectorUuid() {
       return connectorUuid;
     }
@@ -212,22 +191,6 @@ public class LMSAuthDialog extends AbstractOkayableDialog<LMSAuthDialog.Model> {
 
     public void setAuthUrl(String authUrl) {
       this.authUrl = authUrl;
-    }
-
-    public void setShowNewTabLauncher(boolean showNewTabLauncher) {
-      this.showNewTabLauncher = showNewTabLauncher;
-    }
-
-    public boolean isShowNewTabLauncher() {
-      return this.showNewTabLauncher;
-    }
-
-    public void setShowReceipt(boolean showReceipt) {
-      this.showReceipt = showReceipt;
-    }
-
-    public boolean isShowReceipt() {
-      return showReceipt;
     }
   }
 }

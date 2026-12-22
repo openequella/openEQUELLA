@@ -240,7 +240,8 @@ public class ExternalToolViewerSection
     formTag.addReadyStatements(
         integrationService.updateFormSubmittingFlag(true),
         Js.statement(
-            Js.methodCall(Jq.$('#' + formTag.getElementId(context)), Js.function("submit"))));
+            Js.methodCall(
+                Jq.$('#' + formTag.getElementId(context)), Js.function("trigger"), "submit")));
     return null;
   }
 
@@ -686,7 +687,7 @@ public class ExternalToolViewerSection
   }
 
   /**
-   * Copy a Map<String, String> to a Map<String, String[]>
+   * Copy a {@code Map<String, String>} to a {@code Map<String, String[]>}
    *
    * @param formParams
    * @return Map of identical contents except single string values are an array of a single string

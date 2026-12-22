@@ -26,18 +26,19 @@ import io.github.openequella.graphql.api.views.{
   CollectionDefinitionView,
   EntitySkeletonView
 }
+import io.github.openequella.graphql.test.BaseEntityApiTestHelper.{aStableEntity, copyWithName}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
-  INVALID_ENTITY_ID,
-  CREDENTIALS_ADMIN,
   assertAccessDeniedError,
-  asUnauthenticatedUser,
-  checkApiError,
-  loginToRestInstitution,
-  withUser
+  loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityMutationBehaviours,
+  CloneBehaviourConfig,
+  DeleteBehaviourConfig,
+  EditBehaviourConfig,
+  ImportBehaviourConfig
+}
 
 /** Tests for the mutation operations in the CollectionDefinitionApi.
   *
@@ -50,42 +51,48 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * are in [[CollectionDefinitionApiMutationsTestHelper]].
   */
 class CollectionDefinitionApiMutationsTest
-    extends AnyFunSpec
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+    extends GraphQLApiSpec
+    with BaseEntityMutationBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
+  private val RenamedCollection = "Renamed by CollectionDefinitionApiMutationsTest"
+
+  private val editConfig =
+    EditBehaviourConfig[CollectionDefinitionEditView, CollectionDefinitionView](
+      entityName = "collection",
+      withEntityToEdit = withTestCollection(),
+      stableEntityIdFn =
+        () => aStableEntity("collections")(CollectionDefinitionApi.listCollections _).id,
+      startEditFn = CollectionDefinitionApi.startEdit(_)(_),
+      cancelEditFn = CollectionDefinitionApi.cancelEdit(_)(_),
+      cancelEditForcedFn = CollectionDefinitionApi.cancelEditForced(_)(_),
+      stopEditFn = CollectionDefinitionApi.stopEdit(_)(_),
+      stopEditAndUnlockFn = CollectionDefinitionApi.stopEditAndUnlock(_)(_),
+      getByIdFn = CollectionDefinitionApi.getById(_)(_),
+      editedIdFn = _.collection.details.id,
+      stagingIdFn = _.stagingId,
+      savedIdFn = _.details.id,
+      copyWithIdFn = (edit, id) =>
+        edit.copy(collection =
+          edit.collection.copy(details = edit.collection.details.copy(id = id))
+        ),
+      changeFn = edit =>
+        edit.copy(collection =
+          edit.collection.copy(details = copyWithName(edit.collection.details, RenamedCollection))
+        ),
+      assertChanged = getCollectionName(_).value shouldBe RenamedCollection
+    )
+
   describe("startEdit") {
-    it("initiates an edit session for a valid collection") {
-      Given("an existing collection ID")
-      val collectionId = getFirstCollectionId()
+    startEditBehaviour(editConfig)
+  }
 
-      When("calling startEdit with the valid collection ID")
-      withEditSession(collectionId) { editView =>
-        Then("returns a CollectionDefinitionEditView for the collection")
-        editView shouldBe a[CollectionDefinitionEditView]
-        editView.collection.details.id shouldBe collectionId
-        editView.stagingId should not be empty
-        editView.targetList shouldBe a[List[_]]
-      }
-    }
+  describe("cancelEdit/cancelEditForced") {
+    cancelEditBehaviour(editConfig)
+  }
 
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidCollectionId = INVALID_ENTITY_ID
-
-      When("calling startEdit with the invalid collection ID")
-      val result = CollectionDefinitionApi.startEdit(invalidCollectionId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.startEdit(1)(_))
-    }
+  describe("stopEdit/stopEditAndUnlock") {
+    stopEditBehaviour(editConfig)
   }
 
   describe("startCreate") {
@@ -119,7 +126,7 @@ class CollectionDefinitionApiMutationsTest
         reference.forCollection shouldBe true
 
         And("the collection can be resolved by its UUID")
-        CollectionDefinitionApi.getIdByUuid(reference.uuid).value.value shouldBe reference.id
+        CollectionDefinitionApi.getIdByUuid(reference.uuid).value shouldBe reference.id
 
         And("the collection appears in the collection listing")
         CollectionDefinitionApi.listCollections().value.map(_.id) should contain(reference.id)
@@ -158,7 +165,7 @@ class CollectionDefinitionApiMutationsTest
         wizard = Some(legacyWizard)
       ) { reference =>
         When("reading the collection back")
-        val wizard = CollectionDefinitionApi.getById(reference.id).value.value.wizard.value
+        val wizard = CollectionDefinitionApi.getById(reference.id).value.wizard.value
 
         Then("the pages blob is returned in the same legacy format it was sent in")
         val pages = wizard.pages.value
@@ -172,284 +179,44 @@ class CollectionDefinitionApiMutationsTest
   }
 
   describe("importCollection") {
-    it(
-      "imports a collection from a zip file, returning an editable entity ready for stopEdit"
-    ) {
-      Given("a valid collection export")
-      val collectionId = getFirstCollectionId()
-      val exportBytes  = CollectionDefinitionApi.exportCollection(collectionId).value.value
-
-      When("calling importCollection with the exported bytes")
-      val importResult = CollectionDefinitionApi.importCollection(exportBytes)
-
-      Then("returns a CollectionDefinitionEditView ready for editing")
-      importResult.isRight shouldBe true
-      val editView = importResult.value
-      editView shouldBe a[CollectionDefinitionEditView]
-      editView.stagingId should not be empty
-
-      var persistedId: Option[Long] = None
-      try {
-        And("calling stopEditAndUnlock completes the import and persists the collection")
-        val savedResult = CollectionDefinitionApi.stopEditAndUnlock(editView)
-        savedResult.isRight shouldBe true
-        val savedCollection = savedResult.value
-        savedCollection shouldBe a[CollectionDefinitionView]
-        savedCollection.details.id should be > 0L
-        persistedId = Some(savedCollection.details.id)
-      } finally {
-        persistedId.foreach(id => CollectionDefinitionApi.delete(id))
-      }
-    }
-
-    it("returns an error for invalid (non-zip) bytes") {
-      Given("invalid bytes that are not a zip file")
-      val invalidBytes = "this is not a zip file".getBytes("UTF-8")
-
-      When("calling importCollection with the invalid bytes")
-      val result = CollectionDefinitionApi.importCollection(invalidBytes)
-
-      Then("returns an InternalError indicating the import failed")
-      checkApiError(result) shouldBe a[InternalError]
-    }
-
-    it("denies access when not authenticated") {
-      val dummyBytes = Array[Byte](0, 1, 2, 3)
-      assertAccessDeniedError(CollectionDefinitionApi.importCollection(dummyBytes)(_))
-    }
+    importBehaviour(
+      ImportBehaviourConfig[CollectionDefinitionEditView, CollectionDefinitionView](
+        entityName = "collection",
+        getFirstEntityFn =
+          () => aStableEntity("collections")(CollectionDefinitionApi.listCollections _),
+        exportFn = CollectionDefinitionApi.exportCollection(_)(_),
+        importFn = CollectionDefinitionApi.importCollection(_)(_),
+        importedUuid = _.collection.details.uuid,
+        importedStagingId = _.stagingId,
+        stopEditAndUnlockFn = CollectionDefinitionApi.stopEditAndUnlock(_)(_),
+        savedIdFn = _.details.id,
+        deleteFn = CollectionDefinitionApi.delete(_)(_)
+      )
+    )
   }
 
   describe("clone") {
-    it("creates a copy of an existing collection") {
-      Given("an existing collection")
-      withTestCollection(name = "Original Collection") { original =>
-        When("calling clone with the collection ID")
-        val cloneResult = CollectionDefinitionApi.clone(original.id)
-
-        Then("returns a BaseEntityReferenceView for the new clone")
-        cloneResult.isRight shouldBe true
-        val cloneRef = cloneResult.value
-        cloneRef shouldBe a[BaseEntityReferenceView]
-        cloneRef.id should not be original.id
-        cloneRef.uuid should not be original.uuid
-
-        And("the clone appears in the collection listing")
-        CollectionDefinitionApi.listCollections().value.map(_.id) should contain(cloneRef.id)
-
-        try {
-          And("the cloned collection has a 'Copy of' name")
-          withEditSession(cloneRef.id) { editView =>
-            val cloneName = getCollectionName(editView.collection)
-            cloneName.value should startWith("Copy of ")
-            cloneName.value should include("Original Collection")
-          }
-        } finally {
-          CollectionDefinitionApi.delete(cloneRef.id)
-        }
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidId = INVALID_ENTITY_ID
-
-      When("calling clone with the invalid collection ID")
-      val result = CollectionDefinitionApi.clone(invalidId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.clone(1)(_))
-    }
-  }
-
-  describe("delete") {
-    it("deletes an existing collection") {
-      Given("an existing collection")
-      withTestCollection(name = "Collection to Delete") { reference =>
-        When("calling delete with the collection ID")
-        val deleteResult = CollectionDefinitionApi.delete(reference.id)
-
-        Then("completes without errors")
-        deleteResult.isRight shouldBe true
-
-        And("the collection ID is no longer resolvable")
-        val uuidResult = CollectionDefinitionApi.getIdByUuid(reference.uuid)
-        uuidResult.value shouldBe None
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidId = INVALID_ENTITY_ID
-
-      When("calling delete with the invalid collection ID")
-      val result = CollectionDefinitionApi.delete(invalidId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.delete(1)(_))
-    }
-  }
-
-  describe("stopEdit") {
-    it("saves changes to a collection and unlocks") {
-      Given("a collection in edit mode")
-      withTestCollectionLocked() { reference =>
-        val collectionId = reference.id
-
-        When("calling stopEditAndUnlock")
-        val editView   = CollectionDefinitionApi.startEdit(collectionId).value
-        val stopResult = CollectionDefinitionApi.stopEditAndUnlock(editView)
-
-        Then("completes without errors and returns the collection")
-        stopResult.isRight shouldBe true
-        val savedCollection = stopResult.value
-        savedCollection shouldBe a[CollectionDefinitionView]
-        savedCollection.details.id shouldBe collectionId
-
-        And("the collection is no longer locked for editing")
-        isCollectionLockedForEditing(collectionId) shouldBe false
-      }
-    }
-
-    it("saves changes and keeps the collection locked") {
-      Given("a collection in edit mode")
-      withTestCollectionLocked() { reference =>
-        val collectionId = reference.id
-
-        When("calling stopEdit (keeping locked)")
-        val editView   = CollectionDefinitionApi.startEdit(collectionId).value
-        val stopResult = CollectionDefinitionApi.stopEdit(editView)
-
-        Then("completes without errors and returns the collection")
-        stopResult.isRight shouldBe true
-        val savedCollection = stopResult.value
-        savedCollection shouldBe a[CollectionDefinitionView]
-        savedCollection.details.id shouldBe collectionId
-
-        And("the collection remains locked for editing")
-        isCollectionLockedForEditing(collectionId) shouldBe true
-
-        And("cleanup: cancel the edit session to release the lock")
-        CollectionDefinitionApi.cancelEdit(collectionId)
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidCollectionId = INVALID_ENTITY_ID
-
-      And("a valid CollectionDefinitionEditView")
-      val skeleton = CollectionDefinitionApi.startCreate().value
-      val editView = buildNewCollectionDetails(skeleton)
-
-      When("calling stopEdit with the invalid collection ID")
-      // Create a view with the invalid ID to test the mutation error handling
-      val editViewWithBadId = editView.copy(
-        collection = editView.collection.copy(
-          details = editView.collection.details.copy(id = invalidCollectionId)
-        )
+    cloneBehaviour(
+      CloneBehaviourConfig(
+        entityName = "collection",
+        getFirstEntityFn =
+          () => aStableEntity("collections")(CollectionDefinitionApi.listCollections _),
+        getDetailsFn = CollectionDefinitionApi.getById(_)(_).map(_.details),
+        cloneFn = CollectionDefinitionApi.clone(_)(_),
+        deleteFn = CollectionDefinitionApi.delete(_)(_)
       )
-      val result = CollectionDefinitionApi.stopEditAndUnlock(editViewWithBadId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("denies access when not authenticated") {
-      Given("a valid collection ID in edit mode")
-      val collectionId = getFirstCollectionId()
-      val editView     = CollectionDefinitionApi.startEdit(collectionId).value
-
-      try {
-        When("an unauthenticated user calls stopEditAndUnlock")
-        val response = asUnauthenticatedUser { unauthenticated =>
-          CollectionDefinitionApi.stopEditAndUnlock(editView)(unauthenticated)
-        }
-
-        Then("returns an AccessDeniedError")
-        checkApiError(response) shouldBe a[AccessDeniedError]
-      } finally {
-        // Best-effort cleanup: force-cancel to release any lingering lock.
-        CollectionDefinitionApi.cancelEditForced(collectionId)
-      }
-    }
+    )
   }
 
-  describe("cancelEdit/cancelEditForced") {
-    it("cancels an edit session and releases the lock") {
-      Given("a collection in edit mode")
-      withTestCollection() { reference =>
-        val collectionId = reference.id
-
-        When("calling cancelEdit after startEdit")
-        val editResult = CollectionDefinitionApi.startEdit(collectionId)
-        editResult.isRight shouldBe true
-
-        val cancelResult = CollectionDefinitionApi.cancelEdit(collectionId)
-
-        Then("completes without errors")
-        cancelResult.isRight shouldBe true
-
-        And("the collection is no longer locked for editing")
-        isCollectionLockedForEditing(collectionId) shouldBe false
-      }
-    }
-
-    it("returns a NotFoundError for an invalid collection ID") {
-      Given("an invalid collection ID")
-      val invalidCollectionId = INVALID_ENTITY_ID
-
-      When("calling cancelEdit with the invalid collection ID")
-      val result = CollectionDefinitionApi.cancelEdit(invalidCollectionId)
-
-      Then("returns a NotFoundError")
-      checkApiError(result) shouldBe a[NotFoundError]
-    }
-
-    it("forcefully releases locks when cancelEditForced is used") {
-      Given("a collection locked by another user")
-      withTestCollection() { reference =>
-        val collectionId = reference.id
-
-        // Lock the collection as the ADMIN user
-        withUser(CREDENTIALS_ADMIN) { implicit adminSession =>
-          val adminEditResult = CollectionDefinitionApi.startEdit(collectionId)(adminSession)
-          adminEditResult.isRight shouldBe true
-        }
-
-        // No inner try/finally needed: withTestCollection's cleanup force-cancels any
-        // lingering lock (regardless of owner) before deleting the collection.
-        And("the current user cannot start an edit session due to the lock")
-        val blockedEditResult = CollectionDefinitionApi.startEdit(collectionId)
-        blockedEditResult.isLeft shouldBe true
-        blockedEditResult.swap.value.exists(_.isInstanceOf[LockedError]) shouldBe true
-
-        When("calling cancelEditForced to release the other user's lock")
-        val forceUnlockResult = CollectionDefinitionApi.cancelEditForced(collectionId)
-
-        Then("completes without errors")
-        forceUnlockResult.isRight shouldBe true
-
-        And("the current user can now start an edit session")
-        val editResult = CollectionDefinitionApi.startEdit(collectionId)
-        editResult.isRight shouldBe true
-
-        And("after cancelling the edit, the collection is no longer locked")
-        val cancelResult = CollectionDefinitionApi.cancelEditForced(collectionId)
-        cancelResult.isRight shouldBe true
-        isCollectionLockedForEditing(collectionId) shouldBe false
-      }
-    }
-
-    it("denies access when not authenticated") {
-      assertAccessDeniedError(CollectionDefinitionApi.cancelEdit(1)(_))
-    }
+  describe("delete/deleteWithReferenceCheck") {
+    deleteBehaviour(
+      DeleteBehaviourConfig(
+        entityName = "collection",
+        withEntityToDelete = withTestCollection(name = "Collection to Delete"),
+        getByIdFn = CollectionDefinitionApi.getById(_)(_),
+        deleteFn = CollectionDefinitionApi.delete(_)(_),
+        deleteWithReferenceCheckFn = CollectionDefinitionApi.deleteWithReferenceCheck(_)(_)
+      )
+    )
   }
 }

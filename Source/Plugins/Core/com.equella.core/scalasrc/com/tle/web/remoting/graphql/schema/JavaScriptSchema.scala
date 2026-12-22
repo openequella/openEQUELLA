@@ -57,9 +57,10 @@ class JavaScriptSchema @Inject() (javaScriptProvider: JavaScriptProvider) extend
       @GQLDescription("List names and IDs of all JavaScript libraries")
       libraries: () => List[NameValue],
       @GQLDescription(
-        "Retrieve names and IDs of all JavaScript modules for a given JavaScript library ID"
+        "Retrieve names and IDs of all JavaScript modules for a given JavaScript library ID. A " +
+          "library with no modules returns an empty list; an unknown library ID returns NOT_FOUND."
       )
-      modules: ModulesArgs => Option[List[NameValue]]
+      modules: ModulesArgs => ResultWithErrors[List[NameValue]]
   )
 
   case class ModulesArgs(

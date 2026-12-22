@@ -27,6 +27,8 @@ import com.tle.web.stream.URLContentStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serial;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -48,9 +50,14 @@ import org.slf4j.LoggerFactory;
  *
  * <ul>
  *   <li>Early input validation rejects paths containing ".." sequences
+ *   <li>URL verification ensures the resolved URL remains beneath the plugin root URL, so an
+ *       absolute URL cannot replace the root
  *   <li>Canonical path verification ensures resolved files remain within the plugin root directory
  *   <li>Security events are logged for audit purposes
  * </ul>
+ *
+ * <p>A rejected request receives a plain 404, the same response as a resource that does not exist,
+ * so the response does not reveal that a check caught the request, or which one did.
  *
  * <p><b>Subclass Requirements:</b>
  *
@@ -70,6 +77,26 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
 
   /** Parent directory traversal sequence used in path traversal attacks. */
   private static final String PARENT_DIR_SEQUENCE = "..";
+
+  // Rejection messages, one per check, so it is clear which check rejected a request. They are
+  // never sent to the client, which only sees a 404. Those asserted on by tests are
+  // package-private.
+  static final String TRAVERSAL_SEQUENCE_MESSAGE =
+      accessDeniedMessage("resource path contains directory traversal sequences");
+
+  private static final String INVALID_PATH_MESSAGE = accessDeniedMessage("invalid resource path");
+
+  static final String PATH_NOT_RELATIVE_MESSAGE =
+      accessDeniedMessage("resource path must be relative");
+
+  static final String URL_OUTSIDE_ROOT_MESSAGE =
+      accessDeniedMessage("resource URL resolves outside plugin root");
+
+  private static final String ROOT_NOT_DIRECTORY_MESSAGE =
+      accessDeniedMessage("file resource requested but plugin root is not a directory");
+
+  static final String CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE =
+      accessDeniedMessage("canonical path resolves outside plugin root directory");
 
   /**
    * Flag to determine if ETag should be calculated for the resource. Subclasses can set this to
@@ -112,13 +139,14 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    *   <li>Verifies the canonical path of the resolved file remains within the root directory
    * </ol>
    *
+   * <p>If any check rejects the request, a 404 is sent instead of the resource. The check that
+   * rejected it has already logged the details.
+   *
    * @param request the HTTP request
    * @param response the HTTP response
    * @param resourcePath relative path from plugin root, must not contain ".." sequences
    * @param mimeType MIME type for the resource, may be null for auto-detection
    * @throws IOException if resource cannot be read or streamed
-   * @throws SecurityException if path contains traversal sequences or resolves outside root
-   *     directory
    */
   protected void service(
       HttpServletRequest request,
@@ -126,9 +154,33 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
       String resourcePath,
       String mimeType)
       throws IOException {
+    final ContentStream stream;
+    try {
+      stream = resolveContentStream(request, resourcePath, mimeType);
+    } catch (ResourceAccessDeniedException e) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
+
+    contentStreamWriter.outputStream(request, response, stream, isCalculateETag);
+  }
+
+  /**
+   * Validates the resource path and resolves it to a content stream beneath the plugin root.
+   *
+   * @param request the HTTP request for plugin ID resolution
+   * @param resourcePath relative path from plugin root, must not contain ".." sequences
+   * @param mimeType MIME type for the resource, may be null for auto-detection
+   * @return the content stream for the resource
+   * @throws IOException if the resource URL cannot be constructed
+   * @throws ResourceAccessDeniedException if path contains traversal sequences or resolves outside
+   *     root directory
+   */
+  ContentStream resolveContentStream(
+      HttpServletRequest request, String resourcePath, String mimeType) throws IOException {
     Objects.requireNonNull(resourcePath, "resourcePath cannot be null");
 
-    // Early validation: Check for directory traversal sequences before any processing
+    // Early validation: reject traversal sequences and absolute URLs before any processing
     validateResourcePath(resourcePath);
 
     final String filename = PathUtils.getFilenameFromFilepath(resourcePath);
@@ -137,12 +189,9 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
     final URL resourceUrl = buildResourceUrl(request, normalizedPath);
 
     // Use Optional to functionally handle file vs URL resources
-    final ContentStream stream =
-        Optional.ofNullable(IoUtil.url2file(resourceUrl))
-            .map(file -> createAndValidateFileContentStream(file, request, mimeType, filename))
-            .orElseGet(() -> createURLContentStream(resourceUrl, filename, mimeType));
-
-    contentStreamWriter.outputStream(request, response, stream, isCalculateETag);
+    return Optional.ofNullable(IoUtil.url2file(resourceUrl))
+        .map(file -> createAndValidateFileContentStream(file, request, mimeType, filename))
+        .orElseGet(() -> createURLContentStream(resourceUrl, filename, mimeType));
   }
 
   /**
@@ -155,7 +204,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * @param mimeType the MIME type, may be null
    * @param filename the filename for content disposition
    * @return File content stream for the resource
-   * @throws SecurityException if file path is outside root directory
+   * @throws ResourceAccessDeniedException if file path is outside root directory
    */
   private ContentStream createAndValidateFileContentStream(
       File file, HttpServletRequest request, String mimeType, String filename) {
@@ -165,7 +214,25 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
   }
 
   /**
-   * Validates that the resource path does not contain directory traversal sequences.
+   * Validates the raw resource path.
+   *
+   * <p>Two checks are applied:
+   *
+   * <ol>
+   *   <li>{@link #rejectParentDirSequence} - rejects directory traversal sequences ("..")
+   *   <li>{@link #rejectAbsoluteUrl} - rejects paths that are themselves absolute URLs
+   * </ol>
+   *
+   * @param resourcePath the path to validate (already URL-decoded by the HTTP container)
+   * @throws ResourceAccessDeniedException if the path contains ".." sequences or is an absolute URL
+   */
+  private void validateResourcePath(String resourcePath) {
+    rejectParentDirSequence(resourcePath);
+    rejectAbsoluteUrl(resourcePath);
+  }
+
+  /**
+   * Rejects a resource path that contains a directory traversal sequence ("..").
    *
    * <p><b>URL Encoding Defense:</b> This string-based check is effective against URL-encoded
    * attacks (e.g., {@code %2e%2e%2f}) because the HTTP container (Tomcat) automatically decodes
@@ -177,19 +244,59 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * paths.
    *
    * @param resourcePath the path to validate (already URL-decoded by the HTTP container)
-   * @throws SecurityException if path contains ".." sequences
+   * @throws ResourceAccessDeniedException if path contains ".." sequences
    */
-  private void validateResourcePath(String resourcePath) {
+  private void rejectParentDirSequence(String resourcePath) {
     if (resourcePath.contains(PARENT_DIR_SEQUENCE)) {
       String sanitizedPath = getSanitizedPath(resourcePath);
       LOGGER.warn("Path traversal attempt detected in resource path: {}", sanitizedPath);
-      throw new SecurityException(
-          "Access denied: resource path contains directory traversal sequences");
+      throw new ResourceAccessDeniedException(TRAVERSAL_SEQUENCE_MESSAGE);
     }
   }
 
   private static @NonNull String getSanitizedPath(String resourcePath) {
     return resourcePath.replace(PARENT_DIR_SEQUENCE, "[REDACTED]");
+  }
+
+  /**
+   * Builds the message for a rejected request, giving every rejection the same "Access denied: "
+   * prefix.
+   *
+   * @param reason why the request was rejected
+   * @return the access denied message
+   */
+  private static String accessDeniedMessage(String reason) {
+    return "Access denied: " + reason;
+  }
+
+  /**
+   * Rejects resource paths that can override the plugin root URL.
+   *
+   * <p>A resource path must be relative so that it resolves beneath the plugin root. Paths that
+   * specify their own scheme (for example {@code file:/etc/passwd} or {@code
+   * jar:file:/other.jar!/entry}) can cause URL resolution to ignore the plugin root. Network-path
+   * references with their own authority (for example {@code //host/path}) are rejected for the same
+   * reason.
+   *
+   * @param resourcePath the path to validate
+   * @throws ResourceAccessDeniedException if the path specifies its own scheme or authority, or is
+   *     not a valid URI
+   */
+  private void rejectAbsoluteUrl(String resourcePath) {
+    final URI uri;
+    String sanitizedPath = getSanitizedPath(resourcePath);
+
+    try {
+      uri = new URI(resourcePath);
+    } catch (URISyntaxException e) {
+      LOGGER.warn("Invalid resource path rejected: {}", sanitizedPath);
+      throw new ResourceAccessDeniedException(INVALID_PATH_MESSAGE, e);
+    }
+
+    if (uri.isAbsolute() || uri.getAuthority() != null) {
+      LOGGER.warn("Absolute URL rejected in resource path: {}", sanitizedPath);
+      throw new ResourceAccessDeniedException(PATH_NOT_RELATIVE_MESSAGE);
+    }
   }
 
   /**
@@ -226,13 +333,78 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * @param resourcePath the normalized resource path
    * @return URL pointing to the resource
    * @throws IOException if URL construction fails
+   * @throws ResourceAccessDeniedException if the resolved URL is not beneath the plugin root
    */
   private URL buildResourceUrl(HttpServletRequest request, String resourcePath) throws IOException {
     URL rootUrl =
         getRootUrl(request)
             .orElseThrow(
                 () -> new IllegalStateException("Plugin root path not found: " + getRootPath()));
-    return new URL(rootUrl, resourcePath);
+    URL resourceUrl = new URL(rootUrl, resourcePath);
+    verifyWithinRootUrl(rootUrl, resourceUrl);
+    return resourceUrl;
+  }
+
+  /**
+   * Verifies that the resolved resource URL is beneath the plugin's root URL.
+   *
+   * <p>{@code new URL(rootUrl, resourcePath)} discards {@code rootUrl} entirely when the resource
+   * path is itself an absolute URL, such as {@code file:/etc/passwd} or {@code
+   * jar:file:/other.jar!/entry}. A request like {@code /p/r/<version>/<plugin>//file:/etc/passwd}
+   * delivers exactly such a path. Comparing the resolved URL with the root catches this for every
+   * kind of root, including a root inside a JAR, where {@link #verifyCanonicalPath} has no
+   * directory to compare against.
+   *
+   * <p>Both URLs are normalized before comparison so that any residual {@code .} or {@code ..}
+   * segments are resolved rather than compared literally, and the comparison does not rely on the
+   * earlier {@code ..} rejection holding.
+   *
+   * <p><b>Prefix matching semantics:</b> containment is a string prefix test, so the root must end
+   * with a slash for it to be a directory boundary. Without it, root {@code file:/plugins/web}
+   * would also match the sibling {@code file:/plugins/web-evil}. The root always ends with a slash
+   * here (it comes from {@code getRootPath()} values such as "web/", and {@code new URL(root,
+   * path)} only resolves correctly when it does), but {@link #ensureTrailingSlash} enforces it so
+   * the check does not depend on that invariant holding elsewhere.
+   *
+   * @param rootUrl the plugin's root URL
+   * @param resourceUrl the resolved resource URL
+   * @throws ResourceAccessDeniedException if the resolved URL is not beneath the root URL
+   */
+  private void verifyWithinRootUrl(URL rootUrl, URL resourceUrl) {
+    final String normalizedRoot = ensureTrailingSlash(normalizeUrl(rootUrl));
+    final String normalizedResource = normalizeUrl(resourceUrl);
+    if (!normalizedResource.startsWith(normalizedRoot)) {
+      LOGGER.warn(
+          "Resource URL traversal attempt detected: {} is outside root {}",
+          getSanitizedPath(normalizedResource),
+          normalizedRoot);
+      throw new ResourceAccessDeniedException(URL_OUTSIDE_ROOT_MESSAGE);
+    }
+  }
+
+  /** Appends a trailing slash if the given URL string does not already end with one. */
+  private String ensureTrailingSlash(String url) {
+    return url.endsWith("/") ? url : url + "/";
+  }
+
+  /**
+   * Returns a normalized string form of a URL for prefix comparison, resolving {@code .} and {@code
+   * ..} segments where possible. Falls back to the raw external form if the URL cannot be parsed as
+   * a URI.
+   *
+   * @param url the URL to normalize
+   * @return the normalized external form
+   */
+  private String normalizeUrl(URL url) {
+    try {
+      return new URI(url.toExternalForm()).normalize().toString();
+    } catch (URISyntaxException e) {
+      LOGGER.warn(
+          "URL normalization failed, using raw form: {}",
+          getSanitizedPath(url.toExternalForm()),
+          e);
+      return url.toExternalForm();
+    }
   }
 
   /**
@@ -241,32 +413,31 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * <p>This is the final security check to prevent path traversal attacks that may bypass earlier
    * validations through URL encoding, normalization, or other techniques.
    *
-   * <p><b>Fail Secure:</b> If the root file cannot be determined (e.g., for JAR resources), a
-   * warning is logged but the request proceeds. This is acceptable because:
-   *
-   * <ul>
-   *   <li>Early validation has already rejected paths containing ".." sequences
-   *   <li>JAR resources are immutable and cannot be manipulated via path traversal
-   *   <li>The URL constructor normalizes paths before file resolution
-   * </ul>
+   * <p><b>Fail Closed:</b> If the root is not a directory (e.g., the plugin is packaged as a JAR),
+   * the request is rejected. A file-based resource can only sit inside a directory root, so a file
+   * resolved from any other kind of root is necessarily outside it. Legitimate resources in a JAR
+   * resolve to {@code jar:} URLs and are served as URL streams, so they never reach this check.
    *
    * @param request the HTTP request for plugin ID resolution
    * @param file the resolved file to verify
    * @throws RuntimeException wrapping IOException if canonical paths cannot be resolved
-   * @throws SecurityException if file path is outside root directory
+   * @throws ResourceAccessDeniedException if file path is outside root directory, or the root is
+   *     not a directory
    */
   private void verifyCanonicalPath(HttpServletRequest request, File file) {
     try {
       final Path canonicalFilePath = file.getCanonicalFile().toPath();
 
-      getRootFile(request)
-          .ifPresentOrElse(
-              rootFile -> checkPathWithinRoot(canonicalFilePath, rootFile),
-              () ->
-                  LOGGER.warn(
-                      "Canonical path verification skipped for file-based resource: {} - root file"
-                          + " not available (likely JAR resource)",
-                      canonicalFilePath));
+      final File rootFile =
+          getRootFile(request)
+              .orElseThrow(
+                  () -> {
+                    LOGGER.warn(
+                        "File-based resource {} rejected: plugin root is not a directory",
+                        getSanitizedPath(canonicalFilePath.toString()));
+                    return new ResourceAccessDeniedException(ROOT_NOT_DIRECTORY_MESSAGE);
+                  });
+      checkPathWithinRoot(canonicalFilePath, rootFile);
     } catch (IOException e) {
       throw new RuntimeException("Failed to verify canonical path", e);
     }
@@ -288,7 +459,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
    * @param canonicalFilePath the canonical path of the file to verify
    * @param rootFile the root directory file
    * @throws RuntimeException wrapping IOException if canonical root path cannot be resolved
-   * @throws SecurityException if file path is outside root directory
+   * @throws ResourceAccessDeniedException if file path is outside root directory
    */
   private void checkPathWithinRoot(Path canonicalFilePath, File rootFile) {
     try {
@@ -299,7 +470,7 @@ public abstract class AbstractResourcesServlet extends HttpServlet {
         LOGGER.warn(
             "Canonical path traversal attempt detected: file path {} is outside root directory",
             sanitizedPath);
-        throw new SecurityException("Access denied: path resolves outside root directory");
+        throw new ResourceAccessDeniedException(CANONICAL_PATH_OUTSIDE_ROOT_MESSAGE);
       }
     } catch (IOException e) {
       throw new RuntimeException("Failed to resolve canonical root path", e);

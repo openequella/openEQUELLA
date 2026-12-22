@@ -15,11 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, waitFor } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Route, Router, Switch } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import ProtectedPage, {
   ProtectedPageProps,
 } from "../../../tsrc/mainui/ProtectedPage";
@@ -32,11 +29,10 @@ describe("<ProtectedPage/>", () => {
   const login = "login";
 
   const defaultPageProps: ProtectedPageProps = {
-    Page: jest.fn().mockReturnValue(<div>{page}</div>),
+    Page: vi.fn().mockReturnValue(<div>{page}</div>),
     newUIProps: {
-      updateTemplate: jest.fn(),
-      redirect: jest.fn(),
-      setPreventNavigation: jest.fn(),
+      updateTemplate: vi.fn(),
+      redirect: vi.fn(),
       isReloadNeeded: false,
     },
     path: path,
@@ -46,16 +42,13 @@ describe("<ProtectedPage/>", () => {
   const renderProtectedPage = (
     props: ProtectedPageProps = defaultPageProps,
   ) => {
-    const history = createMemoryHistory();
-    history.push(path);
-
     return render(
-      <Router history={history}>
-        <Switch>
-          <Route path="/logon.do" render={() => <div>{login}</div>} />
-          <Route path={path} render={() => <ProtectedPage {...props} />} />
-        </Switch>
-      </Router>,
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/logon.do" element={<div>{login}</div>} />
+          <Route path={path} element={<ProtectedPage {...props} />} />
+        </Routes>
+      </MemoryRouter>,
     );
   };
 
@@ -79,7 +72,7 @@ describe("<ProtectedPage/>", () => {
   });
 
   describe("Permission check", () => {
-    const permissionCheck = jest.fn().mockResolvedValue(true);
+    const permissionCheck = vi.fn().mockResolvedValue(true);
     const task: RequiredPermissionCheck = TE.tryCatch(
       permissionCheck,
       () => "Failed",

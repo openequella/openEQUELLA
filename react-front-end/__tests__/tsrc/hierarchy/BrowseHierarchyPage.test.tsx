@@ -17,9 +17,7 @@
  */
 // Helper to render ACLExpressionBuilder and wait for component under test
 import { render, RenderResult } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getRootHierarchies,
   getSubHierarchies,
@@ -30,20 +28,19 @@ import {
   virtualTopics,
 } from "../../../__mocks__/Hierarchy.mock";
 import BrowseHierarchyPage from "../../../tsrc/hierarchy/BrowseHierarchyPage";
-import "@testing-library/jest-dom";
 import { selectHierarchy } from "./HierarchyTestHelper";
 
-jest.mock("../../../tsrc/modules/HierarchyModule", () => ({
-  getRootHierarchies: jest.fn(getRootHierarchies),
-  getSubHierarchies: jest.fn(getSubHierarchies),
+vi.mock("../../../tsrc/modules/HierarchyModule", async (importOriginal) => ({
+  ...(await importOriginal()),
+  getRootHierarchies: vi.fn(getRootHierarchies),
+  getSubHierarchies: vi.fn(getSubHierarchies),
 }));
 
 const renderBrowseHierarchyPage = async (): Promise<RenderResult> => {
-  const history = createMemoryHistory();
   const result = render(
-    <Router history={history}>
-      <BrowseHierarchyPage updateTemplate={jest.fn()} />
-    </Router>,
+    <MemoryRouter>
+      <BrowseHierarchyPage updateTemplate={vi.fn()} />
+    </MemoryRouter>,
   );
   await result.findByText(rootHierarchies[0].name!);
   return result;

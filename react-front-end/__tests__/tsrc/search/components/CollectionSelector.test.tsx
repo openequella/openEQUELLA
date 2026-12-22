@@ -17,7 +17,6 @@
  */
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import {
   BASIC_ITEM,
   getCollectionMap,
@@ -25,16 +24,16 @@ import {
 import * as CollectionsModule from "../../../../tsrc/modules/CollectionsModule";
 import { CollectionSelector } from "../../../../tsrc/search/components/CollectionSelector";
 
-jest
-  .spyOn(CollectionsModule, "collectionListSummary")
-  .mockResolvedValue(getCollectionMap);
+vi.spyOn(CollectionsModule, "collectionListSummary").mockResolvedValue(
+  getCollectionMap,
+);
 
 const collectionNames = getCollectionMap.map((c) => c.name);
 
 describe("<CollectionSelector />", () => {
   const getAvailableCollections = async () => {
     const { getByRole, findAllByRole } = render(
-      <CollectionSelector onSelectionChange={jest.fn()} />,
+      <CollectionSelector onSelectionChange={vi.fn()} />,
     );
     const input = getByRole("combobox");
     await userEvent.click(input);

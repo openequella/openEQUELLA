@@ -36,6 +36,7 @@ import com.tle.web.core.filter.UserStateResult.Result;
 import com.tle.web.dispatcher.AbstractWebFilter;
 import com.tle.web.dispatcher.FilterResult;
 import java.io.IOException;
+import java.util.UUID;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
@@ -130,8 +131,11 @@ public class TleSessionFilter extends AbstractWebFilter {
       if (userState != null) {
         return new UserStateResult(Result.EXISTING);
       }
+      // The session ID is also used as the XSRF token, so it must be random: a fixed ID would let
+      // anyone predict the token. This user state is saved in the HTTP session (see
+      // UserStateResult), so the visitor keeps the same ID on later requests.
       AnonymousUserState guest = new AnonymousUserState();
-      guest.setSessionID("guest"); // $NON-NLS-1$
+      guest.setSessionID(UUID.randomUUID().toString());
       return new UserStateResult(guest);
     }
 

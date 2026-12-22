@@ -15,15 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import AddCircleIcon from "@mui/icons-material/AddCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Box, Stack } from "@mui/material";
-import * as React from "react";
-import { ChangeEvent, useState } from "react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { getRenderData } from "../AppConfig";
-import { LabelledIconButton } from "../components/LabelledIconButton";
 import {
   cancelUpload,
   deleteUpload,
@@ -41,6 +37,7 @@ import {
   replaceElement,
 } from "../util/ImmutableArrayUtil";
 import { languageStrings } from "../util/langstrings";
+import { FileUploaderAddButton } from "./FileUploaderAddButton";
 import { UploadAction } from "./UploadActions";
 import { UploadList } from "./UploadList";
 
@@ -177,28 +174,6 @@ export const UniversalFileUploader = ({
         },
   ];
 
-  // Build an Icon button for adding Scrapbooks. In Old UI, this is achieved by legacy CSS styles.
-  // In New UI, use component LabelledIconButton. The reason for using '<a>' for Old UI is because
-  // the legacy style 'add' only applies to '<a>'.
-  const AddScrapBookButton = () => {
-    const commonProps = {
-      id: `${ctrlId}_filesFromScrapbookLink`,
-      onClick: scrapBookOnClick,
-    };
-    return getRenderData()?.newUI ? (
-      <LabelledIconButton
-        icon={<AddCircleIcon />}
-        buttonText={strings.scrapbook}
-        color="primary"
-        {...commonProps}
-      />
-    ) : (
-      <a className="add" {...commonProps}>
-        {strings.scrapbook}
-      </a>
-    );
-  };
-
   return (
     <Stack id="uploads" spacing={1}>
       <Box className="uploadsprogress">
@@ -209,24 +184,15 @@ export const UniversalFileUploader = ({
         />
       </Box>
       <Box {...getRootProps()}>
-        <input
-          id={`${ctrlId}_fileUpload`}
-          {...getInputProps({
-            onChange: (event: ChangeEvent<HTMLInputElement>) => {
-              const fileInput: HTMLInputElement = event.target;
-              const changeEventHandler = getInputProps().onChange;
-              if (changeEventHandler) {
-                changeEventHandler(event);
-              }
-              // Need to empty the input value to make 'Selenium - sendKeys' happy.
-              fileInput.value = "";
-            },
-          })}
-        />
+        <input id={`${ctrlId}_fileUpload`} {...getInputProps()} />
         <div className="filedrop">{strings.drop}</div>
       </Box>
       <Box>
-        <AddScrapBookButton />
+        <FileUploaderAddButton
+          id={`${ctrlId}_filesFromScrapbookLink`}
+          onClick={scrapBookOnClick}
+          text={strings.scrapbook}
+        />
       </Box>
     </Stack>
   );

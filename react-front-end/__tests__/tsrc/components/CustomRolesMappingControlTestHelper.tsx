@@ -17,7 +17,6 @@
  */
 import { getByLabelText, render, RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import {
   findRolesByIds,
   searchRoles,
@@ -42,7 +41,7 @@ const { customRoleLabel } = languageStrings.selectCustomRoleDialog;
 export const commonCustomRolesMappingControlProps: CustomRolesMappingControlProps =
   {
     initialMappings: new Map(),
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     searchRolesProvider: searchRoles,
     findRolesByIdsProvider: findRolesByIds,
   };

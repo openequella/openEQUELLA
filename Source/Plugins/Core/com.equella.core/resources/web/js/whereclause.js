@@ -44,7 +44,7 @@
 			});
 
 			// Disable the 'value' textfield if the user selects the 'EXISTS' operator.
-			whereoperator.change(function() {
+			whereoperator.on("change", function() {
 				if(whereoperator.val() == "EXISTS") {
 					wherevalue.prop('disabled', true);
 					wherevalue.val("");
@@ -54,7 +54,7 @@
 			});
 
 
-			add.click(function()
+			add.on("click", function()
 			{
 				var start = wherestart.val(), path = wherepath.val(), operator = whereoperator.val(), value = wherevalue.val();
 
@@ -116,7 +116,7 @@
 					wherestart.children().remove();
 					andoption.appendTo(wherestart);
 					oroption.appendTo(wherestart);
-					andoption.attr("selected", "selected")
+					andoption.prop("selected", true)
 					if(!load)
 					{
 						wherestart.trigger('change');
@@ -158,7 +158,7 @@
 				return true;
 			}
 
-			container.find('.criteria-remove').live('click', function()
+			container.on('click', '.criteria-remove', function()
 			{
 				var li = $(this).parent();
 				var ul = li.parent();

@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import { action } from "storybook/actions";
-import { Meta } from "@storybook/react";
-import * as React from "react";
+import type { Meta } from "@storybook/react-vite";
 import {
   DateRangeSelector,
   DateRangeSelectorProps,
@@ -28,6 +27,8 @@ export default {
   component: DateRangeSelector,
 } as Meta<DateRangeSelectorProps>;
 
+const today = new Date();
+
 const actions: DateRangeSelectorProps = {
   onDateRangeChange: action("onDateRangeChange called"),
   onQuickModeChange: action("onQuickModeChange called"),
@@ -37,7 +38,7 @@ export const QuickOptionMode = () => (
   <DateRangeSelector
     quickModeEnabled
     dateRange={{
-      start: new Date(),
+      start: today,
       end: undefined,
     }}
     quickOptionDropdownLabel="Quick date range options"
@@ -49,8 +50,8 @@ export const CustomDateMode = () => (
   <DateRangeSelector
     quickModeEnabled={false}
     dateRange={{
-      start: new Date(),
-      end: new Date(),
+      start: today,
+      end: today,
     }}
     startDatePickerLabel="Start date"
     endDatePickerLabel="End date"

@@ -27,8 +27,7 @@ import {
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import * as React from "react";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import * as E from "fp-ts/Either";
 import { pipe } from "fp-ts/function";
 import * as TE from "fp-ts/TaskEither";
@@ -107,7 +106,7 @@ const SearchFilterPage = ({ updateTemplate }: TemplateUpdateProps) => {
     [],
   );
   const [reset, setReset] = useState<boolean>(true);
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   useEffect(() => {
     updateTemplate((tp) => ({

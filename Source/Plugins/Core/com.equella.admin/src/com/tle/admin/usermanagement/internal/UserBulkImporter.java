@@ -122,7 +122,7 @@ public class UserBulkImporter extends BulkImport<TLEUser> {
               List<ValidationError> errors = new ArrayList<>();
               errors.add(
                   new ValidationError(
-                      "group", CurrentLocale.get("unserviceable.bulkimport.nogroup", name)));
+                      "group", CurrentLocale.get("tleuserservice.bulkimport.nogroup", name)));
               return new InvalidDataException(errors);
             });
   }

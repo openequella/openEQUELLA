@@ -64,23 +64,50 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumn;
 
+/**
+ * A table editing the entities a search set searches, each paired with an optional where clause
+ * restricting the items of that entity. Used by the filter tabs of the dynamic collection and
+ * hierarchy editors, through {@link SearchSetFilter}.
+ *
+ * <p>The add action offers the entities in the cache not yet in the table. Each picked entity is
+ * referenced by a new instance of {@code T} holding only its ID and UUID, which is all that saving
+ * the association needs.
+ *
+ * @param <T> the type of entity searched, such as a collection or a metadata schema
+ * @param <U> the type pairing that entity with its where clause
+ */
 public abstract class EntityWhereEditor<T extends BaseEntity, U extends EntityScript<T>>
     extends JPanel implements Changeable {
   private final ClientService clientService;
   private final Class<T> protoEntity;
   private final Map<Long, NameId> cache;
+  private final Map<Long, String> uuids;
 
   private MyTableModel<T, U> model;
   private JTable table;
   private ChangeDetector changeDetector;
 
+  /**
+   * Creates the editor, initially empty until {@link #load} is called.
+   *
+   * @param cache the entities that can be picked, keyed by ID; also used to display the name of
+   *     each entity in the table
+   * @param uuids the UUIDs of those entities, keyed by ID. A picked entity is referenced with both
+   *     its ID and UUID, as the Admin Console's GraphQL client requires the UUID when saving.
+   * @param clientService used by the where clause editor to reach the server
+   * @param protoEntity the entity class, instantiated to reference each picked entity
+   * @param protoScript the class pairing an entity with its where clause, instantiated for each row
+   * @param entityDisplayName the localised name of the entity type, shown as the column heading
+   */
   public EntityWhereEditor(
       Map<Long, NameId> cache,
+      Map<Long, String> uuids,
       ClientService clientService,
       Class<T> protoEntity,
       Class<U> protoScript,
       String entityDisplayName) {
     this.cache = cache;
+    this.uuids = uuids;
     this.clientService = clientService;
     this.protoEntity = protoEntity;
 
@@ -229,6 +256,7 @@ public abstract class EntityWhereEditor<T extends BaseEntity, U extends EntitySc
                     try {
                       T t = protoEntity.newInstance();
                       t.setId(entity.getId());
+                      t.setUuid(uuids.get(entity.getId()));
                       model.add(t);
                     } catch (Exception e) /*
                                              * InstantiationException,
@@ -457,6 +485,7 @@ public abstract class EntityWhereEditor<T extends BaseEntity, U extends EntitySc
     public ItemDefinitionWhereEditor(EntityCache cache, ClientService clientService) {
       super(
           cache.getItemDefinitionMap(),
+          cache.getItemDefinitionUuids(),
           clientService,
           ItemDefinition.class,
           ItemDefinitionScript.class,
@@ -479,6 +508,7 @@ public abstract class EntityWhereEditor<T extends BaseEntity, U extends EntitySc
     public SchemaWhereEditor(EntityCache cache, ClientService clientService) {
       super(
           cache.getSchemaMap(),
+          cache.getSchemaUuids(),
           clientService,
           Schema.class,
           SchemaScript.class,

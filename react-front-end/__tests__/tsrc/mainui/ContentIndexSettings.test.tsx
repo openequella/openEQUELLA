@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import {
   queryByText,
   render,
@@ -23,7 +22,6 @@ import {
   queryByDisplayValue,
 } from "@testing-library/react";
 import ContentIndexSettings from "../../../tsrc/settings/Search/ContentIndexSettings";
-import "@testing-library/jest-dom";
 import * as SearchSettingsModule from "../../../tsrc/modules/SearchSettingsModule";
 import { NavigationGuardProps } from "../../../tsrc/components/NavigationGuard";
 import { languageStrings } from "../../../tsrc/util/langstrings";
@@ -32,7 +30,7 @@ import { languageStrings } from "../../../tsrc/util/langstrings";
  * Mock NavigationGuard as there is no need to include it in this test.
  */
 
-jest.mock("../../../tsrc/components/NavigationGuard", () => ({
+vi.mock("../../../tsrc/components/NavigationGuard", () => ({
   NavigationGuard: (_: NavigationGuardProps) => {
     return <div />;
   },
@@ -42,15 +40,16 @@ describe("Content Index Settings Page", () => {
   const defaultVals = SearchSettingsModule.defaultSearchSettings;
   const contentIndexSettingsStrings =
     languageStrings.settings.searching.contentIndexSettings;
-  jest
-    .spyOn(SearchSettingsModule, "getSearchSettingsFromServer")
-    .mockImplementation(() =>
-      Promise.resolve(SearchSettingsModule.defaultSearchSettings),
-    );
+  vi.spyOn(
+    SearchSettingsModule,
+    "getSearchSettingsFromServer",
+  ).mockImplementation(() =>
+    Promise.resolve(SearchSettingsModule.defaultSearchSettings),
+  );
 
   let page: RenderResult;
   beforeEach(async () => {
-    page = render(<ContentIndexSettings updateTemplate={jest.fn()} />);
+    page = render(<ContentIndexSettings updateTemplate={vi.fn()} />);
   });
 
   it("Should fetch the search settings on page load", () => {

@@ -41,15 +41,6 @@ public interface EntityLockingService {
   EntityLock getLock(BaseEntity entity, String lockId);
 
   /**
-   * Does not attempt to perform a lock or see if we own it the existing one, just gets an existing
-   * lock (if any)
-   *
-   * @param entity
-   * @return
-   */
-  EntityLock getLockUnbound(BaseEntity entity);
-
-  /**
    * @param entity
    * @param userId Optional. Is the entity locked by the supplied user ID?
    * @param sessionId Optional. Is the entity locked by the supplied session ID?

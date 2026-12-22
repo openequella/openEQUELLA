@@ -15,7 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Meta, StoryFn } from "@storybook/react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import * as React from "react";
 import {
   basicPortlet,
@@ -100,5 +100,9 @@ export const HighlightTransition: StoryFn<PortletItemProps> = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  return <PortletItem {...commonProps} highlight={highlight} />;
+  return (
+    <PortletItem portlet={commonProps.portlet} highlight={highlight}>
+      {commonProps.children}
+    </PortletItem>
+  );
 };

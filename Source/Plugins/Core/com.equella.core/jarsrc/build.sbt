@@ -1,5 +1,5 @@
-val guiceVersion = "5.1.0"
-val slf4jVersion = "2.0.18"
+val guiceVersion = "6.0.0"
+val slf4jVersion = "2.0.20"
 val sttpVersion  = "3.11.0"
 
 libraryDependencies ++= Seq(
@@ -12,15 +12,14 @@ libraryDependencies ++= Seq(
   jacksonDataFormatYaml,
   // General dependencies
   "com.github.equella.jpf" % "jpf"   % "1.0.7",
-  "com.google.guava"       % "guava" % "33.6.0-jre",
+  "com.google.guava"       % "guava" % "33.7.2-jre",
   springWeb,
   springAop,
   springContext,
-  "com.fifesoft"  % "rsyntaxtextarea" % "3.6.3",
-  "com.miglayout" % "miglayout-swing" % "11.4.3",
+  "com.fifesoft"  % "rsyntaxtextarea" % "4.0.2",
+  "com.miglayout" % "miglayout-swing" % "11.5.2",
   xstreamDep,
-  "io.github.openequella" %% "graphql-client" % "0.13.0-SNAPSHOT",
-  "com.google.inject"      % "guice"          % guiceVersion excludeAll (
+  "com.google.inject" % "guice" % guiceVersion excludeAll (
     // Due to deduplicates with aopalliance via Spring AOP.
     // Maybe it can be removed when all HTTP Invoker code is gone
     ExclusionRule(
@@ -32,7 +31,7 @@ libraryDependencies ++= Seq(
   "com.softwaremill.sttp.client3" %% "core"  % sttpVersion,
   "com.softwaremill.sttp.client3" %% "circe" % sttpVersion,
   // Circe generic for decoding REST JSON responses
-  "io.circe" %% "circe-generic" % "0.14.15"
+  "io.circe" %% "circe-generic" % "0.14.17"
 )
 
 excludeDependencies ++= Seq(
@@ -62,4 +61,10 @@ excludeDependencies ++= Seq(
     val oldStrategy = (ThisBuild / assemblyMergeStrategy).value
     oldStrategy(x)
 }
-dependsOn(platformCommon, platformSwing, platformEquella, LocalProject("com_equella_admin"))
+dependsOn(
+  platformCommon,
+  platformSwing,
+  platformEquella,
+  graphqlClient,
+  LocalProject("com_equella_admin")
+)

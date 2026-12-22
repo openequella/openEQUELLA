@@ -18,7 +18,7 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getAll, getOptionalEntity}
+import com.tle.admin.helper.GraphQLQueryHelper.{executeOrThrow, getAll, getEntityOrNoneOnNotFound}
 import com.tle.beans.user.TLEUser
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api._
@@ -69,10 +69,14 @@ class AdminTLEUserServiceImpl @Inject() (implicit
   }
 
   override def get(uniqueId: String): Optional[TLEUser] =
-    getOptionalEntity("Internal user [by UUID]", uniqueId, InternalUserApi.getByUniqueId)
+    getEntityOrNoneOnNotFound("Internal user [by UUID]", uniqueId, InternalUserApi.getByUniqueId)
 
   override def getByUsername(username: String): Optional[TLEUser] =
-    getOptionalEntity("Internal user [by username]", username, InternalUserApi.getByUsername)
+    getEntityOrNoneOnNotFound(
+      "Internal user [by username]",
+      username,
+      InternalUserApi.getByUsername
+    )
 
   /** Delete a user by UUID.
     *

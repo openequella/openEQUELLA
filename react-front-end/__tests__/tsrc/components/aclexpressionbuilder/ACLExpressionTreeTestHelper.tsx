@@ -23,7 +23,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { pipe } from "fp-ts/function";
-import * as React from "react";
 import ACLExpressionTree from "../../../../tsrc/components/aclexpressionbuilder/ACLExpressionTree";
 import { classes } from "../../../../tsrc/components/aclexpressionbuilder/ACLTreeItem";
 import {
@@ -40,9 +39,9 @@ export const renderACLExpressionTree = (
   render(
     <ACLExpressionTree
       aclExpression={aclExpression}
-      onSelect={jest.fn()}
-      onDelete={jest.fn()}
-      onChange={jest.fn()}
+      onSelect={vi.fn()}
+      onDelete={vi.fn()}
+      onChange={vi.fn()}
     />,
   );
 

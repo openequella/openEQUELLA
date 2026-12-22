@@ -60,8 +60,8 @@ public class CourseBeanSerializer
 
   @Override
   protected CourseEditor createExistingEditor(
-      CourseInfo entity, @Nullable String stagingUuid, @Nullable String lockId, boolean importing) {
-    return editorFactory.createExistingEditor(entity, stagingUuid, lockId, true, importing);
+      CourseInfo entity, @Nullable String stagingUuid, boolean importing) {
+    return editorFactory.createExistingEditor(entity, stagingUuid, true, importing);
   }
 
   @Override

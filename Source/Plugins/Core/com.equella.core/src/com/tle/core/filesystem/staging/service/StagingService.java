@@ -21,7 +21,10 @@ package com.tle.core.filesystem.staging.service;
 import com.tle.beans.item.Item;
 import com.tle.common.beans.exception.NotFoundException;
 import com.tle.common.filesystem.handle.StagingFile;
+import com.tle.core.filesystem.staging.StagingFileRef;
+import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
+import java.net.URI;
 
 public interface StagingService {
   StagingFile createStagingArea();
@@ -55,6 +58,15 @@ public interface StagingService {
   StagingFile getStagingFile(String stagingUuid);
 
   /**
+   * Gets the URL of a staging file in the current institution. It serves the file only to the
+   * session that owns the staging area.
+   *
+   * @param file the staging file
+   * @return the file's absolute URL
+   */
+  URI getStagingFileUrl(StagingFileRef file);
+
+  /**
    * Ensures that a file exists in the staging area. If the file does not exist, it will throw an
    * exception.
    *
@@ -79,6 +91,7 @@ public interface StagingService {
   /**
    * Checks if the current user has the required privileges to create or modify staging areas.
    *
+   * @throws AccessDeniedException if the current user is a guest, even one holding the privileges
    * @throws PrivilegeRequiredException if the user does not have the necessary permissions
    */
   void checkStagingPrivileges();

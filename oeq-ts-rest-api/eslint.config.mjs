@@ -17,37 +17,26 @@
  */
 import { defineConfig } from 'eslint/config';
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
-import notice from 'eslint-plugin-notice';
+import headers from 'eslint-plugin-headers';
 import unusedImports from 'eslint-plugin-unused-imports';
+import vitest from '@vitest/eslint-plugin';
 import globals from 'globals';
 import tsParser from '@typescript-eslint/parser';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
+import prettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default defineConfig([
   {
-    extends: compat.extends(
-      'eslint:recommended',
-      'plugin:@typescript-eslint/eslint-recommended',
-      'plugin:@typescript-eslint/recommended',
-      'plugin:jest/recommended',
-      'plugin:jest/style',
-      'plugin:prettier/recommended'
-    ),
+    extends: [
+      js.configs.recommended,
+      typescriptEslint.configs['flat/recommended'],
+      prettierRecommended,
+    ],
 
     plugins: {
       '@typescript-eslint': typescriptEslint,
-      notice,
+      headers,
       'unused-imports': unusedImports,
     },
 
@@ -62,26 +51,27 @@ export default defineConfig([
       sourceType: 'module',
     },
 
-    settings: {
-      jest: {
-        version: 29,
-      },
-    },
-
     rules: {
       'unused-imports/no-unused-imports': 'error',
-      'notice/notice': [
+      'headers/header-format': [
         'error',
         {
-          templateFile: `${path.resolve(__dirname)}/../licenseHeader.js`,
+          source: 'file',
+          path: path.resolve(import.meta.dirname, '../licenseHeader.txt'),
+          blockPrefix: '\n',
+          blockSuffix: '\n ',
         },
       ],
     },
   },
   {
     files: ['**/*.test.ts'],
-
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` turns on `globals`, so
+    // tests use `describe`, `expect` and `vi` unimported.
+    extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
+      // Several tests assert through helpers named `expect...`, such as `expectResultHasSearch`.
+      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect*'] }],
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       '@typescript-eslint/no-non-null-assertion': 'off',

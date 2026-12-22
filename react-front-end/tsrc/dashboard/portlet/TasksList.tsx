@@ -20,7 +20,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { ListItemContent } from "../components/ListItemContent";
 import { buildTaskOnClickHandler } from "./PortletTasksHelper";
 
@@ -42,9 +42,9 @@ export const TasksList: React.FC<TasksListProps> = ({
   items,
   itemIcon,
 }) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
-  const onClick = buildTaskOnClickHandler(history, "pptl.execSearch");
+  const onClick = buildTaskOnClickHandler(navigate, "pptl.execSearch");
 
   const parentListItem = (
     <ListItemButton key={group.id} onClick={onClick(group.id)}>

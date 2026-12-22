@@ -1,13 +1,11 @@
 import Path.rebase
 import sbt.IO
 
-name := "IntegTester"
-
 version := "1.0"
 
 val CirceVersion  = "0.14.12"
-val Http4sVersion = "0.23.36"
-val jsoupVersion  = "1.22.2"
+val Http4sVersion = "0.23.39"
+val jsoupVersion  = "1.24.1"
 
 scalaVersion := "2.13.18"
 
@@ -23,17 +21,17 @@ libraryDependencies ++= Seq(
 
 libraryDependencies ++= Seq(
   "org.apache.httpcomponents" % "httpclient" % "4.5.14",
-  "org.http4s" %% "http4s-blaze-server" % "0.23.17", // The latest version of blzae server is still 0.23.17 by 13/05/2025.
+  "org.http4s" %% "http4s-blaze-server" % "0.23.18", // The latest version of blzae server is still 0.23.17 by 13/05/2025.
   "org.http4s"      %% "http4s-dsl"        % Http4sVersion,
   "org.http4s"      %% "http4s-circe"      % Http4sVersion,
   "org.jsoup"        % "jsoup"             % jsoupVersion,
   "com.nulab-inc"   %% "scala-oauth2-core" % "1.6.0",
   "javax.servlet"    % "javax.servlet-api" % "4.0.1",
-  "com.google.guava" % "guava"             % "33.6.0-jre",
+  "com.google.guava" % "guava"             % "33.7.2-jre",
   jacksonDataBind,
   jacksonModuleScala,
-  "com.auth0" % "jwks-rsa" % "0.24.1",
-  "com.auth0" % "java-jwt" % "4.6.0"
+  "com.auth0" % "jwks-rsa" % "0.24.2",
+  "com.auth0" % "java-jwt" % "4.6.2"
 )
 
 (Compile / resourceGenerators) += Def.task {

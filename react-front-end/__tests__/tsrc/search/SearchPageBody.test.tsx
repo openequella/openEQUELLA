@@ -17,12 +17,9 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { act, render, type RenderResult, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { classifications } from "../../../__mocks__/CategorySelector.mock";
 import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
@@ -51,16 +48,17 @@ import {
   State,
 } from "../../../tsrc/search/SearchPageReducer";
 import { languageStrings } from "../../../tsrc/util/langstrings";
+import { newLocationTracker, TrackLocation } from "../RouterTestHelper";
 import {
   queryCollectionSelector,
   queryRefineSearchComponent,
   SORTORDER_SELECT_ID,
 } from "./SearchPageTestHelper";
 
-const remoteSearchesPromise = jest
+const remoteSearchesPromise = vi
   .spyOn(RemoteSearchModule, "getRemoteSearchesFromServer")
   .mockResolvedValue(getRemoteSearchesFromServerResult);
-const collectionPromise = jest
+const collectionPromise = vi
   .spyOn(CollectionsModule, "collectionListSummary")
   .mockResolvedValue(getCollectionMap);
 
@@ -68,8 +66,8 @@ const defaultSearchPageBodyProps: SearchPageBodyProps = {
   pathname: "/page/search",
 };
 
-const mockSearch = jest.fn();
-const mockHistory = createMemoryHistory();
+const mockSearch = vi.fn();
+const locationTracker = newLocationTracker();
 
 const {
   showAdvancedSearchFilter: advancedSearchButtonLabel,
@@ -77,7 +75,7 @@ const {
 } = languageStrings.searchpage;
 
 const advancedSearchFilter = {
-  onClick: jest.fn(),
+  onClick: vi.fn(),
   accent: false,
 };
 
@@ -97,8 +95,9 @@ describe("<SearchPageBody />", () => {
     window.matchMedia = createMatchMedia(1280);
 
     const page = render(
-      <Router history={mockHistory}>
-        <SearchContext.Provider
+      <MemoryRouter>
+        <TrackLocation tracker={locationTracker} />
+        <SearchContext
           value={{
             search: mockSearch,
             searchState: state,
@@ -107,14 +106,14 @@ describe("<SearchPageBody />", () => {
               mimeTypeFilters: [],
               advancedSearches: [],
             },
-            searchPageErrorHandler: jest.fn(),
+            searchPageErrorHandler: vi.fn(),
           }}
         >
           <ThemeProvider theme={createTheme()}>
             <SearchPageBody {...props} />
           </ThemeProvider>
-        </SearchContext.Provider>
-      </Router>,
+        </SearchContext>
+      </MemoryRouter>,
     );
 
     await act(async () => {
@@ -204,7 +203,7 @@ describe("<SearchPageBody />", () => {
       sortOrder: "rank",
       externalMimeTypes: undefined,
     };
-    const callback = jest.fn();
+    const callback = vi.fn();
 
     const searchPageBodyProps: SearchPageBodyProps = {
       ...defaultSearchPageBodyProps,
@@ -230,7 +229,7 @@ describe("<SearchPageBody />", () => {
     // The first parameter should be the custom new search criteria and the new path
     // should have been pushed the history.
     expect(mockSearch.mock.calls[0][0]).toStrictEqual(criteria);
-    expect(mockHistory.location.pathname).toBe(path);
+    expect(locationTracker.location?.pathname).toBe(path);
     expect(callback).toHaveBeenCalledTimes(1);
   });
 

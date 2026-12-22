@@ -16,94 +16,79 @@
  * limitations under the License.
  */
 import { AxiosError } from "axios";
-import * as React from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import {
   generateFromError,
   generateNewErrorID,
   isAxiosError,
 } from "../api/errors";
-import { withAppContext, AppContextProps } from "../mainui/App";
+import { AppContext } from "../mainui/App";
 import SettingPageTemplate from "../components/SettingPageTemplate";
 import { routes } from "../mainui/routes";
 import { templateDefaults, TemplateUpdateProps } from "../mainui/Template";
 import { strings } from "../modules/LoginNoticeModule";
 import { languageStrings } from "../util/langstrings";
+import { LoginNoticeConfiguratorHandle } from "./LoginNoticeConfigurator";
 import PostLoginNoticeConfigurator from "./PostLoginNoticeConfigurator";
 import PreLoginNoticeConfigurator from "./PreLoginNoticeConfigurator";
 
 const stringsCommonResults = languageStrings.common.result;
 
-type LoginNoticeConfigPageProps = TemplateUpdateProps & AppContextProps;
+/**
+ * Settings page for the notices shown to users before and after they log in.
+ */
+const LoginNoticeConfigPage = ({ updateTemplate }: TemplateUpdateProps) => {
+  const { appErrorHandler } = use(AppContext);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [preventNav, setPreventNav] = useState(false);
+  const preLoginNoticeConfiguratorRef =
+    useRef<LoginNoticeConfiguratorHandle>(null);
+  const postLoginNoticeConfiguratorRef =
+    useRef<LoginNoticeConfiguratorHandle>(null);
 
-interface LoginNoticeConfigPageState {
-  notificationOpen: boolean;
-  preventNav: boolean;
-}
-
-class LoginNoticeConfigPage extends React.Component<
-  LoginNoticeConfigPageProps,
-  LoginNoticeConfigPageState
-> {
-  private readonly postLoginNoticeConfigurator: React.RefObject<PostLoginNoticeConfigurator | null>;
-  private readonly preLoginNoticeConfigurator: React.RefObject<PreLoginNoticeConfigurator | null>;
-
-  constructor(props: LoginNoticeConfigPageProps) {
-    super(props);
-    this.preLoginNoticeConfigurator =
-      React.createRef<PreLoginNoticeConfigurator>();
-    this.postLoginNoticeConfigurator =
-      React.createRef<PostLoginNoticeConfigurator>();
-  }
-
-  state: LoginNoticeConfigPageState = {
-    notificationOpen: false,
-    preventNav: false,
-  };
-
-  componentDidMount() {
-    const { updateTemplate } = this.props;
+  useEffect(() => {
     updateTemplate((tp) => ({
       ...templateDefaults(strings.title)(tp),
       backRoute: routes.Settings.to,
     }));
-  }
+  }, [updateTemplate]);
 
-  handleError = (error: AxiosError | Error) => {
-    let errResponse;
-    if (isAxiosError(error) && error.response !== undefined) {
-      switch (error.response.status) {
-        case 400:
-          errResponse = generateNewErrorID(strings.scheduling.endbeforestart);
-          break;
-        case 403:
-          errResponse = generateNewErrorID(strings.errors.permissions);
-          break;
-        case 404:
-          //do nothing, this simply means that there is no current login notice
-          return;
+  const handleError = useCallback(
+    (error: AxiosError | Error) => {
+      let errResponse;
+      if (isAxiosError(error) && error.response !== undefined) {
+        switch (error.response.status) {
+          case 400:
+            errResponse = generateNewErrorID(strings.scheduling.endbeforestart);
+            break;
+          case 422:
+            errResponse = generateNewErrorID(strings.errors.disallowedContent);
+            break;
+          case 403:
+            errResponse = generateNewErrorID(strings.errors.permissions);
+            break;
+          case 404:
+            //do nothing, this simply means that there is no current login notice
+            return;
+        }
+      } else {
+        errResponse = generateFromError(error);
       }
-    } else {
-      errResponse = generateFromError(error);
-    }
-    if (errResponse) {
-      this.props.appErrorHandler(
-        errResponse.error_description ?? errResponse.error,
-      );
-    }
-  };
+      if (errResponse) {
+        appErrorHandler(errResponse.error_description ?? errResponse.error);
+      }
+    },
+    [appErrorHandler],
+  );
 
-  clearNotifications = () => {
-    this.setState({ notificationOpen: false });
-  };
-
-  save = async () => {
+  const save = async () => {
     try {
-      await this.preLoginNoticeConfigurator.current?.save();
-      await this.postLoginNoticeConfigurator.current?.save();
-      this.setState({ notificationOpen: true });
-      this.preventNav(false);
+      await preLoginNoticeConfiguratorRef.current?.save();
+      await postLoginNoticeConfiguratorRef.current?.save();
+      setNotificationOpen(true);
+      setPreventNav(false);
     } catch (error) {
-      this.handleError(
+      handleError(
         isAxiosError(error) || error instanceof Error
           ? error
           : new Error(stringsCommonResults.fail),
@@ -111,32 +96,26 @@ class LoginNoticeConfigPage extends React.Component<
     }
   };
 
-  preventNav = (preventNav: boolean) => {
-    this.setState({ preventNav });
-  };
+  return (
+    <SettingPageTemplate
+      onSave={save}
+      snackbarOpen={notificationOpen}
+      snackBarOnClose={() => setNotificationOpen(false)}
+      saveButtonDisabled={!preventNav}
+      preventNavigation={preventNav}
+    >
+      <PreLoginNoticeConfigurator
+        handleError={handleError}
+        ref={preLoginNoticeConfiguratorRef}
+        preventNav={setPreventNav}
+      />
+      <PostLoginNoticeConfigurator
+        handleError={handleError}
+        ref={postLoginNoticeConfiguratorRef}
+        preventNav={setPreventNav}
+      />
+    </SettingPageTemplate>
+  );
+};
 
-  render() {
-    return (
-      <SettingPageTemplate
-        onSave={() => this.save()}
-        snackbarOpen={this.state.notificationOpen}
-        snackBarOnClose={() => this.setState({ notificationOpen: false })}
-        saveButtonDisabled={!this.state.preventNav}
-        preventNavigation={this.state.preventNav}
-      >
-        <PreLoginNoticeConfigurator
-          handleError={this.handleError}
-          ref={this.preLoginNoticeConfigurator}
-          preventNav={this.preventNav}
-        />
-        <PostLoginNoticeConfigurator
-          handleError={this.handleError}
-          ref={this.postLoginNoticeConfigurator}
-          preventNav={this.preventNav}
-        />
-      </SettingPageTemplate>
-    );
-  }
-}
-
-export default withAppContext(LoginNoticeConfigPage);
+export default LoginNoticeConfigPage;

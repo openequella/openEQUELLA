@@ -23,8 +23,7 @@ import {
   List,
   ListItem,
 } from "@mui/material";
-import type { Decorator, Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Decorator, Meta, StoryFn } from "@storybook/react-vite";
 import { classifications } from "../../__mocks__/CategorySelector.mock";
 import { customRefinePanelControl } from "../../__mocks__/RefinePanelControl.mock";
 import { getRemoteSearchesFromServer } from "../../__mocks__/RemoteSearchModule.mock";
@@ -66,9 +65,7 @@ const buildSearchContextDecorator =
     searchContextProps: SearchContextProps = defaultSearchContextProps,
   ): Decorator =>
   (Story) => (
-    <SearchContext.Provider value={searchContextProps}>
-      {Story()}
-    </SearchContext.Provider>
+    <SearchContext value={searchContextProps}>{Story()}</SearchContext>
   );
 
 export default {

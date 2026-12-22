@@ -90,7 +90,7 @@ public abstract class AbstractSectionsController implements SectionsController {
 
   @Override
   public void forward(SectionInfo original, SectionInfo forward) {
-    original.renderNow();
+    original.clearEventQueue();
     original.setRendered();
     execute(forward);
   }

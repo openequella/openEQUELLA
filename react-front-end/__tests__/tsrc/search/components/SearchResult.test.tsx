@@ -19,7 +19,6 @@ import CloseIcon from "@mui/icons-material/Close";
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import {
   queryByText,
   render,
@@ -30,7 +29,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 import { sprintf } from "sprintf-js";
 import { DRM_VIOLATION, drmTerms } from "../../../../__mocks__/Drm.mock";
 import { createMatchMedia } from "../../../../__mocks__/MockUseMediaQuery";
@@ -44,21 +43,19 @@ import {
   DRM_ITEM_NAME,
   basicSearchObj,
 } from "../../../../__mocks__/searchresult_mock_data";
-import type { RenderData } from "../../../../tsrc/AppConfig";
+import { API_BASE_URL, type RenderData } from "../../../../tsrc/AppConfig";
 import { TooltipIconButton } from "../../../../tsrc/components/TooltipIconButton";
 import * as DrmModule from "../../../../tsrc/modules/DrmModule";
-import * as LegacySelectionSessionModule from "../../../../tsrc/modules/LegacySelectionSessionModule";
-import {
-  getGlobalCourseList,
-  selectResourceForCourseList,
-  selectResourceForSelectOrAdd,
-  selectResourceForSkinny,
-} from "../../../../tsrc/modules/LegacySelectionSessionModule";
+import { buildPostDataForStructured } from "../../../../tsrc/modules/LegacySelectionSessionModule";
 import * as MimeTypesModule from "../../../../tsrc/modules/MimeTypesModule";
 import SearchResult from "../../../../tsrc/search/components/SearchResult";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
+import { mockAxiosPost } from "../../AxiosPostHelper";
 import { defaultBaseUrl, updateMockGetBaseUrl } from "../../BaseUrlHelper";
-import { updateMockGlobalCourseList } from "../../CourseListHelper";
+import {
+  mockCourseList,
+  updateMockGlobalCourseList,
+} from "../../CourseListHelper";
 import {
   basicRenderData,
   renderDataForSelectOrAdd,
@@ -68,11 +65,11 @@ import {
   withIntegId,
 } from "../../RenderDataHelper";
 
-const defaultViewerPromise = jest
+const defaultViewerPromise = vi
   .spyOn(MimeTypesModule, "getMimeTypeDefaultViewerDetails")
   .mockResolvedValue({
     viewerId: "fancy",
-  } as OEQ.MimeType.MimeTypeViewerDetail);
+  });
 
 const {
   summaryPage: selectSummaryPageString,
@@ -335,7 +332,7 @@ describe("<SearchResult/>", () => {
   });
 
   it("supports custom handler for clicking the title", async () => {
-    const customHandler = jest.fn();
+    const customHandler = vi.fn();
     const item = mockData.basicSearchObj;
 
     const { getByText } = await renderSearchResultWithConfig({
@@ -394,33 +391,25 @@ describe("<SearchResult/>", () => {
     });
 
     afterEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
-
-    const mockSelectResourceForCourseList = jest.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForCourseList",
-    );
-    mockSelectResourceForCourseList.mockResolvedValue();
-
-    const mockSelectResourceForSelectOrAdd = jest.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForSelectOrAdd",
-    );
-    mockSelectResourceForSelectOrAdd.mockResolvedValue();
-
-    const mockSelectResourceForSkinny = jest.spyOn(
-      LegacySelectionSessionModule,
-      "selectResourceForSkinny",
-    );
-    mockSelectResourceForSkinny.mockResolvedValue();
 
     const STRUCTURED = "structured";
     const SELECT_OR_ADD = "selectOrAdd";
     const SKINNY = "skinny";
-    const selectForCourseFunc = selectResourceForCourseList;
-    const selectForSelectOrAdd = selectResourceForSelectOrAdd;
-    const selectForSkinny = selectResourceForSkinny;
+    const courseListEndpoint = "/content/submit/access/course/searching.do";
+    const selectOrAddEndpoint = "/content/submit/selectoradd/searching.do";
+    const skinnyEndpoint = "/content/submit/access/skinny/searching.do";
+
+    const emptyResponse = () => ({});
+    // Each Selection Session layout submits a selection to its own endpoint, so these confirm the
+    // right one was chosen. The request is intercepted rather than the function choosing it, as
+    // LegacySelectionSessionModule makes that choice internally, where a spy cannot reach.
+    const mockSubmitSelection = mockAxiosPost({
+      [`${API_BASE_URL}${courseListEndpoint}`]: emptyResponse,
+      [`${API_BASE_URL}${selectOrAddEndpoint}`]: emptyResponse,
+      [`${API_BASE_URL}${skinnyEndpoint}`]: emptyResponse,
+    });
 
     const makeSelection = async (findSelector: () => HTMLElement | null) => {
       const selectorControl = findSelector();
@@ -431,55 +420,46 @@ describe("<SearchResult/>", () => {
       await userEvent.click(selectorControl!);
     };
 
-    type selectResourceFuncType =
-      | ((itemKey: string, attachmentUUIDs: string[]) => Promise<void>)
-      | ((itemKey: string, attachmentUUID?: string) => Promise<void>);
-
     it.each([
       [
         selectSummaryPageString,
         STRUCTURED,
-        selectForCourseFunc,
+        courseListEndpoint,
         basicRenderData,
       ],
       [
         selectAllAttachmentsString,
         STRUCTURED,
-        selectForCourseFunc,
+        courseListEndpoint,
         basicRenderData,
       ],
-      [
-        selectAttachmentString,
-        STRUCTURED,
-        selectForCourseFunc,
-        basicRenderData,
-      ],
+      [selectAttachmentString, STRUCTURED, courseListEndpoint, basicRenderData],
       [
         selectSummaryPageString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
       [
         selectAllAttachmentsString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
       [
         selectAttachmentString,
         SELECT_OR_ADD,
-        selectForSelectOrAdd,
+        selectOrAddEndpoint,
         renderDataForSelectOrAdd,
       ],
-      [selectSummaryPageString, SKINNY, selectForSkinny, renderDataForSkinny],
-      [selectAttachmentString, SKINNY, selectForSkinny, renderDataForSkinny],
+      [selectSummaryPageString, SKINNY, skinnyEndpoint, renderDataForSkinny],
+      [selectAttachmentString, SKINNY, skinnyEndpoint, renderDataForSkinny],
     ])(
       "supports %s in %s mode",
       async (
         resourceType: string,
         selectionSessionMode: string,
-        selectResourceFunc: selectResourceFuncType,
+        endpoint: string,
         renderData: RenderData,
       ) => {
         updateMockGetRenderData(renderData);
@@ -488,7 +468,10 @@ describe("<SearchResult/>", () => {
           mockData.attachSearchObj,
         );
         await makeSelection(() => queryByLabelText(resourceType));
-        expect(selectResourceFunc).toHaveBeenCalled();
+        expect(mockSubmitSelection).toHaveBeenCalledWith(
+          `${API_BASE_URL}${endpoint}`,
+          expect.anything(),
+        );
       },
     );
 
@@ -525,9 +508,10 @@ describe("<SearchResult/>", () => {
       expect(attachments.length).toBeGreaterThan(0);
 
       attachments.forEach((attachment) => {
-        expect(
-          getGlobalCourseList().prepareDraggableAndBind,
-        ).toHaveBeenCalledWith(`#${attachment.id}`, false);
+        expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+          `#${attachment.id}`,
+          false,
+        );
       });
     });
 
@@ -535,9 +519,7 @@ describe("<SearchResult/>", () => {
       updateMockGetRenderData(basicRenderData);
       await renderSearchResult(mockData.nonLiveObj);
 
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).not.toHaveBeenCalled();
+      expect(mockCourseList.prepareDraggableAndBind).not.toHaveBeenCalled();
     });
 
     it("should not make broken attachments draggable", async () => {
@@ -549,14 +531,16 @@ describe("<SearchResult/>", () => {
         mockData.oneDeadOneAliveAttachObj.attachments![1];
 
       //expect intact attachment to be draggable
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).toHaveBeenCalledWith(`#${intactAttachment.id}`, false);
+      expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+        `#${intactAttachment.id}`,
+        false,
+      );
 
       //expect dead attachment not to be draggable
-      expect(
-        getGlobalCourseList().prepareDraggableAndBind,
-      ).not.toHaveBeenCalledWith(`#${deadAttachment.id}`, false);
+      expect(mockCourseList.prepareDraggableAndBind).not.toHaveBeenCalledWith(
+        `#${deadAttachment.id}`,
+        false,
+      );
     });
 
     it("should hide All attachment button in Skinny", async () => {
@@ -606,21 +590,23 @@ describe("<SearchResult/>", () => {
         // and an alive attachment...
         await userEvent.click(getByLabelText(selectAllAttachmentsString));
 
-        // The function should only have been called with the attachment
-        // 78883eff-7cf6-4b14-ab76-2b7f84dbe833 which is the intact one
-        expect(mockSelectResourceForCourseList).toHaveBeenCalledWith(
-          "72558c1d-8788-4515-86c8-b24a28cc451e/1",
-          ["78883eff-7cf6-4b14-ab76-2b7f84dbe833"],
+        // Only the attachment 78883eff-7cf6-4b14-ab76-2b7f84dbe833, the intact one, should have
+        // been submitted.
+        expect(mockSubmitSelection).toHaveBeenCalledWith(
+          `${API_BASE_URL}${courseListEndpoint}`,
+          buildPostDataForStructured("72558c1d-8788-4515-86c8-b24a28cc451e/1", [
+            "78883eff-7cf6-4b14-ab76-2b7f84dbe833",
+          ]),
         );
       });
     });
   });
 
   describe("DRM support", () => {
-    jest
-      .spyOn(DrmModule, "listDrmViolations")
-      .mockResolvedValue({ violation: DRM_VIOLATION });
-    jest.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
+    vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+      violation: DRM_VIOLATION,
+    });
+    vi.spyOn(DrmModule, "listDrmTerms").mockResolvedValue(drmTerms);
 
     it.each([
       [

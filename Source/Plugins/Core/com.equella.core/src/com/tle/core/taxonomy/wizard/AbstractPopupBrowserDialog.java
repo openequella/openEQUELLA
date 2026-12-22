@@ -45,7 +45,7 @@ import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.JQueryStatement;
-import com.tle.web.sections.jquery.libraries.JQueryTabs;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
 import com.tle.web.sections.js.generic.OverrideHandler;
@@ -74,7 +74,6 @@ import java.util.List;
 import javax.inject.Inject;
 
 @NonNullByDefault
-@SuppressWarnings("nls")
 public abstract class AbstractPopupBrowserDialog<M extends AbstractPopupBrowserModel>
     extends AbstractOkayableDialog<M> {
   @PlugKey("currentlyselectedstuff.remove")
@@ -159,7 +158,7 @@ public abstract class AbstractPopupBrowserDialog<M extends AbstractPopupBrowserM
     final ScriptExpression se =
         new ScriptExpression(
             "tabs({fx: {opacity:'toggle', duration: 'fast'}}).tabs('option', 'disabled', false);");
-    se.setPreRenderers(JQueryTabs.PRERENDER);
+    se.setPreRenderers(JQueryUICore.PRERENDER);
     treeView.addReadyStatements(new JQueryStatement(new JQuerySelector("#termChooser"), se));
 
     selectedTermsTable.setFilterable(false);

@@ -1,7 +1,7 @@
 import Path.{flat, rebase}
 import _root_.io.circe.parser._
 
-libraryDependencies += "org.mockito" % "mockito-core" % "5.23.0" % Test
+libraryDependencies += "org.mockito" % "mockito-core" % "5.24.0" % Test
 
 lazy val adminConsoleJar = project in file("jarsrc")
 
@@ -17,89 +17,6 @@ langStrings := {
     LangStrings("newui", xml = false, bundle)
   ) ++ pluginLangStrings
 }
-
-lazy val jql = Seq(
-  "jquery.fancybox.js",
-  "jquery.ui.datepicker.js",
-  "jquery.ui.draggable.js",
-  "jquery.ui.droppable.js",
-  "jquery.ui.mouse.js",
-  "jquery.ui.resizable.js",
-  "jquery.scrollTo.js",
-  "jquery.ui.slider.js",
-  "jquery.ui.sortable.js",
-  "jquery.stars.js",
-  "jquery.stylish-select.js",
-  "jquery.ui.tabs.js",
-  "jquery.hint.js",
-  "jquery.timer.js",
-  "jquery.ui.accordion.js",
-  "jquery.ui.autocomplete.js",
-  "jquery.ui.core.js",
-  "jquery.ui.effect.js",
-  "jquery.ui.menu.js",
-  "jquery.ui.position.js",
-  "jquery.ui.widget.js"
-)
-lazy val jqlc   = Seq("fancybox/jquery.fancybox.css", "jquery.stylish-select.css")
-lazy val jqc    = Seq("jquery-migrate.js", "jquery.js")
-lazy val others = Seq("css/themes/equella/jquery-ui.css")
-
-yuiResources := {
-  val bd      = (Compile / resourceDirectory).value / "web"
-  val jqlDir  = bd / "jquerylib"
-  val jqcDir  = bd / "jquerycore"
-  val jqlcDir = bd / "css/jquerylib"
-  jql.map(jqlDir./) ++
-    jqc.map(jqcDir./) ++
-    jqlc.map(jqlcDir./) ++
-    others.map(bd./) ++
-    (jqlDir * "jquery.ui.effect-*.js").get
-}
-
-yuiResources ++= Seq("js/bootstrap.js", "css/bootstrap.css").map(p =>
-  (Compile / resourceDirectory).value / "web/bootstrap" / p
-)
-
-enablePlugins(YUICompressPlugin)
-
-import org.apache.axis2.wsdl.WSDL2Java
-
-Compile / sourceGenerators += Def.task {
-  val gensrc      = (Compile / sourceManaged).value
-  val equellaWSDL = baseDirectory.value / "EQUELLA.WS.wsdl"
-  val contextWSDL = baseDirectory.value / "Context.WS.wsdl"
-
-  WSDL2Java.main(
-    Array(
-      "-o",
-      gensrc.getAbsolutePath,
-      "-S",
-      ".",
-      "-d",
-      "adb",
-      "-p",
-      "com.tle.core.connectors.blackboard.webservice",
-      "-uri",
-      equellaWSDL.getAbsolutePath
-    )
-  )
-  WSDL2Java.main(
-    Array(
-      "-o",
-      gensrc.getAbsolutePath,
-      "-S",
-      ".",
-      "-d",
-      "adb",
-      "-p",
-      "com.blackboard",
-      "-uri",
-      contextWSDL.getAbsolutePath
-    )
-  )
-  (gensrc ** "*.java").get
-}.taskValue
 
 Compile / resourceGenerators += Def.task {
   val base = (Compile / resourceManaged).value
@@ -143,12 +60,68 @@ Compile / resourceGenerators += Def.task {
   ).toSeq
 }.taskValue
 
+// Pull in the jQuery libraries.
+lazy val jqueryVendorDirs = Seq(
+  "jquery/dist",
+  "select2/dist",
+  "jquery-ui/dist/themes/smoothness",
+  "jquery-ui/ui/i18n",
+  "jquery.scrollto",
+  "jquery-mousewheel"
+)
+// We only need prebuilt bundle which is present at root level and ignore themes/ subdirectory and it's files
+lazy val jqueryVendorTopLevelDirs = Seq("jquery-ui/dist")
+
+Compile / resourceGenerators += Def.task {
+  val jqDir   = baseDirectory.value / "jquery"
+  val modules = jqDir / "node_modules"
+  val webOut  = (Compile / resourceManaged).value / "web"
+  val assets  = "*.js" | "*.css" | "*.png"
+
+  Common.nodeInstall(jqDir)
+  // Minifies the plugins in jquery/vendor into jquery/target/vendor.
+  Common.nodeScript("build", jqDir)
+
+  val vendorFiles = jqueryVendorDirs.flatMap(dir => ((modules / dir) ** assets).get) ++
+    jqueryVendorTopLevelDirs.flatMap(dir => ((modules / dir) * assets).get)
+
+  // Plugins with no maintained npm release are kept as source in jquery/vendor, with their
+  // images, fonts and licence notices; copy them and their minified twins as-is.
+  val pluginDirs =
+    Seq(
+      jqDir / "vendor",
+      jqDir / "target" / "vendor"
+    )
+
+  val pluginFiles =
+    pluginDirs.flatMap { dir =>
+      (dir ** "*").get
+        .filter(_.isFile)
+        .pair(rebase(dir, webOut / "vendor"))
+    }
+
+  val filesToCopy =
+    vendorFiles.pair(rebase(modules, webOut / "vendor")) ++ pluginFiles
+
+  // List the datepicker language packs for JQueryDatepicker.
+  // It is returned with the copied files so it is packaged alongside them.
+  val i18nDir         = modules / "jquery-ui/ui/i18n"
+  val datepickerLangs = webOut / "vendor/jquery-ui/ui/i18n/datepicker-langs.txt"
+  val localeCodes = (i18nDir * "datepicker-*.js").get.map(_.base.stripPrefix("datepicker-")).sorted
+  require(localeCodes.nonEmpty, s"No datepicker language packs found in $i18nDir")
+  IO.writeLines(datepickerLangs, localeCodes)
+
+  IO.copy(filesToCopy).toSeq :+ datepickerLangs
+}.taskValue
+
 clean := {
   clean.value
   val baseSwagger  = baseDirectory.value / "swaggerui"
   val baseGraphiQL = baseDirectory.value / "graphiql"
+  val jqueryDir    = baseDirectory.value / "jquery"
 
   Common.nodeScript("clean", baseSwagger)
   Common.nodeScript("clean", baseGraphiQL)
+  Common.nodeScript("clean", jqueryDir)
   (adminConsoleJar / clean).value
 }

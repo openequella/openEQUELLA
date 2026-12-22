@@ -29,7 +29,6 @@ import com.tle.core.institution.InstitutionService;
 import com.tle.core.services.FileSystemService;
 import com.tle.core.services.user.UserSessionService;
 import com.tle.exceptions.AccessDeniedException;
-import com.tle.web.DebugSettings;
 import com.tle.web.institution.section.ShowInstitutionsSection;
 import com.tle.web.sections.SectionInfo;
 import com.tle.web.sections.SectionResult;
@@ -39,7 +38,6 @@ import com.tle.web.sections.annotations.Bookmarked;
 import com.tle.web.sections.annotations.DirectEvent;
 import com.tle.web.sections.annotations.EventFactory;
 import com.tle.web.sections.annotations.EventHandlerMethod;
-import com.tle.web.sections.annotations.TreeLookup;
 import com.tle.web.sections.equella.annotation.PlugKey;
 import com.tle.web.sections.events.ParametersEvent;
 import com.tle.web.sections.events.ParametersEventListener;
@@ -61,7 +59,6 @@ import javax.inject.Inject;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
-@SuppressWarnings("nls")
 public class InstitutionSection
     extends AbstractPrototypeSection<InstitutionSection.InstitutionModel>
     implements HtmlRenderer, ParametersEventListener {
@@ -73,7 +70,7 @@ public class InstitutionSection
 
   @Inject private ShowInstitutionsSection showInstitutionsSection;
   @Inject private LogonMigrateSection logonMigrateSection;
-  @TreeLookup private AutoTestSetupSection autoTestSection;
+
   @Inject private UserSessionService sessionService;
 
   @EventFactory private EventGenerator events;
@@ -100,17 +97,12 @@ public class InstitutionSection
     if (!model.isAdmin()) {
       return renderSection(context, showInstitutionsSection);
     }
-    if (model.isAutotest() && DebugSettings.isAutoTestMode()) {
-      d.setMenuMode(MenuMode.HIDDEN);
-      return renderSection(context, autoTestSection);
-    }
     return renderFirstResult(context);
   }
 
   public static class InstitutionModel {
     @Bookmarked private boolean admin;
     @Bookmarked private boolean credits;
-    @Bookmarked private boolean autotest;
 
     public boolean isAdmin() {
       return admin;
@@ -126,14 +118,6 @@ public class InstitutionSection
 
     public void setCredits(boolean credits) {
       this.credits = credits;
-    }
-
-    public boolean isAutotest() {
-      return autotest;
-    }
-
-    public void setAutotest(boolean autotest) {
-      this.autotest = autotest;
     }
   }
 
@@ -176,8 +160,12 @@ public class InstitutionSection
         .getHref();
   }
 
-  @EventHandlerMethod(preventXsrf = false)
+  // Served to anonymous visitors of the public institution list, so it must run ahead of the
+  // checkSystem guard.
+  @EventHandlerMethod(priority = SectionEvent.PRIORITY_HIGH, preventXsrf = false)
   public void badge(SectionInfo info, long instId) throws Exception {
+    // Perform the admin site check explicitly because this handler runs before checkSystem.
+    requireAdminSite();
     HttpServletResponse response = info.getResponse();
     response.setContentType("image/jpeg");
     try (InputStream in = getBadgeStream(instId);
@@ -202,15 +190,33 @@ public class InstitutionSection
     return this.getClass().getResourceAsStream("/defaultBadge.jpg");
   }
 
+  /**
+   * Guards every event in the server administration tree. It runs on every request, ahead of the
+   * ordinary event handlers, and drops all events still queued unless the caller is an
+   * authenticated system user.
+   */
   @DirectEvent(priority = SectionEvent.PRIORITY_BEFORE_EVENTS)
   public void checkSystem(SectionInfo info) {
-    UserState state = CurrentUser.getUserState();
-    if (getModel(info).isAdmin() && (!state.isSystem() || !state.isAuthenticated())) {
-      info.renderNow();
+    requireAdminSite();
+    if (!isAuthenticatedSystemUser(CurrentUser.getUserState())) {
+      info.clearEventQueue();
     }
+  }
+
+  /**
+   * Refuses requests made through an institution URL. InstitutionFilter passes any path on an
+   * institution URL through, so institutions.do is reachable there too, and an institution's own
+   * system user would otherwise pass the checks for the server administrator.
+   */
+  private static void requireAdminSite() {
     if (CurrentInstitution.get() != null) {
-      throw new AccessDeniedException("Only admin site access");
+      throw new AccessDeniedException(
+          "Server Administration is only available on the admin site, not within an institution");
     }
+  }
+
+  private static boolean isAuthenticatedSystemUser(UserState state) {
+    return state.isSystem() && state.isAuthenticated();
   }
 
   @Override

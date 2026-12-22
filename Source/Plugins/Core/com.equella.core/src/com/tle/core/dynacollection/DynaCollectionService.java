@@ -20,7 +20,6 @@ package com.tle.core.dynacollection;
 
 import com.tle.beans.entity.BaseEntityLabel;
 import com.tle.beans.entity.DynaCollection;
-import com.tle.common.dynacollection.RemoteDynaCollectionService;
 import com.tle.core.entity.EntityEditingBean;
 import com.tle.core.entity.service.AbstractEntityService;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
@@ -28,7 +27,9 @@ import com.tle.core.search.VirtualisableAndValue;
 import java.util.List;
 
 public interface DynaCollectionService
-    extends AbstractEntityService<EntityEditingBean, DynaCollection>, RemoteDynaCollectionService {
+    extends AbstractEntityService<EntityEditingBean, DynaCollection> {
+  String ENTITY_TYPE = "DYNA_COLLECTION";
+
   List<VirtualisableAndValue<DynaCollection>> enumerateExpanded(String usage);
 
   void assertUsage(DynaCollection dc, String usage);

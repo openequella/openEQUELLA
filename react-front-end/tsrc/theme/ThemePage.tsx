@@ -26,8 +26,7 @@ import {
 import { styled } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
-import * as React from "react";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { API_BASE_URL } from "../AppConfig";
 import SettingPageTemplate from "../components/SettingPageTemplate";
 import SettingsList from "../components/SettingsList";
@@ -89,7 +88,7 @@ interface LogoSettings {
 }
 
 export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const mapSettingsToColors = (
     settings: OEQ.Theme.ThemeSettings,
@@ -127,7 +126,7 @@ export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
     fileName: "",
   });
 
-  const [themeColors, setThemeColors] = useState<ThemeColors>(
+  const [themeColors, setThemeColors] = useState<ThemeColors>(() =>
     mapSettingsToColors(themeSettings),
   );
   const [isChangesUnsaved, setIsChangesUnsaved] = useState(false);
@@ -226,122 +225,116 @@ export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
     />
   );
 
-  const LogoPicker = () => {
-    return (
-      <Grid
-        container
-        spacing={2}
-        direction="row"
-        sx={{ justifyContent: "flex-end" }}
-      >
-        <Grid>
-          <Typography className={classes.fileName} color="textSecondary">
-            {logoSettings.fileName ?? ""}
-          </Typography>
-        </Grid>
-        <Grid>
-          <input
-            accept="image/*"
-            color="textSecondary"
-            id="contained-button-file"
-            onChange={(e) => handleImageChange(e.target)}
-            type="file"
-            style={{ display: "none" }} // to hide the native file control and allow us to MUI it
-          />
-          <label htmlFor="contained-button-file">
-            <Button variant="outlined" component="span">
-              {commonString.action.browse}
-            </Button>
-          </label>
-        </Grid>
-        <Grid>
-          <Button variant="outlined" onClick={resetLogo}>
-            {commonString.action.resettodefault}
-          </Button>
-        </Grid>
+  const logoPicker = (
+    <Grid
+      container
+      spacing={2}
+      direction="row"
+      sx={{ justifyContent: "flex-end" }}
+    >
+      <Grid>
+        <Typography className={classes.fileName} color="textSecondary">
+          {logoSettings.fileName ?? ""}
+        </Typography>
       </Grid>
-    );
-  };
-
-  const ColorSchemeSettings = () => {
-    return (
-      <Card>
-        <CardContent>
-          <SettingsList subHeading={strings.colourschemesettings.title}>
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.primarycolour}
-              control={colorPicker("primary")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.primarytextcolour}
-              control={colorPicker("primaryText")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.menubackgroundcolour}
-              control={colorPicker("menu")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.secondarycolour}
-              control={colorPicker("secondary")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.secondarytextcolour}
-              control={colorPicker("secondaryText")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.backgroundcolour}
-              control={colorPicker("background")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.paperColor}
-              control={colorPicker("paper")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.sidebariconcolour}
-              control={colorPicker("menuIcon")}
-              divider
-            />
-            <SettingsListControl
-              primaryText={strings.colourschemesettings.sidebartextcolour}
-              control={colorPicker("menuText")}
-            />
-          </SettingsList>
-        </CardContent>
-
-        <CardActions>
-          <Button variant="outlined" onClick={handleDefaultButton}>
-            {commonString.action.resettodefault}
+      <Grid>
+        <input
+          accept="image/*"
+          color="textSecondary"
+          id="contained-button-file"
+          onChange={(e) => handleImageChange(e.target)}
+          type="file"
+          style={{ display: "none" }} // to hide the native file control and allow us to MUI it
+        />
+        <label htmlFor="contained-button-file">
+          <Button variant="outlined" component="span">
+            {commonString.action.browse}
           </Button>
-          <Button variant="outlined" onClick={setColorPickerDefaults}>
-            {commonString.action.undo}
-          </Button>
-        </CardActions>
-      </Card>
-    );
-  };
+        </label>
+      </Grid>
+      <Grid>
+        <Button variant="outlined" onClick={resetLogo}>
+          {commonString.action.resettodefault}
+        </Button>
+      </Grid>
+    </Grid>
+  );
 
-  const LogoSettings = () => {
-    return (
-      <Card>
-        <CardContent>
-          <SettingsList subHeading={strings.logoSettings.title}>
-            <SettingsListControl
-              primaryText={strings.logoSettings.siteLogo}
-              secondaryText={strings.logoSettings.siteLogoDescription}
-              control={<LogoPicker />}
-            />
-          </SettingsList>
-        </CardContent>
-      </Card>
-    );
-  };
+  const colorSchemeSettings = (
+    <Card>
+      <CardContent>
+        <SettingsList subHeading={strings.colourschemesettings.title}>
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.primarycolour}
+            control={colorPicker("primary")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.primarytextcolour}
+            control={colorPicker("primaryText")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.menubackgroundcolour}
+            control={colorPicker("menu")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.secondarycolour}
+            control={colorPicker("secondary")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.secondarytextcolour}
+            control={colorPicker("secondaryText")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.backgroundcolour}
+            control={colorPicker("background")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.paperColor}
+            control={colorPicker("paper")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.sidebariconcolour}
+            control={colorPicker("menuIcon")}
+            divider
+          />
+          <SettingsListControl
+            primaryText={strings.colourschemesettings.sidebartextcolour}
+            control={colorPicker("menuText")}
+          />
+        </SettingsList>
+      </CardContent>
+
+      <CardActions>
+        <Button variant="outlined" onClick={handleDefaultButton}>
+          {commonString.action.resettodefault}
+        </Button>
+        <Button variant="outlined" onClick={setColorPickerDefaults}>
+          {commonString.action.undo}
+        </Button>
+      </CardActions>
+    </Card>
+  );
+
+  const logoSettingsCard = (
+    <Card>
+      <CardContent>
+        <SettingsList subHeading={strings.logoSettings.title}>
+          <SettingsListControl
+            primaryText={strings.logoSettings.siteLogo}
+            secondaryText={strings.logoSettings.siteLogoDescription}
+            control={logoPicker}
+          />
+        </SettingsList>
+      </CardContent>
+    </Card>
+  );
 
   return (
     <StyledSettingPageTemplate
@@ -353,8 +346,8 @@ export const ThemePage = ({ updateTemplate }: ThemePageProps) => {
       }}
       preventNavigation={isChangesUnsaved}
     >
-      <ColorSchemeSettings />
-      <LogoSettings />
+      {colorSchemeSettings}
+      {logoSettingsCard}
     </StyledSettingPageTemplate>
   );
 };

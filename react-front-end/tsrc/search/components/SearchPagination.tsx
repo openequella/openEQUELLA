@@ -15,15 +15,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createTheme, styled } from "@mui/material/styles";
-import { Grid, IconButton, TablePagination } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import {
+  Grid,
+  IconButton,
+  TablePagination,
+  TablePaginationActionsProps,
+} from "@mui/material";
 import FirstPage from "@mui/icons-material/FirstPage";
 import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
 import LastPage from "@mui/icons-material/LastPage";
 import type { TablePaginationProps } from "@mui/material/TablePagination";
-import * as React from "react";
 import { languageStrings } from "../../util/langstrings";
+
+const paginationStrings = languageStrings.searchpage.pagination;
 
 const StyledTablePagination = styled(TablePagination)<TablePaginationProps>({
   "& .MuiTablePagination-toolbar": {
@@ -34,6 +40,77 @@ const StyledTablePagination = styled(TablePagination)<TablePaginationProps>({
     display: "none",
   },
 });
+
+/**
+ * Pagination navigation controls: IconButtons for navigating to the First, Previous, Next, and
+ * Last Page of results.
+ */
+const PaginationActions = ({
+  count,
+  page,
+  rowsPerPage,
+  onPageChange,
+}: TablePaginationActionsProps) => {
+  const numberOfPages = Math.ceil(count / rowsPerPage);
+  const lastPage = Math.max(0, numberOfPages - 1);
+
+  const isFirstPage = page === 0;
+  const isLastPage = page >= numberOfPages - 1;
+
+  return (
+    <Grid
+      container
+      direction="row"
+      wrap="nowrap"
+      sx={{ justifyContent: "center", marginLeft: 2 }}
+    >
+      <Grid>
+        <IconButton
+          onClick={(event) => onPageChange(event, 0)}
+          disabled={isFirstPage}
+          aria-label={paginationStrings.firstPageButton}
+          id="firstPageButton"
+          size="large"
+        >
+          <FirstPage />
+        </IconButton>
+      </Grid>
+      <Grid>
+        <IconButton
+          onClick={(event) => onPageChange(event, page - 1)}
+          aria-label={paginationStrings.previousPageButton}
+          disabled={isFirstPage}
+          id="previousPageButton"
+          size="large"
+        >
+          <KeyboardArrowLeft />
+        </IconButton>
+      </Grid>
+      <Grid>
+        <IconButton
+          onClick={(event) => onPageChange(event, page + 1)}
+          aria-label={paginationStrings.nextPageButton}
+          disabled={isLastPage}
+          id="nextPageButton"
+          size="large"
+        >
+          <KeyboardArrowRight />
+        </IconButton>
+      </Grid>
+      <Grid>
+        <IconButton
+          onClick={(event) => onPageChange(event, lastPage)}
+          aria-label={paginationStrings.lastPageButton}
+          disabled={isLastPage}
+          id="lastPageButton"
+          size="large"
+        >
+          <LastPage />
+        </IconButton>
+      </Grid>
+    </Grid>
+  );
+};
 
 export interface SearchPaginationProps {
   count: number;
@@ -50,8 +127,6 @@ export const SearchPagination = ({
   onPageChange,
   onRowsPerPageChange,
 }: SearchPaginationProps) => {
-  const paginationStrings = languageStrings.searchpage.pagination;
-
   return (
     <StyledTablePagination
       component="div"
@@ -67,71 +142,4 @@ export const SearchPagination = ({
       ActionsComponent={PaginationActions}
     />
   );
-
-  /**
-   * Provides pagination navigation controls.
-   * @return {ReactElement} IconButtons for navigating to First, Previous, Next, and Last Page of results
-   */
-  function PaginationActions() {
-    const theme = createTheme();
-    const numberOfPages = Math.ceil(count / rowsPerPage);
-    const lastPage = Math.max(0, numberOfPages - 1);
-
-    const isFirstPage = currentPage === 0;
-    const isLastPage = currentPage >= numberOfPages - 1;
-
-    return (
-      <Grid
-        container
-        direction="row"
-        wrap="nowrap"
-        sx={{ justifyContent: "center", marginLeft: theme.spacing(2) }}
-      >
-        <Grid>
-          <IconButton
-            onClick={() => onPageChange(0)}
-            disabled={isFirstPage}
-            aria-label={paginationStrings.firstPageButton}
-            id="firstPageButton"
-            size="large"
-          >
-            <FirstPage />
-          </IconButton>
-        </Grid>
-        <Grid>
-          <IconButton
-            onClick={() => onPageChange(currentPage - 1)}
-            aria-label={paginationStrings.previousPageButton}
-            disabled={isFirstPage}
-            id="previousPageButton"
-            size="large"
-          >
-            <KeyboardArrowLeft />
-          </IconButton>
-        </Grid>
-        <Grid>
-          <IconButton
-            onClick={() => onPageChange(currentPage + 1)}
-            aria-label={paginationStrings.nextPageButton}
-            disabled={isLastPage}
-            id="nextPageButton"
-            size="large"
-          >
-            <KeyboardArrowRight />
-          </IconButton>
-        </Grid>
-        <Grid>
-          <IconButton
-            onClick={() => onPageChange(lastPage)}
-            aria-label={paginationStrings.lastPageButton}
-            disabled={isLastPage}
-            id="lastPageButton"
-            size="large"
-          >
-            <LastPage />
-          </IconButton>
-        </Grid>
-      </Grid>
-    );
-  }
 };

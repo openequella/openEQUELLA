@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import {
   render,
   queryByText,
@@ -27,13 +26,12 @@ import {
 import type { SelectedCategories } from "../../../../tsrc/modules/SearchFacetsModule";
 import { CategorySelector } from "../../../../tsrc/search/components/CategorySelector";
 import * as CategorySelectorMock from "../../../../__mocks__/CategorySelector.mock";
-import "@testing-library/jest-dom";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
 import { queryMuiButtonByText } from "../../MuiQueries";
 
 describe("<CategorySelector />", () => {
   // Mocked callbacks
-  const onSelectedCategoriesChange = jest.fn();
+  const onSelectedCategoriesChange = vi.fn();
 
   // Mocked Classifications
   const CITY = "City";

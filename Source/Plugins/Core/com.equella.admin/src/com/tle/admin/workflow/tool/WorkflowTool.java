@@ -19,22 +19,22 @@
 package com.tle.admin.workflow.tool;
 
 import com.tle.admin.baseentity.BaseEntityEditor;
+import com.tle.admin.service.AdminWorkflowService;
 import com.tle.admin.tools.common.BaseEntityTool;
 import com.tle.admin.workflow.WorkflowEditor;
 import com.tle.common.applet.client.ClientService;
 import com.tle.common.i18n.CurrentLocale;
-import com.tle.common.workflow.RemoteWorkflowService;
 import com.tle.common.workflow.Workflow;
 import com.tle.core.remoting.RemoteAbstractEntityService;
 
 public class WorkflowTool extends BaseEntityTool<Workflow> {
   public WorkflowTool() throws Exception {
-    super(Workflow.class, RemoteWorkflowService.ENTITY_TYPE);
+    super(Workflow.class, AdminWorkflowService.ENTITY_TYPE());
   }
 
   @Override
   protected RemoteAbstractEntityService<Workflow> getService(ClientService client) {
-    return client.getService(RemoteWorkflowService.class);
+    return client.getService(AdminWorkflowService.class);
   }
 
   @Override

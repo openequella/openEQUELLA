@@ -15,7 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 
+import { DataMemoryRouter } from "../RouterTestHelper";
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
@@ -29,9 +31,6 @@ import {
   waitForElementToBeRemoved,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
 import { getAdvancedSearchesFromServerResult } from "../../../__mocks__/AdvancedSearchModule.mock";
 import * as CategorySelectorMock from "../../../__mocks__/CategorySelector.mock";
 import { DRM_VIOLATION } from "../../../__mocks__/Drm.mock";
@@ -68,96 +67,80 @@ export const SORTORDER_SELECT_ID = "#sort-order-select";
 
 /**
  * Provides a centralised place to mock all the Collaborators used by SearchPage, providing an object
- * with those which are often customised or interacted with. Also mocks some key system level items
- * like the clipboard and the `window.scrollTo` functionality.
+ * with those which are often customised or interacted with. Also mocks the `window.scrollTo`
+ * functionality.
  */
 export const mockCollaborators = () => {
-  // Charlie (mrblippy) tried mocking this using window.navigator.clipboard.writeText = jest.fn(),
-  // but the navigator object is undefined
-  Object.assign(navigator, {
-    clipboard: {
-      writeText: jest.fn(),
-    },
+  window.scrollTo = vi.fn();
+
+  vi.spyOn(DrmModule, "listDrmViolations").mockResolvedValue({
+    violation: DRM_VIOLATION,
   });
 
-  window.scrollTo = jest.fn();
-
-  jest
-    .spyOn(DrmModule, "listDrmViolations")
-    .mockResolvedValue({ violation: DRM_VIOLATION });
-
   // Mock out a collaborator of SearchResult
-  jest
-    .spyOn(MimeTypesModule, "getMimeTypeDefaultViewerDetails")
-    .mockResolvedValue({
-      viewerId: "fancy",
-    } as OEQ.MimeType.MimeTypeViewerDetail);
+  vi.spyOn(
+    MimeTypesModule,
+    "getMimeTypeDefaultViewerDetails",
+  ).mockResolvedValue({
+    viewerId: "fancy",
+  });
 
   // Mock out collaborator which populates the Remote Search selector
-  jest
-    .spyOn(RemoteSearchModule, "getRemoteSearchesFromServer")
-    .mockResolvedValue(getRemoteSearchesFromServerResult);
+  vi.spyOn(RemoteSearchModule, "getRemoteSearchesFromServer").mockResolvedValue(
+    getRemoteSearchesFromServerResult,
+  );
 
-  jest.spyOn(FavouriteModule, "addFavouriteItem").mockResolvedValue({
+  vi.spyOn(FavouriteModule, "addFavouriteItem").mockResolvedValue({
     itemID: "abc",
     keywords: ["a", "b"],
     isAlwaysLatest: true,
     bookmarkID: 456,
   });
 
-  jest.spyOn(FavouriteModule, "deleteFavouriteItem").mockResolvedValue();
+  vi.spyOn(FavouriteModule, "deleteFavouriteItem").mockResolvedValue();
 
   return {
-    mockGetAdvancedSearchesFromServer: jest
+    mockGetAdvancedSearchesFromServer: vi
       .spyOn(AdvancedSearchModule, "getAdvancedSearchesFromServer")
       .mockResolvedValue(getAdvancedSearchesFromServerResult),
-    mockCollections: jest.spyOn(CollectionsModule, "collectionListSummary"),
-    mockListUsers: jest.spyOn(UserModule, "listUsers"),
-    mockCurrentUser: jest.spyOn(UserModule, "getCurrentUserDetails"),
-    mockListClassification: jest.spyOn(
-      SearchFacetsModule,
-      "listClassifications",
-    ),
-    mockSearch: jest.spyOn(SearchModule, "searchItems"),
-    mockImageGallerySearch: jest.spyOn(
-      GallerySearchModule,
-      "imageGallerySearch",
-    ),
-    mockVideoGallerySearch: jest.spyOn(
-      GallerySearchModule,
-      "videoGallerySearch",
-    ),
-    mockListImageGalleryClassifications: jest.spyOn(
+    mockCollections: vi.spyOn(CollectionsModule, "collectionListSummary"),
+    mockListUsers: vi.spyOn(UserModule, "listUsers"),
+    mockCurrentUser: vi.spyOn(UserModule, "getCurrentUserDetails"),
+    mockListClassification: vi.spyOn(SearchFacetsModule, "listClassifications"),
+    mockSearch: vi.spyOn(SearchModule, "searchItems"),
+    mockImageGallerySearch: vi.spyOn(GallerySearchModule, "imageGallerySearch"),
+    mockVideoGallerySearch: vi.spyOn(GallerySearchModule, "videoGallerySearch"),
+    mockListImageGalleryClassifications: vi.spyOn(
       GallerySearchModule,
       "listImageGalleryClassifications",
     ),
-    mockListVideoGalleryClassifications: jest.spyOn(
+    mockListVideoGalleryClassifications: vi.spyOn(
       GallerySearchModule,
       "listVideoGalleryClassifications",
     ),
-    mockSearchSettings: jest.spyOn(
+    mockSearchSettings: vi.spyOn(
       SearchSettingsModule,
       "getSearchSettingsFromServer",
     ),
-    mockConvertParamsToSearchOptions: jest.spyOn(
+    mockConvertParamsToSearchOptions: vi.spyOn(
       SearchPageHelper,
       "generateSearchPageOptionsFromLocation",
     ),
-    mockMimeTypeFilters: jest
+    mockMimeTypeFilters: vi
       .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
       .mockResolvedValue(getMimeTypeFilters),
-    mockSaveDataToLocalStorage: jest
+    mockSaveDataToLocalStorage: vi
       .spyOn(BrowserStorageModule, "saveDataToStorage")
-      .mockImplementation(jest.fn),
-    mockReadDataFromLocalStorage: jest.spyOn(
+      .mockImplementation(() => {}),
+    mockReadDataFromLocalStorage: vi.spyOn(
       BrowserStorageModule,
       "readDataFromStorage",
     ),
-    mockGetAdvancedSearchByUuid: jest.spyOn(
+    mockGetAdvancedSearchByUuid: vi.spyOn(
       AdvancedSearchModule,
       "getAdvancedSearchByUuid",
     ),
-    mockAddFavouriteSearch: jest
+    mockAddFavouriteSearch: vi
       .spyOn(FavouriteModule, "addFavouriteSearch")
       .mockResolvedValue({
         id: 123,
@@ -178,10 +161,10 @@ export const initialiseEssentialMocks = ({
   mockListClassification,
   mockSearchSettings,
 }: {
-  mockCollections: jest.SpyInstance;
-  mockCurrentUser: jest.SpyInstance;
-  mockListClassification: jest.SpyInstance;
-  mockSearchSettings: jest.SpyInstance;
+  mockCollections: MockInstance;
+  mockCurrentUser: MockInstance;
+  mockListClassification: MockInstance;
+  mockSearchSettings: MockInstance;
 }) => {
   mockCollections.mockResolvedValue(getCollectionMap);
   mockCurrentUser.mockResolvedValue(getCurrentUserMock);
@@ -192,14 +175,6 @@ export const initialiseEssentialMocks = ({
     SearchSettingsModule.defaultSearchSettings,
   );
 };
-
-/**
- * A mock specifically for the Promise for when searches are executed to be able to watch for when
- * a search etc. has occurred.
- */
-export type MockedSearchPromise = jest.SpyInstance<
-  Promise<OEQ.Search.SearchResult<OEQ.Search.SearchResultItem>>
->;
 
 /**
  * Helper function to wrap the process of waiting for the completion of a search which is indicated
@@ -222,28 +197,26 @@ export const waitForSearchCompleted = async () =>
  */
 export const renderSearchPage = async (
   queryString?: string,
-  screenWidth: number = 1280,
+  screenWidth = 1280,
   currentUser: OEQ.LegacyContent.CurrentUserDetails = getCurrentUserMock,
 ): Promise<RenderResult> => {
   window.matchMedia = createMatchMedia(screenWidth);
 
-  const history = createMemoryHistory();
-  if (queryString) history.push(queryString);
-  history.push({});
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
-        <AppContext.Provider
+      <DataMemoryRouter
+        initialEntries={queryString ? [queryString] : undefined}
+      >
+        <AppContext
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser,
           }}
         >
-          <SearchPage updateTemplate={jest.fn()} />
-        </AppContext.Provider>
-      </Router>
+          <SearchPage updateTemplate={vi.fn()} />
+        </AppContext>
+      </DataMemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search
@@ -284,13 +257,13 @@ export const getRefineSearchPanel = (container: Element): HTMLDivElement => {
 export const getRefineSearchComponent = (
   container: Element,
   componentSuffix: string,
-) => {
+): HTMLElement => {
   const e = queryRefineSearchComponent(container, componentSuffix);
   if (!e) {
     throw new Error(`Failed to find ${componentSuffix}`);
   }
 
-  return e as HTMLElement;
+  return e;
 };
 
 /**
@@ -463,10 +436,10 @@ export const queryWildcardSearchSwitch = (container: HTMLElement) =>
 export const changeQuery = async (
   container: HTMLElement,
   query: string,
-  wildcardMode: boolean = true,
+  wildcardMode = true,
 ) => {
   const fakeTimerUser = userEvent.setup({
-    advanceTimers: jest.advanceTimersByTime,
+    advanceTimers: vi.advanceTimersByTime,
   });
 
   if (!wildcardMode) {
@@ -481,7 +454,7 @@ export const changeQuery = async (
 
   await fakeTimerUser.type(queryBar, query);
   await act(async () => {
-    jest.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1000);
   });
 
   await waitFor(() => {

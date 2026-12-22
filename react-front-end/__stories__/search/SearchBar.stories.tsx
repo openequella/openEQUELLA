@@ -16,8 +16,7 @@
  * limitations under the License.
  */
 import { action } from "storybook/actions";
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import SearchBar, {
   SearchBarProps,
 } from "../../tsrc/search/components/SearchBar";
@@ -36,6 +35,9 @@ export default {
 export const NoWildcardToggle: StoryFn<SearchBarProps> = (args) => (
   <SearchBar {...args} />
 );
+NoWildcardToggle.args = {
+  query: "",
+};
 
 export const NonWildcardMode: StoryFn<SearchBarProps> = (args) => (
   <SearchBar {...args} />

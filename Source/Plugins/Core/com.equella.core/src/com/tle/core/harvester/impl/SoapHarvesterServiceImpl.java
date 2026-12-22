@@ -38,6 +38,8 @@ import com.tle.common.util.UtcDate;
 import com.tle.core.collection.service.ItemDefinitionService;
 import com.tle.core.dynacollection.DynaCollectionService;
 import com.tle.core.filesystem.ItemFile;
+import com.tle.core.filesystem.staging.StagingFileRef;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.filesystem.staging.service.StagingService;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
 import com.tle.core.freetext.service.FreeTextService;
@@ -45,7 +47,6 @@ import com.tle.core.guice.Bind;
 import com.tle.core.harvester.search.DownloadItemSearch;
 import com.tle.core.harvester.soap.SoapHarvesterService;
 import com.tle.core.hibernate.equella.service.InitialiserService;
-import com.tle.core.institution.InstitutionService;
 import com.tle.core.item.service.DrmService;
 import com.tle.core.item.service.ItemFileService;
 import com.tle.core.item.service.ItemService;
@@ -71,11 +72,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.xml.ws.WebServiceContext;
 import org.apache.cxf.transport.http.AbstractHTTPDestination;
 
-@SuppressWarnings("nls")
 @Bind(SoapHarvesterService.class)
 @Singleton
 public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, SoapHarvesterService {
   private static final String HARVESTER_USAGE = "harvesterUsage";
+  private static final String DOWNLOAD_FILENAME = "download.tar.gz";
   protected static final String KEY_PFX =
       AbstractPluginService.getMyPluginId(SoapHarvesterServiceImpl.class) + ".";
   @Inject private ItemDefinitionService collectionService;
@@ -93,8 +94,8 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
   @Inject private ConfigurationService config;
   @Inject private DrmService drmService;
   @Inject private SchemaService schemaService;
-  @Inject private InstitutionService institutionService;
   @Inject private WebServiceContext webServiceContext;
+  @Inject private StagingAccessService stagingAccessService;
 
   @Override
   public String getDynamicCollections() throws Exception {
@@ -291,12 +292,35 @@ public class SoapHarvesterServiceImpl implements PrivateSoapHarvesterService, So
 
   @Override
   public String prepareDownload(String itemUuid, int version) throws Exception {
-    Item item = itemService.get(new ItemId(itemUuid, version));
+    Item item = getDownloadableItem(new ItemId(itemUuid, version));
+    StagingFileRef download = stageDownload(item);
+    // The server downloading the item fetches the file without a session.
+    return stagingAccessService.getSignedStagingFileUrl(download).toString();
+  }
 
+  /**
+   * Gets an item that may be downloaded, which it may only be if its DRM terms have been accepted
+   * or need no acceptance, unless harvesting is set to skip DRM.
+   *
+   * @param itemId the item to download
+   * @return the item
+   * @throws ApplicationException if the item's DRM terms prevent it from being downloaded
+   */
+  private Item getDownloadableItem(ItemId itemId) throws Exception {
+    Item item = itemService.get(itemId);
     drmCheck(item);
+    return item;
+  }
 
+  /**
+   * Writes an archive of an item's files to a new staging area, ready to be downloaded.
+   *
+   * @param item the item to archive
+   * @return the archive
+   */
+  private StagingFileRef stageDownload(Item item) throws Exception {
     final StagingFile staging = stagingService.createStagingArea();
-    getItemAttachments(fileSystemService.getOutputStream(staging, "download.tar.gz", false), item);
-    return institutionService.institutionalise("file/" + staging.getUuid() + "/$/download.tar.gz");
+    getItemAttachments(fileSystemService.getOutputStream(staging, DOWNLOAD_FILENAME, false), item);
+    return new StagingFileRef(staging.getUuid(), DOWNLOAD_FILENAME);
   }
 }

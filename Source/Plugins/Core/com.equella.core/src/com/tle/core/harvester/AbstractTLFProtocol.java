@@ -24,7 +24,6 @@ import com.tle.beans.item.ItemStatus;
 import com.tle.common.Check;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.harvester.HarvesterProfile;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.search.whereparser.WhereParser;
 import com.tle.common.searching.Search;
 import com.tle.core.freetext.queries.FreeTextBooleanQuery;
@@ -54,7 +53,6 @@ import org.slf4j.Logger;
  *
  * @author Nicholas Read
  */
-@SuppressWarnings("nls")
 public abstract class AbstractTLFProtocol extends AbstractHarvesterProtocol {
   protected final DateFormat QUERY_DATE_FORMAT = new SimpleDateFormat("yyyyMMdd");
   protected final DateFormat VERSION_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
@@ -202,12 +200,12 @@ public abstract class AbstractTLFProtocol extends AbstractHarvesterProtocol {
     // Not specifying a catalog type will get all of them.
 
     if (harvestResources && harvestLearningObjects) {
-      getLogger().info(CurrentLocale.get(KEY_PFX + "log.lorax.both"));
+      getLogger().info(getString("log.lorax.both"));
     } else if (harvestLearningObjects) {
-      getLogger().info(CurrentLocale.get(KEY_PFX + "log.lorax.learning"));
+      getLogger().info(getString("log.lorax.learning"));
       and.setNode("Catalog", "TLF-LearningObject");
     } else if (harvestResources) {
-      getLogger().info(CurrentLocale.get(KEY_PFX + "log.lorax.resources"));
+      getLogger().info(getString("log.lorax.resources"));
       and.setNode("Catalog", "TLF-Resource");
     }
 
@@ -370,10 +368,7 @@ public abstract class AbstractTLFProtocol extends AbstractHarvesterProtocol {
           try {
             creationDate = VERSION_DATE_FORMAT.parse(created);
           } catch (ParseException ex) {
-            getLogger()
-                .error(
-                    CurrentLocale.get(
-                        "com.tle.core.harvester.learning.badformat", RESULT_DATE_NODE, created));
+            getLogger().error(getString("learning.badformat", RESULT_DATE_NODE, created));
             throw ex;
           }
 
@@ -403,11 +398,7 @@ public abstract class AbstractTLFProtocol extends AbstractHarvesterProtocol {
       String base64Data = responseXml.getNode("retrieveContentResult");
       out.write(Base64.getDecoder().decode(base64Data));
     } catch (Exception ex) {
-      getLogger()
-          .error(
-              CurrentLocale.get(
-                  "com.tle.core.harvester.error.lorax.download", lobject.getIdentifier()),
-              ex);
+      getLogger().error(getString("error.lorax.download", lobject.getIdentifier()), ex);
       throw ex;
     } finally {
       Closeables.close(out, true); // Quietly

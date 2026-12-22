@@ -2,7 +2,7 @@ function searchFunction(callbacks)
 {
 	if ( callbacks )
 	{
-		for(var i = 0; i < callbacks.length; i++) 
+		for(var i = 0; i < callbacks.length; i++)
 		{
 			callbacks[i].call(null);
 		}
@@ -17,7 +17,7 @@ function changedWhere(updaters, current, previous)
 	{
 		return;
 	}
-	
+
 	// Advanced Search selected
 	if(current.charAt(0) == 'P' )
 	{
@@ -43,7 +43,7 @@ function editQuery(updater)
 // If we're in a skinny session, hide the sort and filter actions when in edit mode
 function fadeResultsOut()
 {
-	if( $(".skinnysearch").size() > 0 )
+	if( $(".skinnysearch").length > 0 )
 	{
 		$("#sortandfilter").hide();
 	}
@@ -66,7 +66,7 @@ function fadeResultsIn()
 //If we're in a skinny session, restore the sort and filter actions when loading results from edit search
 function restoreSkinnySearchActions()
 {
-	if( $(".skinnysearch").size() > 0 )
+	if( $(".skinnysearch").length > 0 )
 	{
 		$("#sortandfilter").show();
 	}

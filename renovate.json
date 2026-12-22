@@ -10,7 +10,50 @@
   "prHourlyLimit": 2,
   "semanticCommits": "enabled",
   "ignorePaths": [".github/**", "docker/docker-build/**"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^package\\.json$/"
+      ],
+      "matchStrings": [
+        "coursier bootstrap com\\.puppycrawl\\.tools:checkstyle:(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "com.puppycrawl.tools:checkstyle",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^package\\.json$/"
+      ],
+      "matchStrings": [
+        "coursier bootstrap com\\.google\\.googlejavaformat:google-java-format:(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "com.google.googlejavaformat:google-java-format",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^package\\.json$/"
+      ],
+      "matchStrings": [
+        "coursier bootstrap org\\.scalameta::scalafmt-cli:(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "org.scalameta:scalafmt-cli_3",
+      "datasourceTemplate": "maven"
+    }
+  ],
   "packageRules": [
+    {
+      "groupName": "Coursier-bootstrapped dev tools",
+      "matchDepNames": [
+        "com.puppycrawl.tools:checkstyle",
+        "com.google.googlejavaformat:google-java-format",
+        "org.scalameta:scalafmt-cli_3"
+      ]
+    },
     {
       "description": "Wait 7 days before proposing any update to ensure stability",
       "minimumReleaseAge": "7 days",
@@ -26,16 +69,9 @@
       "groupName": "dev patch updates"
     },
     {
-      "groupName": "Apache Axiom packages",
-      "matchPackageNames": [
-        "/^org.apache.ws.commons.axiom/"
-      ]
-    },
-    {
-      "groupName": "Apache Axis 2 packages",
-      "matchPackageNames": [
-        "/^org.apache.axis2/"
-      ]
+      "description": "Renovate's sbt-package datasource treats the separate mssql-jdbc_auth artifact as a Scala cross-build of mssql-jdbc, and merges in its .x64/.x86 versions. Look the driver up via its own maven-metadata.xml instead.",
+      "matchPackageNames": ["com.microsoft.sqlserver:mssql-jdbc"],
+      "overrideDatasource": "maven"
     },
     {
       "groupName": "Apache Curator packages",
@@ -62,12 +98,6 @@
       ]
     },
     {
-      "groupName": "Apache Rampart packages",
-      "matchPackageNames": [
-        "/^org.apache.rampart/"
-      ]
-    },
-    {
       "groupName": "Apache Tika packages",
       "matchPackageNames": [
         "/^org.apache.tika/"
@@ -77,6 +107,12 @@
       "groupName": "Apache Tomcat packages",
       "matchPackageNames": [
         "/^org.apache.tomcat/"
+      ]
+    },
+    {
+      "groupName": "Caliban packages",
+      "matchPackageNames": [
+        "/^com.github.ghostdogpr/"
       ]
     },
     {
@@ -93,6 +129,14 @@
       "groupName": "Google API Packages",
       "matchPackageNames": [
         "/^com.google.apis/"
+      ]
+    },
+    {
+      "groupName": "GraphiQL packages",
+      "matchPackageNames": [
+        "@graphiql/*",
+        "graphiql",
+        "graphql"
       ]
     },
     {

@@ -1,11 +1,57 @@
 import Path.rebase
-import com.typesafe.sbt.license.LicenseReport
+import sbtlicensereport.license.{DepLicense, LicenseReport}
 import sbt.io.Using
 
 import java.time.Instant
 import java.util.Properties
 
 import net.nmoncho.sbt.dependencycheck.settings._
+
+(ThisBuild / buildConfig) := Common.buildConfig
+
+// The display name for the build, rather than anything the product reads at runtime. sbt announces
+// it on startup and IntelliJ derives its module names from it, so every module is `<this>.<project>`.
+name := "openEQUELLA"
+
+(ThisBuild / equellaMajor)   := 2026
+(ThisBuild / equellaMinor)   := 2
+(ThisBuild / equellaPatch)   := 0
+(ThisBuild / equellaStream)  := "RC2"
+(ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
+(ThisBuild / buildTimestamp) := Instant.now().getEpochSecond
+
+version := {
+  val shortCommit = git.gitHeadCommit.value.map { sha =>
+    "g" + sha.take(7)
+  }.get
+
+  EquellaVersion(
+    equellaMajor.value,
+    equellaMinor.value,
+    equellaPatch.value,
+    s"${equellaStream.value}.${equellaBuild.value}",
+    shortCommit
+  ).fullVersion
+}
+
+(ThisBuild / equellaVersion) := EquellaVersion(version.value)
+
+(ThisBuild / versionProperties) := {
+  val eqVersion = equellaVersion.value
+  val props     = new Properties
+  val f         = target.value / "version.properties"
+
+  Map(
+    "version.display"   -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
+    "version.commit"    -> eqVersion.sha,
+    "version.timestamp" -> (ThisBuild / buildTimestamp).value.toString
+  ) foreach { case (key, value) =>
+    props.put(key, value)
+  }
+
+  IO.write(props, "version", f)
+  f
+}
 
 // NVD API key for OWASP Dependency Check.
 // The check may be slower / rate-limited if not set.
@@ -31,7 +77,13 @@ val legacyPaths          = Seq(
   (Test / unmanagedSourceDirectories)      := (Test / javaSource).value :: Nil
 )
 
-lazy val autotest      = project in file("autotest")
+// The end-to-end test suite. Its own subprojects are declared in autotest/build.sbt, hence
+// LocalProject here. platformCommon supplies com.dytech.devlib.PropBagEx and the com.tle.common.*
+// utilities the tests use, so they exercise the same classes the server does. Deliberately not part
+// of the `openEQUELLA` aggregate below - a root `sbt test` must not launch Selenium.
+lazy val autotest = (project in file("autotest"))
+  .dependsOn(LocalProject("IntegTester"), platformCommon)
+
 lazy val equellaserver =
   (project in file("Source/Server/equellaserver")).enablePlugins(JPFRunnerPlugin)
 
@@ -65,7 +117,7 @@ lazy val Installer = (project in file("Installer"))
   .settings(legacyPaths)
   .dependsOn(platformCommon, platformSwing, platformEquella, UpgradeManager)
 
-lazy val equella = (project in file("."))
+lazy val openEQUELLA = (project in file("."))
   .enablePlugins(JPFScanPlugin, JarSignerPlugin, GitVersioning)
   .aggregate(
     equellaserver,
@@ -96,50 +148,7 @@ ThisBuild / assemblyMergeStrategy := {
   }
 }
 (ThisBuild / oracleDriverMavenCoordinate) :=
-  Seq("com.oracle.database.jdbc" % "ojdbc17" % "23.26.2.0.0")
-
-(ThisBuild / buildConfig) := Common.buildConfig
-
-name := "Equella"
-
-(ThisBuild / equellaMajor)   := 2026
-(ThisBuild / equellaMinor)   := 1
-(ThisBuild / equellaPatch)   := 1
-(ThisBuild / equellaStream)  := "Stable"
-(ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
-(ThisBuild / buildTimestamp) := Instant.now().getEpochSecond
-
-version := {
-  val shortCommit = git.gitHeadCommit.value.map { sha =>
-    "g" + sha.take(7)
-  }.get
-
-  EquellaVersion(
-    equellaMajor.value,
-    equellaMinor.value,
-    equellaPatch.value,
-    s"${equellaStream.value}.${equellaBuild.value}",
-    shortCommit
-  ).fullVersion
-}
-
-(ThisBuild / equellaVersion) := EquellaVersion(version.value)
-
-(ThisBuild / versionProperties) := {
-  val eqVersion = equellaVersion.value
-  val props     = new Properties
-  val f         = target.value / "version.properties"
-
-  Map(
-    "version.display" -> s"${eqVersion.semanticVersion}-${eqVersion.releaseType}",
-    "version.commit"  -> eqVersion.sha
-  ) foreach { case (key, value) =>
-    props.put(key, value)
-  }
-
-  IO.write(props, "version", f)
-  f
-}
+  Seq("com.oracle.database.jdbc" % "ojdbc17" % "23.26.4.0.0")
 
 updateLicenses := {
   val ourOrg         = organization.value
@@ -150,7 +159,19 @@ updateLicenses := {
     .values
     .map(_.head)
     .filterNot(_.module.organization == ourOrg)
+    .map(singleLineLicense)
   LicenseReport(allLicenses.toSeq, serverReport.orig)
+}
+
+/** Collapses the line breaks some POMs put in a licence's name or URL, which would otherwise split
+  * the row and end the Markdown table at that point.
+  */
+def singleLineLicense(dep: DepLicense): DepLicense = {
+  def collapseWhitespace(s: String) = s.trim.replaceAll("\\s+", " ")
+  val license                       = dep.license
+  dep.copy(license =
+    license.copy(name = collapseWhitespace(license.name), url = collapseWhitespace(license.url))
+  )
 }
 
 writeLanguagePack := {
@@ -180,6 +201,9 @@ writeLanguagePack := {
 }
 
 (dumpLicenseReport / aggregate) := false
+licenseReportDir                := baseDirectory.value
+licenseReportTitle              := "THIRD-PARTY-LICENSES"
+licenseReportTypes              := Seq(MarkDown)
 
 (Global / cancelable) := true
 
@@ -261,8 +285,8 @@ val userBeans: FileFilter = ("GroupBean.java" || "UserBean.java" || "RoleBean.ja
 // Globs came from the original ant scripts
 
 def javadocSources(base: File): PathFinder = {
-  (base / "src") ** ("package-info.java" || "*ScriptType.java"
-    || "*ScriptObject.java" || userBeans)
+  (base / "src") ** ("package-info.java" || "*ScriptType.java" ||
+    "*ScriptObject.java" || userBeans)
 }
 
 (Compile / doc / aggregate) := false
@@ -272,7 +296,7 @@ def javadocSources(base: File): PathFinder = {
 }
 (Compile / doc / javacOptions) := Seq("--release", "8")
 
-lazy val allEquella = ScopeFilter(inAggregates(equella))
+lazy val allEquella = ScopeFilter(inAggregates(openEQUELLA))
 
 lazy val devrebuild = taskKey[Unit]("clean and build all code - targeting a local dev run")
 

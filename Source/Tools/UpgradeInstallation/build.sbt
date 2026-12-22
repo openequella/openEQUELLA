@@ -1,6 +1,6 @@
 libraryDependencies ++= Seq(
-  "com.google.guava" % "guava"          % "33.6.0-jre",
-  "org.slf4j"        % "jcl-over-slf4j" % "2.0.18",
+  "com.google.guava" % "guava"          % "33.7.2-jre",
+  "org.slf4j"        % "jcl-over-slf4j" % "2.0.20",
   log4j,
   log4jCore,
   log4jSlf4jImpl,
@@ -15,7 +15,7 @@ libraryDependencies ++= Seq(
   jacksonModuleScala
 )
 
-libraryDependencies += "org.mockito" % "mockito-core" % "5.23.0" % Test
+libraryDependencies += "org.mockito" % "mockito-core" % "5.24.0" % Test
 
 excludeDependencies ++= Seq(
   "commons-logging" % "commons-logging"

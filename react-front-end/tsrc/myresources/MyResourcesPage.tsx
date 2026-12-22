@@ -23,8 +23,8 @@ import * as OEQ from "@openequella/rest-api-client";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { ReactNode, useContext, useMemo, useState } from "react";
-import { useHistory } from "react-router";
+import { ReactNode, use, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Lightbox, { LightboxProps } from "../components/Lightbox";
 import MessageInfo from "../components/MessageInfo";
@@ -59,6 +59,7 @@ import {
   SearchPageRefinePanelConfig,
 } from "../search/SearchPageHelper";
 import type { SearchPageSearchResult } from "../search/SearchPageReducer";
+import { updateHistoryState } from "../util/history";
 import { languageStrings } from "../util/langstrings";
 import { ModerationSearchResult } from "./components/ModerationSearchResult";
 import { MyResourcesSelector } from "./components/MyResourcesSelector";
@@ -96,20 +97,25 @@ const {
  * 3. preparing a function for the customised initial search.
  */
 export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
-  const { currentUser } = useContext(AppContext);
-  const history = useHistory<SearchPageHistoryState<MyResourcesType>>();
+  const { currentUser } = use(AppContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const myResourcesHistoryState = location.state as
+    SearchPageHistoryState<MyResourcesType> | undefined;
   const [resourceType, setResourceType] = useState<MyResourcesType>(
     // Data saved in browser history takes precedence over query params.
     // But if both are undefined, default to 'Published'.
-    history.location.state?.customData?.["myResourcesType"] ??
-      getMyResourcesTypeFromQueryParam(history.location) ??
+    () =>
+      myResourcesHistoryState?.customData?.["myResourcesType"] ??
+      getMyResourcesTypeFromQueryParam(location) ??
       "Published",
   );
 
   // The sub-statuses refer to Item statuses that can be selected from Moderation queue and All resources.
   const [subStatus, setSubStatus] = useState<OEQ.Common.ItemStatus[]>(
-    history.location.state?.searchPageOptions?.status ??
-      getSubStatusFromQueryParam(history.location) ??
+    () =>
+      myResourcesHistoryState?.searchPageOptions?.status ??
+      getSubStatusFromQueryParam(location) ??
       [],
   );
 
@@ -122,12 +128,10 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
 
   const [lightBoxProps, setLightBoxProps] = useState<LightboxProps>();
   // Used to control whether to show a spinner while retrieving Scrapbook viewer configuration.
-  const [showSpinner, setShowsSpinner] = useState(false);
+  const [showSpinner, setShowSpinner] = useState(false);
 
   const initialSearchConfig = useMemo<InitialSearchConfig>(() => {
-    const optionsFromStorage = getSearchPageOptionsFromStorage(
-      history.location,
-    );
+    const optionsFromStorage = getSearchPageOptionsFromStorage(location);
 
     const customiseInitialSearchOptions = (
       searchPageOptions: SearchPageOptions,
@@ -142,8 +146,8 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
         // is present in either the browser history or query string, we use the custom default
         // sort order rather than the one configured in Search settings.
         sortOrder:
-          history.location.state?.searchPageOptions?.sortOrder ??
-          getSortOrderFromQueryParam(history.location) ??
+          myResourcesHistoryState?.searchPageOptions?.sortOrder ??
+          getSortOrderFromQueryParam(location) ??
           defaultSortOrder(resourceType),
       };
 
@@ -152,7 +156,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
       listInitialClassifications: true,
       customiseInitialSearchOptions,
     };
-  }, [currentUser, history.location, resourceType, subStatus]);
+  }, [currentUser, location, myResourcesHistoryState, resourceType, subStatus]);
 
   const customSearchCriteria = (
     myResourcesType: MyResourcesType,
@@ -175,13 +179,9 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
 
       search(customSearchCriteria(value));
 
-      history.replace({
-        ...history.location,
-        state: {
-          ...history.location.state,
-          customData: {
-            myResourcesType: value,
-          },
+      updateHistoryState<SearchPageHistoryState<MyResourcesType>>({
+        customData: {
+          myResourcesType: value,
         },
       });
     };
@@ -208,7 +208,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
   }: SearchContextProps):
     ((searchResult: SearchPageSearchResult) => ReactNode) | undefined => {
     const renderScrapbook = buildRenderScrapbookResult(
-      (key: string) => openLegacyFileEditingPage(key, history, options),
+      (key: string) => openLegacyFileEditingPage(key, navigate, options),
       setScrapbookToBeDeleted,
       (item) => {
         const openLightbox = ({ config }: ViewerLightboxConfig) =>
@@ -218,8 +218,8 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
             config,
           });
 
-        setShowsSpinner(true);
-        viewScrapbook(item, openLightbox).finally(() => setShowsSpinner(false));
+        setShowSpinner(true);
+        viewScrapbook(item, openLightbox).finally(() => setShowSpinner(false));
       },
     );
 
@@ -413,7 +413,7 @@ export const MyResourcesPage = ({ updateTemplate }: TemplateUpdateProps) => {
                     onClick={() =>
                       openLegacyFileCreatingPage(
                         scrapbookType,
-                        history,
+                        navigate,
                         searchContextProps.searchState.options,
                       )
                     }

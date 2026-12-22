@@ -15,16 +15,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import { SearchPagination } from "../../../tsrc/search/components/SearchPagination";
 import { queryPaginatorControls } from "./SearchPaginationTestHelper";
 
 describe("<SearchPagination/>", () => {
-  const mockOnPageChange = jest.fn();
-  const mockOnRowsPerPageChange = jest.fn();
+  const mockOnPageChange = vi.fn();
+  const mockOnRowsPerPageChange = vi.fn();
   const searchPagination = (
     resultCount: number,
     currentPage: number,

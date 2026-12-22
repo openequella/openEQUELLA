@@ -15,11 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
-import { render } from "@testing-library/react";
 import * as React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { itemWithAttachment } from "../../../../__mocks__/SearchResult.mock";
 import * as stories from "../../../../__stories__/dashboard/portlets/QuickSearch.stories";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
@@ -33,10 +31,11 @@ const strings = {
   actionShowAll: languageStrings.common.action.showAll,
 };
 
+const setupNoWait = async (element: React.ReactElement) =>
+  await setupStoryComponent(<MemoryRouter>{element}</MemoryRouter>);
+
 const setup = async (element: React.ReactElement) => {
-  const context = await setupStoryComponent(
-    <MemoryRouter>{element}</MemoryRouter>,
-  );
+  const context = await setupNoWait(element);
 
   // Wait for the search field to be present
   const input: HTMLInputElement = (await context.findByLabelText(
@@ -73,7 +72,7 @@ describe("<PortletQuickSearch />", () => {
   });
 
   it("shows error message if search settings fail to load", async () => {
-    const { findByText } = render(<SettingsError />);
+    const { findByText } = await setupNoWait(<SettingsError />);
     expect(await findByText(strings.failedToInitialise)).toBeInTheDocument();
   });
 

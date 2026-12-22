@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   buildKalturaPlayerUrl,
@@ -54,17 +53,17 @@ export const KalturaPlayerEmbed = ({
   dimensions = { width: 560, height: 395 }, // default to the standard V7 player dimensions
   playerDetails,
 }: KalturaPlayerEmbedProps) => {
-  const divElem = useRef<HTMLElement>(null);
-  const [playerId] = useState<string>(`kaltura_player_${Date.now()}`);
+  const divRef = useRef<HTMLElement>(null);
+  const [playerId] = useState<string>(() => `kaltura_player_${Date.now()}`);
 
   useEffect(() => {
-    if (divElem.current) {
+    if (divRef.current) {
       const script = document.createElement("script");
       script.async = true;
       script.src = buildKalturaPlayerUrl(playerDetails, playerId, "AUTO");
       // This will result in a <script> block being added below the playerId <div>. Which wil auto
       // execute and then add the player to the playerId `<div>`.
-      divElem.current.appendChild(script);
+      divRef.current.appendChild(script);
     }
   }, [dimensions, playerDetails, playerId]);
 
@@ -72,12 +71,12 @@ export const KalturaPlayerEmbed = ({
     <div
       ref={(e) => {
         if (e) {
-          divElem.current = e;
+          divRef.current = e;
         }
       }}
     >
       {/*Player will be embedded to the below div.*/}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions */}
+      {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events,jsx-a11y-x/no-static-element-interactions */}
       <div
         id={playerId}
         style={{ width: dimensions.width, height: dimensions.height }}

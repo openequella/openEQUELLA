@@ -8,12 +8,12 @@
     "gen": "ts-node src/index.ts --source ../src --dest ../src/gen  && eslint --fix ../src"
   },
   "devDependencies": {
-    "@types/node": "24.13.2",
+    "@types/node": "26.6.11",
     "@types/yargs": "17.0.35",
-    "ts-morph": "27.0.2",
+    "ts-morph": "28.0.0",
     "ts-node": "10.9.2",
     "typescript": "6.0.3",
-    "yargs": "18.0.0",
+    "yargs": "18.2.0",
     "fp-ts": "2.16.11",
     "io-ts": "2.2.22",
     "newtype-ts": "0.3.5",

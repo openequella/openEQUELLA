@@ -17,44 +17,32 @@
  */
 import { defineConfig } from "eslint/config";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import notice from "eslint-plugin-notice";
+import headers from "eslint-plugin-headers";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
+import eslintReact from "@eslint-react/eslint-plugin";
 import reactHooks from "eslint-plugin-react-hooks";
-import jsxA11y from "eslint-plugin-jsx-a11y";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
+import jsxA11yX from "eslint-plugin-jsx-a11y-x";
+import vitest from "@vitest/eslint-plugin";
+import prettierRecommended from "eslint-plugin-prettier/recommended";
 
 export default defineConfig([
   {
-    extends: compat.extends(
-      "eslint:recommended",
-      "plugin:@typescript-eslint/eslint-recommended",
-      "plugin:@typescript-eslint/recommended",
-      "plugin:react/recommended",
-      "plugin:jest/recommended",
-      "plugin:jest/style",
-      "plugin:jsx-a11y/recommended",
-      "plugin:prettier/recommended",
-    ),
+    extends: [
+      js.configs.recommended,
+      typescriptEslint.configs["flat/recommended"],
+      prettierRecommended,
+      eslintReact.configs["recommended-typescript"],
+      jsxA11yX.configs.recommended,
+    ],
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
-      notice,
+      headers,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
-      "jsx-a11y": jsxA11y,
     },
 
     languageOptions: {
@@ -71,19 +59,8 @@ export default defineConfig([
       parser: tsParser,
     },
 
-    settings: {
-      jest: {
-        version: 29,
-      },
-      react: {
-        version: "18",
-      },
-    },
-
     rules: {
       "no-eval": "error",
-      // Disable this rule since we import a lot of variables and functions from mock file and pass it to the render function.
-      "jest/no-mocks-import": "off",
       // Some legacy code uses require() to import modules.
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/no-unused-vars": [
@@ -95,17 +72,14 @@ export default defineConfig([
         },
       ],
       "@typescript-eslint/no-unused-expressions": "off",
-      "jsx-a11y/no-autofocus": "off",
-      "jest/expect-expect": [
-        "warn",
-        {
-          assertFunctionNames: ["expect*"],
-        },
-      ],
-      "notice/notice": [
+      "jsx-a11y-x/no-autofocus": "off",
+      "headers/header-format": [
         "error",
         {
-          templateFile: "licenseHeader.js",
+          source: "file",
+          path: "licenseHeader.txt",
+          blockPrefix: "\n",
+          blockSuffix: "\n ",
         },
       ],
       "no-restricted-syntax": [
@@ -116,23 +90,23 @@ export default defineConfig([
           message: "Use namespace import to import React",
         },
       ],
-      "react/display-name": "off",
-      "react/jsx-key": "off",
-      "react/jsx-boolean-value": "error",
-      "react/jsx-curly-brace-presence": "error",
-      "react/jsx-fragments": "error",
-      "react/jsx-no-useless-fragment": "error",
-      "react/prefer-stateless-function": "error",
+      "@eslint-react/no-missing-key": "off",
+      "@eslint-react/jsx-no-useless-fragment": "error",
+      "@eslint-react/no-class-component": "error",
+      "@eslint-react/no-access-state-in-setstate": "error",
+      "@eslint-react/no-nested-component-definitions": "error",
+      "@eslint-react/static-components": "error",
+      // eslint-plugin-react-hooks already reports this rule.
+      "@eslint-react/exhaustive-deps": "off",
       "react-hooks/exhaustive-deps": "error",
       "unused-imports/no-unused-imports": "error",
-      "react/no-unescaped-entities": "off",
     },
   },
   // Overrides for files in react-front-end.
   {
     files: [
       "react-front-end/tsrc/**/*.{ts,tsx}",
-      "react-front-end/__test__/**/*.{ts,tsx}",
+      "react-front-end/__tests__/**/*.{ts,tsx}",
       "react-front-end/__stories__/**/*.{ts,tsx}",
       "react-front-end/__mocks__/**/*.{ts,tsx}",
     ],
@@ -152,16 +126,39 @@ export default defineConfig([
       "@typescript-eslint/prefer-optional-chain": "error",
     },
   },
+  // The New UI's tests and the legacy JavaScript tests run under Vitest.
   {
-    files: ["**/*.test.ts"],
-
+    files: [
+      "react-front-end/__tests__/**/*.{ts,tsx}",
+      "react-front-end/vitest.setup.ts",
+      "Source/Plugins/Core/com.equella.core/test/javascript/**/*.{js,ts}",
+    ],
+    // `vitest.configs.env` declares the Vitest globals: `vitest.config.mts` file turn on
+    // `globals`, so tests use `describe`, `expect` and `vi` unimported.
+    extends: [vitest.configs.recommended, vitest.configs.env],
     rules: {
       // It is useful in tests to be able to use non-null-assertions - especially for values
       // which will then be checked with expect matchers.
       "@typescript-eslint/no-non-null-assertion": "off",
+      // Disable this rule since we import a lot of variables and functions from mock file.
+      "vitest/no-mocks-import": "off",
+      "vitest/expect-expect": [
+        "warn",
+        {
+          assertFunctionNames: ["expect*"],
+        },
+      ],
     },
   },
   {
-    ignores: ["**/node_modules", "**/target", "**/output"],
+    ignores: [
+      "**/node_modules",
+      "**/target",
+      "**/output",
+      // Institution fixtures for the autotests. These contain third-party content, such as the
+      // JavaScript inside SCORM packages, which must be preserved byte-for-byte rather than linted
+      // or reformatted.
+      "autotest/institutions/**",
+    ],
   },
 ]);

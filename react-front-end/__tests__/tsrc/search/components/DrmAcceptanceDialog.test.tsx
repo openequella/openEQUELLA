@@ -15,9 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import { queryByText, render, screen, waitFor } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import { drmTerms, drmTermsResolved } from "../../../../__mocks__/Drm.mock";
 import { DrmAcceptanceDialog } from "../../../../tsrc/drm/DrmAcceptanceDialog";
 import * as OEQ from "@openequella/rest-api-client";
@@ -29,9 +27,9 @@ describe("<DrmAcceptanceDialog />", () => {
     render(
       <DrmAcceptanceDialog
         termsProvider={termsProvider}
-        onAccept={jest.fn()}
-        onAcceptCallBack={jest.fn()}
-        onReject={jest.fn()}
+        onAccept={vi.fn()}
+        onAcceptCallBack={vi.fn()}
+        onReject={vi.fn()}
         open
       />,
     );

@@ -22,7 +22,6 @@ import com.dytech.devlib.PropBagEx;
 import com.google.common.io.Closeables;
 import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.harvester.LORAXHarvesterSettings;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.guice.Bind;
 import com.tle.core.harvester.old.LearningObject;
 import com.tle.core.harvester.old.TLFSaxDownloader;
@@ -39,7 +38,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Bind
-@SuppressWarnings("nls")
 public class LORAXProtocol extends AbstractTLFProtocol {
   private static final Logger LOGGR = LoggerFactory.getLogger(LORAXProtocol.class);
   private static final String LORAX_NAMESPACE_PATH = "/webservices/2006/12";
@@ -132,10 +130,7 @@ public class LORAXProtocol extends AbstractTLFProtocol {
       try {
         creationDate = VERSION_DATE_FORMAT.parse(created);
       } catch (ParseException ex) {
-        getLogger()
-            .error(
-                CurrentLocale.get(
-                    "com.tle.core.harvester.learning.badformat", "VersionDateTime", created));
+        getLogger().error(getString("learning.badformat", "VersionDateTime", created));
         throw ex;
       }
 
@@ -170,11 +165,7 @@ public class LORAXProtocol extends AbstractTLFProtocol {
       addCredentials(call, true);
       call.callWithSAX(new TLFSaxDownloader(out), getContentType());
     } catch (Exception ex) {
-      getLogger()
-          .error(
-              CurrentLocale.get(
-                  "com.tle.core.harvester.error.lorax.download", lobject.getIdentifier()),
-              ex);
+      getLogger().error(getString("error.lorax.download", lobject.getIdentifier()), ex);
       throw ex;
     } finally {
       Closeables.close(out, true); // Quietly

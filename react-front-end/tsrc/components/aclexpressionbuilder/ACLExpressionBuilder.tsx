@@ -184,7 +184,7 @@ const ACLExpressionBuilder = ({
   );
 
   const [currentACLExpression, setCurrentACLExpression] =
-    useState<ACLExpression>(
+    useState<ACLExpression>(() =>
       aclExpression ? parseACLExpression(aclExpression) : defaultACLExpression,
     );
 

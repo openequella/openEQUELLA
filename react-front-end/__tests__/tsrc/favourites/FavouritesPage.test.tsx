@@ -17,25 +17,23 @@
  */
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
-import "@testing-library/jest-dom";
 import { render, type RenderResult } from "@testing-library/react";
-import { createMemoryHistory, MemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getEmptyGallerySearchResp,
   getFavouriteResourcesResp,
 } from "../../../__mocks__/Favourites.mock";
-import { getCollectionMap } from "../../../__mocks__/getCollectionsResp";
 import { createMatchMedia } from "../../../__mocks__/MockUseMediaQuery";
 import { itemWithBookmark } from "../../../__mocks__/SearchResult.mock";
 import { basicSearchObj } from "../../../__mocks__/searchresult_mock_data";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import FavouritesPage from "../../../tsrc/favourites/FavouritesPage";
-import { FAVOURITES_TYPE_PARAM } from "../../../tsrc/favourites/FavouritesPageHelper";
 import { AppContext } from "../../../tsrc/mainui/App";
 import * as FavouriteModule from "../../../tsrc/modules/FavouriteModule";
-import { FavouritesType } from "../../../tsrc/modules/FavouriteModule";
+import {
+  FAVOURITES_TYPE_PARAM,
+  FavouritesType,
+} from "../../../tsrc/modules/FavouriteModule";
 import * as SearchSettingsModule from "../../../tsrc/modules/SearchSettingsModule";
 import { defaultSearchPageOptions } from "../../../tsrc/search/SearchPageHelper";
 import { languageStrings } from "../../../tsrc/util/langstrings";
@@ -47,6 +45,7 @@ import {
 } from "../MuiTestHelpers";
 import {
   getRefineSearchComponent,
+  initialiseEssentialMocks,
   mockCollaborators,
   queryClassificationPanel,
   queryListItems,
@@ -66,47 +65,43 @@ const {
 } = languageStrings.searchpage;
 const { dateFavourited } = languageStrings.favourites.sortOptions;
 
+const collaborators = mockCollaborators();
 const {
-  mockCollections,
-  mockCurrentUser,
   mockSearchSettings,
   mockSearch,
   mockImageGallerySearch,
   mockVideoGallerySearch,
   mockListClassification,
-} = mockCollaborators();
-mockCollections.mockResolvedValue(getCollectionMap);
-mockCurrentUser.mockResolvedValue(getCurrentUserMock);
+} = collaborators;
+initialiseEssentialMocks(collaborators);
 mockSearchSettings.mockResolvedValue({
   ...SearchSettingsModule.defaultSearchSettings,
   searchingShowNonLiveCheckbox: true,
 });
 
-const mockFavResourcesSearch = jest
+const mockFavResourcesSearch = vi
   .spyOn(FavouriteModule, "searchFavouriteItems")
   .mockResolvedValue(getFavouriteResourcesResp);
 const { mockFavSearchesSearch } = mockApisForFavouriteSearches();
 
 const renderFavouritesPage = async (
-  history?: MemoryHistory,
+  initialEntry?: string,
 ): Promise<RenderResult> => {
   window.matchMedia = createMatchMedia(1280);
 
-  const memoryHistory = history ?? createMemoryHistory();
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={memoryHistory}>
-        <AppContext.Provider
+      <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
+        <AppContext
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <FavouritesPage updateTemplate={jest.fn()} />
-        </AppContext.Provider>
-      </Router>
+          <FavouritesPage updateTemplate={vi.fn()} />
+        </AppContext>
+      </MemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search
@@ -117,7 +112,7 @@ const renderFavouritesPage = async (
 
 describe("<FavouritesPage/>", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("shows Favourites resources in list mode when we first land on the page", async () => {
@@ -151,6 +146,8 @@ describe("<FavouritesPage/>", () => {
 
     expect(isToggleButtonChecked(container, searchesLabel)).toBe(true);
     expect(mockFavSearchesSearch).toHaveBeenCalled();
+    // The page does not support classifications, so changing type must not list them.
+    expect(mockListClassification).not.toHaveBeenCalled();
   });
 
   it("shows wildcard toggle for Favourite Resources and hides it for Favourite Searches", async () => {
@@ -268,15 +265,13 @@ describe("<FavouritesPage/>", () => {
   });
 
   it("should save favourites type in the History", async () => {
-    const history = createMemoryHistory();
-    const { container } = await renderFavouritesPage(history);
+    const { container } = await renderFavouritesPage();
 
     await clickButton(container, searchesLabel);
-    expect(history.location.state).toEqual({
+    expect(window.history.state?.usr).toEqual({
       searchPageOptions: {
         ...defaultSearchPageOptions,
         sortOrder: "added_at",
-        filterExpansion: false,
       },
       customData: {
         favouritesType: "searches",
@@ -290,13 +285,9 @@ describe("<FavouritesPage/>", () => {
   ])(
     "should read favourites type from the params",
     async (favouritesType: FavouritesType, selectedButtonLabel: string) => {
-      const history = createMemoryHistory();
-      history.push({
-        pathname: "/favourites",
-        search: `?${FAVOURITES_TYPE_PARAM}=${favouritesType}`,
-      });
-
-      const { container } = await renderFavouritesPage(history);
+      const { container } = await renderFavouritesPage(
+        `/favourites?${FAVOURITES_TYPE_PARAM}=${favouritesType}`,
+      );
       expect(isToggleButtonChecked(container, selectedButtonLabel)).toBe(true);
     },
   );

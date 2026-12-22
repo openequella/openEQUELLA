@@ -101,19 +101,18 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of ApiError or an Option containing the CollectionDefinitionView if found,
-    *   None if not found.
+    *   The matching collection, or a [[NotFoundError]] if the ID cannot be resolved.
     * @see
     *   [[getByUuid]] to retrieve by UUID instead.
     */
   def getById(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[CollectionDefinitionView]] = {
+  ): Either[List[ApiError], CollectionDefinitionView] = {
     val q = CollectionQueries.byId(id) {
       CollectionDefinitionView.selector
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves a collection by its UUID.
@@ -123,19 +122,18 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of ApiError or an Option containing the CollectionDefinitionView if found,
-    *   None if not found.
+    *   The matching collection, or a [[NotFoundError]] if the UUID cannot be resolved.
     * @see
     *   [[getById]] to retrieve by ID instead.
     */
   def getByUuid(uuid: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[CollectionDefinitionView]] = {
+  ): Either[List[ApiError], CollectionDefinitionView] = {
     val q = CollectionQueries.byUuid(uuid) {
       CollectionDefinitionView.selector
     }
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Retrieves the ID of a collection by its UUID.
@@ -145,15 +143,14 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
     * @param cfg
     *   The client configuration.
     * @return
-    *   Either a list of ApiError or an Option containing the ID of the collection if found, None if
-    *   not found.
+    *   The ID of the matching collection, or a [[NotFoundError]] if the UUID cannot be resolved.
     */
   def getIdByUuid(uuid: String)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Long]] = {
+  ): Either[List[ApiError], Long] = {
     val q = CollectionQueries.idForUuid(uuid)
 
-    query(q)
+    flatQuery(q)
   }
 
   /** Lists the wizard categories in use across all collections.
@@ -211,7 +208,7 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
       CollectionDefinitionEditView.selector
     }
 
-    mutate(mutation)
+    flatMutate(mutation)
   }
 
   /** Start creating a new collection.
@@ -292,7 +289,7 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
     */
   def exportCollection(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Array[Byte]]] =
+  ): Either[List[ApiError], Array[Byte]] =
     exportZip(CollectionQueries.export(id, withSecurity = false))
 
   /** Exports a collection as a ZIP file, including security ACL information.
@@ -309,7 +306,7 @@ object CollectionDefinitionApi extends ZipImportExportApi[CollectionQueries, Col
     */
   def exportCollectionWithSecurity(id: Long)(implicit
       cfg: ClientConfiguration
-  ): Either[List[ApiError], Option[Array[Byte]]] =
+  ): Either[List[ApiError], Array[Byte]] =
     exportZip(CollectionQueries.export(id, withSecurity = true))
 
   /** Imports a collection from a ZIP file.

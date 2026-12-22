@@ -29,9 +29,11 @@ import com.tle.admin.graphql.conversion.{Converter, EntitySkeletonViewConverter}
 import com.tle.admin.helper.GraphQLQueryHelper.{
   executeOrThrow,
   getAllUnpaginated,
+  getEntityOrNotFound,
   getOptionalEntityOrNotFound
 }
 import com.tle.admin.rest.RestConfiguration
+import com.tle.admin.service.operations.StagingFileOperations
 import com.tle.beans.entity.BaseEntityLabel
 import com.tle.beans.entity.itemdef.ItemDefinition
 import com.tle.common.EntityPack
@@ -49,6 +51,7 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
     val cfg: ClientConfiguration,
     val restCfg: RestConfiguration
 ) extends AdminEntityService[ItemDefinition]
+    with StagingFileOperations[ItemDefinition]
     with AdminCollectionDefinitionService {
   private implicit val LOGGER: Logger =
     LoggerFactory.getLogger(classOf[AdminCollectionDefinitionServiceImpl])
@@ -56,14 +59,14 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
   override def entityDescription: String = "collection"
 
   override def get(id: Long): ItemDefinition =
-    getOptionalEntityOrNotFound(
+    getEntityOrNotFound(
       "Collection [by id]",
       id,
       CollectionDefinitionApi.getById
     ) convert toItemDefinition
 
   override def getByUuid(uuid: String): ItemDefinition =
-    getOptionalEntityOrNotFound(
+    getEntityOrNotFound(
       "Collection [by uuid]",
       uuid,
       CollectionDefinitionApi.getByUuid
@@ -87,7 +90,7 @@ class AdminCollectionDefinitionServiceImpl @Inject() (implicit
     getOptionalEntityOrNotFound(
       "Collection schema ID [by collection uuid]",
       value,
-      (uuid: String) => CollectionDefinitionApi.getByUuid(uuid).map(_.flatMap(_.schemaId))
+      (uuid: String) => CollectionDefinitionApi.getByUuid(uuid).map(_.schemaId)
     )
 
   override def exportControl(controlXml: String): Array[Byte] =

@@ -115,7 +115,7 @@ public class StandardRenderContext extends WrappedSectionInfo implements PreRend
   public void setRenderedBody(SectionResult renderedBody) {
     this.renderedBody = renderedBody;
     info.preventGET();
-    info.renderNow();
+    info.clearEventQueue();
   }
 
   @Override
@@ -147,7 +147,7 @@ public class StandardRenderContext extends WrappedSectionInfo implements PreRend
   public void setRenderedResponse(SectionRenderable renderedResponse) {
     this.renderedResponse = renderedResponse;
     info.preventGET();
-    info.renderNow();
+    info.clearEventQueue();
   }
 
   public Set<String> getExtraBookmarkContexts() {

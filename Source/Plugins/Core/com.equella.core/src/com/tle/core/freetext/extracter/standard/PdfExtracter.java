@@ -19,6 +19,7 @@
 package com.tle.core.freetext.extracter.standard;
 
 import com.tle.beans.mime.MimeEntry;
+import com.tle.core.freetext.extracter.TikaParsing;
 import com.tle.core.freetext.extracter.handler.CappedBodyContentHandler;
 import com.tle.core.guice.Bind;
 import java.io.IOException;
@@ -30,13 +31,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import javax.inject.Singleton;
-import org.apache.tika.config.TikaConfig;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.exception.WriteLimitReachedException;
 import org.apache.tika.metadata.Metadata;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.Parser;
 import org.apache.tika.sax.WriteOutContentHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,9 +60,7 @@ public class PdfExtracter extends AbstractTextExtracterExtension {
     Runnable runnableParse =
         () -> {
           try {
-            Metadata meta = new Metadata();
-            Parser parser = new AutoDetectParser(new TikaConfig(getClass().getClassLoader()));
-            parser.parse(input, handler, meta, new ParseContext());
+            TikaParsing.parse(input, handler, new Metadata());
 
             appendText(handler, outputText, maxSize);
           } catch (IOException | SAXException | TikaException t) {

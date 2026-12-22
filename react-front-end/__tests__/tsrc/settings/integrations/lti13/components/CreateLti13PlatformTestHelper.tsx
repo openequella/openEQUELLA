@@ -15,11 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../../RouterTestHelper";
 import { getByText, render, RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
 import { defaultACLEntityResolvers } from "../../../../../../__mocks__/ACLExpressionBuilder.mock";
 import { searchGroups } from "../../../../../../__mocks__/GroupModule.mock";
 import { searchRoles } from "../../../../../../__mocks__/RoleModule.mock";
@@ -72,11 +70,10 @@ export const commonCreateLti13PlatformProps: CreateLti13PlatformProps = {
 export const renderCreateLti13Platform = async (
   props: CreateLti13PlatformProps = commonCreateLti13PlatformProps,
 ): Promise<RenderResult> => {
-  const history = createMemoryHistory();
   const renderResult = render(
-    <Router history={history}>
+    <DataMemoryRouter>
       <CreateLti13Platform {...props} />
-    </Router>,
+    </DataMemoryRouter>,
   );
 
   await renderResult.findByText(saveLabel);

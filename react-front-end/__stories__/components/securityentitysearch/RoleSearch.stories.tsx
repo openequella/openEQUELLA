@@ -17,12 +17,11 @@
  */
 import * as OEQ from "@openequella/rest-api-client";
 import { action } from "storybook/actions";
-import { Meta, StoryFn } from "@storybook/react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 import * as A from "fp-ts/Array";
 import * as RSET from "fp-ts/ReadonlySet";
 import { pipe } from "fp-ts/function";
 import * as S from "fp-ts/string";
-import * as React from "react";
 import * as RoleModuleMock from "../../../__mocks__/RoleModule.mock";
 import { CheckboxMode } from "../../../tsrc/components/securityentitysearch/BaseSearch";
 import RoleSearch, {

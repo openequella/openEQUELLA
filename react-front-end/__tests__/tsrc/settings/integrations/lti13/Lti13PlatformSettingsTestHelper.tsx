@@ -15,6 +15,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { DataMemoryRouter } from "../../../RouterTestHelper";
 import * as OEQ from "@openequella/rest-api-client";
 import {
   getByLabelText,
@@ -24,8 +25,6 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import { Router } from "react-router-dom";
 import {
   getPlatforms,
   platforms,
@@ -34,7 +33,6 @@ import {
 import Lti13PlatformsSettings, {
   Lti13PlatformsSettingsProps,
 } from "../../../../../tsrc/settings/Integrations/lti13/Lti13PlatformsSettings";
-import * as React from "react";
 import { languageStrings } from "../../../../../tsrc/util/langstrings";
 
 const { platformsTitle } =
@@ -53,21 +51,20 @@ const { delete: deleteLabel } = languageStrings.common.action;
 export const renderLti13PlatformsSettings = async (
   updateEnabledPlatformsProvider: (
     enabledStatus: OEQ.LtiPlatform.LtiPlatformEnabledStatus[],
-  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = jest.fn(),
+  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = vi.fn(),
   deletePlatformsProvider: (
     platformIds: string[],
-  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = jest.fn(),
+  ) => Promise<OEQ.BatchOperationResponse.BatchOperationResponse[]> = vi.fn(),
 ): Promise<RenderResult> => {
   const props = {
     ...commonProps,
     deletePlatformsProvider: deletePlatformsProvider,
     updateEnabledPlatformsProvider: updateEnabledPlatformsProvider,
   };
-  const history = createMemoryHistory();
   const result = render(
-    <Router history={history}>
+    <DataMemoryRouter>
       <Lti13PlatformsSettings {...props} />
-    </Router>,
+    </DataMemoryRouter>,
   );
   // wait for platform list rendered
   await waitFor(() => result.getByText(platforms[0].name));

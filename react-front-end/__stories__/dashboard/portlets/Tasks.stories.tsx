@@ -16,9 +16,8 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import { Meta, StoryFn } from "@storybook/react";
-import * as React from "react";
-import { BrowserRouter } from "react-router-dom";
+import type { Meta, StoryFn } from "@storybook/react-vite";
+import { BrowserRouter } from "react-router";
 import { privateTasksPortlet } from "../../../__mocks__/Dashboard.mock";
 import { getTaskAndNotificationCountsResp } from "../../../__mocks__/TaskModule.mock";
 import {

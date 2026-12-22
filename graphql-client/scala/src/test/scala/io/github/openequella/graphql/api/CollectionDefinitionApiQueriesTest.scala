@@ -20,17 +20,14 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntityReferenceView, CollectionDefinitionView}
-import io.github.openequella.graphql.test.TestHelper.{
-  INVALID_ENTITY_ID,
-  INVALID_ENTITY_UUID,
-  MY_CONTENT_COLLECTION_UUID,
-  assertAccessDeniedError,
-  loginToRestInstitution
+import io.github.openequella.graphql.test.GraphQLApiSpec
+import io.github.openequella.graphql.test.TestHelper._
+import io.github.openequella.graphql.test.behaviours.{
+  BaseEntityQueryBehaviours,
+  CrossInstitutionBehaviourConfig,
+  ExportBehaviourConfig,
+  SystemEntityListingBehaviourConfig
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.prop.TableDrivenPropertyChecks
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
 
 /** Tests for the query operations in the CollectionDefinitionApi.
   *
@@ -38,16 +35,7 @@ import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
   * retrieving IDs by UUID, and exporting collections. They also verify proper error handling for
   * invalid inputs and unauthenticated access.
   */
-class CollectionDefinitionApiQueriesTest
-    extends AnyFunSpec
-    with ExportTestBehaviours
-    with CrossInstitutionTestBehaviours
-    with SystemEntityListingTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues
-    with TableDrivenPropertyChecks {
+class CollectionDefinitionApiQueriesTest extends GraphQLApiSpec with BaseEntityQueryBehaviours {
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
   /** Fetch the full definition of every collection in the institution. Collections which vanish
@@ -58,7 +46,10 @@ class CollectionDefinitionApiQueriesTest
     CollectionDefinitionApi
       .listCollections()
       .value
-      .flatMap(ref => CollectionDefinitionApi.getById(ref.id).value)
+      .flatMap(ref => collectionIfPresent(ref.id))
+
+  private def collectionIfPresent(id: Long): Option[CollectionDefinitionView] =
+    getIfPresent("collection", id)(CollectionDefinitionApi.getById)
 
   /** A collection the concurrently running mutation suites will not delete, for tests which fetch
     * it again after listing it.
@@ -76,7 +67,7 @@ class CollectionDefinitionApiQueriesTest
 
   private def aStableCollectionId: Long = aStableCollection.id
 
-  private val systemListingConfig = SystemEntityListingBehaviorConfig(
+  private val systemListingConfig = SystemEntityListingBehaviourConfig(
     entityName = "collection",
     systemEntityUuid = MY_CONTENT_COLLECTION_UUID,
     listFn = CollectionDefinitionApi.listCollections()(_),
@@ -94,7 +85,7 @@ class CollectionDefinitionApiQueriesTest
       result.value.head.uuid should not be empty
     }
 
-    systemEntityExcludedBehavior(systemListingConfig)
+    systemEntityExcludedBehaviour(systemListingConfig)
 
     it("denies access when not authenticated") {
       assertAccessDeniedError(CollectionDefinitionApi.listCollections()(_))
@@ -102,7 +93,7 @@ class CollectionDefinitionApiQueriesTest
   }
 
   describe("listCollectionsIncludingSystem") {
-    systemEntityIncludedBehavior(systemListingConfig)
+    systemEntityIncludedBehaviour(systemListingConfig)
   }
 
   describe("getIdByUuid") {
@@ -114,20 +105,18 @@ class CollectionDefinitionApiQueriesTest
       val result = CollectionDefinitionApi.getIdByUuid(collection.uuid)
 
       Then("returns the collection ID")
-      result.isRight shouldBe true
-      result.value.value shouldBe collection.id
+      result.value shouldBe collection.id
     }
 
-    it("returns None for an invalid collection UUID") {
+    it("returns a NotFoundError for an invalid collection UUID") {
       Given("an invalid collection UUID")
       val invalidUuid = INVALID_ENTITY_UUID
 
       When("calling getIdByUuid with the invalid UUID")
       val result = CollectionDefinitionApi.getIdByUuid(invalidUuid)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -136,8 +125,8 @@ class CollectionDefinitionApiQueriesTest
   }
 
   describe("exportCollection") {
-    exportBehavior(
-      ExportBehaviorConfig(
+    exportBehaviour(
+      ExportBehaviourConfig(
         entityName = "collection",
         getFirstIdFn = () => aStableCollection.id,
         exportFn = CollectionDefinitionApi.exportCollection(_)(_),
@@ -156,22 +145,20 @@ class CollectionDefinitionApiQueriesTest
       val result = CollectionDefinitionApi.getById(collection.id)
 
       Then("returns the collection")
-      result.isRight shouldBe true
-      val fetchedCollection = result.value.value
+      val fetchedCollection = result.value
       fetchedCollection.details.id shouldBe collection.id
       fetchedCollection.details.uuid shouldBe collection.uuid
     }
 
-    it("returns None for an invalid collection ID") {
+    it("returns a NotFoundError for an invalid collection ID") {
       Given("an invalid collection ID")
       val invalidCollectionId = INVALID_ENTITY_ID
 
       When("calling getById with the invalid collection ID")
       val result = CollectionDefinitionApi.getById(invalidCollectionId)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -180,13 +167,13 @@ class CollectionDefinitionApiQueriesTest
 
     // Without institution filtering this hands over the whole definition - including the opaque
     // wizard pages XML.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Option[CollectionDefinitionView]](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[CollectionDefinitionView](
         entityName = "collection",
         entityId = () => aStableCollectionId,
         lookup = (id, session) => CollectionDefinitionApi.getById(id)(session),
-        assertFound = _.value shouldBe defined,
-        assertNotFound = _.value shouldBe None
+        assertFound = _.value.details.id should be > 0L,
+        assertNotFound = assertNotFoundError
       )
     )
   }
@@ -256,22 +243,20 @@ class CollectionDefinitionApiQueriesTest
       val result = CollectionDefinitionApi.getByUuid(collection.uuid)
 
       Then("returns the collection")
-      result.isRight shouldBe true
-      val fetchedCollection = result.value.value
+      val fetchedCollection = result.value
       fetchedCollection.details.id shouldBe collection.id
       fetchedCollection.details.uuid shouldBe collection.uuid
     }
 
-    it("returns None for an invalid collection UUID") {
+    it("returns a NotFoundError for an invalid collection UUID") {
       Given("an invalid collection UUID")
       val invalidUuid = INVALID_ENTITY_UUID
 
       When("calling getByUuid with the invalid UUID")
       val result = CollectionDefinitionApi.getByUuid(invalidUuid)
 
-      Then("returns None")
-      result.isRight shouldBe true
-      result.value shouldBe None
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {

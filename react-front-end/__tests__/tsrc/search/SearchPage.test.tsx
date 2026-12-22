@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import {
   getByLabelText,
   getByText,
@@ -38,7 +37,6 @@ import { getSearchResult } from "../../../__mocks__/SearchResult.mock";
 import * as UserModuleMock from "../../../__mocks__/UserModule.mock";
 import { getCurrentUserMock } from "../../../__mocks__/UserModule.mock";
 import type { Collection } from "../../../tsrc/modules/CollectionsModule";
-import { getGlobalCourseList } from "../../../tsrc/modules/LegacySelectionSessionModule";
 import type { SelectedCategories } from "../../../tsrc/modules/SearchFacetsModule";
 import * as SearchModule from "../../../tsrc/modules/SearchModule";
 import type { SearchOptions } from "../../../tsrc/modules/SearchModule";
@@ -47,7 +45,10 @@ import { SearchPageOptions } from "../../../tsrc/search/SearchPageHelper";
 import { languageStrings } from "../../../tsrc/util/langstrings";
 import { updateMockGetBaseUrl } from "../BaseUrlHelper";
 import { queryPaginatorControls } from "../components/SearchPaginationTestHelper";
-import { updateMockGlobalCourseList } from "../CourseListHelper";
+import {
+  mockCourseList,
+  updateMockGlobalCourseList,
+} from "../CourseListHelper";
 import {
   clickSelect,
   getSelectOption,
@@ -79,11 +80,6 @@ import {
   queryGalleryItems,
   queryWildcardSearchSwitch,
 } from "./SearchPageTestHelper";
-
-// This has some big tests for rendering the Search Page, so we need a longer timeout.
-// First we used 10s, but then found we started getting increased failures on GitLab CI so
-// bumped it to 15s.
-jest.setTimeout(15000);
 
 const {
   mockConvertParamsToSearchOptions,
@@ -123,7 +119,7 @@ const defaultCollectionPrivileges = [OEQ.Acl.ACL_SEARCH_COLLECTION];
 
 describe("<SearchPage/>", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("Add and remove favourite Item,", () => {
@@ -330,7 +326,7 @@ describe("<SearchPage/>", () => {
 
   describe("Copy and share search", () => {
     it("should copy a search link to clipboard, and show a snackbar", async () => {
-      const mockClipboard = jest
+      const mockClipboard = vi
         .spyOn(navigator.clipboard, "writeText")
         .mockResolvedValueOnce();
 
@@ -526,9 +522,10 @@ describe("<SearchPage/>", () => {
       expect(searchResults.length).toBeGreaterThan(0);
 
       searchResults.filter(SearchModule.isLiveItem).forEach(({ uuid }) => {
-        expect(
-          getGlobalCourseList().prepareDraggableAndBind,
-        ).toHaveBeenCalledWith(`#${uuid}`, true);
+        expect(mockCourseList.prepareDraggableAndBind).toHaveBeenCalledWith(
+          `#${uuid}`,
+          true,
+        );
       });
     });
 
@@ -611,7 +608,7 @@ describe("<SearchPage/>", () => {
 
   describe("Refine search by Collections", () => {
     it("should retrieve collections when the page is opened", async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       await renderSearchPage();
       expect(mockCollections).toHaveBeenCalledTimes(1);
       expect(mockCollections).toHaveBeenCalledWith(defaultCollectionPrivileges);
@@ -829,12 +826,12 @@ describe("<SearchPage/>", () => {
 
   describe("Search query", () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.runOnlyPendingTimers();
-      jest.useRealTimers();
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
     });
 
     it("should support debounce query search and display search results", async () => {

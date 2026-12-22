@@ -1,4 +1,4 @@
 $(document).ready(function () {
-    $(document).ajaxStart(function () { $("html").addClass("wait"); });
-    $(document).ajaxStop(function () { $("html").removeClass("wait"); });
+    $(document).on("ajaxStart", () => { $("html").addClass("wait"); });
+    $(document).on("ajaxStop", () => { $("html").removeClass("wait"); });
 });

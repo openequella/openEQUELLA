@@ -20,31 +20,23 @@ package com.tle.web.sections.equella.render;
 
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.core.javascript.JavascriptModule;
-import com.tle.web.resources.PluginResourceHelper;
-import com.tle.web.resources.ResourcesService;
-import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.js.generic.function.IncludeFile;
+import com.tle.web.sections.jquery.VendoredPluginInclude;
 import com.tle.web.sections.render.CssInclude;
 import com.tle.web.sections.render.CssInclude.Priority;
 import com.tle.web.sections.render.ExtraAttributes;
 import com.tle.web.sections.render.PreRenderable;
 import com.tle.web.sections.render.TagProcessor;
 
-@SuppressWarnings("nls")
 public class Bootstrap implements JavascriptModule {
   private static final long serialVersionUID = 1L;
 
-  private static final PluginResourceHelper URL_HELPER =
-      ResourcesService.getResourceHelper(Bootstrap.class);
-
   public static final CssInclude CSS =
-      CssInclude.include(URL_HELPER.url("bootstrap/css/bootstrap.css"))
+      VendoredPluginInclude.css("bootstrap/css/bootstrap.css")
           .hasMin()
           .priority(Priority.LOWEST)
           .make();
   public static final PreRenderable PRERENDER =
-      new IncludeFile(URL_HELPER.url("bootstrap/js/bootstrap.js"), CSS, JQueryCore.PRERENDER)
-          .hasMin();
+      new VendoredPluginInclude("bootstrap/js/bootstrap.js", CSS).hasMin();
   public static final TagProcessor TOGGLE_ATTR = new ExtraAttributes("data-toggle", "dropdown");
 
   @Override

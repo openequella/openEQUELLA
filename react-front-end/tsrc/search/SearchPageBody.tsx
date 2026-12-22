@@ -25,15 +25,8 @@ import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import { isEqual } from "lodash";
 import * as React from "react";
-import {
-  ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useHistory } from "react-router";
+import { ReactNode, use, useCallback, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { getBaseUrl } from "../AppConfig";
 import { DateRangeSelector } from "../components/DateRangeSelector";
 import MessageInfo, { MessageInfoVariant } from "../components/MessageInfo";
@@ -223,13 +216,14 @@ export const SearchPageBody = ({
     searchState: state,
     searchSettings,
     searchPageErrorHandler,
-  } = useContext(SearchContext);
+  } = use(SearchContext);
 
   const { options: searchPageOptions } = state;
   const { advancedSearches } = searchSettings;
 
-  const { currentUser } = useContext(AppContext);
-  const history = useHistory();
+  const { currentUser } = use(AppContext);
+  const navigate = useNavigate();
+  const location = useLocation();
   const searchBarRef = useRef<HTMLDivElement>(null);
 
   const [snackBar, setSnackBar] = useState<SnackBarDetails>({
@@ -272,7 +266,7 @@ export const SearchPageBody = ({
   );
 
   const navigationWithHistory = (config: SearchPageNavigationConfig) =>
-    navigateTo(config, history);
+    navigateTo(config, navigate);
 
   const handleAdvancedSearchChanged = (
     advancedSearch: OEQ.Common.BaseEntitySummary | null,
@@ -616,8 +610,7 @@ export const SearchPageBody = ({
             advancedSearches={advancedSearches}
             onSelectionChange={handleAdvancedSearchChanged}
             value={advancedSearches.find(
-              ({ uuid }) =>
-                uuid === getAdvancedSearchIdFromLocation(history.location),
+              ({ uuid }) => uuid === getAdvancedSearchIdFromLocation(location),
             )}
           />
         ),

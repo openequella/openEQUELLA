@@ -10,11 +10,10 @@ function drmLicenseResponse(type, id, closeDialog)
 			{
 				this.onclick = null;
 			});
-			licenseLinks.unbind("click").click(function(event)
-			{
+			licenseLinks.off("click").on("click", function(event) {
 				// Remove "drmLink" from id and click that
 				var viewerLinkId = this.id.substring(0, this.id.length - 7);
-				$('#' + viewerLinkId).click();
+				$('#' + viewerLinkId).trigger("click");
 				event.preventDefault();
 			});
 			$('.drmlink_viewer').toggleClass("drmlink_viewer");
@@ -22,14 +21,14 @@ function drmLicenseResponse(type, id, closeDialog)
 		if (type == 'preview')
 		{
 			var $prv = $('#' + id + 'previewLink');
-			$prv.click();
+			$prv.trigger("click");
 			removeLicenseLinks();
 		}
 		else
 			if (type == 'accept')
 			{
 				removeLicenseLinks();
-				$('#' + id).click();
+				$('#' + id).trigger("click");
 			}
 	});
 }

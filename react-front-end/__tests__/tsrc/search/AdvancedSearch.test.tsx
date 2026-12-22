@@ -18,15 +18,12 @@
 import { ThemeProvider } from "@mui/material";
 import { createTheme } from "@mui/material/styles";
 import * as OEQ from "@openequella/rest-api-client";
-import "@testing-library/jest-dom";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as T from "fp-ts/Task";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import {
   getAdvancedSearchDefinition,
   mockWizardControlFactory,
@@ -60,8 +57,6 @@ import {
 // This has some big tests for rendering the Search Page, but also going through and testing
 // all components as one big wizard - e.g.:
 // "stores values in state when search is clicked, and then re-uses them when the wizard is re-rendered"
-jest.setTimeout(25000);
-
 const {
   showAdvancedSearchFilter: filterButtonLabel,
   AdvancedSearchPanel: { title: defaultPanelTitle },
@@ -94,22 +89,23 @@ const togglePanel = async () =>
 const renderAdvancedSearchPage = async () => {
   window.matchMedia = createMatchMedia(1280, true);
 
-  const history = createMemoryHistory();
-  history.push("/page/advancedsearch/4be6ae54-68ca-4d8b-acd0-0ca96fc39280");
-
   const page = render(
     <ThemeProvider theme={createTheme()}>
-      <Router history={history}>
-        <AppContext.Provider
+      <MemoryRouter
+        initialEntries={[
+          "/page/advancedsearch/4be6ae54-68ca-4d8b-acd0-0ca96fc39280",
+        ]}
+      >
+        <AppContext
           value={{
-            appErrorHandler: jest.fn(),
-            refreshUser: jest.fn(),
+            appErrorHandler: vi.fn(),
+            refreshUser: vi.fn(),
             currentUser: getCurrentUserMock,
           }}
         >
-          <AdvancedSearchPage updateTemplate={jest.fn()} />
-        </AppContext.Provider>
-      </Router>
+          <AdvancedSearchPage updateTemplate={vi.fn()} />
+        </AppContext>
+      </MemoryRouter>
     </ThemeProvider>,
   );
   // Wait for the first completion of initial search
@@ -218,7 +214,7 @@ describe("Rendering of wizard", () => {
   // Function to build mocked Wizard controls. The parameter determines whether to use
   // each control's default values or the values specified in `controlValues`.
   const buildMockedControls = (
-    useDefaultValues: boolean = false,
+    useDefaultValues = false,
   ): MockedControlValue[] => generateMockedControls(useDefaultValues);
 
   it("shows an explanatory caption for mandatory fields", async () => {
@@ -256,10 +252,10 @@ describe("Rendering of wizard", () => {
     mockGetAdvancedSearchByUuid.mockResolvedValue(advancedSearchDefinition);
     const { container } = await renderAdvancedSearchPage();
 
-    // The follow section is known to be long running because it has to manipulate all the controls
-    // which in turn triggers re-renders etc. It is due to this block that we set jest.setTimeout
-    // at the top of the file. To track things though, we've added the various time tracking
-    // and console.table call(s) below.
+    // The following section is known to be long running because it has to manipulate all the
+    // controls, and each interaction re-renders far more of the tree than it needs to. It relies on
+    // the generous `testTimeout` in vitest.config.mts rather than a per-file override. To track things
+    // though, we've added the various time tracking and console.table call(s) below.
     const setValuesTimeSummary = [];
     const setValuesTimer = startTimer("Set control values - TOTAL");
     // For each control, trigger an event to update or select their values.
@@ -363,7 +359,7 @@ describe("Rendering of wizard", () => {
 
 describe("search with Advanced search criteria", () => {
   it("supports searching with Advanced search criteria", async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const defaultValue = ["hello world"];
     mockGetAdvancedSearchByUuid.mockResolvedValue(
       oneEditBoxWizard(false, defaultValue),

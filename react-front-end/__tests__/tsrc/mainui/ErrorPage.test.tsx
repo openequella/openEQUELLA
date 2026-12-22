@@ -15,15 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import type { ErrorResponse } from "../../../tsrc/api/errors";
 import ErrorPage from "../../../tsrc/mainui/ErrorPage";
 import { render } from "@testing-library/react";
-import "@testing-library/jest-dom";
 
 describe("<ErrorPage />", () => {
   const renderErrorPage = (error: ErrorResponse) =>
-    render(<ErrorPage error={error} updateTemplate={jest.fn()} />);
+    render(<ErrorPage error={error} updateTemplate={vi.fn()} />);
 
   it("should render with no code or description", () => {
     const { container, queryByText } = renderErrorPage({

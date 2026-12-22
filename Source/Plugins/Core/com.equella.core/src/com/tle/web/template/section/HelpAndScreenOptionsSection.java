@@ -35,7 +35,7 @@ import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.js.EventGenerator;
 import com.tle.web.sections.generic.AbstractPrototypeSection;
-import com.tle.web.sections.jquery.libraries.effects.JQueryUIEffects;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.generic.OverrideHandler;
 import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
@@ -58,7 +58,6 @@ import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
 
-@SuppressWarnings("nls")
 public class HelpAndScreenOptionsSection
     extends AbstractPrototypeSection<HelpAndScreenOptionsSection.HelpAndScreenOptionsModel>
     implements HtmlRenderer {
@@ -69,7 +68,7 @@ public class HelpAndScreenOptionsSection
   private static final ExternallyDefinedFunction BLIND =
       new ExternallyDefinedFunction(
           "blindDomResults",
-          JQueryUIEffects.BLIND,
+          JQueryUICore.PRERENDER,
           new IncludeFile(resources.url("scripts/helpandoptions.js")));
 
   @AjaxFactory private AjaxGenerator ajax;

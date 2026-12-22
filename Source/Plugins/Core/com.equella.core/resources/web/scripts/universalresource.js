@@ -1,8 +1,7 @@
 function setupPickResourcesType(list, nextButton)
 {
 	var $tds = list.find('tr td');
-	$tds.click(function()
-	{
+	$tds.on("click", function() {
 		var $t = $(this);
 
 		$tds.removeClass('selected');
@@ -10,10 +9,10 @@ function setupPickResourcesType(list, nextButton)
 		$t.addClass('selected');
 		$t.data('sel', true);
 
-		$(nextButton).removeAttr('disabled');
+		$(nextButton).prop('disabled', false);
 	});
-	$tds.dblclick(function(){
-		$(nextButton).click();
+	$tds.on("dblclick", () => {
+		$(nextButton).trigger("click");
 	});
 	$tds.disableSelection();
 
@@ -27,16 +26,16 @@ function setupPickResourcesType(list, nextButton)
 		}
 		$(this).attr("tabIndex", "0");
 	});
-	
-	$tds.keyup(function(event)
+
+	$tds.on("keyup", function(event)
 	{
 		var $t = $(this);
 		if (event.which == 13) //enter
 		{
-			$t.click();
-		} 
+			$t.trigger("click");
+		}
 	});
 
 	$('div.modal-footer input[value="next"]').attr("tabIndex", $tds.length + 1);
-	$tds.first().click();
+	$tds.first().trigger("click");
 }

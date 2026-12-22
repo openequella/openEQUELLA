@@ -18,8 +18,9 @@
 import EditIcon from "@mui/icons-material/Edit";
 import { Badge } from "@mui/material";
 import { pipe } from "fp-ts/function";
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import * as React from "react";
+import { sprintf } from "sprintf-js";
 import { AppContext } from "../mainui/App";
 import { findRolesByIds } from "../modules/RoleModule";
 import { generateCustomRoles } from "./securityentitydialog/SecurityEntityHelper";
@@ -41,6 +42,7 @@ import * as OEQ from "@openequella/rest-api-client";
 const { title: customRolesTitle, desc: customRolesDesc } =
   languageStrings.customRolesMappingControl;
 const { edit: editLabel } = languageStrings.common.action;
+const { selectedCount } = languageStrings.common;
 
 export interface CustomRolesMappingControlProps extends Omit<
   SelectCustomRoleDialogProps,
@@ -73,7 +75,7 @@ export const CustomRolesMappingControl = ({
   customRoleSelector,
   strings,
 }: CustomRolesMappingControlProps) => {
-  const { appErrorHandler } = useContext(AppContext);
+  const { appErrorHandler } = use(AppContext);
 
   const [showDialog, setShowDialog] = React.useState(false);
 
@@ -103,7 +105,18 @@ export const CustomRolesMappingControl = ({
         secondaryText={description ?? customRolesDesc}
         control={
           <>
-            <Badge badgeContent={initialMappings.size} color="secondary">
+            <Badge
+              badgeContent={initialMappings.size}
+              color="secondary"
+              slotProps={{
+                badge: {
+                  "aria-label": sprintf(
+                    selectedCount,
+                    title ?? customRolesTitle,
+                  ),
+                },
+              }}
+            >
               <TooltipIconButton
                 color="primary"
                 title={buttonTitle}

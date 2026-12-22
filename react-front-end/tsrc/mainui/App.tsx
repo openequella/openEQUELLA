@@ -22,7 +22,7 @@ import * as OEQ from "@openequella/rest-api-client";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { BrowserRouter } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import { getRouterBaseName } from "../AppConfig";
 import MessageInfo from "../components/MessageInfo";
 import { getOeqTheme } from "../modules/ThemeModule";
@@ -53,21 +53,40 @@ interface NewPageProps {
    * A New UI page such as SearchPage.tsx.
    */
   children: ReactNode;
-  /**
-   * Whether to refresh the page when navigating to different route.
-   */
-  forceRefresh?: boolean;
 }
 
 /**
  * A wrapper component which is typically used in the environment where Old UI and New UI pages
  * are mixed.
  */
-const NewPage = ({ children, forceRefresh = false }: NewPageProps) => (
+/**
+ * Supplies the page an entry point is showing to the route below, so that the router itself can be
+ * built once and never rebuilt.
+ */
+const NewPageContentContext = React.createContext<ReactNode>(null);
+
+/**
+ * The router for an Old UI entry page, created on first use and reused thereafter.
+ *
+ * It deliberately does not live in a ref or in state. `createBrowserRouter` initialises the router
+ * as it builds it, which subscribes it to `popstate`; React may discard a render without ever
+ * committing it - these pages are lazy, so the first render suspends - and anything built during
+ * that render would be thrown away while still listening. Holding it here means at most one is
+ * ever made, whichever renders are discarded along the way.
+ */
+let entryPageRouter: ReturnType<typeof createBrowserRouter> | undefined;
+
+const getEntryPageRouter = () =>
+  (entryPageRouter ??= createBrowserRouter(
+    [{ path: "*", Component: () => React.use(NewPageContentContext) }],
+    { basename: getRouterBaseName() },
+  ));
+
+const NewPage = ({ children }: NewPageProps) => (
   <ThemeProvider theme={getOeqTheme()}>
-    <BrowserRouter basename={getRouterBaseName()} forceRefresh={forceRefresh}>
-      {children}
-    </BrowserRouter>
+    <NewPageContentContext value={children}>
+      <RouterProvider router={getEntryPageRouter()} />
+    </NewPageContentContext>
   </ThemeProvider>
 );
 
@@ -103,22 +122,6 @@ export const AppContext = React.createContext<AppContextProps>({
   currentUser: undefined,
   refreshUser: () => Promise.resolve(),
 });
-
-/**
- * HOC function to inject what AppContext provides to a component. Typically used with a class component.
- * For functional components, use `useContext` to access the Context.
- *
- * @param Page A class component
- */
-export const withAppContext =
-  <T,>(
-    Page: React.ComponentType<T & AppContextProps>,
-  ): ((props: T) => React.JSX.Element) =>
-  (props: T) => (
-    <AppContext.Consumer>
-      {(appContextProps) => <Page {...props} {...appContextProps} />}
-    </AppContext.Consumer>
-  );
 
 const App = ({ entryPage }: AppProps): React.JSX.Element => {
   console.debug("START: <App!!>");
@@ -169,10 +172,12 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
           </NewPage>
         ),
         settingsPage: () => (
-          // When SettingsPage is used in old UI, each route change should trigger a refresh
-          // for the whole page because there are no React component matching routes.
-          <NewPage forceRefresh>
-            <SettingsPage updateTemplate={nop} isReloadNeeded={false} />
+          <NewPage>
+            <SettingsPage
+              updateTemplate={nop}
+              isReloadNeeded={false}
+              useFullPageLinks
+            />
           </NewPage>
         ),
         hierarchyPage: () => (
@@ -197,7 +202,7 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
     );
 
   return (
-    <AppContext.Provider value={{ appErrorHandler, currentUser, refreshUser }}>
+    <AppContext value={{ appErrorHandler, currentUser, refreshUser }}>
       {error && (
         <MessageInfo
           open
@@ -207,7 +212,7 @@ const App = ({ entryPage }: AppProps): React.JSX.Element => {
         />
       )}
       {appContent()}
-    </AppContext.Provider>
+    </AppContext>
   );
 };
 

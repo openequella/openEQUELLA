@@ -63,7 +63,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Bind(DynaCollectionService.class)
 @Singleton
-@SecureEntity("DYNA_COLLECTION")
+@SecureEntity(DynaCollectionService.ENTITY_TYPE)
 public class DynaCollectionServiceImpl
     extends AbstractEntityServiceImpl<EntityEditingBean, DynaCollection, DynaCollectionService>
     implements DynaCollectionService, ItemDefinitionDeletionListener, SchemaDeletionListener {

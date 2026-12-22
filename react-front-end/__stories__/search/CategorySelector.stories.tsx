@@ -15,14 +15,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import type { SelectedCategories } from "../../tsrc/modules/SearchFacetsModule";
 import {
   CategorySelector,
   CategorySelectorProps,
 } from "../../tsrc/search/components/CategorySelector";
 import * as CategorySelectorMock from "../../__mocks__/CategorySelector.mock";
-import type { Meta, StoryFn } from "@storybook/react";
+import type { Meta, StoryFn } from "@storybook/react-vite";
 
 export default {
   title: "Search/CategorySelector",

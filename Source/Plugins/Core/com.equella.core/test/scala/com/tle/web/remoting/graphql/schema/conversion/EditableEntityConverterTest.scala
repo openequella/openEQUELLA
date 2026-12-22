@@ -1,7 +1,11 @@
 package com.tle.web.remoting.graphql.schema.conversion
 
 import com.tle.beans.entity.Schema
+import com.tle.beans.entity.itemdef.ItemDefinition
+import com.tle.beans.item.ItemStatus
 import com.tle.common.EntityPack
+import com.tle.common.security.{ItemMetadataTarget, ItemStatusTarget}
+import com.tle.web.remoting.graphql.SecurityTestFixtures._
 import com.tle.web.remoting.graphql.schema.types._
 import org.scalatest.GivenWhenThen
 import org.scalatest.funspec.AnyFunSpec
@@ -11,7 +15,11 @@ import java.time.LocalDateTime
 import java.util.Locale
 import scala.jdk.CollectionConverters._
 
-class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhenThen {
+class EditableEntityConverterTest
+    extends AnyFunSpec
+    with Matchers
+    with GivenWhenThen
+    with BaseEntityMatchers {
   import EditableEntityConverterTest._
 
   describe("toEntityPack") {
@@ -30,13 +38,62 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
       assertEntityPackWrapperFields(result)
 
       And("the BaseEntity fields are correctly mapped")
-      assertBaseEntityFields(result.getEntity)
+      result.getEntity should matchBaseEntityDetails(testEntityDetails)
 
       And("the Schema-specific fields are correctly mapped")
       assertSchemaSpecificFields(result.getEntity)
 
       And("the TargetList entries are correctly mapped")
       assertTargetListEntries(result.getTargetList)
+
+      And("the OtherTargetList entries are empty for a schema")
+      assertOtherTargetListEntries(result.getOtherTargetLists, Map.empty)
+    }
+
+    it("preserves ACL entries keyed by item status and metadata rule on the packed collection") {
+      Given("a collection with distinct status and metadata rule ACLs")
+      val grant = TargetListEntry(
+        granted = true,
+        overridden = false,
+        privilege = ViewItemPrivilege,
+        who = TestUser
+      )
+      val deny = TargetListEntry(
+        granted = false,
+        overridden = true,
+        privilege = EditItemPrivilege,
+        who = EditorsGroup
+      )
+      val status = OtherTargetList(
+        OtherTargetListType.ITEM_STATUS,
+        itemStatus = Some(ItemStatus.LIVE.exactString),
+        entries = List(grant, deny)
+      )
+      val metadata = OtherTargetList(
+        OtherTargetListType.ITEM_METADATA,
+        metadataRuleId = Some(MetadataRuleId),
+        entries = List(deny)
+      )
+      val editable = testEditableEntity.copy(
+        entity = testEntityDetails,
+        otherTargetLists = List(status, metadata)
+      )
+
+      When("packing the collection for saving")
+      val result = EditableEntityConverter.toEntityPack(
+        editable,
+        (details: EntityDetails) => new ItemDefinition(details.id)
+      )
+
+      Then(
+        "both targets can be looked up against the packed collection with their entries in order"
+      )
+      val statusKey   = new ItemStatusTarget(ItemStatus.LIVE, result.getEntity)
+      val metadataKey = new ItemMetadataTarget(MetadataRuleId, result.getEntity)
+      assertOtherTargetListEntries(
+        result.getOtherTargetLists,
+        Map(statusKey -> status.entries, metadataKey -> metadata.entries)
+      )
     }
 
     it("handles empty language bundles") {
@@ -76,8 +133,8 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
       result.getVersion shouldBe null
     }
 
-    it("handles empty target list") {
-      Given("an EditableEntity with an empty target list")
+    it("handles empty target lists") {
+      Given("an EditableEntity with empty target lists")
       val schema         = createMinimalMetadataSchema(createMinimalEntityDetails())
       val editableEntity = createMinimalEditableEntity(schema, targetList = List.empty)
 
@@ -91,6 +148,7 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
       Then("the EntityPack has a non-null TargetList with empty entries")
       result.getTargetList should not be null
       result.getTargetList.getEntries shouldBe empty
+      result.getOtherTargetLists shouldBe empty
     }
 
     it("handles None language bundles") {
@@ -117,46 +175,6 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
     result.getStagingID shouldBe testEditableEntity.stagingId
     result.getVersion shouldBe testEditableEntity.version.orNull
     result.getEntity should not be null
-  }
-
-  private def assertBaseEntityFields(entity: Schema): Unit = {
-    entity.getId shouldBe testEntityDetails.id
-    entity.getUuid shouldBe testEntityDetails.uuid
-    entity.getOwner shouldBe testEntityDetails.owner
-    entity.isDisabled shouldBe testEntityDetails.disabled
-    entity.getAttributes.asScala shouldBe testEntityDetails.attributes
-
-    assertLanguageBundleMatches(
-      entity.getName,
-      testEntityDetails.nameBundle.get,
-      testNameStrings
-    )
-    assertLanguageBundleMatches(
-      entity.getDescription,
-      testEntityDetails.descriptionBundle.get,
-      testDescriptionStrings
-    )
-  }
-
-  private def assertLanguageBundleMatches(
-      actual: com.tle.beans.entity.LanguageBundle,
-      expectedBundle: LanguageBundle,
-      expectedStrings: List[LanguageString]
-  ): Unit = {
-    actual should not be null
-    actual.getId shouldBe expectedBundle.id
-
-    val actualStrings = actual.getStrings.asScala.values.toList
-    actualStrings should have size expectedStrings.size
-
-    expectedStrings.foreach { expected =>
-      val actualString = actual.getStrings.get(expected.locale)
-      actualString should not be null
-      actualString.getId shouldBe expected.id
-      actualString.getPriority shouldBe expected.priority
-      actualString.getLocale shouldBe expected.locale
-      actualString.getText shouldBe expected.text
-    }
   }
 
   private def assertSchemaSpecificFields(entity: Schema): Unit = {
@@ -198,19 +216,31 @@ class EditableEntityConverterTest extends AnyFunSpec with Matchers with GivenWhe
   }
 
   private def assertTargetListEntries(
-      targetList: com.tle.common.security.TargetList
+      targetList: com.tle.common.security.TargetList,
+      expectedEntries: List[TargetListEntry] = testEditableEntity.targetList
   ): Unit = {
     targetList should not be null
 
     val actualEntries = targetList.getEntries.asScala.toList
-    actualEntries should have size testEditableEntity.targetList.size
+    actualEntries should have size expectedEntries.size
 
-    actualEntries.zip(testEditableEntity.targetList).foreach { case (actual, expected) =>
+    actualEntries.zip(expectedEntries).foreach { case (actual, expected) =>
       actual.isGranted shouldBe expected.granted
       actual.isOverride shouldBe expected.overridden
       actual.getPrivilege shouldBe expected.privilege
       actual.getWho shouldBe expected.who
       actual.getPostfix shouldBe expected.postfix
+    }
+  }
+
+  private def assertOtherTargetListEntries(
+      targetLists: java.util.Map[Object, com.tle.common.security.TargetList],
+      expectedEntries: Map[Object, List[TargetListEntry]]
+  ): Unit = {
+    targetLists should have size expectedEntries.size
+
+    expectedEntries.foreach { case (target, entries) =>
+      assertTargetListEntries(targetLists.get(target), entries)
     }
   }
 }

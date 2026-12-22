@@ -11,19 +11,11 @@
 					<br>
 				</#if>
 
-				<@bundlekey "footer.link.home"/> <#if m.displayLinks>| <@bundlekey "footer.link.community"/> </#if>
+				<@bundlekey "footer.link.home"/> | <@bundlekey "footer.link.accessibility"/>
 			</div>
 
-			<div id="socialmedia">
-				<@bundlekey "footer.link.rss"/>
-				<@bundlekey "footer.link.twitter" />
-				<@bundlekey "footer.link.copyright"/>
-			</div>
-			
-			<div id="wcag-compliance">
-				<a href="http://www.w3.org/WAI/WCAG2AA-Conformance" title="Explanation of WCAG 2.0 Level Double-A Conformance"> 
-					<img height="29" width="80" src="${p.url("images/wcag2AA.gif")}" alt="Level Double-A conformance, W3C WAI Web Content Accessibility Guidelines 2.0">
-				</a>
+			<div id="footer-copyright">
+				<@bundlekey value="footer.link.copyright" params=[m.copyrightYear] />
 			</div>
 		</div>
 	</div>

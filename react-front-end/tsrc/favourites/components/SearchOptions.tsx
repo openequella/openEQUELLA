@@ -21,7 +21,6 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Box, ListItem, Typography } from "@mui/material";
 import { pipe } from "fp-ts/function";
 import { JSX, useState } from "react";
-import * as React from "react";
 import { TooltipIconButton } from "../../components/TooltipIconButton";
 import { languageStrings } from "../../util/langstrings";
 import * as A from "fp-ts/Array";
@@ -75,16 +74,16 @@ const renderOptions = (
  * A component that displays the search options used in the {@link FavouritesSearch}.
  */
 const SearchOptions = ({ searchOptionsSummary }: SearchOptionsProps) => {
-  if (searchOptionsSummary === undefined) {
-    return undefined;
-  }
-
   // Since the element of the tooltip will be moved to a new place once users click the icon,
   // the open state of the tooltip has to be manually controlled. otherwise, the tooltip will not be
   // closed properly.
   const [openSearchOptionTooltip, setOpenSearchOptionTooltip] = useState(false);
 
   const [showAllSearchOptions, setShowAllSearchOptions] = useState(false);
+
+  if (searchOptionsSummary === undefined) {
+    return undefined;
+  }
 
   const {
     query,

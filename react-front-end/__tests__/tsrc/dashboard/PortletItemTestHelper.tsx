@@ -16,14 +16,11 @@
  * limitations under the License.
  */
 import { render, RenderResult } from "@testing-library/react";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { basicPortlet } from "../../../__mocks__/Dashboard.mock";
 import PortletItem, {
   PortletItemProps,
 } from "../../../tsrc/dashboard/components/PortletItem";
-import "@testing-library/jest-dom";
 
 export const portletContent = "Portlet content";
 
@@ -32,8 +29,6 @@ export const defaultProps: PortletItemProps = {
   children: <div>{portletContent}</div>,
 };
 
-const history = createMemoryHistory();
-
 /**
  * Helper to render PortletItem.
  *
@@ -41,7 +36,7 @@ const history = createMemoryHistory();
  */
 export const renderPortletItem = (props = defaultProps): RenderResult =>
   render(
-    <Router history={history}>
+    <MemoryRouter>
       <PortletItem {...props} />
-    </Router>,
+    </MemoryRouter>,
   );

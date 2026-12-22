@@ -18,7 +18,6 @@
 
 package com.tle.admin.service
 
-import com.tle.admin.rest.RestConfiguration
 import com.tle.beans.entity.{BaseEntity, BaseEntityLabel}
 import com.tle.common.EntityPack
 import com.tle.common.beans.exception.NotFoundException
@@ -31,7 +30,7 @@ import io.github.openequella.graphql.api.views.{
   OtherTargetListView,
   TargetListEntryView
 }
-import io.github.openequella.graphql.api.{ApiError, GraphQlError}
+import io.github.openequella.graphql.api.{ApiError, GraphQlError, NotFoundError}
 import io.github.openequella.graphql.client.OtherTargetListType
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
 import org.scalatest.funspec.AnyFunSpec
@@ -45,7 +44,7 @@ import scala.util.chaining.scalaUtilChainingOps
 // that Mockito 5's InlineMockMaker can instrument them without the byte-buddy agent.
 // Direct Function1 mocking is unreliable due to type erasure of generic parameters.
 private[service] abstract class MockableExportFn {
-  def apply(id: Long): Either[List[ApiError], Option[Array[Byte]]]
+  def apply(id: Long): Either[List[ApiError], Array[Byte]]
 }
 private[service] abstract class MockableUnitFn {
   def apply(id: Long): Either[List[ApiError], Unit]
@@ -69,7 +68,7 @@ private[service] abstract class MockableSecurityFn {
 class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
 
   // Function type aliases to avoid repeating verbose signatures
-  private type ExportFn   = Long => Either[List[ApiError], Option[Array[Byte]]]
+  private type ExportFn   = Long => Either[List[ApiError], Array[Byte]]
   private type UnitFn     = Long => Either[List[ApiError], Unit]
   private type CloneFn    = Long => Either[List[ApiError], BaseEntityReferenceView]
   private type SecurityFn = Long => Either[List[ApiError], BaseEntitySecurityView]
@@ -118,19 +117,18 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
   describe("idByUuid") {
     val TestUuid = "f47ac10b-58cc-4372-a567-0e02b2c3d479"
 
-    it("returns the Long value from Some result") {
-      val expectedId                                             = 42L
-      val getter: String => Either[List[ApiError], Option[Long]] =
-        _ => Right(Some(expectedId))
+    it("returns the Long value from a successful result") {
+      val expectedId                                     = 42L
+      val getter: String => Either[List[ApiError], Long] = _ => Right(expectedId)
 
       val result = service.testIdByUuid(getter, TestUuid)
 
       result should equal(expectedId)
     }
 
-    it("returns 0L when result is None") {
-      val getter: String => Either[List[ApiError], Option[Long]] =
-        _ => Right(None)
+    it("returns 0L when the API reports the UUID as not found") {
+      val getter: String => Either[List[ApiError], Long] =
+        _ => Left(List(NotFoundError("no such entity")))
 
       val result = service.testIdByUuid(getter, TestUuid)
 
@@ -138,7 +136,7 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
     }
 
     it("throws ClientRequestException when result is Left(errors)") {
-      val getter: String => Either[List[ApiError], Option[Long]] =
+      val getter: String => Either[List[ApiError], Long] =
         _ => Left(List(GraphQlError("some kind of error")))
 
       intercept[ClientRequestException] {
@@ -151,7 +149,7 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
     it("calls withoutSecurity when useSecurity is false") {
       val withoutSecurity = mock(classOf[MockableExportFn])
       val withSecurity    = mock(classOf[MockableExportFn])
-      when(withoutSecurity.apply(TestEntityId)).thenReturn(Right(Some(Array(1, 2, 3))))
+      when(withoutSecurity.apply(TestEntityId)).thenReturn(Right(Array[Byte](1, 2, 3)))
 
       val result =
         service.testExportWith(
@@ -169,7 +167,7 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
     it("calls withSecurity when useSecurity is true") {
       val withoutSecurity = mock(classOf[MockableExportFn])
       val withSecurity    = mock(classOf[MockableExportFn])
-      when(withSecurity.apply(TestEntityId)).thenReturn(Right(Some(Array(4, 5, 6))))
+      when(withSecurity.apply(TestEntityId)).thenReturn(Right(Array[Byte](4, 5, 6)))
 
       val result =
         service.testExportWith(
@@ -184,9 +182,9 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
       result.toList should equal(List(4, 5, 6))
     }
 
-    it("throws NotFoundException when result is Right(None)") {
-      val withoutSecurity: ExportFn = _ => Right(None)
-      val withSecurity: ExportFn    = _ => Right(None)
+    it("throws NotFoundException when the API reports the entity as not found") {
+      val withoutSecurity: ExportFn = _ => Left(List(NotFoundError("no such entity")))
+      val withSecurity: ExportFn    = _ => Left(List(NotFoundError("no such entity")))
 
       intercept[NotFoundException] {
         service.testExportWith(withoutSecurity, withSecurity, TestEntityId, useSecurity = false)
@@ -195,7 +193,7 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
 
     it("throws ClientRequestException when result is Left(errors)") {
       val withoutSecurity: ExportFn = _ => Left(List(GraphQlError("Export failed")))
-      val withSecurity: ExportFn    = _ => Right(None)
+      val withSecurity: ExportFn    = _ => Left(List(GraphQlError("Export failed")))
 
       intercept[ClientRequestException] {
         service.testExportWith(withoutSecurity, withSecurity, TestEntityId, useSecurity = false)
@@ -406,12 +404,9 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
   ) extends AdminEntityService[BaseEntity] {
     override def entityDescription: String = "test entity"
 
-    // Neither config is exercised by these tests — the helpers under test are handed their API
+    // The config is not exercised by these tests — the helpers under test are handed their API
     // functions, so they never construct a client of their own.
     override protected implicit def cfg: ClientConfiguration =
-      throw new NotImplementedError("Test implementation only")
-
-    override protected implicit def restCfg: RestConfiguration =
       throw new NotImplementedError("Test implementation only")
 
     override def get(id: Long): BaseEntity = getEntity(id)
@@ -425,7 +420,7 @@ class AdminEntityServiceSpec extends AnyFunSpec with Matchers {
     ): util.List[BaseEntityLabel] = listAllFrom(result)
 
     def testIdByUuid(
-        getter: String => Either[List[ApiError], Option[Long]],
+        getter: String => Either[List[ApiError], Long],
         uuid: String
     ): Long =
       idByUuid(getter)(uuid)

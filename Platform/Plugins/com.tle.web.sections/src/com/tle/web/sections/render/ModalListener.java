@@ -60,7 +60,7 @@ public class ModalListener extends AbstractDirectEvent implements RenderEventLis
     if (modal.isModal(info)) {
       RenderContext renderContext = info.getRootRenderContext();
       renderContext.setModalId(forSectionId.getSectionId());
-      info.renderNow();
+      info.clearEventQueue();
     }
   }
 

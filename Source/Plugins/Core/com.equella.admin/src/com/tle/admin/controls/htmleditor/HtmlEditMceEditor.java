@@ -29,7 +29,7 @@ import com.tle.admin.gui.i18n.I18nTextField;
 import com.tle.admin.schema.MultiTargetChooser;
 import com.tle.admin.schema.SchemaModel;
 import com.tle.admin.service.AdminCollectionDefinitionService;
-import com.tle.common.dynacollection.RemoteDynaCollectionService;
+import com.tle.admin.service.AdminDynaCollectionService;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.wizard.controls.htmleditmce.HtmlEditMceControl;
 import com.tle.core.remoting.RemotePowerSearchService;
@@ -48,11 +48,8 @@ import net.miginfocom.swing.MigLayout;
  * allows to be chosen. Once the radio button is selected to bring the shuffle-boxes into view, by
  * default nothing is chosen. An attempt to both 'activate restriction to ...' and then to chose
  * nothing is invalid and cannot be saved. Once restriction is chosen, all remote repositories are
- * invisible..
- *
- * @author larry
+ * invisible.
  */
-@SuppressWarnings("nls")
 public class HtmlEditMceEditor extends AbstractControlEditor<HtmlEditMceControl> {
   private static final long serialVersionUID = 6872094930875310377L;
 
@@ -154,7 +151,7 @@ public class HtmlEditMceEditor extends AbstractControlEditor<HtmlEditMceControl>
         });
     restrictions.add(
         new EntityShuffler<HtmlEditMceControl>(
-            strings.text("selecteddynacolls.label"), RemoteDynaCollectionService.class) {
+            strings.text("selecteddynacolls.label"), AdminDynaCollectionService.class) {
           @Override
           protected boolean isRestricted(HtmlEditMceControl control) {
             return control.isRestrictDynacolls();

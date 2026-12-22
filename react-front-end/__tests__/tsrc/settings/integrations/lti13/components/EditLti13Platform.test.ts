@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { findByText } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as A from "fp-ts/Array";
@@ -38,6 +37,9 @@ const {
 const { unknownUserHandlingCreate } =
   languageStrings.settings.integration.lti13PlatformsSettings.createPage
     .accessControl;
+const { title: generalDetailsTitle } =
+  languageStrings.settings.integration.lti13PlatformsSettings.createPage
+    .generalDetails;
 const { ok: okLabel } = languageStrings.common.action;
 
 mockRoleAndGroupApis();
@@ -45,7 +47,7 @@ mockRoleAndGroupApis();
 describe("EditLti13Platform", () => {
   it("loads the existing platform by platformID from URL", async () => {
     const expectedPlatform = platforms[2];
-    const updatePlatform = jest.fn();
+    const updatePlatform = vi.fn();
 
     const renderResult = await renderEditLti13Platform(
       {
@@ -89,7 +91,7 @@ describe("EditLti13Platform", () => {
     // click save button to see if it can still generate the correct result from initial platform
     await savePlatform(container);
 
-    const result = updatePlatform.mock.lastCall[0];
+    const result = updatePlatform.mock.lastCall![0];
 
     expect(result).toEqual(expectedPlatform);
   });
@@ -110,18 +112,19 @@ describe("EditLti13Platform", () => {
         // http://localhost:8100
         "aHR0cDovL2xvY2FsaG9zdDo4MTAw",
       );
-      const { getByText } = renderResult;
+      const { findByText } = renderResult;
       const expectedWarnMsg = generateWarnMsgForMissingIds(
         missingIds,
         entityType,
       );
 
-      expect(getByText(expectedWarnMsg)).toBeInTheDocument();
+      // The warning only appears once the selected entities have been looked up, so wait for it.
+      expect(await findByText(expectedWarnMsg)).toBeInTheDocument();
     },
   );
 
   it("execute rotateKeyPair function if user confirm the rotate key pair action", async () => {
-    const rotateKeyPair = jest.fn();
+    const rotateKeyPair = vi.fn();
 
     const { getByText, getByRole } = await renderEditLti13Platform(
       {
@@ -142,4 +145,35 @@ describe("EditLti13Platform", () => {
 
     expect(rotateKeyPair).toHaveBeenCalled();
   });
+
+  it.each([
+    [
+      "a plain ASCII platform ID",
+      "aHR0cHM6Ly9sbXMuZWR1L2E_eA",
+      "https://lms.edu/a?x",
+    ],
+    [
+      "a non-Latin-1 platform ID",
+      "aHR0cHM6Ly_mtYvor5UuZXhhbXBsZQ",
+      "https://测试.example",
+    ],
+  ])(
+    "decodes %s from the URL and renders the edit page",
+    async (_, encodedPlatformId, expectedPlatformId) => {
+      const getPlatform = vi.fn().mockResolvedValue(platforms[0]);
+
+      const { findByText } = await renderEditLti13Platform(
+        {
+          ...commonEditLti13PlatformProps,
+          getPlatformProvider: getPlatform,
+        },
+        encodedPlatformId,
+      );
+
+      // A failed decode is reported to the error handler and the fetch never runs, so being
+      // called at all means the ID was decoded successfully.
+      expect(getPlatform).toHaveBeenCalledWith(expectedPlatformId);
+      expect(await findByText(generalDetailsTitle)).toBeInTheDocument();
+    },
+  );
 });

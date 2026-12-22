@@ -1,8 +1,8 @@
 import Path.relativeTo
 
 libraryDependencies ++= Seq(
-  "com.google.guava" % "guava"         % "33.6.0-jre",
-  "commons-codec"    % "commons-codec" % "1.22.0",
+  "com.google.guava" % "guava"         % "33.7.2-jre",
+  "commons-codec"    % "commons-codec" % "1.23.0",
   postgresDep,
   sqlServerDep
 )

@@ -17,7 +17,6 @@
  */
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import IPV4CIDRInput from "../../../tsrc/components/IPv4CIDRInput";
 
 export const queryIpInput = (container: HTMLElement, index: number) =>
@@ -61,5 +60,5 @@ export const typeInNetmaskInput = async (
 };
 
 export const renderIPV4CIDRInput = (
-  onChange: (ipAddress: string) => void = jest.fn(),
+  onChange: (ipAddress: string) => void = vi.fn(),
 ) => render(<IPV4CIDRInput onChange={onChange} />);

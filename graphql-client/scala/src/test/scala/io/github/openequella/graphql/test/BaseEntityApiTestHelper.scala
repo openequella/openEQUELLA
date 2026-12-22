@@ -27,6 +27,7 @@ import io.github.openequella.graphql.api.views.{
   LanguageStringView
 }
 import io.github.openequella.graphql.api.{ApiError, LockedError}
+import io.github.openequella.graphql.test.TestHelper.getIfPresent
 import org.scalatest.Assertions.fail
 import org.scalatest.EitherValues._
 
@@ -98,6 +99,23 @@ object BaseEntityApiTestHelper {
       firstString <- bundle.strings.headOption
     } yield firstString.text
 
+  /** Returns a copy of an entity's details with the text of every name string replaced, for tests
+    * which save a change and check that it was persisted - see [[getEntityName]].
+    *
+    * @param details
+    *   The entity details to rename.
+    * @param name
+    *   The new name text.
+    * @return
+    *   The details with every string of the name bundle holding `name`.
+    */
+  def copyWithName(details: EntityDetailsView, name: String): EntityDetailsView =
+    details.copy(nameBundle =
+      details.nameBundle.map(bundle =>
+        bundle.copy(strings = bundle.strings.map(_.copy(text = name)))
+      )
+    )
+
   /** Loan-pattern helper that creates a test entity, runs the test body, and guarantees cleanup.
     *
     * Creates a new entity using the `startCreateFn` / `addFn` pair, and passes its reference to the
@@ -142,33 +160,68 @@ object BaseEntityApiTestHelper {
     }
   }
 
-  /** Returns the ID of the first entity in the list, or fails the test if the list is empty.
+  /** Returns the entity with the lowest ID, or fails the test if there is none.
     *
+    * Entity IDs increase, so the lowest belongs to an entity imported with the institution rather
+    * than created by a test, and the concurrently running mutation suites will not delete it.
+    *
+    * @param entityName
+    *   Human-readable plural entity name used in the failure message (e.g. `"workflows"`).
     * @param listFn
     *   Function that lists entities, returning a reference view for each. The ClientConfiguration
     *   should be captured in the function value at the call site.
     * @return
-    *   The ID of the first entity.
+    *   A reference to the entity with the lowest ID.
     */
-  def getFirstEntityId(
+  def aStableEntity(entityName: String)(
       listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]]
-  ): Long =
+  ): BaseEntityReferenceView =
     listFn() match {
-      case Right(entities) if entities.nonEmpty => entities.head.id
-      case Right(_)                             =>
-        fail("Test setup error: No entities available in the system")
+      case Right(entities) =>
+        entities.minByOption(_.id).getOrElse(fail(s"This institution has no $entityName"))
       case Left(errors) =>
-        fail(s"Failed to retrieve entities: ${errors.mkString(", ")}")
+        fail(s"Failed to retrieve $entityName: ${errors.mkString(", ")}")
     }
+
+  /** Returns the ID of an entity referenced by one of the listed referring entities, such as the
+    * workflow of a collection, or None if none of them references one.
+    *
+    * Referring entities which vanish between the listing and the fetch, deleted by a concurrently
+    * running suite, are skipped; any other error fails the test.
+    *
+    * All function parameters should have their ClientConfiguration captured at the call site.
+    *
+    * @param referrerName
+    *   Human-readable singular name of the referring entity type, used in failure messages (e.g.
+    *   `"collection"`).
+    * @param listFn
+    *   Function that lists the referring entities.
+    * @param getByIdFn
+    *   Function that gets a referring entity by ID.
+    * @param referencedIdFn
+    *   Function that extracts the ID of the referenced entity, if any, from a referring entity.
+    * @tparam R
+    *   The view type of the referring entity.
+    * @return
+    *   The ID of the first referenced entity found, if any.
+    */
+  def aReferencedEntityId[R](referrerName: String)(
+      listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]],
+      getByIdFn: Long => Either[List[ApiError], R]
+  )(referencedIdFn: R => Option[Long]): Option[Long] =
+    listFn().value.iterator
+      .flatMap(ref => getIfPresent(referrerName, ref.id)(getByIdFn))
+      .flatMap(referencedIdFn)
+      .nextOption()
 
   /** Loan-pattern helper that clones an entity, runs the test body, and guarantees cleanup by
     * deleting the clone.
     *
-    * The entity to clone is determined by calling `listFn` and taking the first result. All
-    * function parameters should have their ClientConfiguration captured at the call site.
+    * All function parameters should have their ClientConfiguration captured at the call site.
     *
-    * @param listFn
-    *   Function that lists entities to find one to clone.
+    * @param sourceId
+    *   ID of the entity to clone. Use one from [[aStableEntity]], so that a concurrently running
+    *   suite cannot delete it first.
     * @param cloneFn
     *   Function that clones an entity by ID.
     * @param deleteFn
@@ -177,11 +230,10 @@ object BaseEntityApiTestHelper {
     *   The test body, receiving the cloned entity's BaseEntityReferenceView.
     */
   def withClonedEntity(
-      listFn: () => Either[List[ApiError], List[BaseEntityReferenceView]],
+      sourceId: Long,
       cloneFn: Long => Either[List[ApiError], BaseEntityReferenceView],
       deleteFn: Long => Either[List[ApiError], Unit]
   )(test: BaseEntityReferenceView => Unit): Unit = {
-    val sourceId = getFirstEntityId(listFn)
     val cloneRef = cloneFn(sourceId).value
 
     try {

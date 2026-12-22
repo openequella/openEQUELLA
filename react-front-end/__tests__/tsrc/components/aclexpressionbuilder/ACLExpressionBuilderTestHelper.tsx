@@ -22,7 +22,6 @@ import {
   RenderResult,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import { defaultACLEntityResolvers } from "../../../../__mocks__/ACLExpressionBuilder.mock";
 import {
   searchGroups,
@@ -49,7 +48,7 @@ const {
 } = languageStrings;
 
 export const defaultACLExpressionBuilderProps: ACLExpressionBuilderProps = {
-  onFinish: jest.fn(),
+  onFinish: vi.fn(),
   searchUserProvider: listUsers,
   searchGroupProvider: searchGroups,
   searchRoleProvider: searchRoles,
@@ -82,11 +81,11 @@ export const selectAllAndConfirm = async (container: HTMLElement) => {
  */
 export const selectAndFinished = async (
   container: HTMLElement,
-  onFinish = jest.fn(),
+  onFinish = vi.fn(),
 ): Promise<string> => {
   await selectAllAndConfirm(container);
   // get the result of ACLExpression
-  return onFinish.mock.lastCall[0];
+  return onFinish.mock.lastCall![0];
 };
 
 /**

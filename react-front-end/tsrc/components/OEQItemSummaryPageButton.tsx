@@ -17,8 +17,7 @@
  */
 import { PropTypes } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
-import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { buildOpenSummaryPageHandler } from "../search/SearchPageHelper";
 import { TooltipIconButton } from "./TooltipIconButton";
 
@@ -55,7 +54,7 @@ export interface OEQItemSummaryPageButtonProps {
 
 /**
  * Provide a dedicated button for opening Item Summary page. In the context of Selection Session New Search UI,
- * there are no routes matching Item Summary page so we use `window.open`. In normal pages, we use `history.push`.
+ * there are no routes matching Item Summary page so we use `window.open`. In normal pages, we use `navigate`.
  */
 export const OEQItemSummaryPageButton = ({
   title,
@@ -63,8 +62,8 @@ export const OEQItemSummaryPageButton = ({
   checkDrmPermission,
   color = "default",
 }: OEQItemSummaryPageButtonProps) => {
-  const history = useHistory();
-  const { onClick } = buildOpenSummaryPageHandler(uuid, version, history);
+  const navigate = useNavigate();
+  const { onClick } = buildOpenSummaryPageHandler(uuid, version, navigate);
 
   return (
     <TooltipIconButton

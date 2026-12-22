@@ -24,7 +24,7 @@ import * as O from "fp-ts/Option";
 import * as S from "fp-ts/string";
 import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
-import { History, Location } from "history";
+import { Location } from "react-router";
 import * as t from "io-ts";
 import * as td from "io-ts-types";
 import { pick } from "lodash";
@@ -38,7 +38,7 @@ import {
   ControlTargetCodec,
   ControlValueCodec,
 } from "../components/wizard/WizardHelper";
-import { NEW_SEARCH_PATH, routes } from "../mainui/routes";
+import { NEW_SEARCH_PATH, NavigateTo, routes } from "../mainui/routes";
 import {
   clearDataFromLocalStorage,
   readDataFromStorage,
@@ -46,7 +46,7 @@ import {
 } from "../modules/BrowserStorageModule";
 import {
   Collection,
-  findCollectionsByUuid,
+  findCollectionsByUuids,
 } from "../modules/CollectionsModule";
 import { GallerySearchResultItem } from "../modules/GallerySearchModule";
 import { LegacyMyResourcesCodec } from "../modules/LegacyContentModule";
@@ -109,7 +109,7 @@ export interface SearchPageOptions extends SearchOptions {
   legacyAdvSearchCriteria?: PathValueMap;
   /**
    * Open/closed state of refine expansion panel.
-   * 'False' means the panel is expanded.
+   * `true` means the panel is expanded. `false` and `undefined` both mean it is collapsed.
    */
   filterExpansion?: boolean;
 }
@@ -493,7 +493,7 @@ const rehydrateCollections = async (
   options: DehydratedSearchPageOptions,
 ): Promise<Collection[] | undefined> =>
   options.collections
-    ? await findCollectionsByUuid(options.collections.map((c) => c.uuid))
+    ? await findCollectionsByUuids(options.collections.map((c) => c.uuid))
     : undefined;
 
 // Use a list of MIME type filter IDs extracted from a dehydrated SearchOptions to find MIME type filters.
@@ -615,7 +615,7 @@ const getCollectionFromLegacyParams = async (
     O.fromNullable,
     O.map(pfTernary(S.startsWith("C"), pfSlice(1), identity)),
     TO.fromOption,
-    TO.chain((uuid) => TO.tryCatch(() => findCollectionsByUuid([uuid]))),
+    TO.chain((uuid) => TO.tryCatch(() => findCollectionsByUuids([uuid]))),
     TO.filter((collections) => !!collections && A.isNonEmpty(collections)),
     TO.getOrElse(() => T.of(defaultSearchOptions.collections)),
   )();
@@ -736,7 +736,7 @@ export const legacyQueryStringToSearchPageOptions = async (
     ) ?? defaultSearchOptions.lastModifiedDateRange;
 
   const mimeTypeFilters = await getMimeTypeFiltersById(params.getAll("mt"));
-  const mimeTypes = mimeTypeFilters?.flatMap(({ mimeTypes }) => mimeTypes);
+  const mimeTypes = mimeTypeFilters.flatMap(({ mimeTypes }) => mimeTypes);
   const externalMimeTypes = pipe(
     params.getAll("_int.mimeTypes"),
     O.fromPredicate(A.isNonEmpty),
@@ -797,12 +797,12 @@ export const deleteRawModeFromStorage = (): void =>
  *
  * @param uuid Item's UUID.
  * @param version Item's version.
- * @param history The History object used in the context, which is typically provided by calling 'useHistory' in components.
+ * @param navigateTo Used to navigate to the Summary page when not in Selection Session.
  */
 export const buildOpenSummaryPageHandler = (
   uuid: string,
   version: number,
-  history: History,
+  navigateTo: NavigateTo,
 ): {
   url: string;
   onClick: () => void;
@@ -822,7 +822,7 @@ export const buildOpenSummaryPageHandler = (
       // Normal page values
       (url) => ({
         url,
-        onClick: () => history.push(url),
+        onClick: () => navigateTo(url),
       }),
     ),
   );
@@ -855,15 +855,15 @@ export const generateExportErrorMessage = (
  *
  * @param path The path used when the new Search UI is in normal mode. Typically, this is path recognised by a React Router as a route.
  * @param selectionSessionPathBuilder Function only used in Selection Session to build a special path for the navigation.
- * @param history History of browser where the path used in normal mode will be pushed in.
+ * @param navigate Used to navigate to the path used in normal mode.
  */
 export const navigateTo = (
   { path, selectionSessionPathBuilder }: SearchPageNavigationConfig,
-  history: History,
+  navigate: NavigateTo,
 ) => {
   isSelectionSessionOpen()
     ? window.open(selectionSessionPathBuilder(), "_self")
-    : history.push(path);
+    : navigate(path);
 };
 
 /**

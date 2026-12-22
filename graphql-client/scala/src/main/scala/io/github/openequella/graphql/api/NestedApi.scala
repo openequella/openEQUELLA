@@ -90,8 +90,9 @@ trait NestedQueryApi[Q] {
     *
     * This is a convenience wrapper for `flattenResult(query(selection))`.
     *
-    * Use this only when a missing value is exceptional for the caller. Queries where `None`
-    * represents a normal "not found" result should continue to use `query` directly.
+    * This is what a lookup by an explicit key should use: the server reports a miss as a
+    * `NOT_FOUND` error, so the `Option` the generated client hands back is an artefact of every
+    * Caliban field being nullable rather than a result the caller should have to unwrap.
     *
     * @param selection
     *   The selection builder for the query, returning `Option[A]`.

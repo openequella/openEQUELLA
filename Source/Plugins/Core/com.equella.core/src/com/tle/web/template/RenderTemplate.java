@@ -60,9 +60,8 @@ import com.tle.web.sections.header.InfoFormAction;
 import com.tle.web.sections.header.MutableHeaderHelper;
 import com.tle.web.sections.jquery.JQueryStatement;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryDraggable;
-import com.tle.web.sections.jquery.libraries.JQueryResizable;
 import com.tle.web.sections.jquery.libraries.JQueryTimer;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.*;
 import com.tle.web.sections.render.CssInclude.Priority;
@@ -70,13 +69,11 @@ import com.tle.web.template.Decorations.MenuMode;
 import com.tle.web.template.section.HeaderSection;
 import com.tle.web.template.section.HtmlStyleClass;
 import java.util.List;
-import java.util.Optional;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-@SuppressWarnings("nls")
 public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.RenderTemplateModel>
     implements HtmlRenderer, ForwardEventListener, BeforeEventsListener {
   private static final Log LOGGER = LogFactory.getLog(RenderTemplate.class);
@@ -126,8 +123,7 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
           RESOURCES.url("scripts/debug_aaron.js"),
           DEBUG_JS,
           include(RESOURCES.url("css/debug.css")).make(),
-          JQueryDraggable.PRERENDER,
-          JQueryResizable.PRERENDER);
+          JQueryUICore.PRERENDER);
 
   @ViewFactory private FreemarkerFactory viewFactory;
 
@@ -136,17 +132,9 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
   @Inject private AccessibilityModeService acMode;
   @Inject private PluginTracker<HtmlStyleClass> htmlCssClassTracker;
 
-  /**
-   * Checks whether the context attribute new UI has been disabled or if the URL contains
-   * "DISABLE_NEWUI". The "DISABLE_NEWUI" parameter serves as a temporary disable, specifically
-   * targeted for a single request, such as a request to download the theme package in the new UI.
-   */
+  /** Checks whether New UI rendering has been disabled in the target rendering event. */
   private boolean isNewUIDisabled(RenderEventContext context) {
-    return context.getBooleanAttribute(RenderNewTemplate.DisableNewUI())
-        || Optional.ofNullable(context.getParameterMap().get(RenderNewTemplate.DisableNewUI()))
-            .map(arr -> arr[0])
-            .map(Boolean::parseBoolean)
-            .orElse(false);
+    return context.getBooleanAttribute(RenderNewTemplate.DisableNewUI());
   }
 
   @Override
@@ -314,8 +302,7 @@ public class RenderTemplate extends AbstractPrototypeSection<RenderTemplate.Rend
 
   public static void addFormSubmitBinding(FormTag form) {
     form.addReadyStatements(
-        new JQueryStatement(
-            form, "bind('submit', function(){if (!g_bSubmitting) return false; })"));
+        new JQueryStatement(form, "on('submit', function(){if (!g_bSubmitting) return false; })"));
   }
 
   private TemplateResult selectInnerLayout(RenderContext info, TemplateResult templateResult)

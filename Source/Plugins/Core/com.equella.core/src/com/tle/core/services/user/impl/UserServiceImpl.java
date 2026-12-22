@@ -70,12 +70,14 @@ import com.tle.core.security.TLEAclManager;
 import com.tle.core.security.impl.RequiresPrivilege;
 import com.tle.core.services.user.UserService;
 import com.tle.core.services.user.UserSessionService;
+import com.tle.core.services.user.throttle.LoginThrottleService;
 import com.tle.core.settings.service.ConfigurationService;
 import com.tle.core.usermanagement.OidcUserDirectory;
 import com.tle.core.usermanagement.standard.dao.UserInfoBackupDao;
 import com.tle.exceptions.AuthenticationException;
 import com.tle.exceptions.BadCredentialsException;
 import com.tle.exceptions.TokenException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.exceptions.UsernameNotFoundException;
 import com.tle.integration.oidc.service.OidcConfigurationService;
 import com.tle.plugins.ump.UserDirectory;
@@ -140,6 +142,8 @@ public class UserServiceImpl
 
   @Inject private UserInfoBackupDao userInfoBackupDao;
 
+  @Inject private LoginThrottleService loginThrottleService;
+
   @Inject(optional = true)
   @Named("userService.useXForwardedFor")
   private boolean useXForwardedFor;
@@ -177,11 +181,39 @@ public class UserServiceImpl
   @Override
   public UserState authenticate(
       String username, String password, WebAuthenticationDetails details) {
-    ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
-    if (auth == null) {
-      throw new BadCredentialsException("Username or password incorrect");
+    // Checked here, before authentication is attempted and outside the try below, so a throttled
+    // attempt propagates straight out and is never recorded as a failure.
+    ensureNotThrottled(username);
+    try {
+      ModifiableUserState auth = getCurrentPlugin().authenticateUser(username, password);
+      if (auth == null) {
+        throw new BadCredentialsException("Username or password incorrect");
+      }
+      UserState userState = setupUserState(auth, details, true);
+
+      // `setupUserState` may throw exceptions so only record the success after the user state is
+      // set up.
+      loginThrottleService.recordSuccess(username);
+      return userState;
+    } catch (AuthenticationException ex) {
+      loginThrottleService.recordFailure(username);
+      throw ex;
     }
-    return setupUserState(auth, details, true);
+  }
+
+  /**
+   * Rejects the attempt immediately when the username is currently throttled.
+   *
+   * @throws TooManyAttemptsException if the username is within a backoff window
+   */
+  private void ensureNotThrottled(String username) {
+    loginThrottleService
+        .checkNotThrottled(username)
+        .fold(
+            e -> {
+              throw e;
+            },
+            ignored -> null);
   }
 
   @Override
@@ -599,11 +631,6 @@ public class UserServiceImpl
   @RequiresPrivilege(priv = "EDIT_USER_MANAGEMENT")
   public UserManagementSettings getPluginConfig(String settingsClass) {
     return getPluginConfigInternal(settingsClass);
-  }
-
-  @Override
-  public UserManagementSettings getReadOnlyPluginConfig(String settingsConfig) {
-    return getPluginConfigInternal(settingsConfig);
   }
 
   private UserManagementSettings getPluginConfigInternal(String settingsClass) {

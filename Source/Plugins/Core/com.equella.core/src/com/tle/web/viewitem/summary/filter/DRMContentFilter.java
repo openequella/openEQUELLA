@@ -24,12 +24,13 @@ import com.tle.beans.item.DrmSettings;
 import com.tle.beans.item.Item;
 import com.tle.beans.item.ItemKey;
 import com.tle.beans.item.attachments.IAttachment;
-import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.guice.Bind;
 import com.tle.core.item.service.DrmService;
 import com.tle.core.item.service.ItemService;
 import com.tle.exceptions.AccessDeniedException;
+import com.tle.web.resources.PluginResourceHelper;
+import com.tle.web.resources.ResourcesService;
 import com.tle.web.viewitem.FilestoreContentFilter;
 import com.tle.web.viewitem.FilestoreContentStream;
 import java.io.IOException;
@@ -41,6 +42,10 @@ import javax.servlet.http.HttpServletResponse;
 @Bind
 @Singleton
 public class DRMContentFilter implements FilestoreContentFilter {
+  private static final PluginResourceHelper RESOURCES =
+      ResourcesService.getResourceHelper(DRMContentFilter.class);
+  private static final String KEY_DRM_PROTECTED = "drmfilter.drmprotected";
+
   @Inject private DrmService drmService;
   @Inject private ItemService itemService;
 
@@ -58,17 +63,19 @@ public class DRMContentFilter implements FilestoreContentFilter {
         try {
           drmService.isAuthorised(item, CurrentUser.getUserState().getIpAddress());
         } catch (DRMException ex) {
-          throw new AccessDeniedException(
-              CurrentLocale.get("com.tle.web.viewitem.drmfilter.drmprotected")); // $NON-NLS-1$
+          throw getDrmProtectedException();
         }
         DrmSettings rights = drmService.requiresAcceptance(item, false, composition);
         if (rights != null && !drmService.havePreviewedThisSession(itemId)) {
-          throw new AccessDeniedException(
-              CurrentLocale.get("com.tle.web.viewitem.drmfilter.drmprotected")); // $NON-NLS-1$
+          throw getDrmProtectedException();
         }
       }
     }
     return contentStream;
+  }
+
+  private static AccessDeniedException getDrmProtectedException() {
+    return new AccessDeniedException(RESOURCES.getString(KEY_DRM_PROTECTED));
   }
 
   @Override

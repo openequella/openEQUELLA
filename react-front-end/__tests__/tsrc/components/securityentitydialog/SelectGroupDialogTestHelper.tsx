@@ -16,7 +16,6 @@
  * limitations under the License.
  */
 import { render, RenderResult } from "@testing-library/react";
-import * as React from "react";
 import SelectGroupDialog, {
   SelectGroupDialogProps,
 } from "../../../../tsrc/components/securityentitydialog/SelectGroupDialog";
@@ -34,7 +33,7 @@ const { queryFieldLabel } = languageStrings.groupSearchComponent;
 export const commonSelectGroupDialogProps: SelectGroupDialogProps = {
   open: true,
   value: new Set<OEQ.UserQuery.GroupDetails>(),
-  onClose: jest.fn(),
+  onClose: vi.fn(),
   searchGroupsProvider: searchGroups,
 };
 

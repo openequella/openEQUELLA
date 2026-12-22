@@ -11,8 +11,25 @@ ES Module).
 
 ### `npm run test` or `yarn test`
 
-Will run the Jest tests for the module - requires a local running oEQ which values specified in
+Will run the Vitest tests for the module - requires a local running oEQ which values specified in
 `test/TestConfig.ts`. (More work to be done with this in the future.)
+
+## What the tests in `test/` are for
+
+They validate **this client**, not the REST API behind it. Specifically, that the client methods
+work, that the type definitions are accurate, and that the io-ts codecs generated into `src/gen/`
+correctly validate what the server actually sends back.
+
+They are not the place to test server-side behaviour. That belongs in the server's own unit tests,
+or in the end-to-end suite under [`autotest/`](../autotest/README.md).
+
+Because they make real HTTP calls, they need a running openEQUELLA instance - see
+[CONTRIBUTING.md](../CONTRIBUTING.md) for getting one up, and `test/TestConfig.ts` for pointing them
+at it.
+
+The codecs themselves are generated from the interfaces in `src/` - see
+[gen-io-ts/README.md](gen-io-ts/README.md). After changing a type that crosses the wire, regenerate
+them.
 
 ## Implementation Considerations
 

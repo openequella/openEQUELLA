@@ -19,27 +19,22 @@
 package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.PaginationTestHelper
 import io.github.openequella.graphql.test.TestHelper.{
   assertAccessDeniedError,
+  assertNotFoundError,
   checkApiError,
   loginToRestInstitution,
   specialCharacters
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
+import org.scalatest.BeforeAndAfter
 import org.scalatest.prop.TableDrivenPropertyChecks._
-import org.scalatest.{BeforeAndAfter, EitherValues, GivenWhenThen}
 
 import java.util.concurrent.atomic.AtomicInteger
 import scala.collection.mutable.ListBuffer
 
-class InternalGroupApiTest
-    extends AnyFunSpec
-    with Matchers
-    with BeforeAndAfter
-    with GivenWhenThen
-    with EitherValues {
+class InternalGroupApiTest extends GraphQLApiSpec with BeforeAndAfter {
   // Used to force pagination processing
   private val SMALL_PAGE_SIZE = 2
   // To get as much in one go as possible - ideally skipping pagination
@@ -69,12 +64,11 @@ class InternalGroupApiTest
   describe("getByName") {
     it("should be able to retrieve a known group by name") {
       val g = InternalGroupApi.getByName(knownGroup.name)
-      g shouldBe Right(Some(knownGroup))
+      g shouldBe Right(knownGroup)
     }
 
-    it("should return None for an unknown group") {
-      val g = InternalGroupApi.getByName("unknown")
-      g shouldBe Right(None)
+    it("should return a NotFoundError for an unknown group") {
+      assertNotFoundError(InternalGroupApi.getByName("unknown"))
     }
 
     it("should return an AccessDeniedError if not authenticated") {
@@ -85,12 +79,11 @@ class InternalGroupApiTest
   describe("getByUniqueId") {
     it("should be able to retrieve a known group by uniqueId") {
       val g = InternalGroupApi.getByUniqueId(knownGroup.uniqueId)
-      g shouldBe Right(Some(knownGroup))
+      g shouldBe Right(knownGroup)
     }
 
-    it("should return None for an unknown group") {
-      val g = InternalGroupApi.getByUniqueId("unknown")
-      g shouldBe Right(None)
+    it("should return a NotFoundError for an unknown group") {
+      assertNotFoundError(InternalGroupApi.getByUniqueId("unknown"))
     }
 
     it("should return an AccessDeniedError if not authenticated") {
@@ -143,10 +136,7 @@ class InternalGroupApiTest
       val groupName = "createGroupTest"
       val response  = addGroup(groupName)
       response shouldBe a[Right[_, _]]
-      InternalGroupApi.getByName(groupName).value match {
-        case Some(newGroup) => newGroup.name shouldBe groupName
-        case None           => fail("Group not found")
-      }
+      InternalGroupApi.getByName(groupName).value.name shouldBe groupName
     }
 
     it("should be able to create a group with a parent") {
@@ -160,10 +150,7 @@ class InternalGroupApiTest
       val (parentId, childId) = newGroupIds.value
 
       When("The child group is retrieved")
-      val childGroup = InternalGroupApi.getByUniqueId(childId).value match {
-        case Some(group) => group
-        case None        => fail("Child group not found")
-      }
+      val childGroup = InternalGroupApi.getByUniqueId(childId).value
 
       And("All groups in the parent group are retrieved")
       val childGroups = getAllGroupsInGroup(Some(parentId))
@@ -178,10 +165,7 @@ class InternalGroupApiTest
         val groupName = s"createGroupSpecialCharacterTest$specialChar"
         val response  = addGroup(groupName)
         response shouldBe a[Right[_, _]]
-        InternalGroupApi.getByName(groupName).value match {
-          case Some(newGroup) => newGroup.name shouldBe groupName
-          case None           => fail("Group not found")
-        }
+        InternalGroupApi.getByName(groupName).value.name shouldBe groupName
       }
     }
 
@@ -202,8 +186,8 @@ class InternalGroupApiTest
       } yield InternalGroupApi.deleteGroup(uniqueId)
 
       response shouldBe a[Right[_, _]]
-      InternalGroupApi.getByName(groupName).value shouldBe None
-      InternalGroupApi.getByName(childName).value shouldBe None
+      assertNotFoundError(InternalGroupApi.getByName(groupName))
+      assertNotFoundError(InternalGroupApi.getByName(childName))
     }
 
     it("should delete a known group without deleting its children") {
@@ -217,11 +201,11 @@ class InternalGroupApiTest
       } yield InternalGroupApi.deleteGroupOnly(uniqueId)
 
       response shouldBe a[Right[_, _]]
-      InternalGroupApi.getByName(groupName).value shouldBe None
-      InternalGroupApi.getByName(childName).value should not be None
+      assertNotFoundError(InternalGroupApi.getByName(groupName))
+      InternalGroupApi.getByName(childName).value.name shouldBe childName
     }
 
-    it("should return None for an unknown group") {
+    it("should return a NotFoundError for an unknown group") {
       val response = InternalGroupApi.deleteGroup("no such group")
       checkApiError(response) shouldBe a[NotFoundError]
     }
@@ -252,10 +236,7 @@ class InternalGroupApiTest
       } yield group.uniqueId
 
       When("The updated group is retrieved")
-      val updatedGroup = InternalGroupApi.getByUniqueId(updatedGroupId.value).value match {
-        case Some(group) => group
-        case None        => fail("Updated group not found")
-      }
+      val updatedGroup = InternalGroupApi.getByUniqueId(updatedGroupId.value).value
 
       Then("The group should have the new name")
       updatedGroup shouldBe blankGroup.copy(
@@ -280,10 +261,7 @@ class InternalGroupApiTest
       setGroupParent(childGroupId, parentGroupId) shouldBe a[Right[_, _]]
 
       When("The child group is retrieved")
-      val childGroup = InternalGroupApi.getByUniqueId(childGroupId).value match {
-        case Some(group) => group
-        case None        => fail("Child group not found")
-      }
+      val childGroup = InternalGroupApi.getByUniqueId(childGroupId).value
 
       And("All groups in the parent group are retrieved")
       val childGroups = getAllGroupsInGroup(Some(parentGroupId))

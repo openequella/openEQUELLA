@@ -20,7 +20,7 @@ import { constFalse, pipe } from "fp-ts/function";
 import { isEqual } from "lodash";
 import * as O from "fp-ts/Option";
 import * as React from "react";
-import { useContext } from "react";
+import { use } from "react";
 import { flushSync } from "react-dom";
 import {
   ErrorResponse,
@@ -112,7 +112,6 @@ export const LegacyContent = React.memo(function LegacyContent({
   pathname,
   search,
   redirect,
-  setPreventNavigation,
   updateTemplate,
   isReloadNeeded,
 }: LegacyContentProps) {
@@ -128,10 +127,10 @@ export const LegacyContent = React.memo(function LegacyContent({
   const [updatingContent, setUpdatingContent] = React.useState<boolean>(false);
   const [showSpinner, setShowSpinner] = React.useState<boolean>(false);
 
-  const submittingForm = React.useRef<LegacyContentSubmission>({
+  const submittingFormRef = React.useRef<LegacyContentSubmission>({
     submitting: false,
   });
-  const { appErrorHandler, refreshUser } = useContext(AppContext);
+  const { appErrorHandler, refreshUser } = use(AppContext);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -164,7 +163,6 @@ export const LegacyContent = React.memo(function LegacyContent({
               pathname: "/" + href.substr(0, ind),
               search: href.substr(ind),
             };
-      setPreventNavigation(false);
       redirect(redirloc);
     }
   };
@@ -188,8 +186,10 @@ export const LegacyContent = React.memo(function LegacyContent({
       if (content.userUpdated) {
         refreshUser();
       }
+      /* eslint-disable @eslint-react/dom-no-flush-sync -- legacy content scripts need the DOM updated before they run */
       flushSync(() => setContent(pageContent));
       flushSync(() => setUpdatingContent(false));
+      /* eslint-enable @eslint-react/dom-no-flush-sync */
     });
   }
 
@@ -240,7 +240,7 @@ export const LegacyContent = React.memo(function LegacyContent({
     callback?: (response: SubmitResponse) => void,
   ) {
     if (formAction) {
-      const { submitting, action, payload } = submittingForm.current;
+      const { submitting, action, payload } = submittingFormRef.current;
       if (
         submitting &&
         formAction === action &&
@@ -250,7 +250,7 @@ export const LegacyContent = React.memo(function LegacyContent({
         return;
       }
 
-      submittingForm.current = {
+      submittingFormRef.current = {
         submitting: true,
         action: formAction,
         payload: submitValues,
@@ -298,7 +298,7 @@ export const LegacyContent = React.memo(function LegacyContent({
       })
       .finally(() => {
         if (formAction) {
-          submittingForm.current = { submitting: false };
+          submittingFormRef.current = { submitting: false };
         }
       });
   }
@@ -416,7 +416,7 @@ export const LegacyContent = React.memo(function LegacyContent({
   return (
     <>
       {content && (
-        <LegacyContentRenderer {...content} key={content.contentId} />
+        <LegacyContentRenderer key={content.contentId} {...content} />
       )}
       {showSpinner && (
         <Backdrop

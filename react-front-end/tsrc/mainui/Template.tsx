@@ -38,11 +38,11 @@ import {
 import type { Theme } from "@mui/material/styles";
 import { styled } from "@mui/material/styles";
 import clsx, { ClassValue } from "clsx";
-import { LocationDescriptor } from "history";
+import { To } from "react-router";
 import { isEqual } from "lodash";
 import * as React from "react";
-import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { use } from "react";
+import { Link } from "react-router";
 import { ErrorResponse } from "../api/errors";
 import { TooltipIconButton } from "../components/TooltipIconButton";
 import { PageContent } from "../legacycontent/LegacyContent";
@@ -77,7 +77,7 @@ export interface TemplateProps {
   /* Additional markup for displaying tabs which integrate with the App bar */
   tabs?: React.ReactNode;
   /* An optional Route for showing a back icon button */
-  backRoute?: LocationDescriptor;
+  backRoute?: To;
   /* Markup to show at the bottom of the main area. E.g. save/cancel options */
   footer?: React.ReactNode;
   fullscreenMode?: FullscreenMode;
@@ -170,12 +170,12 @@ const topBarString = coreStrings.topbar.link;
 
 declare const logoURL: string;
 
-interface useFullscreenProps {
+interface FullscreenOptions {
   fullscreenMode?: FullscreenMode;
   hideAppBar?: boolean;
 }
 
-function useFullscreen({ fullscreenMode, hideAppBar }: useFullscreenProps) {
+function isFullscreen({ fullscreenMode, hideAppBar }: FullscreenOptions) {
   const modeIsFullscreen = (function () {
     switch (fullscreenMode) {
       case "YES":
@@ -323,7 +323,7 @@ export const Template = ({
   titleExtra,
   metaTags,
 }: TemplateProps) => {
-  const currentUser = useContext(AppContext).currentUser ?? guestUser;
+  const currentUser = use(AppContext).currentUser ?? guestUser;
   const [menuAnchorEl, setMenuAnchorEl] = React.useState<HTMLElement>();
   const [navMenuOpen, setNavMenuOpen] = React.useState(false);
 
@@ -382,11 +382,7 @@ export const Template = ({
     }
   }, [metaTags, googleMetaTags]);
 
-  function linkItem(
-    link: LocationDescriptor,
-    serverSide: boolean,
-    text: string,
-  ) {
+  function linkItem(link: To, serverSide: boolean, text: string) {
     return (
       <MenuItem
         onClick={() => setMenuAnchorEl(undefined)}
@@ -544,7 +540,7 @@ export const Template = ({
     );
   }
 
-  const fullScreen = useFullscreen({ fullscreenMode, hideAppBar });
+  const fullScreen = isFullscreen({ fullscreenMode, hideAppBar });
 
   const layoutAppBar = !fullScreen && (
     <AppBar className={classes.appBar}>

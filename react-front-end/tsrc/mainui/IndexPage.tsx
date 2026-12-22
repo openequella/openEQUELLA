@@ -17,16 +17,18 @@
  */
 import { isEmpty } from "fp-ts/string";
 import * as React from "react";
-import { useContext } from "react";
+import { use, useLayoutEffect } from "react";
 import ReactGA from "react-ga4";
 import {
-  BrowserRouter,
-  Prompt,
-  Redirect,
+  createBrowserRouter,
+  Navigate,
   Route,
-  RouteComponentProps,
-  Switch,
-} from "react-router-dom";
+  RouterProvider,
+  Routes,
+  useBlocker,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { shallowEqual } from "shallow-equal-object";
 import { ErrorResponse } from "../api/errors";
 import { getRenderData, getRouterBaseName, LEGACY_CSS_URL } from "../AppConfig";
@@ -43,9 +45,9 @@ import {
   isViewHierarchyTopicACLGranted,
   RequiredPermissionCheck,
 } from "../modules/SecurityModule";
+import { isBlocked } from "../util/router";
 import { AppContext } from "./App";
 import ErrorPage from "./ErrorPage";
-import { defaultNavMessage, NavAwayDialog } from "./PreventNavigation";
 import ProtectedPage from "./ProtectedPage";
 import {
   BaseOEQRouteComponentProps,
@@ -56,6 +58,7 @@ import {
   OLD_HIERARCHY_PATH,
   OLD_MY_RESOURCES_PATH,
   OLD_SEARCH_PATH,
+  OLD_SETTINGS_PATH,
   routes,
 } from "./routes";
 import { Template, TemplateProps, TemplateUpdate } from "./Template";
@@ -81,11 +84,6 @@ if (renderData?.analyticsId != null) {
   ReactGA.initialize(renderData.analyticsId);
 }
 
-const beforeunload = function (e: BeforeUnloadEvent) {
-  e.returnValue = "Are you sure?";
-  return "Are you sure?";
-};
-
 const removeLegacyCss = (): void => {
   const head = document.getElementsByTagName("head")[0];
   const legacyCss = window.document.querySelector(
@@ -99,17 +97,168 @@ const removeLegacyCss = (): void => {
 const hasLegacyPortlet = () =>
   document.querySelector(`.${LEGACY_PORTLET_CLASS}`) !== null;
 
-export default function IndexPage() {
-  const { currentUser } = useContext(AppContext);
+interface RoutePageProps {
+  /**
+   * The New UI specific props every oEQ page receives.
+   */
+  newUIProps: BaseOEQRouteComponentProps;
+}
+
+interface LegacyRouteProps extends RoutePageProps {
+  onError: (error: ErrorResponse) => void;
+}
+
+/**
+ * Render the current location with the Legacy UI.
+ */
+const LegacyRoute = ({ newUIProps, onError }: LegacyRouteProps) => {
+  const location = useLocation();
+
+  return (
+    <LegacyContent
+      {...newUIProps}
+      search={location.search}
+      pathname={location.pathname}
+      locationKey={location.key}
+      onError={onError}
+    />
+  );
+};
+
+interface NewUIRouteProps extends RoutePageProps {
+  component: React.ComponentType<BaseOEQRouteComponentProps>;
+  permissionChecks?: RequiredPermissionCheck[];
+  isAuthenticated: boolean;
+}
+
+/**
+ * Render a New UI page, having dropped the Legacy stylesheet. The stylesheet must be kept when a
+ * Legacy portlet is present, otherwise the portlet's styles become incorrect.
+ */
+const NewUIRoute = ({
+  newUIProps,
+  component,
+  permissionChecks,
+  isAuthenticated,
+}: NewUIRouteProps) => {
+  const location = useLocation();
+
+  useLayoutEffect(() => {
+    if (!hasLegacyPortlet()) {
+      removeLegacyCss();
+    }
+  }, []);
+
+  return (
+    <ProtectedPage
+      permissionChecks={permissionChecks}
+      path={location.pathname}
+      Page={component}
+      newUIProps={newUIProps}
+      isAuthenticated={isAuthenticated}
+    />
+  );
+};
+
+interface LegacyOrNewUIRouteProps extends LegacyRouteProps {
+  isAuthenticated: boolean;
+}
+
+/**
+ * The Legacy Search path, which is served by the New Search UI unless that has been disabled.
+ */
+const SearchRoute = (props: LegacyOrNewUIRouteProps) => {
+  const newSearchEnabled = renderData?.newSearch ?? false;
+
+  return newSearchEnabled ? (
+    <NewUIRoute
+      {...props}
+      component={
+        isLegacyAdvancedSearchLocation(window.location)
+          ? AdvancedSearchPage
+          : SearchPage
+      }
+      permissionChecks={[isSearchPageACLGranted]}
+    />
+  ) : (
+    <LegacyRoute {...props} />
+  );
+};
+
+/**
+ * The Legacy My Resources path, which is served by the New UI outside of Selection Session.
+ */
+const MyResourcesRoute = (props: LegacyOrNewUIRouteProps) =>
+  isSelectionSessionOpen() ? (
+    <LegacyRoute {...props} />
+  ) : (
+    <NewUIRoute {...props} component={MyResourcesPage} />
+  );
+
+/**
+ * The Legacy Hierarchy path. Outside of Selection Session this is served by the New UI, browsing
+ * all topics unless the legacy 'topic' query parameter names a specific one.
+ */
+const HierarchyRoute = (props: LegacyOrNewUIRouteProps) => {
+  const location = useLocation();
+
+  if (isSelectionSessionOpen()) {
+    return <LegacyRoute {...props} />;
+  }
+
+  const topic = new URLSearchParams(location.search).get("topic");
+
+  return topic === null || LegacyBrowseHierarchyLiteral.is(topic) ? (
+    <NewUIRoute
+      {...props}
+      component={BrowseHierarchyPage}
+      permissionChecks={[isHierarchyPageACLGranted]}
+    />
+  ) : (
+    <NewUIRoute
+      {...props}
+      component={RootHierarchyPage}
+      permissionChecks={[
+        isHierarchyPageACLGranted,
+        isViewHierarchyTopicACLGranted,
+      ]}
+    />
+  );
+};
+
+/**
+ * The Legacy Dashboard path, which falls back to the Legacy UI when the Legacy UI needs to action
+ * the request - either in Selection Session or when the request carries Legacy action parameters.
+ */
+const DashboardRoute = (props: LegacyOrNewUIRouteProps) => {
+  const location = useLocation();
+  const legacyContentNeeded =
+    !isEmpty(location.search) || isSelectionSessionOpen();
+
+  return legacyContentNeeded ? (
+    <LegacyRoute {...props} />
+  ) : (
+    <NewUIRoute
+      {...props}
+      component={Dashboard}
+      permissionChecks={[isDashboardACLGranted]}
+    />
+  );
+};
+
+const newUIRoutes = (): OEQRouteNewUI[] =>
+  Object.values(routes).filter(isNewUIRoute);
+
+/**
+ * Holds the state shared by the whole New UI and renders the matched page. Lives inside the
+ * router so that it can reach `useBlocker`, which requires a data router, to clear a full page
+ * error as the user navigates away from it.
+ */
+function IndexPageShell() {
+  const { currentUser } = use(AppContext);
+  const navigate = useNavigate();
   const [fullPageError, setFullPageError] = React.useState<ErrorResponse>();
-  const errorShowing = React.useRef(false);
-
-  const [navAwayCallback, setNavAwayCallback] = React.useState<{
-    message: string;
-    cb: (confirm: boolean) => void;
-  }>();
-
-  const [preventNavMessage, setPreventNavMessage] = React.useState<string>();
+  const errorShowingRef = React.useRef(false);
 
   const [templateProps, setTemplateProps] = React.useState<TemplateProps>({
     title: "",
@@ -117,20 +266,17 @@ export default function IndexPage() {
     children: [],
   });
 
-  const setPreventNavigation = React.useCallback(
-    (prevent: boolean) => {
-      const message = prevent ? defaultNavMessage() : undefined;
-      if (message) {
-        window.addEventListener("beforeunload", beforeunload, false);
-      } else {
-        window.removeEventListener("beforeunload", beforeunload, false);
-      }
-      setPreventNavMessage(message);
-    },
-    [setPreventNavMessage],
-  );
+  const blocker = useBlocker(errorShowingRef.current);
 
-  const nonBlankNavMessage = preventNavMessage ? preventNavMessage : "";
+  // A blocked navigation away from a full page error is always allowed to proceed; the error is
+  // simply cleared on the way past.
+  React.useEffect(() => {
+    if (isBlocked(blocker) && errorShowingRef.current) {
+      errorShowingRef.current = false;
+      setFullPageError(undefined);
+      blocker.proceed();
+    }
+  }, [blocker]);
 
   const updateTemplate = React.useCallback((edit: TemplateUpdate) => {
     setTemplateProps((tp) => {
@@ -139,19 +285,17 @@ export default function IndexPage() {
     });
   }, []);
 
-  const mkRouteProps = React.useCallback(
-    (p: RouteComponentProps): BaseOEQRouteComponentProps => ({
-      ...p,
+  const newUIProps: BaseOEQRouteComponentProps = React.useMemo(
+    () => ({
       updateTemplate,
-      redirect: p.history.push,
-      setPreventNavigation,
+      redirect: navigate,
       isReloadNeeded: !renderData?.newUI, // Indicate that new UI is displayed but not enabled.
     }),
-    [setPreventNavigation, updateTemplate],
+    [navigate, updateTemplate],
   );
 
   const errorCallback = React.useCallback((err: ErrorResponse) => {
-    errorShowing.current = true;
+    errorShowingRef.current = true;
     setFullPageError(err);
   }, []);
 
@@ -161,203 +305,75 @@ export default function IndexPage() {
     return isNotGuest || hasAuthenticated;
   }, [currentUser]);
 
-  const hasLegacyActionParams = (search: string): boolean => !isEmpty(search);
-
-  const renderProtectedPage = React.useCallback(
-    (
-      routeProps: RouteComponentProps,
-      component: React.ComponentType<BaseOEQRouteComponentProps>,
-      permissionChecks?: RequiredPermissionCheck[],
-    ) => {
-      return (
-        <ProtectedPage
-          permissionChecks={permissionChecks}
-          path={routeProps.location.pathname}
-          Page={component}
-          newUIProps={mkRouteProps(routeProps)}
-          isAuthenticated={isAuthenticated}
-        />
-      );
-    },
-    [isAuthenticated, mkRouteProps],
-  );
-
-  const renderLegacyContent = React.useCallback(
-    (p: RouteComponentProps) => (
-      <LegacyContent
-        {...mkRouteProps(p)}
-        search={p.location.search}
-        pathname={p.location.pathname}
-        locationKey={p.location.key}
-        onError={errorCallback}
-      />
-    ),
-    [mkRouteProps, errorCallback],
-  );
-
-  const newPageRoutes = React.useMemo(
-    () =>
-      Object.keys(routes)
-        .map<OEQRouteNewUI | undefined>((name) => {
-          // @ts-expect-error:  Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Routes'
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const maybeRoute: any = routes[name];
-          return isNewUIRoute(maybeRoute) ? maybeRoute : undefined;
-        })
-        .filter((maybeRoute): maybeRoute is OEQRouteNewUI => !!maybeRoute)
-        .map((oeqRoute: OEQRouteNewUI, ind) => (
-          <Route
-            key={ind}
-            path={oeqRoute.path}
-            render={(p) => {
-              // The conditional is to fix issue where the dashboard page is loaded twice: legacy CSS must be removed
-              // only when no legacy content(portlet) is present, otherwise styles become incorrect.
-              if (!hasLegacyPortlet()) {
-                removeLegacyCss();
-              }
-
-              return renderProtectedPage(
-                p,
-                oeqRoute.component,
-                oeqRoute.permissionChecks,
-              );
-            }}
-          />
-        )),
-    [renderProtectedPage],
-  );
-
-  const legacyPageRoutes = React.useMemo(
-    () => (
-      <Switch>
-        <Route
-          path={[OLD_SEARCH_PATH]}
-          render={(routeProps) => {
-            const newSearchEnabled: boolean =
-              renderData !== undefined ? renderData.newSearch : false;
-            const location = window.location;
-
-            // If the path matches the Old Search UI path and new Search UI is disabled, use `LegacyContent`.
-            // In other situations, use `SearchPage`.
-            if (!newSearchEnabled) {
-              return renderLegacyContent(routeProps);
-            }
-            removeLegacyCss();
-
-            return renderProtectedPage(
-              routeProps,
-              isLegacyAdvancedSearchLocation(location)
-                ? AdvancedSearchPage
-                : SearchPage,
-              [isSearchPageACLGranted],
-            );
-          }}
-        />
-        <Route
-          path={OLD_MY_RESOURCES_PATH}
-          render={(routeProps) =>
-            isSelectionSessionOpen()
-              ? renderLegacyContent(routeProps)
-              : renderProtectedPage(routeProps, MyResourcesPage)
-          }
-        />
-        <Route
-          path={OLD_HIERARCHY_PATH}
-          render={(routeProps) => {
-            if (isSelectionSessionOpen()) {
-              return renderLegacyContent(routeProps);
-            }
-
-            const searchParams = new URLSearchParams(
-              routeProps.location.search,
-            );
-            const topic = searchParams.get("topic");
-
-            // When the legacy path doesn't have query param 'topic or when it has but the value
-            // is 'ALL', render 'BrowseHierarchyPage'.
-            const page =
-              topic === null || LegacyBrowseHierarchyLiteral.is(topic)
-                ? renderProtectedPage(routeProps, BrowseHierarchyPage, [
-                    isHierarchyPageACLGranted,
-                  ])
-                : renderProtectedPage(routeProps, RootHierarchyPage, [
-                    isHierarchyPageACLGranted,
-                    isViewHierarchyTopicACLGranted,
-                  ]);
-
-            return page;
-          }}
-        />
-        <Route
-          path={OLD_DASHBOARD_PATH}
-          render={(routeProps) => {
-            const legacyContentNeeded =
-              hasLegacyActionParams(routeProps.location.search) ||
-              isSelectionSessionOpen();
-
-            if (legacyContentNeeded) {
-              return renderLegacyContent(routeProps);
-            }
-
-            if (!hasLegacyPortlet()) {
-              removeLegacyCss();
-            }
-            return renderProtectedPage(routeProps, Dashboard, [
-              isDashboardACLGranted,
-            ]);
-          }}
-        />
-        <Route render={renderLegacyContent} />
-      </Switch>
-    ),
-    [renderLegacyContent, renderProtectedPage],
-  );
+  const routeProps: LegacyOrNewUIRouteProps = {
+    newUIProps,
+    onError: errorCallback,
+    isAuthenticated,
+  };
 
   return (
-    <BrowserRouter
-      basename={getRouterBaseName()}
-      getUserConfirmation={(message, cb) => {
-        if (errorShowing.current) {
-          errorShowing.current = false;
-          setFullPageError(undefined);
-          cb(true);
-        } else {
-          setNavAwayCallback({ message, cb });
-        }
-      }}
-    >
-      <Prompt
-        when={Boolean(preventNavMessage) || errorShowing.current}
-        message={nonBlankNavMessage}
-      />
-      <NavAwayDialog
-        open={Boolean(navAwayCallback)}
-        message={nonBlankNavMessage}
-        navigateConfirm={(confirm) => {
-          if (navAwayCallback) navAwayCallback.cb(confirm);
-          if (confirm) setPreventNavMessage(undefined);
-          setNavAwayCallback(undefined);
-        }}
-      />
-      <Template {...templateProps}>
-        <React.Suspense fallback={<>loading</>}>
-          <Switch>
-            {fullPageError && (
-              <Route>
-                <ErrorPage
-                  error={fullPageError}
-                  updateTemplate={updateTemplate}
+    <Template {...templateProps}>
+      <React.Suspense fallback={<>loading</>}>
+        {fullPageError ? (
+          <ErrorPage error={fullPageError} updateTemplate={updateTemplate} />
+        ) : (
+          <Routes>
+            <Route
+              path="/"
+              element={<Navigate to={NEW_DASHBOARD_PATH} replace />}
+            />
+            {newUIRoutes().map((oeqRoute) => (
+              <Route
+                key={oeqRoute.path}
+                path={oeqRoute.path}
+                element={
+                  <NewUIRoute
+                    {...routeProps}
+                    component={oeqRoute.component}
+                    permissionChecks={oeqRoute.permissionChecks}
+                  />
+                }
+              />
+            ))}
+            <Route
+              path={OLD_SEARCH_PATH}
+              element={<SearchRoute {...routeProps} />}
+            />
+            <Route
+              path={OLD_MY_RESOURCES_PATH}
+              element={<MyResourcesRoute {...routeProps} />}
+            />
+            <Route
+              path={OLD_HIERARCHY_PATH}
+              element={<HierarchyRoute {...routeProps} />}
+            />
+            <Route
+              path={OLD_DASHBOARD_PATH}
+              element={<DashboardRoute {...routeProps} />}
+            />
+            <Route
+              path={OLD_SETTINGS_PATH}
+              element={
+                <NewUIRoute
+                  {...routeProps}
+                  component={routes.Settings.component}
+                  permissionChecks={routes.Settings.permissionChecks}
                 />
-              </Route>
-            )}
-            <Route path="/" exact>
-              <Redirect to={NEW_DASHBOARD_PATH} />
-            </Route>
-            {newPageRoutes}
-            {legacyPageRoutes}
-          </Switch>
-        </React.Suspense>
-      </Template>
-    </BrowserRouter>
+              }
+            />
+            <Route path="*" element={<LegacyRoute {...routeProps} />} />
+          </Routes>
+        )}
+      </React.Suspense>
+    </Template>
   );
+}
+
+const router = createBrowserRouter(
+  [{ path: "*", element: <IndexPageShell /> }],
+  { basename: getRouterBaseName() },
+);
+
+export default function IndexPage() {
+  return <RouterProvider router={router} />;
 }

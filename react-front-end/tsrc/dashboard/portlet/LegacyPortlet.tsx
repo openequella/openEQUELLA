@@ -19,9 +19,8 @@ import { Alert } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { constFalse, constVoid, pipe } from "fp-ts/function";
 import * as O from "fp-ts/Option";
-import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import type { PageContent } from "../../legacycontent/LegacyContent";
 import { LegacyContentRenderer } from "../../legacycontent/LegacyContentRenderer";
 import { getEqPageForm, legacyFormId } from "../../legacycontent/LegacyForm";
@@ -162,7 +161,7 @@ export const LegacyPortlet = ({
   // Reference to this portlet to help confirm whether an error event is triggered from within this portlet.
   const portletRef = useRef<HTMLDivElement>(null);
 
-  const history = useHistory();
+  const navigate = useNavigate();
 
   // Generate a full `PageContent` that can be consumed by `LegacyContentRenderer` for a portlet.
   // Also update any JS and CSS files required by the portlet.
@@ -198,7 +197,7 @@ export const LegacyPortlet = ({
             break;
           }
           case isChangeRoute(resp):
-            history.push(`/${resp.route}`);
+            navigate(`/${resp.route}`);
             break;
 
           case isExternalRedirect(resp):
@@ -220,7 +219,7 @@ export const LegacyPortlet = ({
           console.error(generalErrorMsg, payload, e);
         });
     },
-    [history, portletId, generatePortletContent, generalErrorMsg],
+    [navigate, portletId, generatePortletContent, generalErrorMsg],
   );
 
   // Function that handles `window[EQ-{portletId}].event(...)` calls from legacy scripts.

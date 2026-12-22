@@ -1,7 +1,7 @@
 function setupPolling(ajaxCall, resultsTable, warningText)
 {
 	addCloseWarning(warningText);
-	
+
 	var offset = 0;
 	$.timer(1000, function(timer)
 	{
@@ -41,8 +41,9 @@ function setupPolling(ajaxCall, resultsTable, warningText)
 }
 
 function addCloseWarning(warningText){
-	$("#bss_bulkDialog_close").removeAttr("onClick");
-	$("#bss_bulkDialog_close").bind("click.warning", function(event){
+  const $closeButton = $("#bss_bulkDialog_close");
+  $closeButton.removeAttr("onClick");
+   $closeButton.on("click.warning", () => {
 		if (!(confirm(warningText)))
 		{
 			return false;
@@ -53,7 +54,8 @@ function addCloseWarning(warningText){
 }
 
 function removeCloseWarning(){
-	$("#bss_bulkDialog_close").unbind("click.warning");
-	$("#bss_bulkDialog_close").attr("onClick", "cancel_bss();return false;");
-	
+  const $closeButton = $("#bss_bulkDialog_close");
+  $closeButton.off("click.warning");
+  $closeButton.attr("onClick", "cancel_bss();return false;");
+
 }

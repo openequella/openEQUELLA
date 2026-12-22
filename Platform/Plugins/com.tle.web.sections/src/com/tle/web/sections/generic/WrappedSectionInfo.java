@@ -221,8 +221,8 @@ public abstract class WrappedSectionInfo implements SectionInfo {
   }
 
   @Override
-  public void renderNow() {
-    info.renderNow();
+  public void clearEventQueue() {
+    info.clearEventQueue();
   }
 
   @Override

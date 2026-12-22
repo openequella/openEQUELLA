@@ -36,7 +36,7 @@ object TargetListConverter {
 
   def fromTargetList(targetList: TargetList): List[TargetListEntryView] =
     Option(targetList)
-      .map(tl => NullSafeList(tl.getEntries) convert fromTargetListEntry)
+      .map(tl => NullSafeCollection(tl.getEntries) convert fromTargetListEntry)
       .getOrElse(List.empty)
 }
 

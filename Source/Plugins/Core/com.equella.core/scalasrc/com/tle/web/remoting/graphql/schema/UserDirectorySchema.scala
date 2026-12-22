@@ -237,7 +237,9 @@ class UserDirectorySchema @Inject() (userDirectoryProvider: UserDirectoryProvide
     "Queries for the user directory, which aggregates users, groups, and roles from all configured user management plugins."
   )
   private case class UserDirectoryQueryOps(
-      @GQLDescription("Retrieve a user by their unique ID")
+      @GQLDescription(
+        "Retrieve a user by their unique ID. Returns NOT_FOUND if the user cannot be resolved."
+      )
       userById: UserByIdArgs => ResultWithErrors[User],
       @GQLDescription(
         "Retrieve multiple users by their unique IDs. Returns one entry per resolved ID; IDs not found in any user directory are absent from the result."

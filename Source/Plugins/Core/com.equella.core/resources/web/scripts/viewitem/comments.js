@@ -6,7 +6,7 @@ var COMMENT_CLASS = 'comment';
 function commentEffect(oldDiv, newContents, onSuccess)
 {
 	//disable add comment button...
-	$('.addComment').attr('disabled', 'disabled');
+	$('.addComment').prop('disabled', true);
 	$('body').addClass("waitcursor");
 
 	if (newContents)
@@ -85,11 +85,11 @@ function commentEffect(oldDiv, newContents, onSuccess)
 			var dis = $a.data('disabled');
 			if(dis == 'undefined' || dis == '' || dis == '0')
 			{
-				a.removeAttr('disabled');
+				$a.prop('disabled', false);
 			}
-			else
+			else if (dis !== undefined)
 			{
-				$a.attr('disabled', dis);
+				$a.prop('disabled', dis !== null);
 			}
 			$a.data('disabled', null);
 		});
@@ -104,7 +104,7 @@ function setupChangeEvents($text, $rating, $addButton)
 
 	var commentEmpty = function()
 	{
-		return $.trim($c.val()) == '';
+		return String($c.val() ?? "").trim() == '';
 	};
 
 	var ratingEmpy = function()
@@ -131,12 +131,12 @@ function setupChangeEvents($text, $rating, $addButton)
 		var data = empty ? 'disabled' : '';
 		if(empty)
 		{
-			$a.attr('disabled', data);
+			$a.prop('disabled', true);
 			$a.data('disabled', data);
 		}
 		else
 		{
-			$a.removeAttr('disabled');
+			$a.prop('disabled', false);
 			$a.data('disabled', data);
 		}
 	}

@@ -24,13 +24,17 @@ import caliban.client._
 object CollectionMutations {
 
   /** Start editing an existing collection. Expected to be followed by a stopEdit or cancelEdit
-    * operation.
+    * operation. Returns NOT_FOUND if no collection has that ID, or LOCKED if it is being edited in
+    * another session.
     */
   def startEdit[A](id: Long)(
       innerSelection: SelectionBuilder[EditableEntityCollectionDefinition, A]
-  )(implicit encoder0: ArgEncoder[Long]): SelectionBuilder[CollectionMutations, A] =
-    _root_.caliban.client.SelectionBuilder
-      .Field("startEdit", Obj(innerSelection), arguments = List(Argument("id", id, "Long!")))
+  )(implicit encoder0: ArgEncoder[Long]): SelectionBuilder[CollectionMutations, scala.Option[A]] =
+    _root_.caliban.client.SelectionBuilder.Field(
+      "startEdit",
+      OptionOf(Obj(innerSelection)),
+      arguments = List(Argument("id", id, "Long!"))
+    )
 
   /** Start creating a new collection. Typically followed by an add operation with details for new
     * collection.

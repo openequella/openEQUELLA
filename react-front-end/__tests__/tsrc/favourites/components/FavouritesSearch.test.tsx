@@ -15,7 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { waitFor } from "@testing-library/react";
 import { pipe } from "fp-ts/function";
 import { DateTime } from "luxon";
@@ -63,7 +62,7 @@ const { mockDeleteFavouriteSearch } = mockApisForFavouriteSearches();
 
 describe("<FavouriteSearch />", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should display title", () => {

@@ -23,27 +23,13 @@ import com.google.inject.Provides;
 import com.google.inject.name.Named;
 import com.tle.core.item.service.ItemService;
 import com.tle.core.powersearch.PowerSearchService;
-import com.tle.core.schema.service.SchemaService;
 import com.tle.core.security.PrivilegeTreeService;
 import com.tle.core.security.TLEAclManager;
-import com.tle.core.workflow.service.WorkflowService;
 
 public class GuiceModule extends AbstractModule {
   @Override
   protected void configure() {
     // just provider
-  }
-
-  @Provides
-  @Named("remoteSchemaService")
-  Object provideSchemaService(SchemaService remote) {
-    return remote;
-  }
-
-  @Provides
-  @Named("remoteWorkflowService")
-  Object provideWorkflowService(WorkflowService remote) {
-    return remote;
   }
 
   @Provides

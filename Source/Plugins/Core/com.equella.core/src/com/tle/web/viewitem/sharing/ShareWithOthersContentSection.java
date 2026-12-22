@@ -208,6 +208,7 @@ public class ShareWithOthersContentSection extends AbstractShareWithOthersSectio
 
   @EventHandlerMethod
   public void removeNotification(SectionInfo info, String userId) {
+    ensureCanModifyNotifications(info);
     final ItemSectionInfo iinfo = ParentViewItemSectionUtils.getItemInfo(info);
     final Set<String> users = new HashSet<String>(iinfo.getItem().getNotifications());
     users.remove(userId);
@@ -216,6 +217,7 @@ public class ShareWithOthersContentSection extends AbstractShareWithOthersSectio
 
   @EventHandlerMethod
   public void addNotifications(SectionInfo info, String usersJson) {
+    ensureCanModifyNotifications(info);
     saveNotifications(
         info,
         Lists.transform(
@@ -226,6 +228,15 @@ public class ShareWithOthersContentSection extends AbstractShareWithOthersSectio
                 return user.getUuid();
               }
             }));
+  }
+
+  private void ensureCanModifyNotifications(SectionInfo info) {
+    if (!canView(info)) {
+      throw new AccessDeniedException(
+          "You do not have the required privilege ["
+              + REQUIRED_PRIVILEGE
+              + "] or this service is not enabled");
+    }
   }
 
   private void saveNotifications(final SectionInfo info, final Collection<String> userIds) {

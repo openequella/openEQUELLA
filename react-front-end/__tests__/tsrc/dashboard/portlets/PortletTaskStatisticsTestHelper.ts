@@ -16,9 +16,9 @@
  * limitations under the License.
  */
 
-import "@testing-library/jest-dom";
 import { queryByText } from "@testing-library/react";
 import * as React from "react";
+import { MemoryRouter } from "react-router";
 import { sprintf } from "sprintf-js";
 import {
   allWorkflowTrends,
@@ -37,7 +37,8 @@ const strings = {
 export const itemCountRegex = sprintfFormatToRegex(strings.itemCount);
 
 /**
- * Setup function that waits for the task statistics portlet to be ready.
+ * Setup function that waits for the task statistics portlet to be ready. The story is rendered
+ * inside a Router, as the portlet navigates to legacy task pages.
  *
  * @param element The task statistics story to render.
  * @param readyStateCheck Optional function to check when the component is ready.
@@ -45,7 +46,11 @@ export const itemCountRegex = sprintfFormatToRegex(strings.itemCount);
 export const setup = async (
   element: React.ReactElement,
   readyStateCheck?: (context: RenderContext) => Promise<void>,
-) => setupStoryComponent(element, readyStateCheck ?? waitForTable);
+) =>
+  setupStoryComponent(
+    React.createElement(MemoryRouter, null, element),
+    readyStateCheck ?? waitForTable,
+  );
 
 /**
  * Ready state check function that waits for the "no permission" message.

@@ -20,23 +20,20 @@ package io.github.openequella.graphql.api
 
 import io.github.openequella.graphql.ClientConfiguration
 import io.github.openequella.graphql.api.views.{BaseEntitySecurityView, LanguageBundleView}
+import io.github.openequella.graphql.test.GraphQLApiSpec
 import io.github.openequella.graphql.test.TestHelper.{
   INVALID_ENTITY_ID,
   assertAccessDeniedError,
   assertNotFoundError,
+  getIfPresent,
   loginToRestInstitution
 }
-import org.scalatest.funspec.AnyFunSpec
-import org.scalatest.matchers.should.Matchers
-import org.scalatest.{EitherValues, GivenWhenThen, OptionValues}
+import io.github.openequella.graphql.test.behaviours.{
+  CrossInstitutionBehaviourConfig,
+  CrossInstitutionTestBehaviours
+}
 
-class BaseEntityApiTest
-    extends AnyFunSpec
-    with CrossInstitutionTestBehaviours
-    with Matchers
-    with GivenWhenThen
-    with EitherValues
-    with OptionValues {
+class BaseEntityApiTest extends GraphQLApiSpec with CrossInstitutionTestBehaviours {
 
   private implicit val cfg: ClientConfiguration = loginToRestInstitution()
 
@@ -59,7 +56,7 @@ class BaseEntityApiTest
       val result = BaseEntityApi.getNameById(id)
 
       Then("returns the name of the base entity")
-      val languageBundle = result.value.value
+      val languageBundle = result.value
       languageBundle.id should be > 0L
       languageBundle.strings shouldBe a[List[_]]
       languageBundle.strings should not be empty
@@ -72,15 +69,15 @@ class BaseEntityApiTest
       }
     }
 
-    it("returns None for an unknown base entity") {
+    it("returns a NotFoundError for an unknown base entity") {
       Given("an invalid base entity ID")
       val invalidId = INVALID_ENTITY_ID
 
       When("calling getNameById with the invalid ID")
       val result = BaseEntityApi.getNameById(invalidId)
 
-      Then("returns None")
-      result shouldBe Right(None)
+      Then("returns a NotFoundError")
+      assertNotFoundError(result)
     }
 
     it("denies access when not authenticated") {
@@ -89,13 +86,13 @@ class BaseEntityApiTest
 
     // This query requires no privilege beyond being logged in, so without institution filtering any
     // user of any institution could enumerate IDs and harvest every entity name in the installation.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[Option[LanguageBundleView]](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[LanguageBundleView](
         entityName = "base entity's name",
         entityId = () => anEntityIdWithAName,
         lookup = (id, session) => BaseEntityApi.getNameById(id)(session),
-        assertFound = _.value shouldBe defined,
-        assertNotFound = _ shouldBe Right(None)
+        assertFound = _.value.id should be > 0L,
+        assertNotFound = assertNotFoundError
       )
     )
   }
@@ -164,8 +161,8 @@ class BaseEntityApiTest
 
     // Already institution filtered when this query was added - here as a regression guard. Sourced
     // from an entity which has entries, so a leak would show as data rather than an empty success.
-    crossInstitutionBehavior(
-      CrossInstitutionBehaviorConfig[BaseEntitySecurityView](
+    crossInstitutionBehaviour(
+      CrossInstitutionBehaviourConfig[BaseEntitySecurityView](
         entityName = "base entity's security details",
         entityId = () =>
           securityOfFirst(collectionIds)(_.targetList.nonEmpty)
@@ -190,7 +187,7 @@ class BaseEntityApiTest
       .value
       .sortBy(_.id)
       .view
-      .collectFirst { case ref if BaseEntityApi.getNameById(ref.id).value.isDefined => ref.id }
+      .collectFirst { case ref if nameIfPresent(ref.id).isDefined => ref.id }
       .getOrElse(fail("No base entity in this institution has a resolvable name"))
 
   /** Lowest ID, so this is an entity imported with the institution rather than one a concurrently
@@ -209,20 +206,15 @@ class BaseEntityApiTest
   /** The IDs of the workflows in use by this institution's collections. */
   private def workflowIds: List[Long] =
     collectionIds
-      .flatMap(id => CollectionDefinitionApi.getById(id).toOption.flatten)
+      .flatMap(id => CollectionDefinitionApi.getById(id).toOption)
       .flatMap(_.workflowId)
       .distinct
 
-  /** The security details of the entity, or None if it has vanished - mutation suites run
-    * concurrently, so entities listed a moment ago may already be deleted. Any other error is a
-    * real failure and is reported as such rather than being mistaken for "no match".
-    */
+  private def nameIfPresent(id: Long): Option[LanguageBundleView] =
+    getIfPresent("base entity name", id)(BaseEntityApi.getNameById)
+
   private def securityIfPresent(id: Long): Option[BaseEntitySecurityView] =
-    BaseEntityApi.getSecurityById(id) match {
-      case Right(security)                                              => Some(security)
-      case Left(errors) if errors.exists(_.isInstanceOf[NotFoundError]) => None
-      case Left(errors) => fail(s"Retrieving the security details of entity $id failed: $errors")
-    }
+    getIfPresent("base entity security", id)(BaseEntityApi.getSecurityById)
 
   /** The first of `ids` whose security details satisfy `predicate`, paired with its ID. Lazy, so it
     * stops calling the server once a match is found.

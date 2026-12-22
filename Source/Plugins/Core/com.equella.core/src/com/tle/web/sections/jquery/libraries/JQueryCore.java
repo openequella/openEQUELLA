@@ -30,7 +30,6 @@ import com.tle.web.sections.js.generic.function.ExternallyDefinedFunction;
 import com.tle.web.sections.js.generic.function.IncludeFile;
 import com.tle.web.sections.render.PreRenderable;
 
-@SuppressWarnings("nls")
 @NonNullByDefault
 public class JQueryCore implements PreRenderable, JavascriptModule {
   private static final long serialVersionUID = 1L;
@@ -39,16 +38,10 @@ public class JQueryCore implements PreRenderable, JavascriptModule {
       ResourcesService.getResourceHelper(JQueryCore.class);
 
   private static final IncludeFile CORE_URL =
-      new IncludeFile(urlHelper.url("jquerycore/jquery.js"));
-  private static final IncludeFile JQ_SHIM =
-      new IncludeFile(urlHelper.url("jquerycore/jquery-migrate.js"), CORE_URL);
-  public static final IncludeFile PRERENDER = JQ_SHIM;
+      new IncludeFile(urlHelper.url("vendor/jquery/dist/jquery.js"));
+  public static final IncludeFile PRERENDER = CORE_URL;
   public static final ExternallyDefinedFunction JQUERY =
       new ExternallyDefinedFunction("$", PRERENDER);
-
-  public static IncludeFile getJQueryCoreUrl() {
-    return CORE_URL;
-  }
 
   @Override
   public void preRender(PreRenderContext info) {

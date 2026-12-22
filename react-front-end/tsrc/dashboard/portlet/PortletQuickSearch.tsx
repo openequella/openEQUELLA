@@ -33,7 +33,7 @@ import * as S from "fp-ts/string";
 import * as T from "fp-ts/Task";
 import * as TO from "fp-ts/TaskOption";
 import * as React from "react";
-import { useHistory } from "react-router";
+import { useNavigate } from "react-router";
 import { routes } from "../../mainui/routes";
 import { defaultSearchOptions, searchItems } from "../../modules/SearchModule";
 import { getSearchSettingsFromServer } from "../../modules/SearchSettingsModule";
@@ -75,7 +75,7 @@ export const PortletQuickSearch = ({
   searchSettingsProvider = getSearchSettingsFromServer,
   ...restProps
 }: PortletQuickSearchProps) => {
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const [loadingState, setLoadingState] = React.useState<
     "loading" | "loaded" | "failed"
@@ -162,6 +162,7 @@ export const PortletQuickSearch = ({
       e.key,
       simpleMatch({
         Enter: goToSearchPage,
+        // eslint-disable-next-line @eslint-react/set-state-in-render -- runs in the key handler, not during render
         Escape: () => setQuery(""),
         _: () => {
           // No action for other keys
@@ -169,8 +170,7 @@ export const PortletQuickSearch = ({
       }),
     );
 
-  const goToSearchPage = () =>
-    history.push(routes.SearchPage.quickSearch(query));
+  const goToSearchPage = () => navigate(routes.SearchPage.quickSearch(query));
 
   const searchResults = () => {
     switch (result.state) {

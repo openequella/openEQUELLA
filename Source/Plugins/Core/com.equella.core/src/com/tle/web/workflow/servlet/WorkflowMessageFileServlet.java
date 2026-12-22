@@ -19,7 +19,6 @@
 package com.tle.web.workflow.servlet;
 
 import com.tle.common.beans.exception.NotFoundException;
-import com.tle.common.filesystem.handle.StagingFile;
 import com.tle.common.institution.CurrentInstitution;
 import com.tle.common.usermanagement.user.CurrentUser;
 import com.tle.core.filesystem.WorkflowMessageFile;
@@ -84,25 +83,12 @@ public class WorkflowMessageFileServlet extends HttpServlet {
       throw new NotFoundException(path, true);
     }
 
-    String substring = path.substring(0, firstPart);
-
-    if (substring.equals("$")) {
-      path = path.substring(firstPart + 1);
-      firstPart = path.indexOf('/');
-      String stagingUuid = path.substring(0, firstPart);
-      String filePath = path.substring(firstPart + 1);
-      FileContentStream stream =
-          fileSystemService.getContentStream(
-              new StagingFile(stagingUuid), filePath, mimeService.getMimeTypeForFilename(filePath));
-      contentStreamWriter.outputStream(request, response, stream);
-    } else {
-      String workflowMessageFilePath = path.substring(firstPart + 1);
-      String uuid = substring;
-      String mimetype = mimeService.getMimeTypeForFilename(workflowMessageFilePath);
-      WorkflowMessageFile handle = new WorkflowMessageFile(uuid);
-      FileContentStream stream =
-          fileSystemService.getContentStream(handle, workflowMessageFilePath, mimetype);
-      contentStreamWriter.outputStream(request, response, stream);
-    }
+    String messageUuid = path.substring(0, firstPart);
+    String messageFilePath = path.substring(firstPart + 1);
+    String mimetype = mimeService.getMimeTypeForFilename(messageFilePath);
+    FileContentStream stream =
+        fileSystemService.getContentStream(
+            new WorkflowMessageFile(messageUuid), messageFilePath, mimetype);
+    contentStreamWriter.outputStream(request, response, stream);
   }
 }

@@ -23,10 +23,9 @@ import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.js.JSHandler;
 import com.tle.web.sections.jquery.JQuerySelector;
 import com.tle.web.sections.jquery.libraries.JQueryCore;
-import com.tle.web.sections.jquery.libraries.JQueryDraggable;
-import com.tle.web.sections.jquery.libraries.JQueryDroppable;
 import com.tle.web.sections.jquery.libraries.JQueryEquellaUtils;
 import com.tle.web.sections.jquery.libraries.JQueryFancyBox;
+import com.tle.web.sections.jquery.libraries.JQueryUICore;
 import com.tle.web.sections.js.ElementId;
 import com.tle.web.sections.js.JSCallable;
 import com.tle.web.sections.js.JSExpression;
@@ -48,15 +47,13 @@ import com.tle.web.sections.standard.Button;
 import com.tle.web.sections.standard.TextField;
 import com.tle.web.viewitem.treeviewer.js.TreeLibrary;
 
-@SuppressWarnings("nls")
 public final class TreeNavControlLibrary {
   private static final IncludeFile INCLUDE =
       new IncludeFile(
           ResourcesService.getResourceHelper(TreeNavControlLibrary.class)
               .url("scripts/treenavctl.js"),
           JQueryEquellaUtils.PRERENDER,
-          JQueryDraggable.PRERENDER,
-          JQueryDroppable.PRERENDER,
+          JQueryUICore.PRERENDER,
           TreeLibrary.INCLUDE,
           JQueryFancyBox.PRERENDER);
   private static final JSCallable SETUP_TREE_FUNC =

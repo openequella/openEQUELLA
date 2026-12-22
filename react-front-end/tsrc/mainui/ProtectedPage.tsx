@@ -17,7 +17,7 @@
  */
 import * as React from "react";
 import { useEffect, useState } from "react";
-import { Redirect } from "react-router-dom";
+import { Navigate } from "react-router";
 import { flow, pipe } from "fp-ts/function";
 import * as A from "fp-ts/Array";
 import * as O from "fp-ts/Option";
@@ -112,7 +112,7 @@ const ProtectedPage = ({
     isAuthenticated ? (
       <Page key={path} {...newUIProps} />
     ) : (
-      <Redirect to={loginPage} />
+      <Navigate to={loginPage} replace />
     );
 
   const protectedByPermission = () => {
@@ -127,7 +127,7 @@ const ProtectedPage = ({
           updateTemplate={newUIProps.updateTemplate}
         />
       ) : (
-        <Redirect to={loginPage} />
+        <Navigate to={loginPage} replace />
       );
 
     return pipe(

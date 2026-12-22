@@ -17,7 +17,7 @@ var AjaxUploads = {
         var newEntry = $('<div class="file-upload"><span class="file-name"></span><span class="file-upload-progress"><div id="u'+uid+
                             '" class="progress-bar"></div><a class="unselect"></a></span></div>');
         $(".file-name", newEntry).text(filename);
-        $(".unselect", newEntry).bind('click', function(e) {
+        $(".unselect", newEntry).on('click', () => {
             xhr.abort();
             canceller(uid);
             return false;

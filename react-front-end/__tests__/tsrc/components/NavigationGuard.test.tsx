@@ -15,39 +15,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import * as React from "react";
 import { render } from "@testing-library/react";
-import * as NavigationGuardModule from "../../../tsrc/components/NavigationGuard";
-import { Router } from "react-router";
-import { createMemoryHistory } from "history";
-
-/**
- * Need to mock the react-router context and function 'push'.
- */
-jest.mock("react-router-dom", () => ({
-  useHistory: () => ({
-    push: jest.fn(),
-  }),
-}));
-
-const mockBlockNavigationWithBrowser = jest.spyOn(
-  NavigationGuardModule,
-  "blockNavigationWithBrowser",
-);
+import { NavigationGuard } from "../../../tsrc/components/NavigationGuard";
+import { createMemoryRouter, RouterProvider } from "react-router";
 
 describe("<NavigationGuard />", () => {
+  // The guard now restores whatever handler it found, so each test needs a known starting point.
+  afterEach(() => {
+    window.onbeforeunload = null;
+  });
+
+  // 'useBlocker' only works inside a data router, so the guard is rendered within one.
   const renderComponent = (when: boolean) => {
-    const history = createMemoryHistory();
-    return render(
-      <Router history={history}>
-        <NavigationGuardModule.NavigationGuard when={when} />
-      </Router>,
-    );
+    const router = createMemoryRouter([
+      {
+        path: "*",
+        element: <NavigationGuard when={when} />,
+      },
+    ]);
+
+    return render(<RouterProvider router={router} />);
   };
 
-  it("should call blockNavigationWithBrowser once when the component first mounts", () => {
+  it("should block browser navigation once the component first mounts", () => {
     renderComponent(true);
-    expect(mockBlockNavigationWithBrowser).toHaveBeenCalledTimes(1);
+    // A 'beforeunload' handler returning true is what makes the browser ask before leaving.
+    expect(window.onbeforeunload?.(new Event("beforeunload"))).toBe(true);
   });
 
   it("should set 'window.onbeforeunload' to null when the component unmounts", () => {

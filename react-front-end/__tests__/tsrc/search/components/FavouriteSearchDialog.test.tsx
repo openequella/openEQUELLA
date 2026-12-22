@@ -15,10 +15,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
 import {
   FavouriteSearchDialog,
   FavouriteSearchDialogProps,
@@ -27,8 +25,8 @@ import { languageStrings } from "../../../../tsrc/util/langstrings";
 import { getMuiButtonByText, getMuiTextField } from "../../MuiQueries";
 
 describe("<FavouriteSearchDialog/>", () => {
-  const closeDialog = jest.fn();
-  const onConfirm = jest.fn().mockImplementation(() => Promise.resolve());
+  const closeDialog = vi.fn();
+  const onConfirm = vi.fn().mockImplementation(() => Promise.resolve());
   const commonProps: FavouriteSearchDialogProps = {
     open: true,
     closeDialog,

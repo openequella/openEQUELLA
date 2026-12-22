@@ -15,10 +15,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { MockInstance } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { createMemoryHistory } from "history";
-import * as React from "react";
-import { Router } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getAdvancedSearchDefinition } from "../../../../__mocks__/AdvancedSearchModule.mock";
 import {
   fullOptionsFavouriteSearch,
@@ -34,17 +33,12 @@ import {
   render,
   RenderResult,
 } from "@testing-library/react";
-import { getCollectionMap } from "../../../../__mocks__/getCollectionsResp";
 import { getHierarchyDetails } from "../../../../__mocks__/Hierarchy.mock";
-import { getMimeTypeFilters } from "../../../../__mocks__/MimeTypeFilter.mock";
-import * as UserModuleMock from "../../../../__mocks__/UserModule.mock";
 import * as AdvancedSearchModule from "../../../../tsrc/modules/AdvancedSearchModule";
-import * as CollectionsModule from "../../../../tsrc/modules/CollectionsModule";
 import * as HierarchyModule from "../../../../tsrc/modules/HierarchyModule";
-import * as SearchFilterSettingsModule from "../../../../tsrc/modules/SearchFilterSettingsModule";
-import * as UserModule from "../../../../tsrc/modules/UserModule";
 import * as FavouriteModule from "../../../../tsrc/modules/FavouriteModule";
 import { updateMockGetBaseUrl } from "../../BaseUrlHelper";
+import { mockSearchOptionLookups } from "../../SearchOptionLookupsHelper";
 
 const {
   searchCriteria: searchCriteriaLabels,
@@ -60,31 +54,23 @@ const { ok: okButtonLabel, cancel: cancelButtonLabel } =
  * @returns an object containing spy for `deleteFavouriteSearch` for use in tests.
  */
 export const mockApisForFavouriteSearches = (): {
-  mockFavSearchesSearch: jest.SpyInstance;
-  mockDeleteFavouriteSearch: jest.SpyInstance;
+  mockFavSearchesSearch: MockInstance;
+  mockDeleteFavouriteSearch: MockInstance;
 } => {
-  jest
-    .spyOn(HierarchyModule, "getHierarchyDetails")
-    .mockImplementation(getHierarchyDetails);
-  jest
-    .spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid")
-    .mockResolvedValue(getAdvancedSearchDefinition);
-  jest
-    .spyOn(UserModule, "resolveUsers")
-    .mockResolvedValue([UserModuleMock.users[0]]);
-  jest
-    .spyOn(CollectionsModule, "collectionListSummary")
-    .mockResolvedValue(getCollectionMap);
-  jest
-    .spyOn(SearchFilterSettingsModule, "getMimeTypeFiltersFromServer")
-    .mockResolvedValue(getMimeTypeFilters);
+  vi.spyOn(HierarchyModule, "getHierarchyDetails").mockImplementation(
+    getHierarchyDetails,
+  );
+  vi.spyOn(AdvancedSearchModule, "getAdvancedSearchByUuid").mockResolvedValue(
+    getAdvancedSearchDefinition,
+  );
+  mockSearchOptionLookups();
   updateMockGetBaseUrl();
 
   return {
-    mockFavSearchesSearch: jest
+    mockFavSearchesSearch: vi
       .spyOn(FavouriteModule, "searchFavouriteSearches")
       .mockResolvedValue(getFavouriteSearchesResp),
-    mockDeleteFavouriteSearch: jest
+    mockDeleteFavouriteSearch: vi
       .spyOn(FavouriteModule, "deleteFavouriteSearch")
       .mockResolvedValue(undefined),
   };
@@ -100,19 +86,17 @@ export const mockApisForFavouriteSearches = (): {
 export const renderFavouriteSearch = (
   props: FavouritesSearchProps = defaultProps,
 ): RenderResult => {
-  const history = createMemoryHistory();
-
   return render(
-    <Router history={history}>
+    <MemoryRouter>
       <FavouritesSearch {...props} />
-    </Router>,
+    </MemoryRouter>,
   );
 };
 
 export const defaultProps: FavouritesSearchProps = {
   favouriteSearch: fullOptionsFavouriteSearch,
   highlights: [],
-  onFavouriteRemoved: jest.fn(),
+  onFavouriteRemoved: vi.fn(),
 };
 
 /**

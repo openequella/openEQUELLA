@@ -18,7 +18,6 @@
 
 package com.tle.web.api.users
 
-import com.tle.beans.usermanagement.standard.wrapper.SharedSecretSettings
 import com.tle.common.security.SecurityConstants
 import com.tle.common.usermanagement.user.valuebean.{GroupBean, RoleBean, UserBean}
 import com.tle.legacy.LegacyGuice
@@ -135,6 +134,7 @@ class UserQueryResource {
         "A list of group UUIDs to filter the search by"
       ) groups: Array[String]
   ): Response = {
+    hasAclOrThrow(SecurityConstants.LIST_USERS)
     val us = LegacyGuice.userService
 
     Option
@@ -147,14 +147,8 @@ class UserQueryResource {
 
   @GET
   @Path("tokens")
-  def listTokens = {
-    Option(
-      LegacyGuice.userService.getReadOnlyPluginConfig(
-        "com.tle.beans.usermanagement.standard.wrapper.SharedSecretSettings"
-      )
-    ) match {
-      case Some(s: SharedSecretSettings) => s.getSharedSecrets.asScala.map(_.getId)
-      case _                             => Iterable()
-    }
+  def listTokens: List[String] = {
+    hasAclOrThrow(SecurityConstants.LIST_USERS)
+    LegacyGuice.userService.getTokenSecretIds.asScala.toList
   }
 }

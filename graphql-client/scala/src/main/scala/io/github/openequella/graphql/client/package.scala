@@ -39,10 +39,16 @@ package object client {
   type CollectionSummaryDisplayTemplate
   type CollectionSummarySectionConfig
   type CollectionWizard
+  type DynaCollection
+  type DynaCollectionMutations
+  type DynaCollectionQueries
   type EditableEntityCollectionDefinition
+  type EditableEntityDynaCollection
   type EditableEntityMetadataSchema
   type EditableEntitySkeleton
+  type EditableEntityWorkflow
   type EntityDetails
+  type EntityScript
   type Group
   type GroupConnection
   type GroupEdge
@@ -83,6 +89,13 @@ package object client {
   type UserDirectoryQueries
   type UserEdge
   type UserWithId
+  type Workflow
+  type WorkflowDecision
+  type WorkflowMutations
+  type WorkflowNode
+  type WorkflowQueries
+  type WorkflowScript
+  type WorkflowTask
   type Queries   = _root_.caliban.client.Operations.RootQuery
   type Mutations = _root_.caliban.client.Operations.RootMutation
 }

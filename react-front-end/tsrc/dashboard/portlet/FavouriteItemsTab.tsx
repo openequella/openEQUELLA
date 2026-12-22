@@ -20,7 +20,7 @@ import { List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
 import * as OEQ from "@openequella/rest-api-client";
 import { absurd } from "fp-ts/function";
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { sprintf } from "sprintf-js";
 import { routes } from "../../mainui/routes";
 import { languageStrings } from "../../util/langstrings";

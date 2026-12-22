@@ -40,8 +40,6 @@ import com.tle.common.connectors.entity.Connector;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.settings.standard.CourseDefaultsSettings;
 import com.tle.common.usermanagement.user.CurrentUser;
-import com.tle.core.connectors.blackboard.BlackboardRESTConnectorConstants;
-import com.tle.core.connectors.blackboard.service.BlackboardRESTConnectorService;
 import com.tle.core.connectors.exception.LmsUserNotFoundException;
 import com.tle.core.connectors.service.ConnectorRepositoryService;
 import com.tle.core.connectors.service.ConnectorService;
@@ -197,7 +195,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
   @Inject private PluginTracker<SelectableAttachment> selectableAttachments;
   @Inject private ConnectorService connectorService;
   @Inject private ConnectorRepositoryService repositoryService;
-  @Inject private BlackboardRESTConnectorService blackboardRestConnectorService;
   @Inject private ReceiptService receiptService;
   @Inject private ViewAttachmentWebService viewAttachmentWebService;
   @Inject private ConfigurationService systemConstantsService;
@@ -232,10 +229,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
 
   @Component(name = "sa")
   private Checkbox showArchived;
-
-  @PlugKey("export.button.refreshcache")
-  @Component
-  private Button refreshCourseCacheButton;
 
   @Component(name = "fb", stateful = false, ignoreForContext = BookmarkEvent.CONTEXT_BROWSERURL)
   private TextField filterBox;
@@ -274,10 +267,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
         checkAttachmentLayout(context);
         model.setConnectorSelected(connectorsList.getSelectedValue(context) != null);
 
-        if (connector != null
-            && connector.getLmsType().equals(BlackboardRESTConnectorConstants.CONNECTOR_TYPE)) {
-          model.setCourseCaching(true);
-        }
         final ViewableItem viewableItem = itemInfo.getViewableItem();
         final List<AttachmentRowDisplay> attachmentRowDisplays =
             viewAttachmentWebService.createViewsForItem(
@@ -419,13 +408,15 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     JSExpression boundKeyup =
         Js.methodCall(
             Jq.$(filterBox),
-            Js.function("keyup"),
+            Js.function("on"),
+            "keyup",
             Js.function(Js.call_s(FUNCTION_FILTER_COURSES, Jq.$(folderTree), Jq.$(filterBox))));
     ScriptVariable event = Js.var("event");
     JSExpression boundKeydownAndKeyup =
         Js.methodCall(
             boundKeyup,
-            Js.function("keydown"),
+            Js.function("on"),
+            "keydown",
             Js.function(Js.call_s(FUNCTION_SWALLOW_ENTER, event), event));
     filterBox.addReadyStatements(Js.statement(boundKeydownAndKeyup));
     filterBox.addTagProcessor(new JQueryTextFieldHint(LABEL_FILTER_COURSES, filterBox));
@@ -433,7 +424,8 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     JSExpression boundClick =
         Js.methodCall(
             Jq.$(selectAllAttachments),
-            Js.function("click"),
+            Js.function("on"),
+            "click",
             Js.function(Js.call_s(FUNCTION_SELECT_ALL_ATTACHMENTS, Jq.$(selectAllAttachments))));
     selectAllAttachments.addReadyStatements(Js.statement(boundClick));
 
@@ -465,8 +457,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
             .getNamedHandler("publish")
             .addValidator(locationValidator)
             .addValidator(resourceValidator));
-
-    refreshCourseCacheButton.addClickStatements(events.getNamedHandler("refreshCourseCache"));
 
     folderTree.setModel(new CourseTreeModel());
     folderTree.setLazyLoad(true);
@@ -537,19 +527,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     }
 
     return model.getError() != null;
-  }
-
-  @EventHandlerMethod
-  public void refreshCourseCache(SectionInfo info) {
-    final BaseEntityLabel value = connectorsList.getSelectedValue(info);
-
-    if (value != null) {
-      final Connector connector = connectorService.getByUuid(value.getUuid());
-      if (connector != null
-          && connector.getLmsType().equals(BlackboardRESTConnectorConstants.CONNECTOR_TYPE)) {
-        blackboardRestConnectorService.removeCachedCoursesForConnector(connector);
-      }
-    }
   }
 
   @EventHandlerMethod
@@ -791,10 +768,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     return publishButton;
   }
 
-  public Button getRefreshCourseCacheButton() {
-    return refreshCourseCacheButton;
-  }
-
   public Checkbox getShowArchived() {
     return showArchived;
   }
@@ -817,7 +790,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
     private ConnectorTerminology terms;
     private List<String> filteredCourses;
     private boolean copyrighted;
-    private boolean courseCaching = false;
 
     public Label getSingleConnectorName() {
       return singleConnectorName;
@@ -833,14 +805,6 @@ public class LMSExportSection extends AbstractContentSection<LMSExportSection.LM
 
     public void setConnectorsCache(List<BaseEntityLabel> connectorsCache) {
       this.connectorsCache = connectorsCache;
-    }
-
-    public boolean isCourseCaching() {
-      return courseCaching;
-    }
-
-    public void setCourseCaching(boolean courseCaching) {
-      this.courseCaching = courseCaching;
     }
 
     public boolean isAuthRequired() {

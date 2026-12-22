@@ -1,10 +1,10 @@
 # Guice dependency injection
 
-"Guice (pronounced 'juice') is a lightweight dependency injection framework for Java 6 and above, brought to you by Google."
+[Guice](https://github.com/google/guice) (pronounced 'juice') is Google's lightweight dependency
+injection framework. openEQUELLA is on Guice 6.0.0 - see `Source/Server/equellaserver/build.sbt` for
+the version actually in use.
 
-[https://github.com/google/guice](https://github.com/google/guice)
-
-Rather that explain Guice itself, this document will describe the openEQUELLA extensions and
+Rather than explain Guice itself, this document will describe the openEQUELLA extensions and
 give a simple tutorial on usage.
 
 - Injector per JPF Plugin
@@ -30,7 +30,7 @@ an extension into your `plugin-jpf.xml`:
   <extension plugin-id="com.tle.core.guice" point-id="module" id="guiceModules">
      <parameter id="class" value="myplugin.MyGuiceModule" />
      <!-- Add as many Guice modules as you'd like -->
-  </extension
+  </extension>
 </plugin>
 ```
 
@@ -44,8 +44,9 @@ Also note that for any `@Inject` lookups in your plugin which can't be found, de
 
 Generally you won't need to interact directly with the `Injector` itself as your
 classes will normally be instantiated by Guice itself and @Inject dependent instances,
-however if you do need that level of access, `PluginService` gives you programmatic
-access to looking up arbitrary Plugin's `Injector`s.
+however if you do need that level of access, `PluginService.getBeanLocator(String pluginId)` gives
+you a `PluginBeanLocator` for an arbitrary plugin, from which beans can be looked up by name or by
+type. The `Injector` itself is not exposed.
 
 # Classpath scanning
 
@@ -68,12 +69,17 @@ public class MyServiceImpl implements MyService
 
 public class MyClient
 {
+	private final MyService myService;
+
 	@Inject
-	private MyService myService;
+	public MyClient(MyService myService)
+	{
+		this.myService = myService;
+	}
 
 	public void run()
 	{
-		System.out.prinlnt(myService.doSomething());
+		System.out.println(myService.doSomething());
 	}
 }
 
@@ -102,6 +108,35 @@ So in this case you no longer need the `MyClientModule` at all as it would be em
 
 If you leave out the `(MyService.class)` of the @Bind annotation, the binding will be for just the actual class itself. So the equivalent of `@Bind(MyServiceImpl.class)`.
 
+# Injection style
+
+Guice will inject into a constructor, a setter or a field. They are not equivalent, and new code
+should use them in this order of preference:
+
+1. **Constructor injection** - the default for new code. Dependencies are explicit in the signature,
+   the object cannot exist in a half-built state, and the fields can be `final`. Most importantly, a
+   unit test can construct the class directly with mocks and never involve Guice at all.
+2. **Setter injection** - the fallback, for the cases constructor injection can't express: a
+   genuinely optional dependency, or a circular one that has to be broken somewhere.
+3. **Field injection** - avoid in new code.
+
+Field injection is what most of the older code does:
+
+```java
+@Inject
+private MyService myService;
+```
+
+It is terse, but the dependency is invisible from outside the class and the field can only be
+populated by Guice or by reflection. That makes the class awkward to unit test - you end up
+standing up an injector, or reaching for reflection, to do what a constructor argument would have
+given you for free. Since cheap unit tests are what keeps the base of the testing triangle wide,
+this matters more than the few lines it saves.
+
+You will meet a lot of field injection while working in this codebase. Leave it where you find it
+unless you are already changing that class; when you are, moving it to the constructor is a
+worthwhile tidy-up.
+
 # Plugin Extension Tracker
 
 If a JPF extension point has an associated `interface`/`base class` which the extensions must implement,
@@ -111,8 +146,9 @@ The `PluginTracker` is responsible for keeping track of all connected extensions
 
 - Enumerate extensions - `List<Extension> getExtensions()`
 - Instantiate and cache a particular extension "bean" - `T getBeanByExtension(Extension extension)`
+- Get all of the extension beans at once - `List<T> getBeanList()`
 
-The `PluginTracker` can be instantied directly with `new` but the best way to use it is to bind an instance with a guice module. Given the following extension point declaration and interface class:
+The `PluginTracker` can be instantiated directly with `new` but the best way to use it is to bind an instance with a guice module. Given the following extension point declaration and interface class:
 
 ```xml
 <plugin id="my.welcome.plugin" version="1">
@@ -135,8 +171,13 @@ You can create a service which can lookup the extensions by `@Inject`ing a `Plug
 @Bind
 public class MyWelcomeService
 {
+	private final PluginTracker<MyExtensionPoint> extensionTracker;
+
 	@Inject
-	private PluginTracker<MyExtensionPoint> extensionTracker;
+	public MyWelcomeService(PluginTracker<MyExtensionPoint> extensionTracker)
+	{
+		this.extensionTracker = extensionTracker;
+	}
 
 	public String getWelcomeMessage()
 	{
@@ -175,10 +216,16 @@ package hello.world;
 @Bind
 public class HelloWorldGuice implements MyExtensionPoint
 {
-	@Inject
-	private SomeService service;
+	private final SomeService service;
 
-	String welcomeText()
+	@Inject
+	public HelloWorldGuice(SomeService service)
+	{
+		this.service = service;
+	}
+
+	@Override
+	public String welcomeText()
 	{
 		return "Hello World";
 	}
@@ -190,7 +237,8 @@ package willkommen;
 
 public class Willkommen implements MyExtensionPoint
 {
-	String welcomeText()
+	@Override
+	public String welcomeText()
 	{
 		return "Willkommen";
 	}
@@ -236,14 +284,19 @@ to create a class which tracked the `MyExtensionPoint`:
 @Singleton
 public class MyExtensions
 {
-    @Inject
-    private HelloWorldGuice helloWorld;
+    private final HelloWorldGuice helloWorld;
 
-    private Willkommen willkommen = new WillKommen();
+    private final Willkommen willkommen = new Willkommen();
+
+    @Inject
+    public MyExtensions(HelloWorldGuice helloWorld)
+    {
+        this.helloWorld = helloWorld;
+    }
 
     public List<MyExtensionPoint> getGreeters()
     {
-    	return Collections.asList(helloWorld, willkommen);
+    	return Arrays.asList(helloWorld, willkommen);
     }
 }
 ```
@@ -253,8 +306,9 @@ public class MyExtensions
 Server level configuration properties can be retrieved by guice created instances by extending
 some pre-defined `Module` classes. In order to retrieve settings from the `"mandatory-config.properties"`
 you can extend `com.tle.core.config.guice.MandatoryConfigModule`, for `"optional-config.properties"` use
-`com.tle.core.config.guice.OptionalConfigModule`. These classes have various methods for binding
-primitive values to named instances, such as `bindInt()`, `bindLong()` and `bindBoolean()`.
+`com.tle.core.config.guice.OptionalConfigModule`. Both extend `PropertiesModule`, which is where the
+methods for binding primitive values to named instances live - `bindInt()`, `bindLong()` and
+`bindBoolean()`.
 
 ```java
 public class MyServerConfig extends OptionalConfigModule
@@ -269,8 +323,13 @@ public class MyServerConfig extends OptionalConfigModule
 @Singleton
 public class MyGuiceService
 {
-	@Named("my.number.property")
-	private int configuredNumber;
+	private final int configuredNumber;
+
+	@Inject
+	public MyGuiceService(@Named("my.number.property") int configuredNumber)
+	{
+		this.configuredNumber = configuredNumber;
+	}
 }
 ```
 
@@ -296,3 +355,35 @@ their usage is out of scope for this particular document.
 
 The common case for Java services is that you need support for both DB transactions and Security annotations,
 so there is a handy module which installs both modules together, `com.tle.core.services.guice.ServicesModule`.
+
+# LegacyGuice
+
+**Don't use LegacyGuice in new code.** It is a transitional device, it is on its way out, and the
+goal is to remove it entirely. This section exists so you recognise it, not so you reach for it.
+
+[LegacyGuice](../../Source/Plugins/Core/com.equella.core/src/com/tle/legacy/LegacyGuice.java) is a
+Guice module whose members are `@Inject public static` fields. That makes every service it lists
+reachable from anywhere as `LegacyGuice.someService`, with no declared dependency and no injection
+at the call site. It exists because a lot of code - Scala `object`s, Sections classes, and other
+statically-reached code - was never built to be constructed by Guice, and this was the cheapest way
+to give it access to services.
+
+The problems are the usual ones for a global service locator, and they are the same problems
+described under [Injection style](#injection-style), only worse: a class that calls
+`LegacyGuice.someService` declares nothing about what it depends on, so you cannot tell from its
+signature what it touches, and you cannot unit test it without standing up the static state that the
+whole application shares.
+
+So:
+
+- New code gets its dependencies through the constructor. If a class can't be constructed by Guice
+  yet, that is the thing to fix.
+- When you are already changing code that reaches through `LegacyGuice`, moving it onto real
+  injection is a worthwhile tidy-up - each one shrinks the list.
+- Removing an entry from `LegacyGuice` altogether, once nothing references it, is a genuine
+  improvement and not merely cosmetic.
+
+You will still meet it constantly. It is the mechanism behind convenience wrappers such as
+[ACLChecks](../../Source/Plugins/Core/com.equella.core/scalasrc/com/tle/core/security/ACLChecks.scala),
+and the `legacyGuiceApiClasses` list in [REST endpoint creation](restendpoint.md) marks the REST
+resources still on this path.

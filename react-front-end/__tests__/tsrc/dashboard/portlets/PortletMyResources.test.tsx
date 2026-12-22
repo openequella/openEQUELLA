@@ -15,12 +15,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import "@testing-library/jest-dom";
 import { composeStories } from "@storybook/react";
 import * as A from "fp-ts/Array";
 import { pipe } from "fp-ts/function";
 import * as React from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { getMyResourceCategoriesTransformedResp } from "../../../../__mocks__/myResourcesCategories_mock_data";
 import * as stories from "../../../../__stories__/dashboard/portlets/MyResources.stories";
 import { languageStrings } from "../../../../tsrc/util/langstrings";
@@ -59,7 +58,7 @@ describe("<PortletMyResources />", () => {
     // Check that all my resources types are displayed from mock data
     const allTypesArePresent = pipe(
       getMyResourceCategoriesTransformedResp,
-      A.every((type) => !!getByText(type.name!)),
+      A.every((type) => !!getByText(type.name)),
     );
 
     expect(allTypesArePresent).toBe(true);

@@ -40,8 +40,7 @@ import com.tle.core.institution.RunAsInstitution
 import com.tle.core.item.dao.ItemDao
 import com.tle.core.item.helper.ItemHelper
 import com.tle.core.item.service.ItemService
-import com.tle.core.plugins.impl.PluginServiceImpl
-import com.tle.core.plugins.{AbstractPluginService, PluginService}
+import com.tle.core.plugins.{MockAbstractPluginService, PluginService}
 import com.tle.core.services.item.FreetextResult
 import com.tle.core.services.user.UserPreferenceService
 import com.tle.core.settings.service.ConfigurationService
@@ -277,7 +276,7 @@ class ItemIndexTest
     when(CurrentUser.getUserState).thenReturn(userState)
     when(CurrentUser.getUserID).thenReturn(currentUserUuid)
 
-    AbstractPluginService.thisService = mock(classOf[PluginServiceImpl])
+    MockAbstractPluginService.install()
   }
 
   override def beforeAll = prepareMocks
