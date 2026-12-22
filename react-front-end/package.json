@@ -69,6 +69,7 @@
     "@types/react-color": "3.0.13",
     "@types/react-dom": "19.3.0",
     "@types/sprintf-js": "1.1.4",
+    "@typescript/native": "npm:typescript@7.0.2",
     "css-mediaquery": "0.1.2",
     "happy-dom": "21.0.4",
     "html-validate": "11.15.0",
@@ -76,7 +77,7 @@
     "npm-run-all2": "9.1.0",
     "storybook": "11.0.5",
     "tsx": "4.23.16",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   }
