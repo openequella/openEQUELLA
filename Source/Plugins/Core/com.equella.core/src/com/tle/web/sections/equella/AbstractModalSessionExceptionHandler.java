@@ -46,7 +46,7 @@ public abstract class AbstractModalSessionExceptionHandler<S extends ModalSessio
     info.setAttribute(MODAL_ERROR_KEY, getFirstCause(exception));
     info.setErrored();
     info.preventGET();
-    info.renderNow();
+    info.clearEventQueue();
   }
 
   protected abstract AbstractModalSessionServiceImpl<S> getModalService();

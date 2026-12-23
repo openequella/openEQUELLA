@@ -20,7 +20,6 @@ package com.tle.core.services.user.throttle
 
 import com.tle.core.guice.Bind
 import com.tle.core.replicatedcache.ReplicatedCacheService
-import com.tle.core.replicatedcache.ReplicatedCacheService.ReplicatedCache
 import com.tle.exceptions.TooManyAttemptsException
 import org.apache.commons.codec.digest.DigestUtils
 import org.slf4j.{Logger, LoggerFactory}
@@ -87,12 +86,13 @@ object LoginThrottleService {
 }
 
 /** Provide rate limits to password authentication so that repeated failures for the same username
-  * are progressively delayed. The storage of failure management is backed by [[ReplicatedCache]].
+  * are progressively delayed. The failure history is kept in a [[ThrottleStore]]: for logins to an
+  * institution, a [[ReplicatedThrottleStore]].
   */
 @Bind
 @Singleton
 class LoginThrottleService(
-    stateCache: ReplicatedCache[ThrottleState],
+    store: ThrottleStore,
     config: LoginThrottleConfig
 ) {
 
@@ -100,12 +100,14 @@ class LoginThrottleService(
 
   def this(rcs: ReplicatedCacheService, config: LoginThrottleConfig) =
     this(
-      rcs.getCache[ThrottleState](
-        LoginThrottleService.cacheId,
-        LoginThrottleService.maxLocalCacheSize,
-        config.decay.getSeconds,
-        TimeUnit.SECONDS,
-        true
+      new ReplicatedThrottleStore(
+        rcs.getCache[ThrottleState](
+          LoginThrottleService.cacheId,
+          LoginThrottleService.maxLocalCacheSize,
+          config.decay.getSeconds,
+          TimeUnit.SECONDS,
+          true
+        )
       ),
       config
     )
@@ -147,7 +149,7 @@ class LoginThrottleService(
           s"Throttling login attempts after $failures consecutive failures for a username ($username)"
         )
       }
-      stateCache.put(key, ThrottleState(failures, next))
+      store.put(key, ThrottleState(failures, next))
     }
 
   /** Clears the failure count for this username after a successful authentication. */
@@ -155,7 +157,7 @@ class LoginThrottleService(
     for {
       key <- buildCacheKeyForUsername(username)
       _   <- currentState(key)
-    } yield stateCache.invalidate(key)
+    } yield store.remove(key)
 
   /** Calculates the backoff delay for the given number of failures.
     *
@@ -180,8 +182,7 @@ class LoginThrottleService(
     }
   }
 
-  private def currentState(key: String): Option[ThrottleState] =
-    Option(stateCache.get(key).orNull())
+  private def currentState(key: String): Option[ThrottleState] = store.get(key)
 
   private[throttle] def buildCacheKeyForUsername(username: String): Option[String] =
     Option(username)

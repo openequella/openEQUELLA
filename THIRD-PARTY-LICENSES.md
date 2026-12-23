@@ -18,6 +18,7 @@ Apache | [Apache 2](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apac
 Apache | [Apache 2](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.roaringbitmap # RoaringBitmap # 0.5.18](https://github.com/lemire/RoaringBitmap) | <notextile></notextile>
 Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.google.auto.value # auto-value-annotations # 1.11.0](https://github.com/google/auto/tree/main/value) | <notextile></notextile>
 Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | com.google.errorprone # error_prone_annotations # 2.50.0 | <notextile></notextile>
+Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | com.google.errorprone # error_prone_annotations # 2.52.0 | <notextile></notextile>
 Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0) | [com.softwaremill.magnolia1_2 # magnolia_2.13 # 1.1.14](http://softwaremill.com/open-source) | <notextile></notextile>
 Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0) | [com.softwaremill.sttp.client3 # cats_2.13 # 3.11.0](http://softwaremill.com/open-source) | <notextile></notextile>
 Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0) | [com.softwaremill.sttp.client3 # circe_2.13 # 3.11.0](http://softwaremill.com/open-source) | <notextile></notextile>
@@ -37,13 +38,14 @@ Apache | [Apache 2.0](http://www.apache.org/licenses/LICENSE-2.0) | [com.softwar
 Apache | [Apache 2.0](https://opensource.org/licenses/Apache-2.0) | [io.grpc # grpc-api # 1.70.0](https://github.com/grpc/grpc-java) | <notextile></notextile>
 Apache | [Apache 2.0](https://opensource.org/licenses/Apache-2.0) | [io.grpc # grpc-context # 1.70.0](https://github.com/grpc/grpc-java) | <notextile></notextile>
 Apache | [Apache License](http://www.apache.org/licenses/LICENSE-2.0) | [commons-httpclient # commons-httpclient # 3.1](http://jakarta.apache.org/httpcomponents/httpclient-3.x/) | <notextile></notextile>
-Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-annotations # 1.6.16 | <notextile></notextile>
-Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-core # 1.6.16 | <notextile></notextile>
-Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-jaxrs # 1.6.16 | <notextile></notextile>
-Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-models # 1.6.16 | <notextile></notextile>
+Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-annotations # 1.6.17 | <notextile></notextile>
+Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-core # 1.6.17 | <notextile></notextile>
+Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-jaxrs # 1.6.17 | <notextile></notextile>
+Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | io.swagger # swagger-models # 1.6.17 | <notextile></notextile>
 Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.html) | [io.swagger # swagger-scala-module_2.13 # 1.0.6](https://github.com/swagger-api/swagger-scala-module) | <notextile></notextile>
 Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [jakarta.validation # jakarta.validation-api # 2.0.2](https://beanvalidation.org) | <notextile></notextile>
 Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [jakarta.validation # jakarta.validation-api # 3.1.1](https://beanvalidation.org) | <notextile></notextile>
+Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [javax.validation # validation-api # 2.0.1.Final](http://beanvalidation.org) | <notextile></notextile>
 Apache | [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.ccil.cowan.tagsoup # tagsoup # 1.2.1](http://home.ccil.org/~cowan/XML/tagsoup/) | <notextile></notextile>
 Apache | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.hibernate.validator # hibernate-validator # 6.2.6.Final](https://hibernate.org/validator) | <notextile></notextile>
 Apache | [Apache License 2.0](https://repository.jboss.org/licenses/apache-2.0.txt) | org.jboss.resteasy # resteasy-jaxrs # 3.15.6.Final | <notextile></notextile>
@@ -55,34 +57,33 @@ Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.github.stephenc.jcip # jcip-annotations # 1.0-1](http://stephenc.github.com/jcip-annotations) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | com.google.guava # failureaccess # 1.0.3 | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.google.guava # guava # 33.7.2-jre](https://github.com/google/guava) | <notextile></notextile>
+Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.google.guava # guava # 33.8.0-android](https://github.com/google/guava) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.google.j2objc # j2objc-annotations # 3.1](https://github.com/google/j2objc/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.googlecode.owasp-java-html-sanitizer # java10-shim # 20260313.1](https://github.com/OWASP/java-html-sanitizer) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.googlecode.owasp-java-html-sanitizer # java8-shim # 20260313.1](https://github.com/OWASP/java-html-sanitizer) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.googlecode.owasp-java-html-sanitizer # owasp-java-html-sanitizer # 20260313.1](https://github.com/OWASP/java-html-sanitizer) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.healthmarketscience.jackcess # jackcess # 5.0.2](https://jackcess.sourceforge.io) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.healthmarketscience.jackcess # jackcess-encrypt # 5.0.1](http://jackcessencrypt.sf.net) | <notextile></notextile>
+Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.healthmarketscience.jackcess # jackcess # 5.0.4](https://jackcess.sourceforge.io) | <notextile></notextile>
+Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.healthmarketscience.jackcess # jackcess-encrypt # 5.0.2](http://jackcessencrypt.sf.net) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0) | [com.metamx # extendedset # 1.5.0-mmx](https://github.com/metamx/extendedset) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.opensource.org/licenses/apache2.0.php) | [com.sun.xml.fastinfoset # FastInfoset # 1.2.15](http://fi.java.net) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [commons-collections # commons-collections # 3.2.2](http://commons.apache.org/collections/) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-buffer # 4.2.20.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-codec-base # 4.2.20.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-common # 4.2.20.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-handler # 4.2.20.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-resolver # 4.2.20.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport # 4.2.20.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-buffer # 4.2.21.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-codec-base # 4.2.21.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-common # 4.2.21.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-handler # 4.2.21.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-resolver # 4.2.21.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport # 4.2.21.Final | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport-classes-epoll # 4.1.113.Final | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport-native-epoll # 4.1.113.Final | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport-native-unix-common # 4.2.20.Final | <notextile></notextile>
+Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | io.netty # netty-transport-native-unix-common # 4.2.21.Final | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | net.bytebuddy # byte-buddy # 1.12.18 | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | net.bytebuddy # byte-buddy # 1.17.7 | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | net.bytebuddy # byte-buddy-agent # 1.17.7 | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.commons # commons-math3 # 3.6.1](http://commons.apache.org/proper/commons-math/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.httpcomponents # httpclient # 4.5.14](http://hc.apache.org/httpcomponents-client-ga) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.httpcomponents # httpcore # 4.4.16](http://hc.apache.org/httpcomponents-core-ga) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.pdfbox # jempbox # 1.8.17 | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.poi # poi # 5.5.1](https://poi.apache.org/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.poi # poi-ooxml # 5.5.1](https://poi.apache.org/) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.poi # poi-ooxml-full # 5.5.1](https://poi.apache.org/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.poi # poi-scratchpad # 5.5.1](https://poi.apache.org/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.tomcat # tomcat-annotations-api # 9.0.124](https://tomcat.apache.org/) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.tomcat # tomcat-api # 9.0.124](https://tomcat.apache.org/) | <notextile></notextile>
@@ -114,8 +115,8 @@ Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | [org.springframework # spring-orm # 5.3.39](https://github.com/spring-projects/spring-framework) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | [org.springframework # spring-tx # 5.3.39](https://github.com/spring-projects/spring-framework) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0) | [org.springframework # spring-web # 5.3.39](https://github.com/spring-projects/spring-framework) | <notextile></notextile>
-Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.yaml # snakeyaml # 2.4](https://bitbucket.org/snakeyaml/snakeyaml) | <notextile></notextile>
 Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.yaml # snakeyaml # 2.5](https://bitbucket.org/snakeyaml/snakeyaml) | <notextile></notextile>
+Apache | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.yaml # snakeyaml # 2.7](https://codeberg.org/snakeyaml/snakeyaml) | <notextile></notextile>
 Apache | [Apache License, Version 2.0 and Common Development And Distribution License (CDDL) Version 1.0](http://www.apache.org/licenses/LICENSE-2.0.txt and https://opensource.org/license/CDDL-1.0 and) | [org.apache.tomcat # tomcat-servlet-api # 9.0.124](https://tomcat.apache.org/) | <notextile></notextile>
 Apache | [Apache License, version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.jboss.logging # jboss-logging # 3.4.1.Final](http://www.jboss.org) | <notextile></notextile>
 Apache | [Apache License, version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.jboss.logging # jboss-logging # 3.4.3.Final](http://www.jboss.org) | <notextile></notextile>
@@ -154,6 +155,7 @@ Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.ap
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.commons # commons-fileupload2-core # 2.0.0-M5 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.commons # commons-fileupload2-javax # 2.0.0-M5 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.commons # commons-lang3 # 3.21.0](https://commons.apache.org/proper/commons-lang/) | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.commons # commons-secure-xml # 1.1.0](https://commons.apache.org/proper/commons-secure-xml/) | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.commons # commons-text # 1.11.0](https://commons.apache.org/proper/commons-text) | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.cxf # cxf-core # 3.6.13](https://cxf.apache.org) | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.cxf # cxf-rt-bindings-soap # 3.6.13](https://cxf.apache.org) | <notextile></notextile>
@@ -178,31 +180,34 @@ Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apa
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.pdfbox # pdfbox # 3.0.8 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.pdfbox # pdfbox-io # 3.0.8 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.pdfbox # pdfbox-tools # 3.0.8 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.pdfbox # xmpbox # 3.0.8 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.tika # tika-core # 3.3.3](https://tika.apache.org/) | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-apple-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-audiovideo-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-cad-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-code-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-crypto-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-digest-commons # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-font-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-html-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-image-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-mail-commons # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-mail-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-microsoft-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-miscoffice-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-news-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-ocr-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-pdf-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-pkg-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-text-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-webarchive-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-xml-module # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-xmp-commons # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-zip-commons # 3.3.3 | <notextile></notextile>
-Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parsers-standard-package # 3.3.3 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.tika # tika-core # 4.2.0](https://tika.apache.org/) | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-encoding-detector-html # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-encoding-detector-mojibuster # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-ml-core # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-ml-junkdetect # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-apple-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-audiovideo-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-cad-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-code-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-crypto-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-datauri-commons # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-digest-commons # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-font-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-html-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-image-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-mail-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-microsoft-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-miscoffice-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-news-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-ocr-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-pdf-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-pkg-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-text-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-webarchive-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-xml-module # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-xmp-commons # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parser-zip-commons # 4.2.0 | <notextile></notextile>
+Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.tika # tika-parsers-standard-package # 4.2.0 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.ws.xmlschema # xmlschema-core # 2.3.3 | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [org.scala-lang # scala-compiler # 2.13.18](https://www.scala-lang.org/) | <notextile></notextile>
 Apache | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [org.scala-lang # scala-library # 2.13.18](https://www.scala-lang.org/) | <notextile></notextile>
@@ -228,11 +233,10 @@ Apache | [The Apache License, Version 2.0](http://www.apache.org/licenses/LICENS
 Apache | [The Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.jspecify # jspecify # 1.0.0](http://jspecify.org/) | <notextile></notextile>
 Apache | [The Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.jspecify # jspecify # 1.0.1](https://jspecify.dev/) | <notextile></notextile>
 Apache | [The Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.opentest4j # opentest4j # 1.3.0](https://github.com/ota4j-team/opentest4j) | <notextile></notextile>
-Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.drewnoakes # metadata-extractor # 2.21.0](https://drewnoakes.com/code/exif/) | <notextile></notextile>
+Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [com.drewnoakes # metadata-extractor # 2.22.0](https://drewnoakes.com/code/exif/) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [com.fasterxml.jackson.core # jackson-annotations # 2.23](https://github.com/FasterXML/jackson) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [com.fasterxml.jackson.core # jackson-core # 2.23.0](https://github.com/FasterXML/jackson-core) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [com.fasterxml.jackson.core # jackson-databind # 2.23.0](https://github.com/FasterXML/jackson) | <notextile></notextile>
-Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [com.fasterxml.jackson.dataformat # jackson-dataformat-yaml # 2.19.0](https://github.com/FasterXML/jackson-dataformats-text) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [com.fasterxml.jackson.dataformat # jackson-dataformat-yaml # 2.23.0](https://github.com/FasterXML/jackson-dataformats-text) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | com.fasterxml.jackson.datatype # jackson-datatype-jdk8 # 2.23.0 | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | com.fasterxml.jackson.datatype # jackson-datatype-jsr310 # 2.23.0 | <notextile></notextile>
@@ -273,7 +277,6 @@ Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licens
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | io.prometheus # simpleclient_tracer_otel_agent # 0.16.0 | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [jakarta.inject # jakarta.inject-api # 2.0.1](https://github.com/eclipse-ee4j/injection-api) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [javax.inject # javax.inject # 1](http://code.google.com/p/atinject/) | <notextile></notextile>
-Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [javax.validation # validation-api # 1.1.0.Final](http://beanvalidation.org) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | net.oauth.core # oauth # 20100527 | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | net.oauth.core # oauth-provider # 20100527 | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [net.sf.ezmorph # ezmorph # 1.0.6](http://ezmorph.sourceforge.net) | <notextile></notextile>
@@ -284,7 +287,6 @@ Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licen
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | org.apache.curator # curator-recipes # 5.9.0 | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) | [org.apache.xmlbeans # xmlbeans # 5.3.0](https://xmlbeans.apache.org/) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.gagravarr # vorbis-java-core # 0.8](https://github.com/Gagravarr/VorbisJava) | <notextile></notextile>
-Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.gagravarr # vorbis-java-tika # 0.8](https://github.com/Gagravarr/VorbisJava) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.reflections # reflections # 0.10.2](http://github.com/ronmamo/reflections) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [org.sharegov # mjson # 1.4.1](http://sharegov.org/mjson) | <notextile></notextile>
 Apache | [The Apache Software License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0.txt) | [xml-resolver # xml-resolver # 1.2](http://xml.apache.org/commons/components/resolver/) | <notextile></notextile>
@@ -315,23 +317,24 @@ BSD | [BSD License](http://opensource.org/licenses/BSD-3-Clause) | [com.github.v
 BSD | [BSD New license](http://opensource.org/licenses/BSD-3-Clause) | com.google.auth # google-auth-library-credentials # 1.30.0 | <notextile></notextile>
 BSD | [BSD New license](http://opensource.org/licenses/BSD-3-Clause) | com.google.auth # google-auth-library-oauth2-http # 1.30.0 | <notextile></notextile>
 BSD | [BSD licence](http://antlr.org/license.html) | [org.antlr # antlr-runtime # 3.5.3](http://www.antlr.org) | <notextile></notextile>
-BSD | [BSD-2-Clause](https://jdbc.postgresql.org/about/license.html) | [org.postgresql # postgresql # 42.7.14](https://jdbc.postgresql.org) | <notextile></notextile>
+BSD | [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause) | org.commonmark # commonmark # 0.31.0 | <notextile></notextile>
+BSD | [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause) | org.commonmark # commonmark-ext-gfm-strikethrough # 0.31.0 | <notextile></notextile>
+BSD | [BSD-2-Clause](https://opensource.org/licenses/BSD-2-Clause) | org.commonmark # commonmark-ext-gfm-tables # 0.31.0 | <notextile></notextile>
+BSD | [BSD-2-Clause](https://jdbc.postgresql.org/about/license.html) | [org.postgresql # postgresql # 42.7.15](https://jdbc.postgresql.org) | <notextile></notextile>
 BSD | [BSD-3-Clause](https://opensource.org/licenses/BSD-3-Clause) | [com.github.equella.legacy # itunesu-api-java # 1.7](https://github.com/equella) | <notextile></notextile>
 BSD | [BSD-3-Clause](https://opensource.org/licenses/BSD-3-Clause) | [com.github.equella.legacy # qtiworks-jqtiplus # 1.0-beta3](https://github.com/equella) | <notextile></notextile>
 BSD | [BSD-3-Clause](http://x-stream.github.io/license.html) | com.thoughtworks.xstream # xstream # 1.4.21 | <notextile></notextile>
 BSD | [BSD-3-Clause](http://x-stream.github.io/license.html) | com.thoughtworks.xstream # xstream-hibernate # 1.4.21 | <notextile></notextile>
-BSD | [BSD-3-Clause](https://asm.ow2.io/license.html) | [org.ow2.asm # asm # 9.10.1](http://asm.ow2.io/) | <notextile></notextile>
+BSD | [BSD-3-Clause](https://asm.ow2.io/license.html) | [org.ow2.asm # asm # 9.11.1](http://asm.ow2.io/) | <notextile></notextile>
 BSD | [BSD-3-Clause](https://github.com/scodec/scodec-bits/blob/main/LICENSE) | [org.scodec # scodec-bits_2.13 # 1.2.5](https://github.com/scodec/scodec-bits) | <notextile></notextile>
 BSD | [EDL 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | com.sun.activation # jakarta.activation # 1.2.2 | <notextile></notextile>
-BSD | [EDL 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [jakarta.activation # jakarta.activation-api # 2.1.4](https://github.com/jakartaee/jaf-api) | <notextile></notextile>
-BSD | [EDL 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | org.eclipse.angus # angus-activation # 2.0.3 | <notextile></notextile>
-BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | com.sun.istack # istack-commons-runtime # 4.1.2 | <notextile></notextile>
+BSD | [EDL 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | jakarta.activation # jakarta.activation-api # 1.2.2 | <notextile></notextile>
+BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | com.sun.istack # istack-commons-runtime # 3.0.12 | <notextile></notextile>
 BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [jakarta.jws # jakarta.jws-api # 2.1.0](https://github.com/eclipse-ee4j/jws-api) | <notextile></notextile>
 BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [jakarta.xml.soap # jakarta.xml.soap-api # 1.4.2](https://github.com/eclipse-ee4j/saaj-api) | <notextile></notextile>
 BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [jakarta.xml.ws # jakarta.xml.ws-api # 2.3.3](https://github.com/eclipse-ee4j/jax-ws-api) | <notextile></notextile>
-BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [org.glassfish.jaxb # jaxb-core # 4.0.9](https://eclipse-ee4j.github.io/jaxb-ri/) | <notextile></notextile>
-BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [org.glassfish.jaxb # jaxb-runtime # 4.0.9](https://eclipse-ee4j.github.io/jaxb-ri/) | <notextile></notextile>
-BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [org.glassfish.jaxb # txw2 # 4.0.9](https://eclipse-ee4j.github.io/jaxb-ri/) | <notextile></notextile>
+BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [org.glassfish.jaxb # jaxb-runtime # 2.3.5](https://eclipse-ee4j.github.io/jaxb-ri/) | <notextile></notextile>
+BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [org.glassfish.jaxb # txw2 # 2.3.5](https://eclipse-ee4j.github.io/jaxb-ri/) | <notextile></notextile>
 BSD | [Eclipse Distribution License - v 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | org.jboss.spec.javax.xml.bind # jboss-jaxb-api_2.3_spec # 2.0.1.Final | <notextile></notextile>
 BSD | [Eclipse Distribution License v. 1.0](http://www.eclipse.org/org/documents/edl-v10.php) | [javax.persistence # javax.persistence-api # 2.2](https://github.com/javaee/jpa-spec) | <notextile></notextile>
 BSD | [New BSD License](http://www.opensource.org/licenses/bsd-license.php) | org.hamcrest # hamcrest-core # 1.3 | <notextile></notextile>
@@ -364,12 +367,12 @@ GPL | [GPLv2+CE](https://glassfish.java.net/public/CDDL+GPL_1_1.html) | javax.ma
 GPL with Classpath Extension | [GNU General Public License, Version 2 with the Classpath Exception](http://repository.jboss.org/licenses/gpl-2.0-ce.txt) | org.jboss.spec.javax.transaction # jboss-transaction-api_1.2_spec # 1.1.1.Final | <notextile></notextile>
 LGPL | [LGPL](http://www.gnu.org/licenses/lgpl.html) | [com.github.equella.legacy # mets # 1.0](https://github.com/equella) | <notextile></notextile>
 LGPL | [LGPL](http://www.gnu.org/licenses/lgpl.html) | [com.github.equella.legacy # z3950 # 1.1](https://github.com/equella) | <notextile></notextile>
-LGPL | [LGPL, v2.1 or later](http://www.opensource.org/licenses/lgpl-license.php) | [org.codelibs # jhighlight # 1.1.1](https://github.com/codelibs/jhighlight) | <notextile></notextile>
+LGPL | [LGPL, v2.1 or later](http://www.opensource.org/licenses/lgpl-license.php) | [org.codelibs # jhighlight # 2.0.0](https://github.com/codelibs/jhighlight) | <notextile></notextile>
 LGPL | [LGPLv2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html) | [com.github.equella.jpf # jpf # 1.0.7](https://github.com/equella/jpf) | <notextile></notextile>
 LGPL | [LGPLv3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html) | [com.github.equella.legacy # zebulun # 1.0](https://github.com/equella) | <notextile></notextile>
 LGPL | [The GNU Lesser General Public License, version 2.1](https://www.gnu.org/licenses/lgpl-2.1.html) | [org.omegat # jmyspell-core # 1.0.0-beta-2](https://github.com/omegat-org/jmyspell-core) | <notextile></notextile>
-MIT | [MIT](http://opensource.org/licenses/MIT) | [co.fs2 # fs2-core_2.13 # 3.14.0](https://typelevel.org/fs2) | <notextile></notextile>
-MIT | [MIT](http://opensource.org/licenses/MIT) | [co.fs2 # fs2-io_2.13 # 3.14.0](https://typelevel.org/fs2) | <notextile></notextile>
+MIT | [MIT](http://opensource.org/licenses/MIT) | [co.fs2 # fs2-core_2.13 # 3.16.0](https://typelevel.org/fs2) | <notextile></notextile>
+MIT | [MIT](http://opensource.org/licenses/MIT) | [co.fs2 # fs2-io_2.13 # 3.16.0](https://typelevel.org/fs2) | <notextile></notextile>
 MIT | [MIT](http://opensource.org/licenses/MIT) | [co.fs2 # fs2-reactive-streams_2.13 # 3.11.0](https://typelevel.org/fs2) | <notextile></notextile>
 MIT | [MIT](https://opensource.org/licenses/MIT) | [com.github.equella.legacy # hurl # 1.1](https://github.com/equella) | <notextile></notextile>
 MIT | [MIT](https://github.com/scribejava/scribejava/blob/master/LICENSE.txt) | com.github.scribejava # scribejava-apis # 8.3.3 | <notextile></notextile>
@@ -406,7 +409,6 @@ MIT | [The MIT License (MIT)](https://raw.githubusercontent.com/auth0/java-jwt/m
 MIT | [The MIT License (MIT)](https://raw.githubusercontent.com/auth0/jwks-rsa-java/master/LICENSE) | [com.auth0 # jwks-rsa # 0.24.2](https://github.com/auth0/jwks-rsa-java) | <notextile></notextile>
 MIT | [The MIT License (MIT)](http://opensource.org/licenses/MIT) | [io.github.classgraph # classgraph # 4.8.200](https://github.com/classgraph/classgraph) | <notextile></notextile>
 Mozilla | [MPL 1.1](http://www.mozilla.org/MPL/MPL-1.1.html) | [org.javassist # javassist # 3.28.0-GA](http://www.javassist.org/) | <notextile></notextile>
-Mozilla | [Mozilla Public License Version 1.1](https://www.mozilla.org/en-US/MPL/1.1/) | [com.github.albfernandez # juniversalchardet # 2.5.0](https://github.com/albfernandez/juniversalchardet) | <notextile></notextile>
 Mozilla | [Mozilla Public License, Version 2.0](http://www.mozilla.org/MPL/2.0/index.txt) | [org.mozilla # rhino # 1.9.2](https://mozilla.github.io/rhino/) | <notextile></notextile>
 Public Domain | [Public Domain](http://www.xmlpull.org/v1/download/unpacked/LICENSE.txt) | [xmlpull # xmlpull # 1.1.3.1](http://www.xmlpull.org) | <notextile></notextile>
 Unicode/ICU License | [Unicode-3.0](https://raw.githubusercontent.com/unicode-org/icu/maint/maint-79/LICENSE) | [com.ibm.icu # icu4j # 79.1](https://icu.unicode.org/) | <notextile></notextile>
@@ -422,5 +424,5 @@ none specified | []() | xalan # serializer # 2.7.3 | <notextile></notextile>
 none specified | []() | xalan # xalan # 2.7.3 | <notextile></notextile>
 none specified | []() | xerces # xmlParserAPIs # 2.6.2 | <notextile></notextile>
 unrecognized | [Indiana University Extreme! Lab Software License](https://raw.githubusercontent.com/x-stream/mxparser/master/LICENSE.txt) | [io.github.x-stream # mxparser # 1.2.2](http://x-stream.github.io/mxparser) | <notextile></notextile>
-unrecognized | [UnRar License](https://github.com/junrar/junrar/blob/master/LICENSE) | [com.github.junrar # junrar # 8.1.1](https://github.com/junrar/junrar) | <notextile></notextile>
+unrecognized | [UnRar License](https://github.com/junrar/junrar/blob/master/LICENSE) | [com.github.junrar # junrar # 8.1.2](https://github.com/junrar/junrar) | <notextile></notextile>
 

@@ -38,6 +38,7 @@ import com.tle.core.services.FileSystemService;
 import com.tle.exceptions.AccessDeniedException;
 import com.tle.exceptions.PrivilegeRequiredException;
 import java.io.IOException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -152,8 +153,8 @@ public class StagingServiceImpl implements StagingService {
   }
 
   @Override
-  public String getStagingFileUrl(StagingFileRef file) {
-    return institutionService.institutionalise(StagingFileUrl.getPath(file));
+  public URI getStagingFileUrl(StagingFileRef file) {
+    return institutionService.getInstitutionUri().resolve(StagingFileUrl.getPath(file));
   }
 
   @Override

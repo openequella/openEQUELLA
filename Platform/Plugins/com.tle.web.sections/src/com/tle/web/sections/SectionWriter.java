@@ -410,8 +410,8 @@ public class SectionWriter extends PrintWriter implements PreRenderContext {
   }
 
   @Override
-  public void renderNow() {
-    renderContext.renderNow();
+  public void clearEventQueue() {
+    renderContext.clearEventQueue();
   }
 
   @Override

@@ -33,5 +33,13 @@ public interface DataSourceService {
 
   String getDriverClass();
 
+  /**
+   * Evicts the cached pool for these connection details and closes it. Does nothing if no pool is
+   * cached, and never closes the system pool.
+   *
+   * @param url the JDBC URL
+   * @param username the database username
+   * @param password the database password
+   */
   void removeDataSource(String url, String username, String password);
 }

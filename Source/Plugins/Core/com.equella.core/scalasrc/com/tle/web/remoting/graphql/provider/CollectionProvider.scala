@@ -38,6 +38,9 @@ import scala.jdk.CollectionConverters._
   * to collections are defined here, and are secured explicitly in the same way - not all of the
   * methods they call in ItemDefinitionService are secured.
   *
+  * Saving a collection replaces all of its item status and metadata rule access control lists with
+  * those submitted, so any left out are cleared - see `ItemDefinitionServiceImpl.saveTargetLists`.
+  *
   * @param itemDefinitionService
   *   the item definition service used to interact with collections.
   * @param stagingService

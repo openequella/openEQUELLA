@@ -168,11 +168,13 @@ public class InstitutionServiceImpl
   }
 
   @Override
+  @SecureOnCallSystem
   public void update(final Institution institution) {
     sendTaskMessage(new EditInstitutionMessage(institution));
   }
 
   @Override
+  @SecureOnCallSystem
   public void deleteInstitution(final Institution institution) {
     sendTaskMessage(new DeleteInstitutionMessage(institution));
   }

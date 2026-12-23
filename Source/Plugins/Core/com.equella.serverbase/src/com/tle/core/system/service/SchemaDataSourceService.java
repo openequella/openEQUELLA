@@ -43,5 +43,11 @@ public interface SchemaDataSourceService {
    */
   String[] getConnectionDetails(DatabaseSchema schema);
 
+  /**
+   * Closes the schema's connection pool, if one is open, and evicts it from the cache. Never opens
+   * a pool and never closes the system one. Call before the schema's row is deleted.
+   *
+   * @param schemaId the ID of the schema being deleted
+   */
   void removeSchemaDataSource(long schemaId);
 }

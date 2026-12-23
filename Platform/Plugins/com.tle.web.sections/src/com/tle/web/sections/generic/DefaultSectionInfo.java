@@ -404,7 +404,7 @@ public class DefaultSectionInfo implements MutableSectionInfo {
   }
 
   @Override
-  public void renderNow() {
+  public void clearEventQueue() {
     eventQueue.clear();
   }
 

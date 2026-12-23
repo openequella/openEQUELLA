@@ -30,8 +30,10 @@ import com.tle.core.migration.MigrationStatus;
 import com.tle.core.migration.SchemaInfo;
 import com.tle.core.migration.impl.HibernateMigrationService;
 import com.tle.core.services.user.UserSessionService;
+import com.tle.core.services.user.throttle.ServerAdminLoginThrottle;
 import com.tle.core.system.SystemConfigService;
 import com.tle.exceptions.BadCredentialsException;
+import com.tle.exceptions.TooManyAttemptsException;
 import com.tle.web.freemarker.FreemarkerFactory;
 import com.tle.web.freemarker.annotations.ViewFactory;
 import com.tle.web.sections.SectionInfo;
@@ -43,8 +45,6 @@ import com.tle.web.sections.ajax.handler.AjaxMethod;
 import com.tle.web.sections.annotations.EventFactory;
 import com.tle.web.sections.annotations.EventHandlerMethod;
 import com.tle.web.sections.equella.annotation.PlugKey;
-import com.tle.web.sections.events.ParametersEvent;
-import com.tle.web.sections.events.ParametersEventListener;
 import com.tle.web.sections.events.RenderContext;
 import com.tle.web.sections.events.RenderEventContext;
 import com.tle.web.sections.events.SectionEvent;
@@ -63,13 +63,19 @@ import com.tle.web.sections.standard.renderers.LabelTagRenderer;
 import java.util.Map;
 import java.util.UUID;
 import javax.inject.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Bind
-@SuppressWarnings("nls")
 public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSection.Model>
-    implements HtmlRenderer, ParametersEventListener {
+    implements HtmlRenderer {
+  private static final Logger LOGGER = LoggerFactory.getLogger(LogonMigrateSection.class);
+
   @PlugKey("logon.password.wrong")
   private static Label LABEL_WRONGPASSWORD;
+
+  @PlugKey("logon.throttled")
+  private static Label LABEL_THROTTLED;
 
   @PlugKey("institutions.logon.password")
   private static Label FIELD_LABEL;
@@ -78,6 +84,7 @@ public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSe
   @Inject private MigrationService migrationService;
   @Inject private SystemConfigService systemConfigService;
   @Inject private UserSessionService userSessionService;
+  @Inject private ServerAdminLoginThrottle serverAdminLoginThrottle;
 
   @ViewFactory private FreemarkerFactory viewFactory;
   @EventFactory private EventGenerator events;
@@ -213,18 +220,43 @@ public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSe
 
   @EventHandlerMethod(priority = SectionEvent.PRIORITY_HIGH, preventXsrf = false)
   public void checkPassword(SectionInfo info) {
+    // Logged as the source of the attempt. Behind a reverse proxy, the logged address is accurate
+    // when userService.useXForwardedFor is on and tomcat.internalProxies lists the proxy. Otherwise
+    // it is the proxy's address, or forgeable from private networks if internalProxies is empty.
+    // X-Forwarded-For is not read here, as a client can put anything in it.
+    String remoteAddress = info.getRequest().getRemoteAddr();
     try {
-      String passwordText = password.getValue(info);
-      if (!migrationService.isSystemSchemaUp()) {
-        hibernateMigrationService.checkSystemPassword(passwordText);
-      } else {
-        systemConfigService.checkAdminPassword(passwordText);
-      }
-      setupSystemUser(info);
+      serverAdminLoginThrottle.attempt(() -> logInWithPassword(info));
+      LOGGER.info("Server administrator logged in to Server Administration from {}", remoteAddress);
+    } catch (TooManyAttemptsException tmae) {
+      // Not logged: the throttle logs once when it starts, and logging every refused attempt
+      // would flood the log without adding information.
+      getModel(info).setError(LABEL_THROTTLED);
+      info.preventGET();
     } catch (BadCredentialsException bce) {
+      LOGGER.warn(
+          "Failed server administrator login to Server Administration from {}", remoteAddress);
       getModel(info).setError(LABEL_WRONGPASSWORD);
       info.preventGET();
     }
+  }
+
+  /**
+   * Checks the submitted password against the server administrator password and, if it matches,
+   * logs the server administrator in. Until the system schema is up, SystemConfigService can't be
+   * used, so the stored password is read with HibernateMigrationService's own session, from
+   * whichever table the unmigrated schema keeps it in.
+   *
+   * @throws BadCredentialsException if the password is wrong
+   */
+  private void logInWithPassword(SectionInfo info) {
+    String passwordText = password.getValue(info);
+    if (!migrationService.isSystemSchemaUp()) {
+      hibernateMigrationService.checkSystemPassword(passwordText);
+    } else {
+      systemConfigService.checkAdminPassword(passwordText);
+    }
+    setupSystemUser(info);
   }
 
   public static class Model {
@@ -282,14 +314,5 @@ public class LogonMigrateSection extends AbstractPrototypeSection<LogonMigrateSe
 
   public Button getRetryButton() {
     return retryButton;
-  }
-
-  @Override
-  public void handleParameters(SectionInfo info, ParametersEvent event) throws Exception {
-    String tempPassword = event.getParameter("password", false);
-    if (tempPassword != null) {
-      this.password.setValue(info, tempPassword);
-      info.queueEvent(events.getEventHandler("checkPassword").createEvent(info, new String[] {}));
-    }
   }
 }

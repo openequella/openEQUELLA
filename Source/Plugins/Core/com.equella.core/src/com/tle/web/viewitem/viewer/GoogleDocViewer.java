@@ -20,11 +20,12 @@ package com.tle.web.viewitem.viewer;
 
 import com.dytech.edge.common.Constants;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
+import com.tle.common.URLUtils;
 import com.tle.common.i18n.CurrentLocale;
 import com.tle.common.usermanagement.user.CurrentUser;
+import com.tle.core.filesystem.staging.service.StagingAccessService;
 import com.tle.core.guice.Bind;
 import com.tle.core.services.user.UserService;
-import com.tle.encoding.UrlEncodedString;
 import com.tle.web.resources.PluginResourceHelper;
 import com.tle.web.resources.ResourcesService;
 import com.tle.web.sections.Bookmark;
@@ -36,13 +37,17 @@ import com.tle.web.sections.standard.ComponentFactory;
 import com.tle.web.sections.standard.model.SimpleBookmark;
 import com.tle.web.stream.ContentStreamWriter;
 import com.tle.web.viewable.ViewableItem;
+import com.tle.web.viewurl.FilestoreBookmark;
 import com.tle.web.viewurl.ResourceViewerConfigDialog;
 import com.tle.web.viewurl.ViewAuditEntry;
 import com.tle.web.viewurl.ViewItemResource;
 import com.tle.web.viewurl.ViewItemViewer;
 import com.tle.web.viewurl.ViewableResource;
 import com.tle.web.viewurl.attachments.AttachmentResourceService;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.apache.commons.lang3.StringUtils;
@@ -78,20 +83,33 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   public static final String MIME_ACTION_KEY = "googledocviewer";
 
   /**
-   * There probably wont be any locale-specific alternatives to docs.google.com, but it makes more
-   * sense to preserve the URL In a properties file than hard-coded into java. Expected to evaluate
-   * to<br>
-   * <i>http://docs.google.com/viewer?url=</i>
+   * The language pack key of the URL of Google's viewer, which ends with the query parameter that
+   * takes a file's URL: <i>https://docs.google.com/viewer?url=</i>.
    */
   private static final String GOOGLE_DOC_URL_KEY = "googledoc.url";
 
   private static final PluginResourceHelper RESOURCES =
       ResourcesService.getResourceHelper(GoogleDocViewer.class);
 
-  @Inject private UserService userService;
-  @Inject private ContentStreamWriter contentStreamWriter;
-  @Inject private ComponentFactory componentFactory;
-  @Inject private AttachmentResourceService attachmentResourceService;
+  private final UserService userService;
+  private final ContentStreamWriter contentStreamWriter;
+  private final ComponentFactory componentFactory;
+  private final AttachmentResourceService attachmentResourceService;
+  private final StagingAccessService stagingAccessService;
+
+  @Inject
+  public GoogleDocViewer(
+      UserService userService,
+      ContentStreamWriter contentStreamWriter,
+      ComponentFactory componentFactory,
+      AttachmentResourceService attachmentResourceService,
+      StagingAccessService stagingAccessService) {
+    this.userService = userService;
+    this.contentStreamWriter = contentStreamWriter;
+    this.componentFactory = componentFactory;
+    this.attachmentResourceService = attachmentResourceService;
+    this.stagingAccessService = stagingAccessService;
+  }
 
   @Override
   public String getViewerId() {
@@ -109,46 +127,58 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
   }
 
   /**
-   * Gets the canonical string for the Equella resource. Converts that string to its URL encoded
-   * variant, so "http://mumble.com" becomes "http%3A%2F%2Fmumble.com" Prefix with the Google URL
-   * and package into a Bookmark we can return.
+   * Links a resource to Google's viewer. A file still in a staging area is linked to this viewer
+   * instead, which sends it on to Google when clicked: its signed URL expires, so it is signed then
+   * rather than when the page is rendered.
    */
   @Override
   public Bookmark createStreamUrl(SectionInfo info, ViewableResource resource) {
-    // the plain URL for the resource we are sending to Google
-    String canonical = resource.createCanonicalUrl().getHref();
-
-    return new SimpleBookmark(getViewerUrl(canonical));
+    Bookmark file = resource.createCanonicalUrl();
+    return isStagingFile(file)
+        ? createViewItemUrl(info, resource)
+        : new SimpleBookmark(getViewerUrl(file));
   }
 
-  private String getViewerUrl(String localFileUrl) {
-    // we always addToken for a google doc view (ie without asking in the
-    // dialogue)
+  private boolean isStagingFile(Bookmark file) {
+    return FilestoreBookmark.getStagingFile(file).isPresent();
+  }
+
+  /**
+   * Gets the URL of Google's viewer for a file. Google's viewer URL ends with the query parameter
+   * that takes the file's URL, so the file's URL is appended as that parameter's value.
+   *
+   * @param file the file to view
+   * @return the URL of Google's viewer, showing the file
+   */
+  private String getViewerUrl(Bookmark file) {
+    String googleViewerUrl = CurrentLocale.get(RESOURCES.key(GOOGLE_DOC_URL_KEY));
+    String fileUrl = getUrlForGoogle(file);
+
+    return googleViewerUrl + encodeQueryValue(fileUrl);
+  }
+
+  /**
+   * Gets a URL Google's servers can fetch a file from. They fetch it without the user's session, so
+   * a file in a staging area gets a signed URL for that file alone, and any other file a login
+   * token for the current user.
+   */
+  private String getUrlForGoogle(Bookmark file) {
+    return FilestoreBookmark.getStagingFile(file)
+        .map(stagingFile -> stagingAccessService.getSignedStagingFileUrl(stagingFile).toString())
+        .orElseGet(() -> appendLoginToken(file.getHref()));
+  }
+
+  private String appendLoginToken(String fileUrl) {
     String token =
         userService.getGeneratedToken(Constants.APPLET_SECRET_ID, CurrentUser.getUsername());
+    String tokenParameter =
+        URLUtils.getParameterString(Map.of(WebConstants.TOKEN_AUTHENTICATION_PARAM, token));
 
-    // URL-encode the token: the resultant encoded string will be a
-    // substring
-    // of a composite which then URL-encoded in its entirety (so the encoded
-    // token
-    // value gets again URL-encoded).
-    UrlEncodedString encodedToken = UrlEncodedString.createFromValue(token);
+    return URLUtils.appendQueryString(fileUrl, tokenParameter);
+  }
 
-    // Append either a "?" or a "&" (depends if POST parameter(s) already
-    // exist) to the plain URL, with "token=<the encoded token>" into a
-    // single string ...
-    String fullEquellaURLWithTokenParam =
-        localFileUrl + (localFileUrl.contains("?") ? "&" : "?") + "token=" + encodedToken;
-
-    // ... all of which is then encoded as a suffix to the plain google URL)
-    UrlEncodedString urlAllEncodedStringPlusToken =
-        UrlEncodedString.createFromValue(fullEquellaURLWithTokenParam);
-
-    // Get the prime-mover URL, the google document converter site.
-    // Expect http://docs.google.com/viewer?url=
-    String docsGoogleRsrcURL = CurrentLocale.get(RESOURCES.key(GOOGLE_DOC_URL_KEY));
-
-    return docsGoogleRsrcURL + urlAllEncodedStringPlusToken.toString();
+  private static String encodeQueryValue(String value) {
+    return URLEncoder.encode(value, StandardCharsets.UTF_8);
   }
 
   @Override
@@ -178,7 +208,7 @@ public class GoogleDocViewer extends FileViewer implements ViewItemViewer {
               new UnmodifiableAttachments(vitem.getItem())
                   .getAttachmentByFilename(resource.getFilepath()));
 
-      info.forwardToUrl(getViewerUrl(viewableResource.createCanonicalUrl().getHref()));
+      info.forwardToUrl(getViewerUrl(viewableResource.createCanonicalUrl()));
     } else {
       info.setRendered();
       contentStreamWriter.outputStream(

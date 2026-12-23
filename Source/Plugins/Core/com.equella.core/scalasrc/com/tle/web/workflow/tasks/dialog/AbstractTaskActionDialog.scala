@@ -149,7 +149,7 @@ abstract class AbstractTaskActionDialog
         val link = new HtmlLinkState(
           new TextLabel(filename),
           new SimpleBookmark(
-            stagingService.getStagingFileUrl(StagingFileRef(stagingFolderUuid, filename))
+            stagingService.getStagingFileUrl(StagingFileRef(stagingFolderUuid, filename)).toString
           )
         )
         link.setTarget("_blank")
