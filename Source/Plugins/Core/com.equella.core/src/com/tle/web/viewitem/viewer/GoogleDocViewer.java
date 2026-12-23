@@ -19,6 +19,7 @@
 package com.tle.web.viewitem.viewer;
 
 import com.dytech.edge.common.Constants;
+import com.dytech.edge.web.WebConstants;
 import com.tle.beans.item.attachments.UnmodifiableAttachments;
 import com.tle.common.URLUtils;
 import com.tle.common.i18n.CurrentLocale;
