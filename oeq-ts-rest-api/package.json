@@ -44,6 +44,7 @@
     "@types/node": "26.6.12",
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
+    "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/eslint-plugin": "1.6.28",
     "axios-cookiejar-support": "7.0.0",
     "eslint": "10.17.0",
@@ -57,7 +58,7 @@
     "rollup-plugin-typescript2": "0.37.0",
     "tough-cookie": "6.0.2",
     "tslib": "2.9.1",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "5.1.2"
   }
 }

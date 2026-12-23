@@ -200,6 +200,11 @@
       ]
     },
     {
+      "description": "TypeScript 7 has no TypeScript 6 compatible compiler API, so some modules install it as '@typescript/native' and alias 'typescript' to '@typescript/typescript6' for the tools which need that API. Group the real compiler's updates, as it goes by both names. The aliases can go once typescript-eslint, rollup-plugin-typescript2 and Storybook support the new API.",
+      "groupName": "TypeScript",
+      "matchPackageNames": ["typescript"]
+    },
+    {
       "groupName": "Typelevel Cats",
       "matchPackageNames": [
         "/^org.typelevel:cats/"
