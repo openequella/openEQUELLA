@@ -16,7 +16,7 @@ name := "openEQUELLA"
 (ThisBuild / equellaMajor)   := 2027
 (ThisBuild / equellaMinor)   := 1
 (ThisBuild / equellaPatch)   := 0
-(ThisBuild / equellaStream)  := "Stable"
+(ThisBuild / equellaStream)  := "Alpha"
 (ThisBuild / equellaBuild)   := buildConfig.value.getString("build.buildname")
 (ThisBuild / buildTimestamp) := Instant.now().getEpochSecond
 
